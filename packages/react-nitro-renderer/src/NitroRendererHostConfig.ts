@@ -203,6 +203,4 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   //#endregion
 };
 
-const Renderer = createReconciler(HostConfig);
-
-export default Renderer;
+export const ReactNitroRenderer = createReconciler(HostConfig);
