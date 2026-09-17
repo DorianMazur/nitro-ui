@@ -1,4 +1,5 @@
-import { HostComponentInstance } from "./HostComponentInstance.nitro";
+import { HostComponent } from "./HostComponent.nitro";
 
-export interface RootElement extends HostComponentInstance {
+export interface RootElement extends HostComponent {
+    clear(): void;
 }

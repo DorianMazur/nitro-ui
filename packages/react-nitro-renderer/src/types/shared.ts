@@ -1,7 +1,7 @@
 import ReactReconciler from "react-reconciler";
 import { RootElement } from "../specs/RootElement.nitro";
-import { HostComponentInstance } from "../specs/HostComponentInstance.nitro";
-import { TextComponentInstance } from "../specs/TextComponentInstance.nitro";
+import { HostComponent } from "../specs/HostComponent.nitro";
+import { TextComponent } from "../specs/TextComponent.nitro";
 
 export type ReconcilerElementType = string;
 
@@ -17,17 +17,17 @@ export type ReactNitroReconcilerHostConfig = ReactReconciler.HostConfig<
   // container - the renderer's root destination
   RootElement,
   // Instance - instances of host elements
-  HostComponentInstance,
+  HostComponent,
   // TextInstance - React distinguishes text from other elements
-  TextComponentInstance,
+  TextComponent,
   // Suspense instance
-  HostComponentInstance | TextComponentInstance,
+  HostComponent | TextComponent,
   // TODO: Hydratable instance
   never, // TODO: can we leverage hydration somehow (fast first app render from previous state?)
   // FormInstance
   never,
   // PublicInstance,
-  HostComponentInstance | TextComponentInstance,
+  HostComponent | TextComponent,
   // TODO: HostContext - Context provided to the host components. not decided yet.
   ReconcilerHostContext,
   // ChildSet - only used in persistence/none-mutation node (e.g. fabric)
