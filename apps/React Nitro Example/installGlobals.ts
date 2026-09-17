@@ -1,0 +1,35 @@
+import { NitroModules } from "../../packages/nitro-modules/lib";
+
+// TODO: Fix types
+
+const performance = NitroModules.createHybridObject('Performance')
+// @ts-expect-error We don't have any types for `Performance` yet and it doesnt even implement all APIs.
+globalThis.performance = performance
+
+const timers = NitroModules.createHybridObject('Timers')
+globalThis.setTimeout = (callback, ms) => {
+  // @ts-expect-error We don't have types for `Timers` yet
+  return timers.setTimeout(callback, ms)
+}
+globalThis.clearTimeout = (timeoutId) => {
+  // @ts-expect-error We don't have types for `Timers` yet
+  return timers.clearTimeout(timeoutId)
+}
+globalThis.setInterval = (callback, ms) => {
+  // @ts-expect-error We don't have types for `Timers` yet
+  return timers.setInterval(callback, ms)
+}
+globalThis.clearInterval = (timeoutId) => {
+  // @ts-expect-error We don't have types for `Timers` yet
+  return timers.clearInterval(timeoutId)
+}
+
+const animationFrameScheduler = NitroModules.createHybridObject('AnimationFrameScheduler')
+globalThis.requestAnimationFrame = (callback) => {
+  // @ts-expect-error We can't import AnimationFrameScheduler (+ types) yet
+  return animationFrameScheduler.requestAnimationFrame(callback)
+}
+globalThis.cancelAnimationFrame = (handle) => {
+  // @ts-expect-error We can't import AnimationFrameScheduler (+ types) yet
+  return animationFrameScheduler.cancelAnimationFrame(handle)
+}
