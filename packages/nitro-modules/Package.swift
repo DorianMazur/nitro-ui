@@ -11,7 +11,6 @@ let package = Package(
                 "NitroModulesCxx",
                 "NitroModulesAppleCxx",
                 "NitroModulesAppleSwift",
-                "NitroModulesAppleSwiftBridge"
             ]
         ),
     ],
@@ -44,14 +43,6 @@ let package = Package(
                 .unsafeFlags(["-strict-concurrency=minimal"]),
                 .enableUpcomingFeature("ApproachableConcurrency"),
                 .interoperabilityMode(.Cxx),
-            ]
-        ),
-        .target(
-            name: "NitroModulesAppleSwiftBridge",
-            dependencies: ["NitroModulesAppleSwift"],
-            cxxSettings: [
-                // Import SwiftPM's generated Swift module map from C++.
-                .unsafeFlags(["-fmodules", "-fcxx-modules", "-Wall", "-Wextra", "-Wpedantic"]),
             ]
         ),
     ],
