@@ -1,0 +1,7 @@
+{
+  "name": "@react-nitro/example",
+  "private": true,
+  "dependencies": {
+    "nitro-fetch": "workspace:*"
+  }
+}

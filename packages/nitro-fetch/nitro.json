@@ -1,0 +1,45 @@
+{
+  "cxxNamespace": [
+    "nitrofetch"
+  ],
+  "ios": {
+    "iosModuleName": "NitroFetch"
+  },
+  "android": {
+    "androidNamespace": [
+      "nitrofetch"
+    ],
+    "androidCxxLibName": "nitrofetch"
+  },
+  "autolinking": {
+    "NitroFetch": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridNitroFetch"
+      }
+    },
+    "NitroFetchClient": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridNitroFetchClient"
+      }
+    },
+    "NativeStorage": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridNativeStorage"
+      }
+    },
+    "NitroCronet": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridNitroCronet"
+      }
+    }
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

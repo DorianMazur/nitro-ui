@@ -1,6 +1,7 @@
 import { NitroModules } from "../../packages/nitro-modules/lib";
 import type { Logger } from '../../packages/react-nitro-core/src/specs/Logger.nitro'
 import { formatConsoleArguments } from './formatConsoleArguments'
+import { fetch, Headers, Request, Response } from 'nitro-fetch';
 
 // TODO: Fix types
 
@@ -45,3 +46,8 @@ globalThis.console = {
   warn: (...data) => logger.warn(formatConsoleArguments(data)),
   error: (...data) => logger.error(formatConsoleArguments(data)),
 }
+
+globalThis.fetch = fetch;
+globalThis.Headers = Headers;
+globalThis.Request = Request;
+globalThis.Response = Response;

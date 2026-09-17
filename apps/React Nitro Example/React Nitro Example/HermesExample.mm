@@ -6,6 +6,7 @@
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
+#include <NitroFetchAppleCxx/NitroFetchAutolinking.hpp>
 
 NSString *HermesExampleEvaluate(void) {
   NSString *path = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"main.js"];
@@ -27,6 +28,7 @@ NSString *HermesExampleEvaluate(void) {
     // 3. Install all autolinked Hybrid Objects (TODO: Refactor to Prototype system)
     margelo::nitro::core::registerHybridObjectConstructors();
     margelo::nitro::renderer::registerHybridObjectConstructors();
+    margelo::nitro::nitrofetch::registerHybridObjectConstructors();
     // 4. Run JS
     auto buffer = std::make_shared<facebook::jsi::StringBuffer>(source.UTF8String);
     runtime->evaluateJavaScript(buffer, "main.js");
