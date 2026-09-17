@@ -2,10 +2,13 @@ import ReactReconciler from "react-reconciler";
 import { RootElement } from "../specs/RootElement.nitro";
 import { HostComponentInstance } from "../specs/HostComponentInstance.nitro";
 import { TextComponentInstance } from "../specs/TextComponentInstance.nitro";
+import { AnyMap } from "nitro-modules";
 
 export type ReconcilerElementType = string;
 
-export type ReconcilerProps = Record<string, unknown>
+export type ReconcilerProps = AnyMap
+
+export type ReconcilerHostContext = Readonly<{}>
 
 export type ReactNitroReconcilerHostConfig = ReactReconciler.HostConfig<
   // type - react transforms <MyHostComp> to a "MyHostComp" string
@@ -27,7 +30,7 @@ export type ReactNitroReconcilerHostConfig = ReactReconciler.HostConfig<
   // PublicInstance,
   HostComponentInstance | TextComponentInstance,
   // TODO: HostContext - Context provided to the host components. not decided yet.
-  Readonly<{}>,
+  ReconcilerHostContext,
   // ChildSet - only used in persistence/none-mutation node (e.g. fabric)
   never,
   // TODO: TimeoutHandle - used for scheduling timeouts

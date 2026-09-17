@@ -1,6 +1,5 @@
 import createReconciler from "react-reconciler";
 import { NitroModules, type HybridObject } from "nitro-modules";
-import { UIManager } from "./specs/UIManager.nitro";
 
 export const uiManager = NitroModules.createHybridObject<UIManager>('UIManager');
 
@@ -12,7 +11,9 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   // If mutation is true, this has to be false
   supportsPersistence: false,
 
-  createInstance: uiManager.createInstance,
+  createInstance(type, props, rootContainer, hostContext, internalHandle) {
+    
+  },
 };
 
 const Renderer = createReconciler(HostConfig);
