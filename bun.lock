@@ -8,6 +8,19 @@
         "typescript": "7.0.2",
       },
     },
+    "apps/React Nitro Example": {
+      "name": "react-nitro-example",
+      "dependencies": {
+        "react": "^19.3.0",
+        "react-nitro-renderer": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "latest",
+      },
+      "peerDependencies": {
+        "typescript": "^7",
+      },
+    },
     "packages/bundler": {
       "name": "@react-nitro/bundler",
       "dependencies": {
@@ -195,6 +208,8 @@
     "react": ["react@19.3.0", "", {}, "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog=="],
 
     "react-nitro-core": ["react-nitro-core@workspace:packages/react-nitro-core"],
+
+    "react-nitro-example": ["react-nitro-example@workspace:apps/React Nitro Example"],
 
     "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
 
