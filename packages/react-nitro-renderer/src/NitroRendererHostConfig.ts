@@ -13,6 +13,8 @@ const viewRegistry: Record<
   (props: ReconcilerProps) => HostComponent
 > = {};
 export const registerView = (type: string, factory: (props: ReconcilerProps) => HostComponent) => {
+  viewRegistry[type] = factory;
+};
 
 let currentUpdatePriority = DefaultEventPriority;
 
