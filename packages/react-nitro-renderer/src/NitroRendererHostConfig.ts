@@ -6,11 +6,14 @@ import type {
   ReconcilerProps,
 } from "./types/shared";
 import { HostComponent } from "./specs/HostComponent.nitro";
+import { DefaultEventPriority } from 'react-reconciler/constants'
 
 const viewRegistry: Record<
   string,
   (props: ReconcilerProps) => HostComponent
 > = {};
+
+let currentUpdatePriority = DefaultEventPriority;
 
 const HostConfig: ReactNitroReconcilerHostConfig = {
   // As react is running on the UI thread, we can use mutation mode directly!
@@ -80,6 +83,11 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
     container.removeChild(child);
   },
 
+  detachDeletedInstance(instance) {
+    // TODO: eagerly "gc", figure out if this is a good idea performance wise
+    instance.dispose();
+  },
+
   clearContainer(container) {
     container.clear();
   },
@@ -128,10 +136,47 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   },
   noTimeout: -1,
 
-  detachDeletedInstance(instance) {
-    // TODO: eagerly "gc", figure out if this is a good idea performance wise
-    instance.dispose();
+  //#region scheduling
+  setCurrentUpdatePriority(priority) {
+    currentUpdatePriority = priority;
   },
+  getCurrentUpdatePriority() {
+    return currentUpdatePriority;
+  },
+  resolveUpdatePriority() {
+    return currentUpdatePriority;
+  },
+  shouldAttemptEagerTransition() {
+    // whether React should try rendering the current event’s transition synchronously.
+    // returning true would force always sync rendering, maybe interesting to consider (basically disabling interrupted rendering phase)
+    return false;
+  },
+  // react's scheduler performance tracking
+  trackSchedulerEvent() {},
+  resolveEventTimeStamp() {
+    return performance.now();
+  },
+  resolveEventType() {
+    return null;
+  },
+  requestPostPaintCallback(callback) {
+    // used for scheduling tracing
+  },
+  //#endregion
+
+  //#region suspension
+  maySuspendCommit(type, props) {
+    return false;
+  },
+  preloadInstance(type, props) {
+    return false;
+  },
+  startSuspendingCommit() {},
+  suspendInstance() {},
+  waitForCommitToBeReady() {
+    return null
+  },
+  //#endregion
 
   //#region not sure what those methods are yet
   getInstanceFromNode(node) {
@@ -145,6 +190,13 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   getInstanceFromScope(scopeInstance) {
     throw new Error("TODO: called getInstanceFromScope");
   },
+  //#endregion
+
+  //#region irrelevant for mobile
+  resetFormInstance(form) {},
+  NotPendingTransition: null,
+  // @ts-expect-error
+  HostTransitionContext: null,
   //#endregion
 };
 
