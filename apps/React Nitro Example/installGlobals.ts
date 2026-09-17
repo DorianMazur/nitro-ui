@@ -1,4 +1,6 @@
 import { NitroModules } from "../../packages/nitro-modules/lib";
+import type { Logger } from '../../packages/react-nitro-core/src/specs/Logger.nitro'
+import { formatConsoleArguments } from './formatConsoleArguments'
 
 // TODO: Fix types
 
@@ -32,4 +34,14 @@ globalThis.requestAnimationFrame = (callback) => {
 globalThis.cancelAnimationFrame = (handle) => {
   // @ts-expect-error We can't import AnimationFrameScheduler (+ types) yet
   return animationFrameScheduler.cancelAnimationFrame(handle)
+}
+
+const logger = NitroModules.createHybridObject<Logger>('Logger')
+globalThis.console = {
+  ...globalThis.console,
+  log: (...data) => logger.info(formatConsoleArguments(data)),
+  debug: (...data) => logger.debug(formatConsoleArguments(data)),
+  info: (...data) => logger.info(formatConsoleArguments(data)),
+  warn: (...data) => logger.warn(formatConsoleArguments(data)),
+  error: (...data) => logger.error(formatConsoleArguments(data)),
 }
