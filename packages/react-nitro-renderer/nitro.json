@@ -12,8 +12,17 @@
     ],
     "androidCxxLibName": "ReactNitroRenderer"
   },
-  "autolinking": {},
+  "autolinking": {
+    "ExampleObject": {
+      "ios": {
+        "implementationClassName": "HybridExampleObject",
+        "language": "swift"
+      }
+    }
+  },
   "ignorePaths": [
-    "**/node_modules"
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
   ]
 }

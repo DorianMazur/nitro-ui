@@ -5,7 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModules
+import NitroModulesAppleSwift
+import CxxStdlib
+import ReactNitroRendererAppleCxx
 
 /**
  * A class implementation that bridges HybridExampleObjectSpec over to C++.

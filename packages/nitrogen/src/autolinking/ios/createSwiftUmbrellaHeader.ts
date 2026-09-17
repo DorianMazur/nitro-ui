@@ -59,10 +59,10 @@ ${includes.sort().join('\n')}
 #include "${moduleName}-Swift-Cxx-Bridge.hpp"
 
 // Common C++ types used in Swift
-#include <NitroModules/ArrayBufferHolder.hpp>
-#include <NitroModules/AnyMapUtils.hpp>
-#include <NitroModules/RuntimeError.hpp>
-#include <NitroModules/DateToChronoDate.hpp>
+#include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
+#include <NitroModulesAppleCxx/AnyMapUtils.hpp>
+#include <NitroModulesAppleCxx/RuntimeError.hpp>
+#include <NitroModulesAppleCxx/DateToChronoDate.hpp>
 
 // Forward declarations of Swift defined types
 ${swiftForwardDeclares.sort().join('\n')}

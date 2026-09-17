@@ -35,7 +35,9 @@ return ${returnType.parseFromSwiftToCpp('__result', 'swift')}
   const requiredImports = functionType
     .getRequiredImports('swift')
     .map((i) => `import ${i.name}`)
-  requiredImports.push('import NitroModules')
+  requiredImports.push('import NitroModulesAppleSwift')
+  requiredImports.push('import CxxStdlib')
+  requiredImports.push(`import ${NitroConfig.current.getIosModuleName()}AppleCxx`)
   const imports = requiredImports.filter(isNotDuplicate)
 
   const code = `

@@ -10,19 +10,19 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridExampleObjectSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridExampleObjectSpec; }
-// Forward declaration of `HybridHostComponentInstanceSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridHostComponentInstanceSpec; }
+// Forward declaration of `HybridHostComponentSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridHostComponentSpec; }
 // Forward declaration of `HybridRootElementSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridRootElementSpec; }
-// Forward declaration of `HybridTextComponentInstanceSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridTextComponentInstanceSpec; }
+// Forward declaration of `HybridTextComponentSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridTextComponentSpec; }
 
 // Include C++ defined types
 #include "HybridExampleObjectSpec.hpp"
-#include "HybridHostComponentInstanceSpec.hpp"
+#include "HybridHostComponentSpec.hpp"
 #include "HybridRootElementSpec.hpp"
-#include "HybridTextComponentInstanceSpec.hpp"
-#include <NitroModules/Result.hpp>
+#include "HybridTextComponentSpec.hpp"
+#include <NitroModulesAppleCxx/Result.hpp>
 #include <exception>
 #include <memory>
 #include <string>
@@ -31,20 +31,20 @@ namespace margelo::nitro::renderer { class HybridTextComponentInstanceSpec; }
 #include "ReactNitroRenderer-Swift-Cxx-Bridge.hpp"
 
 // Common C++ types used in Swift
-#include <NitroModules/ArrayBufferHolder.hpp>
-#include <NitroModules/AnyMapUtils.hpp>
-#include <NitroModules/RuntimeError.hpp>
-#include <NitroModules/DateToChronoDate.hpp>
+#include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
+#include <NitroModulesAppleCxx/AnyMapUtils.hpp>
+#include <NitroModulesAppleCxx/RuntimeError.hpp>
+#include <NitroModulesAppleCxx/DateToChronoDate.hpp>
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridExampleObjectSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridExampleObjectSpec_cxx; }
-// Forward declaration of `HybridHostComponentInstanceSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridHostComponentInstanceSpec_cxx; }
+// Forward declaration of `HybridHostComponentSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridHostComponentSpec_cxx; }
 // Forward declaration of `HybridRootElementSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridRootElementSpec_cxx; }
-// Forward declaration of `HybridTextComponentInstanceSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridTextComponentInstanceSpec_cxx; }
+// Forward declaration of `HybridTextComponentSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridTextComponentSpec_cxx; }
 
 // Include Swift defined types
 #if __has_include("ReactNitroRenderer-Swift.h")

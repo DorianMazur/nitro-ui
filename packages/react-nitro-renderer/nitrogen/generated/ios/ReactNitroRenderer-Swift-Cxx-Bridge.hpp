@@ -10,29 +10,29 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridExampleObjectSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridExampleObjectSpec; }
-// Forward declaration of `HybridHostComponentInstanceSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridHostComponentInstanceSpec; }
+// Forward declaration of `HybridHostComponentSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridHostComponentSpec; }
 // Forward declaration of `HybridRootElementSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridRootElementSpec; }
-// Forward declaration of `HybridTextComponentInstanceSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridTextComponentInstanceSpec; }
+// Forward declaration of `HybridTextComponentSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridTextComponentSpec; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridExampleObjectSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridExampleObjectSpec_cxx; }
-// Forward declaration of `HybridHostComponentInstanceSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridHostComponentInstanceSpec_cxx; }
+// Forward declaration of `HybridHostComponentSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridHostComponentSpec_cxx; }
 // Forward declaration of `HybridRootElementSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridRootElementSpec_cxx; }
-// Forward declaration of `HybridTextComponentInstanceSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridTextComponentInstanceSpec_cxx; }
+// Forward declaration of `HybridTextComponentSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridTextComponentSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridExampleObjectSpec.hpp"
-#include "HybridHostComponentInstanceSpec.hpp"
+#include "HybridHostComponentSpec.hpp"
 #include "HybridRootElementSpec.hpp"
-#include "HybridTextComponentInstanceSpec.hpp"
-#include <NitroModules/Result.hpp>
+#include "HybridTextComponentSpec.hpp"
+#include <NitroModulesAppleCxx/Result.hpp>
 #include <exception>
 #include <memory>
 #include <string>
@@ -64,17 +64,26 @@ namespace margelo::nitro::renderer::bridge::swift {
     return Result<std::string>::withError(error);
   }
   
-  // pragma MARK: std::shared_ptr<HybridHostComponentInstanceSpec>
+  // pragma MARK: std::shared_ptr<HybridHostComponentSpec>
   /**
-   * Specialized version of `std::shared_ptr<HybridHostComponentInstanceSpec>`.
+   * Specialized version of `std::shared_ptr<HybridHostComponentSpec>`.
    */
-  using std__shared_ptr_HybridHostComponentInstanceSpec_ = std::shared_ptr<HybridHostComponentInstanceSpec>;
-  std::shared_ptr<HybridHostComponentInstanceSpec> create_std__shared_ptr_HybridHostComponentInstanceSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridHostComponentInstanceSpec_(std__shared_ptr_HybridHostComponentInstanceSpec_ cppType);
+  using std__shared_ptr_HybridHostComponentSpec_ = std::shared_ptr<HybridHostComponentSpec>;
+  std::shared_ptr<HybridHostComponentSpec> create_std__shared_ptr_HybridHostComponentSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridHostComponentSpec_(std__shared_ptr_HybridHostComponentSpec_ cppType);
   
-  // pragma MARK: std::weak_ptr<HybridHostComponentInstanceSpec>
-  using std__weak_ptr_HybridHostComponentInstanceSpec_ = std::weak_ptr<HybridHostComponentInstanceSpec>;
-  inline std__weak_ptr_HybridHostComponentInstanceSpec_ weakify_std__shared_ptr_HybridHostComponentInstanceSpec_(const std::shared_ptr<HybridHostComponentInstanceSpec>& strong) noexcept { return strong; }
+  // pragma MARK: std::weak_ptr<HybridHostComponentSpec>
+  using std__weak_ptr_HybridHostComponentSpec_ = std::weak_ptr<HybridHostComponentSpec>;
+  inline std__weak_ptr_HybridHostComponentSpec_ weakify_std__shared_ptr_HybridHostComponentSpec_(const std::shared_ptr<HybridHostComponentSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<void>
+  using Result_void_ = Result<void>;
+  inline Result_void_ create_Result_void_() noexcept {
+    return Result<void>::withValue();
+  }
+  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
+    return Result<void>::withError(error);
+  }
   
   // pragma MARK: std::shared_ptr<HybridRootElementSpec>
   /**
@@ -84,26 +93,26 @@ namespace margelo::nitro::renderer::bridge::swift {
   std::shared_ptr<HybridRootElementSpec> create_std__shared_ptr_HybridRootElementSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
   void* NON_NULL get_std__shared_ptr_HybridRootElementSpec_(std__shared_ptr_HybridRootElementSpec_ cppType);
   
-  // pragma MARK: std::shared_ptr<HybridHostComponentInstanceSpec>
-  inline std::shared_ptr<HybridHostComponentInstanceSpec> upcast_RootElement_to_HostComponentInstance(std::shared_ptr<HybridRootElementSpec> child) noexcept { return child; }
+  // pragma MARK: std::shared_ptr<HybridHostComponentSpec>
+  inline std::shared_ptr<HybridHostComponentSpec> upcast_RootElement_to_HostComponent(std::shared_ptr<HybridRootElementSpec> child) noexcept { return child; }
   
   // pragma MARK: std::weak_ptr<HybridRootElementSpec>
   using std__weak_ptr_HybridRootElementSpec_ = std::weak_ptr<HybridRootElementSpec>;
   inline std__weak_ptr_HybridRootElementSpec_ weakify_std__shared_ptr_HybridRootElementSpec_(const std::shared_ptr<HybridRootElementSpec>& strong) noexcept { return strong; }
   
-  // pragma MARK: std::shared_ptr<HybridTextComponentInstanceSpec>
+  // pragma MARK: std::shared_ptr<HybridTextComponentSpec>
   /**
-   * Specialized version of `std::shared_ptr<HybridTextComponentInstanceSpec>`.
+   * Specialized version of `std::shared_ptr<HybridTextComponentSpec>`.
    */
-  using std__shared_ptr_HybridTextComponentInstanceSpec_ = std::shared_ptr<HybridTextComponentInstanceSpec>;
-  std::shared_ptr<HybridTextComponentInstanceSpec> create_std__shared_ptr_HybridTextComponentInstanceSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridTextComponentInstanceSpec_(std__shared_ptr_HybridTextComponentInstanceSpec_ cppType);
+  using std__shared_ptr_HybridTextComponentSpec_ = std::shared_ptr<HybridTextComponentSpec>;
+  std::shared_ptr<HybridTextComponentSpec> create_std__shared_ptr_HybridTextComponentSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridTextComponentSpec_(std__shared_ptr_HybridTextComponentSpec_ cppType);
   
-  // pragma MARK: std::shared_ptr<HybridHostComponentInstanceSpec>
-  inline std::shared_ptr<HybridHostComponentInstanceSpec> upcast_TextComponentInstance_to_HostComponentInstance(std::shared_ptr<HybridTextComponentInstanceSpec> child) noexcept { return child; }
+  // pragma MARK: std::shared_ptr<HybridHostComponentSpec>
+  inline std::shared_ptr<HybridHostComponentSpec> upcast_TextComponent_to_HostComponent(std::shared_ptr<HybridTextComponentSpec> child) noexcept { return child; }
   
-  // pragma MARK: std::weak_ptr<HybridTextComponentInstanceSpec>
-  using std__weak_ptr_HybridTextComponentInstanceSpec_ = std::weak_ptr<HybridTextComponentInstanceSpec>;
-  inline std__weak_ptr_HybridTextComponentInstanceSpec_ weakify_std__shared_ptr_HybridTextComponentInstanceSpec_(const std::shared_ptr<HybridTextComponentInstanceSpec>& strong) noexcept { return strong; }
+  // pragma MARK: std::weak_ptr<HybridTextComponentSpec>
+  using std__weak_ptr_HybridTextComponentSpec_ = std::weak_ptr<HybridTextComponentSpec>;
+  inline std__weak_ptr_HybridTextComponentSpec_ weakify_std__shared_ptr_HybridTextComponentSpec_(const std::shared_ptr<HybridTextComponentSpec>& strong) noexcept { return strong; }
 
 } // namespace margelo::nitro::renderer::bridge::swift

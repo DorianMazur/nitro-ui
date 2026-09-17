@@ -63,7 +63,7 @@ public ${hasBaseClass ? 'override func' : 'func'} getCxxWrapper() -> ${name.Hybr
   )
 
   const requiredImports = extraImports.map((i) => `import ${i.name}`)
-  requiredImports.push('import NitroModules')
+  requiredImports.push('import NitroModulesAppleSwift')
   const imports = requiredImports.filter(isNotDuplicate)
 
   const protocolCode = `

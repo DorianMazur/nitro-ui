@@ -1,13 +1,3 @@
-import { build } from 'rolldown'
+import { bundle } from './bundle'
 
-const [entry, output] = process.argv.slice(2)
-
-await build({
-  input: entry,
-  platform: 'neutral',
-  output: {
-    file: output,
-    format: 'iife',
-    name: 'NitroExample',
-  },
-})
+await bundle(process.argv[2], process.argv[3])

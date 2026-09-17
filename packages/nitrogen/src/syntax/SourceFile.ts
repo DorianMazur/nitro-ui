@@ -64,7 +64,7 @@ export interface SourceImport {
   language: Language
   /**
    * Whether the import is a user-defined header (something local, like `"MyObject.hpp"`)
-   * or a shared system header (like `<NitroModules/HybridObject.hpp>`)
+   * or a shared system header (like `<NitroModulesCxx/HybridObject.hpp>`)
    */
   space: 'user' | 'system'
 }

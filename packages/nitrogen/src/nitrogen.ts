@@ -58,7 +58,11 @@ export async function runNitrogen({
   ignorePaths.forEach((ignorePath) => {
     globPattern.push('!' + path.join(baseDirectory, ignorePath))
   })
-  project.addSourceFilesAtPaths(globPattern)
+  // addSourceFilesAtPaths also loads directories recursively, ignoring the exclusions.
+  // Add only matched files so dependency and build directories aren't traversed again.
+  for (const filePath of project.getFileSystem().globSync(globPattern)) {
+    project.addSourceFileAtPath(filePath)
+  }
 
   // Loop through all source files to log them
   Logger.info(

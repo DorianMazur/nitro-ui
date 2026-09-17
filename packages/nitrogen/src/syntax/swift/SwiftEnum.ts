@@ -26,6 +26,8 @@ case .${toLowerCamelCase(m.name)}:
   const code = `
 ${createFileMetadataString(`${enumType.enumName}.swift`)}
 
+import ${NitroConfig.current.getIosModuleName()}AppleCxx
+
 /**
  * Represents the JS ${enumType.jsType} \`${enumType.enumName}\`, backed by a C++ enum.
  */

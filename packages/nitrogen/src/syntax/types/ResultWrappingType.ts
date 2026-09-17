@@ -47,7 +47,7 @@ export class ResultWrappingType implements Type {
     if (language === 'c++') {
       imports.push({
         language: 'c++',
-        name: 'NitroModules/Result.hpp',
+        name: 'NitroModulesAppleCxx/Result.hpp',
         space: 'system',
       })
     }

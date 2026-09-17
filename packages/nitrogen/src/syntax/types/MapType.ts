@@ -37,14 +37,14 @@ export class MapType implements Type {
     switch (language) {
       case 'c++':
         imports.push({
-          name: 'NitroModules/AnyMap.hpp',
+          name: 'NitroModulesCxx/AnyMap.hpp',
           language: 'c++',
           space: 'system',
         })
         break
       case 'swift':
         imports.push({
-          name: 'NitroModules',
+          name: 'NitroModulesAppleSwift',
           language: 'swift',
           space: 'system',
         })

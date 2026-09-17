@@ -7,8 +7,8 @@
 
 #pragma once
 
-#if __has_include(<NitroModules/HybridObject.hpp>)
-#include <NitroModules/HybridObject.hpp>
+#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
+#include <NitroModulesCxx/HybridObject.hpp>
 #else
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif

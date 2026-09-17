@@ -14,6 +14,7 @@
         "rolldown": "1.2.9",
       },
       "devDependencies": {
+        "@types/bun": "^1.4.2",
         "@types/node": "^22.20.3",
       },
     },
@@ -37,8 +38,18 @@
         "@types/yargs": "^17.0.35",
       },
     },
+    "packages/react-nitro-core": {
+      "name": "react-nitro-core",
+      "devDependencies": {
+        "@types/bun": "latest",
+        "@types/react-reconciler": "^0.33.0",
+        "nitro-modules": "workspace:*",
+        "nitrogen": "workspace:*",
+        "react-reconciler": "^0.34.0",
+      },
+    },
     "packages/react-nitro-renderer": {
-      "name": "nitro-renderer",
+      "name": "react-nitro-renderer",
       "dependencies": {
         "react": "^19.3.0",
       },
@@ -169,13 +180,11 @@
 
     "get-caller-file": ["get-caller-file@2.0.5", "", {}, "sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg=="],
 
-    "get-east-asian-width": ["get-east-asian-width@1.6.0", "", {}, "sha512-QRbvDIbx6YklUe6RxeTeleMR0yv3cYH6PsPZHcnVn7xv7zO1BHN8r0XETu8n6Ye3Q+ahtSarc3WgtNWmehIBfA=="],
+    "get-east-asian-width": ["get-east-asian-width@1.7.0", "", {}, "sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q=="],
 
     "minimatch": ["minimatch@10.2.6", "", { "dependencies": { "brace-expansion": "^5.0.8" } }, "sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A=="],
 
     "nitro-modules": ["nitro-modules@workspace:packages/nitro-modules"],
-
-    "nitro-renderer": ["nitro-renderer@workspace:packages/react-nitro-renderer"],
 
     "nitrogen": ["nitrogen@workspace:packages/nitrogen"],
 
@@ -184,6 +193,10 @@
     "picomatch": ["picomatch@4.0.7", "", {}, "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA=="],
 
     "react": ["react@19.3.0", "", {}, "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog=="],
+
+    "react-nitro-core": ["react-nitro-core@workspace:packages/react-nitro-core"],
+
+    "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
 
     "react-reconciler": ["react-reconciler@0.34.0", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.0" } }, "sha512-eVibvB1fc9j5Qf1KRkiM3GzRPBdjg2P6G6QV2f3P6Eb3OGMxRBhdg2rrUwjbV5JrQaJj8nOa8uajmmJA5tJWjQ=="],
 

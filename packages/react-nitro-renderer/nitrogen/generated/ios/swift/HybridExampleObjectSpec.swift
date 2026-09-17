@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModules
+import NitroModulesAppleSwift
 
 /// See ``HybridExampleObjectSpec``
 public protocol HybridExampleObjectSpec_protocol: HybridObject {

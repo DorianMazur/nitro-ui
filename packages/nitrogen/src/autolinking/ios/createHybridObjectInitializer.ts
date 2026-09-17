@@ -7,13 +7,13 @@ import { createSwiftHybridObjectRegistration } from '../../syntax/swift/SwiftHyb
 import { indent } from '../../utils.js'
 import { getUmbrellaHeaderName } from './createSwiftUmbrellaHeader.js'
 
-type ObjcFile = Omit<SourceFile, 'language'> & { language: 'objective-c++' }
 type SwiftFile = Omit<SourceFile, 'language'> & { language: 'swift' }
 
-export function createHybridObjectIntializer(): [ObjcFile, SwiftFile] | [] {
+export function createHybridObjectIntializer(): [SourceFile, SourceFile, SwiftFile] | [] {
   const autolinkingClassName = `${NitroConfig.current.getIosModuleName()}Autolinking`
   const umbrellaHeaderName = getUmbrellaHeaderName()
   const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
+  const namespace = NitroConfig.current.getCxxNamespace('c++')
 
   const autolinkedHybridObjects =
     NitroConfig.current.getAutolinkedHybridObjects()
@@ -65,40 +65,47 @@ export function createHybridObjectIntializer(): [ObjcFile, SwiftFile] | [] {
     return []
   }
 
-  const umbrellaImport = containsSwiftObjects
-    ? `#import "${umbrellaHeaderName}"`
+  const umbrellaInclude = containsSwiftObjects
+    ? `#include "${umbrellaHeaderName}"`
     : ''
-  const imports = cppImports.map((i) => includeHeader(i, true)).join('\n')
+  const includes = cppImports.map((i) => includeHeader(i, true)).join('\n')
 
-  const objcCode = `
-${createFileMetadataString(`${autolinkingClassName}.mm`)}
+  const cppHeaderCode = `
+${createFileMetadataString(`${autolinkingClassName}.hpp`)}
 
-#import <Foundation/Foundation.h>
-#import <NitroModules/HybridObjectRegistry.hpp>
-${umbrellaImport}
-#import <type_traits>
+#pragma once
 
-${imports}
+namespace ${namespace} {
+  // Register all autolinked HybridObjects
+  void registerHybridObjectConstructors();
+} // namespace ${namespace}
 
-@interface ${autolinkingClassName} : NSObject
-@end
+  `.trim()
+  const cppImplementationCode = `
+${createFileMetadataString(`${autolinkingClassName}.cpp`)}
 
-@implementation ${autolinkingClassName}
+#include "${autolinkingClassName}.hpp"
+#include <NitroModulesCxx/HybridObjectRegistry.hpp>
+${umbrellaInclude}
+#include <type_traits>
 
-+ (void) load {
-  using namespace margelo::nitro;
-  using namespace ${NitroConfig.current.getCxxNamespace('c++')};
+${includes}
 
-  ${indent(cppRegistrations.join('\n'), '  ')}
-}
+namespace ${namespace} {
+  void registerHybridObjectConstructors() {
+    using namespace margelo::nitro;
+    using namespace ${NitroConfig.current.getCxxNamespace('c++')};
 
-@end
+    ${indent(cppRegistrations.join('\n'), '    ')}
+  }
+} // namespace ${namespace}
   `.trim()
 
   const swiftCode = `
 ${createFileMetadataString(`${autolinkingClassName}.swift`)}
 
-import NitroModules
+import NitroModulesAppleSwift
+import ${NitroConfig.current.getIosModuleName()}AppleCxx
 
 // TODO: Use empty enums once Swift supports exporting them as namespaces
 //       See: https://github.com/swiftlang/swift/pull/83616
@@ -111,9 +118,16 @@ public final class ${autolinkingClassName} {
 
   return [
     {
-      content: objcCode,
-      language: 'objective-c++',
-      name: `${autolinkingClassName}.mm`,
+      content: cppHeaderCode,
+      language: 'c++',
+      name: `${autolinkingClassName}.hpp`,
+      platform: 'ios',
+      subdirectory: [],
+    },
+    {
+      content: cppImplementationCode,
+      language: 'c++',
+      name: `${autolinkingClassName}.cpp`,
       platform: 'ios',
       subdirectory: [],
     },

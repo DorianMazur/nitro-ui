@@ -38,13 +38,13 @@ export class ArrayBufferType implements Type {
       case 'c++':
         imports.push({
           language: 'c++',
-          name: 'NitroModules/ArrayBuffer.hpp',
+          name: 'NitroModulesCxx/ArrayBuffer.hpp',
           space: 'system',
         })
         break
       case 'swift':
         imports.push({
-          name: 'NitroModules',
+          name: 'NitroModulesAppleSwift',
           language: 'swift',
           space: 'system',
         })

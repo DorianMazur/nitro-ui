@@ -1,5 +1,5 @@
 {
-  "name": "nitro-renderer",
+  "name": "react-nitro-renderer",
   "module": "index.ts",
   "type": "module",
   "private": true,

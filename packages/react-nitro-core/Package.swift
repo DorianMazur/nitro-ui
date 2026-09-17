@@ -1,0 +1,75 @@
+// swift-tools-version: 6.4
+
+import PackageDescription
+
+let package = Package(
+    name: "ReactNitroCore",
+    platforms: [.iOS(.v15), .macOS(.v12)],
+    products: [
+        .library(
+            name: "ReactNitroCore",
+            targets: ["ReactNitroCore", "ReactNitroCoreSwiftBridge"]
+        ),
+    ],
+    dependencies: [
+        .package(path: "../nitro-modules"),
+    ],
+    targets: [
+        .target(
+            name: "ReactNitroCoreCxx",
+            dependencies: [
+                .product(name: "NitroModules", package: "nitro-modules"),
+            ],
+            path: "nitrogen/generated/shared/c++",
+            publicHeadersPath: "."
+        ),
+        .target(
+            name: "ReactNitroCoreAppleCxx",
+            dependencies: ["ReactNitroCoreCxx"]
+        ),
+        .target(
+            name: "ReactNitroCore",
+            dependencies: [
+                "ReactNitroCoreAppleCxx",
+                .product(name: "NitroModules", package: "nitro-modules"),
+            ],
+            path: ".",
+            exclude: [
+                "node_modules", "src",
+                "package.json", "nitro.json", "nitrogen/generated/shared",
+                "Sources/ReactNitroCoreAppleCxx",
+                "nitrogen/generated/ios/c++",
+                "nitrogen/generated/ios/ReactNitroCore-Swift-Cxx-Bridge.cpp",
+                "nitrogen/generated/ios/ReactNitroCoreAutolinking.cpp",
+                "nitrogen/generated/ios/ReactNitroCore+autolinking.rb",
+            ],
+            sources: [
+                "Sources/ReactNitroCore",
+                "nitrogen/generated/ios/swift",
+                "nitrogen/generated/ios/ReactNitroCoreAutolinking.swift",
+            ],
+            swiftSettings: [
+                .interoperabilityMode(.Cxx),
+            ]
+        ),
+        .target(
+            name: "ReactNitroCoreSwiftBridge",
+            dependencies: ["ReactNitroCore", "ReactNitroCoreAppleCxx"],
+            path: "nitrogen/generated/ios",
+            sources: [
+                "c++",
+                "ReactNitroCore-Swift-Cxx-Bridge.cpp",
+                "ReactNitroCoreAutolinking.cpp",
+            ],
+            publicHeadersPath: "c++",
+            cxxSettings: [
+                .headerSearchPath("."),
+                .headerSearchPath("c++"),
+                // Include Swift's header textually after the C++ template declarations.
+                // Swift Build and Xcode provide the generated header directory.
+                .unsafeFlags(["-I${GENERATED_MODULEMAP_DIR}", "-fno-modules"]),
+            ]
+        ),
+    ],
+    cxxLanguageStandard: .cxx20
+)

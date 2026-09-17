@@ -37,14 +37,14 @@ export class NullType implements Type {
       case 'c++':
         imports.push({
           language: language,
-          name: 'NitroModules/Null.hpp',
+          name: 'NitroModulesCxx/Null.hpp',
           space: 'system',
         })
         break
       case 'swift':
         imports.push({
           language: language,
-          name: 'NitroModules',
+          name: 'NitroModulesAppleSwift',
           space: 'system',
         })
         break

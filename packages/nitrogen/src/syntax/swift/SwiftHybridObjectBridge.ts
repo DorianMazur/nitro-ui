@@ -119,7 +119,11 @@ public override func getCxxPart() -> bridge.${baseBridge.specializationName} {
 }`.trim()
   })
 
-  const requiredImports = ['import NitroModules']
+  const requiredImports = [
+    'import NitroModulesAppleSwift',
+    'import CxxStdlib',
+    `import ${moduleName}AppleCxx`,
+  ]
   requiredImports.push(
     ...spec.properties
       .flatMap((p) => p.getRequiredImports('swift'))

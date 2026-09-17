@@ -35,11 +35,6 @@ export function getHybridObjectConstructorCall(
   return `${namespace}::create${hybridObjectName}();`
 }
 
-export function getIsRecyclableCall(hybridObjectName: string): string {
-  const namespace = getAutolinkingNamespace()
-  return `${namespace}::is${hybridObjectName}Recyclable();`
-}
-
 export function createSwiftHybridObjectRegistration({
   hybridObjectName,
   swiftClassName,
@@ -59,10 +54,6 @@ export function createSwiftHybridObjectRegistration({
 public static func create${hybridObjectName}() -> ${bridge.getTypeCode('swift')} {
   let hybridObject = ${swiftClassName}()
   return ${indent(bridge.parseFromSwiftToCpp('hybridObject', 'swift'), '  ')}
-}
-
-public static func is${hybridObjectName}Recyclable() -> Bool {
-  return ${swiftClassName}.self is any RecyclableView.Type
 }
     `.trim(),
     requiredImports: [

@@ -67,13 +67,13 @@ export class PromiseType implements Type {
       case 'c++':
         imports.push({
           language: 'c++',
-          name: 'NitroModules/Promise.hpp',
+          name: 'NitroModulesCxx/Promise.hpp',
           space: 'system',
         })
         break
       case 'swift':
         imports.push({
-          name: 'NitroModules',
+          name: 'NitroModulesAppleSwift',
           language: 'swift',
           space: 'system',
         })

@@ -31,7 +31,9 @@ var ${p.escapedName}: ${p.getCode('swift')} {
   const requiredImports = struct.properties
     .flatMap((p) => p.getRequiredImports('swift'))
     .map((i) => `import ${i.name}`)
-  requiredImports.push('import NitroModules')
+  requiredImports.push('import NitroModulesAppleSwift')
+  requiredImports.push('import CxxStdlib')
+  requiredImports.push(`import ${NitroConfig.current.getIosModuleName()}AppleCxx`)
   const imports = requiredImports.filter(isNotDuplicate)
 
   const code = `

@@ -1,13 +1,13 @@
 import type { SourceImport } from '../SourceFile.js'
 
 /**
- * Generates C++ code for including a `NitroModules` header.
- * @example `Hash.hpp` -> `#include <NitroModules/Hash.hpp>`
+ * Generates C++ code for including a `NitroModulesCxx` header.
+ * @example `NitroHash.hpp` -> `#include <NitroModulesCxx/NitroHash.hpp>`
  */
 export function includeNitroHeader(headerName: string): string {
   return `
-#if __has_include(<NitroModules/${headerName}>)
-#include <NitroModules/${headerName}>
+#if __has_include(<NitroModulesCxx/${headerName}>)
+#include <NitroModulesCxx/${headerName}>
 #else
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif

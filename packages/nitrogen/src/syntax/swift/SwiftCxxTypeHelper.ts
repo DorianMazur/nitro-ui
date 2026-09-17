@@ -165,7 +165,7 @@ void* NON_NULL get_${name}(${name} cppType) {
         ...includes,
         {
           language: 'c++',
-          name: 'NitroModules/NitroDefines.hpp',
+          name: 'NitroModulesCxx/NitroDefines.hpp',
           space: 'system',
         },
         {
@@ -666,7 +666,7 @@ inline PromiseHolder<${resultingType}> wrap_${name}(${actualType} promise) noexc
        `.trim(),
       requiredIncludes: [
         {
-          name: 'NitroModules/PromiseHolder.hpp',
+          name: 'NitroModulesAppleCxx/PromiseHolder.hpp',
           space: 'system',
           language: 'c++',
         },

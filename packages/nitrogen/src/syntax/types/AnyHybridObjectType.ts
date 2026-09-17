@@ -42,7 +42,7 @@ export class AnyHybridObjectType implements Type {
             space: 'system',
           },
           {
-            name: `NitroModules/HybridObject.hpp`,
+            name: `NitroModulesCxx/HybridObject.hpp`,
             forwardDeclaration: getForwardDeclaration(
               'class',
               'HybridObject',

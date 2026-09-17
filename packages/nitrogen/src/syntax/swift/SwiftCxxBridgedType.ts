@@ -134,7 +134,7 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
     if (language === 'c++') {
       if (this.type.kind === 'array-buffer') {
         imports.push({
-          name: 'NitroModules/ArrayBufferHolder.hpp',
+          name: 'NitroModulesAppleCxx/ArrayBufferHolder.hpp',
           forwardDeclaration: getForwardDeclaration(
             'class',
             'ArrayBufferHolder',

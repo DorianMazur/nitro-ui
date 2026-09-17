@@ -1,0 +1,16 @@
+{
+  "name": "react-nitro-core",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react-reconciler": "^0.33.0",
+    "react-reconciler": "^0.34.0",
+    "nitro-modules": "workspace:*",
+    "nitrogen": "workspace:*"
+  },
+  "scripts": {
+    "specs": "bun run --bun nitrogen"
+  }
+}

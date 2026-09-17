@@ -1,0 +1,40 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": [
+    "core"
+  ],
+  "ios": {
+    "iosModuleName": "ReactNitroCore"
+  },
+  "android": {
+    "androidNamespace": [
+      "core"
+    ],
+    "androidCxxLibName": "ReactNitroCore"
+  },
+  "autolinking": {
+    "Performance": {
+      "ios": {
+        "implementationClassName": "HybridPerformance",
+        "language": "swift"
+      }
+    },
+    "Timers": {
+      "ios": {
+        "implementationClassName": "HybridTimers",
+        "language": "swift"
+      }
+    },
+    "AnimationFrameScheduler": {
+      "ios": {
+        "implementationClassName": "HybridAnimationFrameScheduler",
+        "language": "swift"
+      }
+    }
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}
