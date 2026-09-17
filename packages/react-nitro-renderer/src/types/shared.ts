@@ -2,11 +2,10 @@ import ReactReconciler from "react-reconciler";
 import { RootElement } from "../specs/RootElement.nitro";
 import { HostComponentInstance } from "../specs/HostComponentInstance.nitro";
 import { TextComponentInstance } from "../specs/TextComponentInstance.nitro";
-import { AnyMap } from "nitro-modules";
 
 export type ReconcilerElementType = string;
 
-export type ReconcilerProps = AnyMap
+export type ReconcilerProps = Record<string, unknown>;
 
 export type ReconcilerHostContext = Readonly<{}>
 
