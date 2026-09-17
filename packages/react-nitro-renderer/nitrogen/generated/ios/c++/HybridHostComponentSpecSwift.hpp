@@ -15,6 +15,7 @@ namespace ReactNitroRenderer { class HybridHostComponentSpec_cxx; }
 // Forward declaration of `HybridHostComponentSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridHostComponentSpec; }
 
+#include <string>
 #include <memory>
 #include "HybridHostComponentSpec.hpp"
 
@@ -64,7 +65,25 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-    
+    inline std::string getBackgroundColor() noexcept override {
+      auto __result = _swiftPart.getBackgroundColor();
+      return __result;
+    }
+    inline void setBackgroundColor(const std::string& backgroundColor) noexcept override {
+      _swiftPart.setBackgroundColor(backgroundColor);
+    }
+    inline double getWidth() noexcept override {
+      return _swiftPart.getWidth();
+    }
+    inline void setWidth(double width) noexcept override {
+      _swiftPart.setWidth(std::forward<decltype(width)>(width));
+    }
+    inline double getHeight() noexcept override {
+      return _swiftPart.getHeight();
+    }
+    inline void setHeight(double height) noexcept override {
+      _swiftPart.setHeight(std::forward<decltype(height)>(height));
+    }
 
   public:
     // Methods

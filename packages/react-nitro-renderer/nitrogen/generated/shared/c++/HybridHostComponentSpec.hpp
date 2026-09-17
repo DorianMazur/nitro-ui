@@ -16,6 +16,7 @@
 // Forward declaration of `HybridHostComponentSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridHostComponentSpec; }
 
+#include <string>
 #include <memory>
 #include "HybridHostComponentSpec.hpp"
 
@@ -46,7 +47,12 @@ namespace margelo::nitro::renderer {
 
     public:
       // Properties
-      
+      virtual std::string getBackgroundColor() = 0;
+      virtual void setBackgroundColor(const std::string& backgroundColor) = 0;
+      virtual double getWidth() = 0;
+      virtual void setWidth(double width) = 0;
+      virtual double getHeight() = 0;
+      virtual void setHeight(double height) = 0;
 
     public:
       // Methods

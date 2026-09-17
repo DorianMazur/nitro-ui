@@ -6,12 +6,13 @@
 ///
 
 import NitroModulesAppleSwift
-import UIKit
 
 /// See ``HybridHostComponentSpec``
 public protocol HybridHostComponentSpec_protocol: HybridObject {
   // Properties
-  
+  var backgroundColor: String { get set }
+  var width: Double { get set }
+  var height: Double { get set }
 
   // Methods
   func appendChild(child: (any HybridHostComponentSpec)) throws -> Void

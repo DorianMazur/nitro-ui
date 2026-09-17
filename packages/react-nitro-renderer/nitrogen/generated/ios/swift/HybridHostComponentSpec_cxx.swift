@@ -123,7 +123,38 @@ open class HybridHostComponentSpec_cxx {
   }
 
   // Properties
+  public final var backgroundColor: std.string {
+    @inline(__always)
+    get {
+      return std.string(self.__implementation.backgroundColor)
+    }
+    @inline(__always)
+    set {
+      self.__implementation.backgroundColor = String(newValue)
+    }
+  }
   
+  public final var width: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.width
+    }
+    @inline(__always)
+    set {
+      self.__implementation.width = newValue
+    }
+  }
+  
+  public final var height: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.height
+    }
+    @inline(__always)
+    set {
+      self.__implementation.height = newValue
+    }
+  }
 
   // Methods
   @inline(__always)

@@ -14,6 +14,12 @@ namespace margelo::nitro::renderer {
     HybridObject::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridGetter("backgroundColor", &HybridHostComponentSpec::getBackgroundColor);
+      prototype.registerHybridSetter("backgroundColor", &HybridHostComponentSpec::setBackgroundColor);
+      prototype.registerHybridGetter("width", &HybridHostComponentSpec::getWidth);
+      prototype.registerHybridSetter("width", &HybridHostComponentSpec::setWidth);
+      prototype.registerHybridGetter("height", &HybridHostComponentSpec::getHeight);
+      prototype.registerHybridSetter("height", &HybridHostComponentSpec::setHeight);
       prototype.registerHybridMethod("appendChild", &HybridHostComponentSpec::appendChild);
       prototype.registerHybridMethod("insertBefore", &HybridHostComponentSpec::insertBefore);
       prototype.registerHybridMethod("removeChild", &HybridHostComponentSpec::removeChild);

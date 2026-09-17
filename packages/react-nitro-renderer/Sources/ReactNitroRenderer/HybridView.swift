@@ -12,8 +12,30 @@ import UIKit
 class HybridView: HybridHostComponentSpec {
   public let view: UIView
   
+  var backgroundColor: String {
+    didSet {
+      view.backgroundColor = UIColor.red
+    }
+  };
+  
+  var width: Double {
+    didSet {
+      view.frame.size = CGSize(width: width, height: height)
+    }
+  }
+  
+  var height: Double {
+    didSet {
+      view.frame.size = CGSize(width: width, height: height)
+    }
+  }
+
+  
   override init() {
     view = UIView()
+    backgroundColor = "red"
+    self.width = 0
+    self.height = 0 
   }
   
   func appendChild(child: any HybridHostComponentSpec) throws {
