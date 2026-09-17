@@ -6,6 +6,7 @@
 ///
 
 import NitroModulesAppleSwift
+import UIKit
 
 /// See ``HybridHostComponentSpec``
 public protocol HybridHostComponentSpec_protocol: HybridObject {
