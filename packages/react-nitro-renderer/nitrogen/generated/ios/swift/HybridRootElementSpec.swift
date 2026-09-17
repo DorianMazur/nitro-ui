@@ -5,15 +5,15 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModules
+import NitroModulesAppleSwift
 
 /// See ``HybridRootElementSpec``
-public protocol HybridRootElementSpec_protocol: HybridObject, HybridHostComponentInstanceSpec_protocol {
+public protocol HybridRootElementSpec_protocol: HybridObject, HybridHostComponentSpec_protocol {
   // Properties
   
 
   // Methods
-  
+  func clear() throws -> Void
 }
 
 public extension HybridRootElementSpec_protocol {
@@ -24,7 +24,7 @@ public extension HybridRootElementSpec_protocol {
 }
 
 /// See ``HybridRootElementSpec``
-open class HybridRootElementSpec_base: HybridHostComponentInstanceSpec_base {
+open class HybridRootElementSpec_base: HybridHostComponentSpec_base {
   private weak var cxxWrapper: HybridRootElementSpec_cxx? = nil
   public override init() { super.init() }
   public override func getCxxWrapper() -> HybridRootElementSpec_cxx {

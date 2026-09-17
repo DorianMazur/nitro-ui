@@ -5,7 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModules
+import NitroModulesAppleSwift
+import CxxStdlib
+import ReactNitroRendererAppleCxx
 
 /**
  * A class implementation that bridges HybridRootElementSpec over to C++.
@@ -16,7 +18,7 @@ import NitroModules
  * - Other HybridObjects need to be wrapped/unwrapped from the Swift TCxx wrapper
  * - Throwing methods need to be wrapped with a Result<T, Error> type, as exceptions cannot be propagated to C++
  */
-open class HybridRootElementSpec_cxx : HybridHostComponentInstanceSpec_cxx {
+open class HybridRootElementSpec_cxx : HybridHostComponentSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
    * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
@@ -84,9 +86,9 @@ open class HybridRootElementSpec_cxx : HybridHostComponentInstanceSpec_cxx {
     }
   }
 
-  public override func getCxxPart() -> bridge.std__shared_ptr_HybridHostComponentInstanceSpec_ {
+  public override func getCxxPart() -> bridge.std__shared_ptr_HybridHostComponentSpec_ {
     let ownCxxPart: bridge.std__shared_ptr_HybridRootElementSpec_ = getCxxPart()
-    return bridge.upcast_RootElement_to_HostComponentInstance(ownCxxPart)
+    return bridge.upcast_RootElement_to_HostComponent(ownCxxPart)
   }
 
   /**
@@ -127,5 +129,14 @@ open class HybridRootElementSpec_cxx : HybridHostComponentInstanceSpec_cxx {
   
 
   // Methods
-  
+  @inline(__always)
+  public final func clear() -> bridge.Result_void_ {
+    do {
+      try self.__implementation.clear()
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
 }

@@ -12,10 +12,10 @@ namespace margelo::nitro::renderer {
   void HybridRootElementSpec::loadHybridMethods() {
     // load base methods/properties
     HybridObject::loadHybridMethods();
-    HybridHostComponentInstanceSpec::loadHybridMethods();
+    HybridHostComponentSpec::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
-      
+      prototype.registerHybridMethod("clear", &HybridRootElementSpec::clear);
     });
   }
 

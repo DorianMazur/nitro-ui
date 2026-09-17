@@ -12,10 +12,10 @@
 // Forward declaration of `HybridRootElementSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridRootElementSpec_cxx; }
 
-// Forward declaration of `HybridHostComponentInstanceSpecSwift` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridHostComponentInstanceSpecSwift; }
+// Forward declaration of `HybridHostComponentSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridHostComponentSpecSwift; }
 
-#include "HybridHostComponentInstanceSpecSwift.hpp"
+#include "HybridHostComponentSpecSwift.hpp"
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
@@ -31,12 +31,12 @@ namespace margelo::nitro::renderer {
    * the future, HybridRootElementSpec_cxx can directly inherit from the C++ class HybridRootElementSpec
    * to simplify the whole structure and memory management.
    */
-  class HybridRootElementSpecSwift: public virtual HybridRootElementSpec, public virtual HybridHostComponentInstanceSpecSwift {
+  class HybridRootElementSpecSwift: public virtual HybridRootElementSpec, public virtual HybridHostComponentSpecSwift {
   public:
     // Constructor from a Swift instance
     explicit HybridRootElementSpecSwift(const ReactNitroRenderer::HybridRootElementSpec_cxx& swiftPart):
       HybridObject(HybridRootElementSpec::TAG),
-      HybridHostComponentInstanceSpecSwift(swiftPart),
+      HybridHostComponentSpecSwift(swiftPart),
       _swiftPart(swiftPart) { }
 
   public:
@@ -68,7 +68,12 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    
+    inline void clear() override {
+      auto __result = _swiftPart.clear();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
 
   private:
     ReactNitroRenderer::HybridRootElementSpec_cxx _swiftPart;

@@ -7,17 +7,17 @@
 
 #pragma once
 
-#if __has_include(<NitroModules/HybridObject.hpp>)
-#include <NitroModules/HybridObject.hpp>
+#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
+#include <NitroModulesCxx/HybridObject.hpp>
 #else
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
-// Forward declaration of `HybridHostComponentInstanceSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridHostComponentInstanceSpec; }
+// Forward declaration of `HybridHostComponentSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridHostComponentSpec; }
 
 #include <memory>
-#include "HybridHostComponentInstanceSpec.hpp"
+#include "HybridHostComponentSpec.hpp"
 
 namespace margelo::nitro::renderer {
 
@@ -36,7 +36,7 @@ namespace margelo::nitro::renderer {
    * };
    * ```
    */
-  class HybridRootElementSpec: public virtual HybridObject, public virtual HybridHostComponentInstanceSpec {
+  class HybridRootElementSpec: public virtual HybridObject, public virtual HybridHostComponentSpec {
     public:
       // Constructor
       explicit HybridRootElementSpec(): HybridObject(TAG) { }
@@ -50,7 +50,7 @@ namespace margelo::nitro::renderer {
 
     public:
       // Methods
-      
+      virtual void clear() = 0;
 
     protected:
       // Hybrid Setup
