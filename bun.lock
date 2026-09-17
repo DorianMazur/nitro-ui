@@ -11,7 +11,9 @@
     "apps/React Nitro Example": {
       "name": "react-nitro-example",
       "dependencies": {
+        "nitro-modules": "workspace:*",
         "react": "^19.3.0",
+        "react-nitro-core": "workspace:*",
         "react-nitro-renderer": "workspace:*",
       },
       "devDependencies": {

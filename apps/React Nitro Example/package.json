@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "react": "^19.3.0",
-    "react-nitro-renderer": "workspace:*"
+    "react-nitro-renderer": "workspace:*",
+    "nitro-modules": "workspace:*",
+    "react-nitro-core": "workspace:*"
   }
 }

@@ -1,5 +1,5 @@
-import { NitroModules } from "../../packages/nitro-modules/lib";
-import type { Logger } from '../../packages/react-nitro-core/src/specs/Logger.nitro'
+import { NitroModules } from 'nitro-modules'
+import type { Logger } from 'react-nitro-core'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
 // TODO: Fix types
