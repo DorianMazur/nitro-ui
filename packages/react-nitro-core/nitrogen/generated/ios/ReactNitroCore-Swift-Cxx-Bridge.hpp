@@ -10,6 +10,8 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridAnimationFrameSchedulerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpec; }
+// Forward declaration of `HybridLoggerSpec` to properly resolve imports.
+namespace margelo::nitro::core { class HybridLoggerSpec; }
 // Forward declaration of `HybridPerformanceSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridPerformanceSpec; }
 // Forward declaration of `HybridTimersSpec` to properly resolve imports.
@@ -18,6 +20,8 @@ namespace margelo::nitro::core { class HybridTimersSpec; }
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridAnimationFrameSchedulerSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridAnimationFrameSchedulerSpec_cxx; }
+// Forward declaration of `HybridLoggerSpec_cxx` to properly resolve imports.
+namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
 // Forward declaration of `HybridPerformanceSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
 // Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.
@@ -25,6 +29,7 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridAnimationFrameSchedulerSpec.hpp"
+#include "HybridLoggerSpec.hpp"
 #include "HybridPerformanceSpec.hpp"
 #include "HybridTimersSpec.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
@@ -89,6 +94,18 @@ namespace margelo::nitro::core::bridge::swift {
   inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
     return Result<void>::withError(error);
   }
+  
+  // pragma MARK: std::shared_ptr<HybridLoggerSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridLoggerSpec>`.
+   */
+  using std__shared_ptr_HybridLoggerSpec_ = std::shared_ptr<HybridLoggerSpec>;
+  std::shared_ptr<HybridLoggerSpec> create_std__shared_ptr_HybridLoggerSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridLoggerSpec_(std__shared_ptr_HybridLoggerSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridLoggerSpec>
+  using std__weak_ptr_HybridLoggerSpec_ = std::weak_ptr<HybridLoggerSpec>;
+  inline std__weak_ptr_HybridLoggerSpec_ weakify_std__shared_ptr_HybridLoggerSpec_(const std::shared_ptr<HybridLoggerSpec>& strong) noexcept { return strong; }
   
   // pragma MARK: std::shared_ptr<HybridPerformanceSpec>
   /**

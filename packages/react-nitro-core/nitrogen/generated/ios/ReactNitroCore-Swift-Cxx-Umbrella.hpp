@@ -10,6 +10,8 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridAnimationFrameSchedulerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpec; }
+// Forward declaration of `HybridLoggerSpec` to properly resolve imports.
+namespace margelo::nitro::core { class HybridLoggerSpec; }
 // Forward declaration of `HybridPerformanceSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridPerformanceSpec; }
 // Forward declaration of `HybridTimersSpec` to properly resolve imports.
@@ -17,12 +19,14 @@ namespace margelo::nitro::core { class HybridTimersSpec; }
 
 // Include C++ defined types
 #include "HybridAnimationFrameSchedulerSpec.hpp"
+#include "HybridLoggerSpec.hpp"
 #include "HybridPerformanceSpec.hpp"
 #include "HybridTimersSpec.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
+#include <string>
 
 // C++ helpers for Swift
 #include "ReactNitroCore-Swift-Cxx-Bridge.hpp"
@@ -36,6 +40,8 @@ namespace margelo::nitro::core { class HybridTimersSpec; }
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridAnimationFrameSchedulerSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridAnimationFrameSchedulerSpec_cxx; }
+// Forward declaration of `HybridLoggerSpec_cxx` to properly resolve imports.
+namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
 // Forward declaration of `HybridPerformanceSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
 // Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.

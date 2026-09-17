@@ -13,6 +13,12 @@
     "androidCxxLibName": "ReactNitroCore"
   },
   "autolinking": {
+    "Logger": {
+      "ios": {
+        "implementationClassName": "HybridLogger",
+        "language": "swift"
+      }
+    },
     "Performance": {
       "ios": {
         "implementationClassName": "HybridPerformance",

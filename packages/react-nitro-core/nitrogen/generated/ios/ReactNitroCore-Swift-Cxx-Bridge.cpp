@@ -9,6 +9,7 @@
 
 // Include C++ implementation defined types
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
+#include "HybridLoggerSpecSwift.hpp"
 #include "HybridPerformanceSpecSwift.hpp"
 #include "HybridTimersSpecSwift.hpp"
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
@@ -37,6 +38,22 @@ namespace margelo::nitro::core::bridge::swift {
     }
     #endif
     ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridLoggerSpec>
+  std::shared_ptr<HybridLoggerSpec> create_std__shared_ptr_HybridLoggerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroCore::HybridLoggerSpec_cxx swiftPart = ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::core::HybridLoggerSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridLoggerSpec_(std__shared_ptr_HybridLoggerSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::core::HybridLoggerSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridLoggerSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridLoggerSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroCore::HybridLoggerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
   
