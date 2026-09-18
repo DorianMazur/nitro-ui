@@ -12,6 +12,8 @@
 namespace margelo::nitro::renderer { struct Frame; }
 // Forward declaration of `HybridApplicationSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridApplicationSpec; }
+// Forward declaration of `HybridDevLoadingViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridDevLoadingViewSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
 // Forward declaration of `HybridScreenSpec` to properly resolve imports.
@@ -30,6 +32,7 @@ namespace margelo::nitro::renderer { struct Size; }
 // Include C++ defined types
 #include "Frame.hpp"
 #include "HybridApplicationSpec.hpp"
+#include "HybridDevLoadingViewSpec.hpp"
 #include "HybridLabelSpec.hpp"
 #include "HybridScreenSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
@@ -57,6 +60,8 @@ namespace margelo::nitro::renderer { struct Size; }
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
+// Forward declaration of `HybridDevLoadingViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridDevLoadingViewSpec_cxx; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.

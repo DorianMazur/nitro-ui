@@ -10,6 +10,7 @@
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 #include <type_traits>
 
+#include "HybridDevLoadingViewSpecSwift.hpp"
 #include "HybridApplicationSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
@@ -17,6 +18,13 @@ namespace margelo::nitro::renderer {
     using namespace margelo::nitro;
     using namespace margelo::nitro::renderer;
 
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "DevLoadingView",
+      []() -> std::shared_ptr<HybridObject> {
+        std::shared_ptr<HybridDevLoadingViewSpec> hybridObject = ReactNitroRenderer::ReactNitroRendererAutolinking::createDevLoadingView();
+        return hybridObject;
+      }
+    );
     HybridObjectRegistry::registerHybridObjectConstructor(
       "Application",
       []() -> std::shared_ptr<HybridObject> {

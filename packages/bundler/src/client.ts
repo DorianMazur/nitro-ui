@@ -1,4 +1,5 @@
-import 'react-nitro-runtime'
+import { NitroModules } from 'nitro-modules'
+import type { DevLoadingView } from 'react-nitro-renderer/src/specs/DevLoadingView.nitro'
 import { DevRuntime } from 'rolldown/experimental/runtime'
 import type { BindingClientHmrUpdate } from 'rolldown/experimental'
 
@@ -31,6 +32,7 @@ declare global {
 }
 
 const server = 'http://localhost:8081'
+const loadingView = NitroModules.createHybridObject<DevLoadingView>('DevLoadingView')
 const runtime = new DevRuntime(`${Date.now()}-${Math.random()}`)
 const contexts = new Map<string, HotContext>()
 globalThis.__rolldown_runtime__ = runtime
@@ -89,6 +91,7 @@ async function poll() {
       return []
     })
 
+  if (updates.length > 0) loadingView.show('Applying updates…')
   try {
     for (const update of updates) {
       if (update.type === 'FullReload' || update.seq !== sequence + 1 || !apply(update)) {
@@ -99,18 +102,25 @@ async function poll() {
   } catch (error) {
     console.error(error)
     return globalThis.__reload()
+  } finally {
+    if (updates.length > 0) loadingView.hide()
   }
   setTimeout(poll, 1000)
 }
 
 async function start() {
-  const response = await fetch(`${server}/app.js?clientId=${runtime.clientId}`)
-  // TODO: use .arrayBuffer() for better perf
-  if (!response.ok) throw new Error(await response.text())
-  const source = await response.text()
-  // Keep polling if application code throws during startup.
-  setTimeout(poll, 1000)
-  globalThis.eval(source)
+  loadingView.show('Loading JS bundle…')
+  try {
+    const response = await fetch(`${server}/app.js?clientId=${runtime.clientId}`)
+    if (!response.ok) throw new Error(await response.text())
+    const source = await response.text()
+    loadingView.show('Starting…')
+    // Keep polling if application code throws during startup.
+    setTimeout(poll, 1000)
+    globalThis.eval(source)
+  } finally {
+    loadingView.hide()
+  }
 }
 
 start().catch(console.error)

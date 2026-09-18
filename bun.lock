@@ -21,6 +21,8 @@
     "packages/bundler": {
       "name": "@react-nitro/bundler",
       "dependencies": {
+        "nitro-modules": "workspace:*",
+        "react-nitro-renderer": "workspace:*",
         "react-nitro-runtime": "workspace:*",
         "rolldown": "1.2.9",
       },
