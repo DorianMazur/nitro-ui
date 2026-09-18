@@ -1,5 +1,7 @@
 import { NitroModulesProxy } from "./NitroModulesProxy"
 
+declare function setExampleText(text: string): void
+
 const hybridExample = NitroModulesProxy.createHybridObject('ExampleObject')
 const deviceName = hybridExample.getDeviceName()
 const time = performance.now()
@@ -12,4 +14,6 @@ setInterval(() => {
   console.log(performance.now())
 }, 20)
 
-export default `Phone Name: ${deviceName} (at ${time})`
+const message = `Phone Name: ${deviceName} (at ${time})`
+setExampleText(message)
+export default message

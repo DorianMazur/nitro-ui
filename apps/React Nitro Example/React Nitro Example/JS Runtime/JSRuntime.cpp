@@ -59,6 +59,14 @@ JSRuntime::JSRuntime() {
   margelo::nitro::core::registerHybridObjectConstructors();
   margelo::nitro::renderer::registerHybridObjectConstructors();
   margelo::nitro::nitrofetch::registerHybridObjectConstructors();
+  _runtime->global().setProperty(
+    *_runtime, "setExampleText",
+    jsi::Function::createFromHostFunction(
+      *_runtime, jsi::PropNameID::forAscii(*_runtime, "setExampleText"), 1,
+      [](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* args, size_t) -> jsi::Value {
+        React_Nitro_Example::ExampleTextBridge::setText(args[0].asString(runtime).utf8(runtime));
+        return jsi::Value::undefined();
+      }));
 }
 
 PreparedJavaScript JSRuntime::prepareJavaScriptFromFile(const std::string& filePath) {
