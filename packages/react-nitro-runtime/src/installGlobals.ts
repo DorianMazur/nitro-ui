@@ -1,5 +1,6 @@
 import { NitroModules } from 'nitro-modules'
 import type { Logger } from 'react-nitro-core/src/specs/Logger.nitro'
+import { Networking as networking } from 'react-nitro-networking'
 import { formatConsoleArguments } from './formatConsoleArguments'
 import { fetch, Headers, Request, Response } from 'nitro-fetch'
 
@@ -26,6 +27,9 @@ globalThis.clearInterval = (timeoutId) => {
   // @ts-expect-error We don't have types for `Timers` yet
   return timers.clearInterval(timeoutId)
 }
+
+// @ts-expect-error Native fetch currently supports string URLs and a partial Response API.
+globalThis.fetch = (url: string) => networking.fetch(url)
 
 const animationFrameScheduler = NitroModules.createHybridObject('AnimationFrameScheduler')
 globalThis.requestAnimationFrame = (callback) => {

@@ -15,6 +15,7 @@
 
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
+#include <ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 #include <NitroFetchAppleCxx/NitroFetchAutolinking.hpp>
 
@@ -40,6 +41,7 @@ JSRuntime::JSRuntime(void (*onReload)()) {
   static std::once_flag registered;
   std::call_once(registered, [] {
     margelo::nitro::core::registerHybridObjectConstructors();
+    margelo::nitro::networking::registerHybridObjectConstructors();
     margelo::nitro::renderer::registerHybridObjectConstructors();
     margelo::nitro::nitrofetch::registerHybridObjectConstructors();
   });

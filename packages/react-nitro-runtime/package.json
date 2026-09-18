@@ -7,6 +7,7 @@
   "dependencies": {
     "nitro-fetch": "workspace:*",
     "nitro-modules": "workspace:*",
-    "react-nitro-core": "workspace:*"
+    "react-nitro-core": "workspace:*",
+    "react-nitro-networking": "workspace:*"
   }
 }
