@@ -1,5 +1,5 @@
 import { NitroModules } from 'nitro-modules'
-import type { DevLoadingView } from 'react-nitro-renderer/src/specs/DevLoadingView.nitro'
+import type { DevLoadingView } from 'react-nitro-renderer'
 import { DevRuntime } from 'rolldown/experimental/runtime'
 import type { BindingClientHmrUpdate } from 'rolldown/experimental'
 
