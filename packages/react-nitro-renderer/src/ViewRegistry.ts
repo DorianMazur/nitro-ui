@@ -1,6 +1,6 @@
 import type { ComponentType, RefAttributes } from "react";
-import { ReconcilerProps } from "./types/shared";
-import { View } from "./specs/View.nitro";
+import type { ReconcilerProps } from "./types/shared";
+import type { View } from "./specs/View.nitro";
 import type { HybridObject } from "nitro-modules";
 
 // Strips an object of all it's methods, only keeps properties

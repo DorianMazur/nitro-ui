@@ -1,4 +1,4 @@
-import { getHybridObjectConstructor, NitroModules } from "nitro-modules";
-import { UIManager } from "./specs/UIManager.nitro";
+import { NitroModules } from "nitro-modules";
+import type { UIManager } from "./specs/UIManager.nitro";
 
 export const uiManager = NitroModules.createHybridObject<UIManager>("UIManager");

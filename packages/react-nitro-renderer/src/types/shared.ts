@@ -1,6 +1,6 @@
-import ReactReconciler from "react-reconciler";
-import { View } from "../specs/View.nitro";
-import { Label } from "../specs/Label.nitro";
+import type ReactReconciler from "react-reconciler";
+import type { View } from "../specs/View.nitro";
+import type { Label } from "../specs/Label.nitro";
 
 export type ReconcilerElementType = string;
 

@@ -6,4 +6,4 @@ export const Text = registerView<
   Label & {
     children?: string;
   }
->("Text", (props) => uiManager.createLabel());
+>("Text", () => uiManager.createLabel());
