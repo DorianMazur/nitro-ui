@@ -1,3 +1,4 @@
+import 'react-nitro-runtime'
 import {
   Application,
   ReactNitroRenderer,
