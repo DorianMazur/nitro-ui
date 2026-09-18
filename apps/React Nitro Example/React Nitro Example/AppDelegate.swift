@@ -16,6 +16,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     do {
       let result = try runtime.runJavaScript(fromFile: "main.js")
       print("✅ JS returned:", result)
+      let benchmarkJSON = try runtime.runJavaScript(fromFile: "benchmark-result.js")
+      let reportURL = URL.documentsDirectory.appending(path: "hermes-ffi-benchmark.json")
+      try benchmarkJSON.write(to: reportURL, atomically: true, encoding: .utf8)
+      print("Hermes FFI benchmark:", benchmarkJSON)
     } catch {
       print("❌ JS threw an error:", error)
     }
@@ -38,4 +42,3 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
 }
-

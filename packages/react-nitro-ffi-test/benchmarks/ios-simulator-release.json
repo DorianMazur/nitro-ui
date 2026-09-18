@@ -1,0 +1,391 @@
+{
+  "date": "2026-09-18",
+  "hostCPU": "Apple M2 Pro",
+  "hostOS": "macOS 27.0",
+  "simulator": "iPhone 18 Pro / iOS 27.0 / arm64",
+  "xcode": "27.0 (27A266a)",
+  "configuration": "Release",
+  "swiftCompilationMode": "singlefile",
+  "swiftOptimizationLevel": "-O",
+  "hermesVersion": "260318099.0.3",
+  "hermesCommit": "7e5dfcd59b58d87aad5ea4834dc31355374f3c1c",
+  "jit": false,
+  "debuggerAttached": false,
+  "runs": [
+    {
+      "iterations": 1600000,
+      "rounds": 15,
+      "warmupIterations": 200000,
+      "js": {
+        "medianMs": 65.77404100000001,
+        "minMs": 64.41662499999995,
+        "maxMs": 67.681083,
+        "nanosecondsPerIteration": 41.10877562500001
+      },
+      "ffi": {
+        "medianMs": 49.956249999999955,
+        "minMs": 49.120416999999975,
+        "maxMs": 51.846624999999904,
+        "nanosecondsPerIteration": 31.22265624999997
+      },
+      "ffiOverJS": 0.7595131641676075,
+      "samples": [
+        {
+          "first": "js",
+          "offset": 0.25,
+          "jsMs": 67.38879199999997,
+          "ffiMs": 50.67750000000001,
+          "checksum": 818668928
+        },
+        {
+          "first": "ffi",
+          "offset": 1.25,
+          "jsMs": 67.681083,
+          "ffiMs": 51.237292000000025,
+          "checksum": 820268928
+        },
+        {
+          "first": "js",
+          "offset": 2.25,
+          "jsMs": 65.77404100000001,
+          "ffiMs": 50.008959000000004,
+          "checksum": 821868928
+        },
+        {
+          "first": "ffi",
+          "offset": 3.25,
+          "jsMs": 64.535125,
+          "ffiMs": 49.120416999999975,
+          "checksum": 823468928
+        },
+        {
+          "first": "js",
+          "offset": 4.25,
+          "jsMs": 64.41662499999995,
+          "ffiMs": 49.34366699999998,
+          "checksum": 825068928
+        },
+        {
+          "first": "ffi",
+          "offset": 5.25,
+          "jsMs": 64.481,
+          "ffiMs": 49.263833999999974,
+          "checksum": 826668928
+        },
+        {
+          "first": "js",
+          "offset": 6.25,
+          "jsMs": 64.78716699999995,
+          "ffiMs": 49.956249999999955,
+          "checksum": 828268928
+        },
+        {
+          "first": "ffi",
+          "offset": 7.25,
+          "jsMs": 66.71245899999985,
+          "ffiMs": 49.50208299999986,
+          "checksum": 829868928
+        },
+        {
+          "first": "js",
+          "offset": 8.25,
+          "jsMs": 67.01074999999992,
+          "ffiMs": 51.04591699999992,
+          "checksum": 831468928
+        },
+        {
+          "first": "ffi",
+          "offset": 9.25,
+          "jsMs": 66.66891699999996,
+          "ffiMs": 51.846624999999904,
+          "checksum": 833068928
+        },
+        {
+          "first": "js",
+          "offset": 10.25,
+          "jsMs": 66.21812499999987,
+          "ffiMs": 50.41354200000001,
+          "checksum": 834668928
+        },
+        {
+          "first": "ffi",
+          "offset": 11.25,
+          "jsMs": 66.97133299999996,
+          "ffiMs": 51.19379200000003,
+          "checksum": 836268928
+        },
+        {
+          "first": "js",
+          "offset": 12.25,
+          "jsMs": 65.378375,
+          "ffiMs": 49.57929100000001,
+          "checksum": 837868928
+        },
+        {
+          "first": "ffi",
+          "offset": 13.25,
+          "jsMs": 65.61725000000001,
+          "ffiMs": 49.418709000000035,
+          "checksum": 839468928
+        },
+        {
+          "first": "js",
+          "offset": 14.25,
+          "jsMs": 65.25841700000001,
+          "ffiMs": 49.711750000000166,
+          "checksum": 841068928
+        }
+      ]
+    },
+    {
+      "iterations": 1600000,
+      "rounds": 15,
+      "warmupIterations": 200000,
+      "js": {
+        "medianMs": 66.71024999999997,
+        "minMs": 65.52004099999999,
+        "maxMs": 67.57404199999996,
+        "nanosecondsPerIteration": 41.69390624999998
+      },
+      "ffi": {
+        "medianMs": 50.703125,
+        "minMs": 50.12300000000005,
+        "maxMs": 52.00495899999987,
+        "nanosecondsPerIteration": 31.689453125
+      },
+      "ffiOverJS": 0.7600499923175227,
+      "samples": [
+        {
+          "first": "js",
+          "offset": 0.25,
+          "jsMs": 66.29062499999998,
+          "ffiMs": 50.30258299999997,
+          "checksum": 818668928
+        },
+        {
+          "first": "ffi",
+          "offset": 1.25,
+          "jsMs": 66.88104200000004,
+          "ffiMs": 50.64737500000001,
+          "checksum": 820268928
+        },
+        {
+          "first": "js",
+          "offset": 2.25,
+          "jsMs": 66.94558299999994,
+          "ffiMs": 51.14574999999991,
+          "checksum": 821868928
+        },
+        {
+          "first": "ffi",
+          "offset": 3.25,
+          "jsMs": 66.55825000000004,
+          "ffiMs": 51.85941700000001,
+          "checksum": 823468928
+        },
+        {
+          "first": "js",
+          "offset": 4.25,
+          "jsMs": 66.71024999999997,
+          "ffiMs": 50.60674999999992,
+          "checksum": 825068928
+        },
+        {
+          "first": "ffi",
+          "offset": 5.25,
+          "jsMs": 66.73000000000002,
+          "ffiMs": 50.77995899999996,
+          "checksum": 826668928
+        },
+        {
+          "first": "js",
+          "offset": 6.25,
+          "jsMs": 65.52004099999999,
+          "ffiMs": 50.12300000000005,
+          "checksum": 828268928
+        },
+        {
+          "first": "ffi",
+          "offset": 7.25,
+          "jsMs": 65.78208299999983,
+          "ffiMs": 50.20662500000003,
+          "checksum": 829868928
+        },
+        {
+          "first": "js",
+          "offset": 8.25,
+          "jsMs": 65.6016669999999,
+          "ffiMs": 50.388374999999996,
+          "checksum": 831468928
+        },
+        {
+          "first": "ffi",
+          "offset": 9.25,
+          "jsMs": 65.81687499999998,
+          "ffiMs": 50.35075000000006,
+          "checksum": 833068928
+        },
+        {
+          "first": "js",
+          "offset": 10.25,
+          "jsMs": 65.96345799999995,
+          "ffiMs": 50.703125,
+          "checksum": 834668928
+        },
+        {
+          "first": "ffi",
+          "offset": 11.25,
+          "jsMs": 67.02025000000003,
+          "ffiMs": 51.16620899999998,
+          "checksum": 836268928
+        },
+        {
+          "first": "js",
+          "offset": 12.25,
+          "jsMs": 67.57404199999996,
+          "ffiMs": 50.859541000000036,
+          "checksum": 837868928
+        },
+        {
+          "first": "ffi",
+          "offset": 13.25,
+          "jsMs": 67.04766700000005,
+          "ffiMs": 52.00495899999987,
+          "checksum": 839468928
+        },
+        {
+          "first": "js",
+          "offset": 14.25,
+          "jsMs": 67.41599999999994,
+          "ffiMs": 51.14408300000014,
+          "checksum": 841068928
+        }
+      ]
+    },
+    {
+      "iterations": 1600000,
+      "rounds": 15,
+      "warmupIterations": 200000,
+      "js": {
+        "medianMs": 65.56787500000002,
+        "minMs": 65.08720800000003,
+        "maxMs": 67.83770900000002,
+        "nanosecondsPerIteration": 40.97992187500001
+      },
+      "ffi": {
+        "medianMs": 49.99837500000001,
+        "minMs": 49.268542000000025,
+        "maxMs": 52.05333400000018,
+        "nanosecondsPerIteration": 31.248984375000006
+      },
+      "ffiOverJS": 0.762543776201379,
+      "samples": [
+        {
+          "first": "js",
+          "offset": 0.25,
+          "jsMs": 66.629209,
+          "ffiMs": 49.68704200000002,
+          "checksum": 818668928
+        },
+        {
+          "first": "ffi",
+          "offset": 1.25,
+          "jsMs": 65.56787500000002,
+          "ffiMs": 49.573375,
+          "checksum": 820268928
+        },
+        {
+          "first": "js",
+          "offset": 2.25,
+          "jsMs": 65.08720800000003,
+          "ffiMs": 49.517083999999954,
+          "checksum": 821868928
+        },
+        {
+          "first": "ffi",
+          "offset": 3.25,
+          "jsMs": 65.84129200000007,
+          "ffiMs": 49.99837500000001,
+          "checksum": 823468928
+        },
+        {
+          "first": "js",
+          "offset": 4.25,
+          "jsMs": 65.38716700000009,
+          "ffiMs": 49.268542000000025,
+          "checksum": 825068928
+        },
+        {
+          "first": "ffi",
+          "offset": 5.25,
+          "jsMs": 67.83770900000002,
+          "ffiMs": 50.88245799999993,
+          "checksum": 826668928
+        },
+        {
+          "first": "js",
+          "offset": 6.25,
+          "jsMs": 67.57916699999998,
+          "ffiMs": 51.21749999999997,
+          "checksum": 828268928
+        },
+        {
+          "first": "ffi",
+          "offset": 7.25,
+          "jsMs": 67.24816699999997,
+          "ffiMs": 51.73216699999989,
+          "checksum": 829868928
+        },
+        {
+          "first": "js",
+          "offset": 8.25,
+          "jsMs": 67.05799999999999,
+          "ffiMs": 51.205625000000055,
+          "checksum": 831468928
+        },
+        {
+          "first": "ffi",
+          "offset": 9.25,
+          "jsMs": 65.52774999999997,
+          "ffiMs": 51.445625000000064,
+          "checksum": 833068928
+        },
+        {
+          "first": "js",
+          "offset": 10.25,
+          "jsMs": 65.12695800000006,
+          "ffiMs": 49.903708999999935,
+          "checksum": 834668928
+        },
+        {
+          "first": "ffi",
+          "offset": 11.25,
+          "jsMs": 65.41645799999992,
+          "ffiMs": 50.15795899999989,
+          "checksum": 836268928
+        },
+        {
+          "first": "js",
+          "offset": 12.25,
+          "jsMs": 65.49029100000007,
+          "ffiMs": 49.447374999999965,
+          "checksum": 837868928
+        },
+        {
+          "first": "ffi",
+          "offset": 13.25,
+          "jsMs": 65.19116699999995,
+          "ffiMs": 49.64045799999985,
+          "checksum": 839468928
+        },
+        {
+          "first": "js",
+          "offset": 14.25,
+          "jsMs": 66.84299999999985,
+          "ffiMs": 52.05333400000018,
+          "checksum": 841068928
+        }
+      ]
+    }
+  ]
+}
