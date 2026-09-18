@@ -72,7 +72,7 @@ const server = serve({
   },
 })
 
-startTerminal(process.argv[2], () => {
+startTerminal(process.argv[2]!, () => {
   for (const client of clients.values()) client.updates = [{ type: 'FullReload' }]
 }, async () => {
   await server.stop(true)
