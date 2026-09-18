@@ -14,7 +14,7 @@ public protocol View: AnyObject {
 }
 
 public extension View {
-  var backgroundColor: Double {
+  var backgroundColor: Double? {
     guard let color = view.backgroundColor else {
       return 0
     }
@@ -48,7 +48,7 @@ public extension View {
   }
 
   func appendChild(child: any HybridViewSpec) throws {
-    guard let child = child as? HybridView else {
+    guard let child = child as? any View else {
       throw RuntimeError.error(withMessage: "Expected child to be a HybridView")
     }
 
@@ -57,7 +57,7 @@ public extension View {
   }
   
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
-    guard let child = child as? HybridView else {
+    guard let child = child as? any View else {
       throw RuntimeError.error(withMessage: "Expected child to be a HybridView")
     }
     guard let beforeChild = beforeChild as? HybridView else {
@@ -68,7 +68,7 @@ public extension View {
   }
   
   func removeChild(child: any HybridViewSpec) throws {
-    guard let child = child as? HybridView else {
+    guard let child = child as? any View else {
       throw RuntimeError.error(withMessage: "Expected child to be a HybridView")
     }
     

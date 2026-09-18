@@ -207,6 +207,10 @@ export const ReactNitroRenderer = createReconciler(HostConfig);
 
 function updatePropsOnView(view: View, props: Record<string, unknown>) {
   for (const key in props) {
+    if (key === "children") {
+      continue;
+    }
+
     // @ts-expect-error
     view[key] = props[key];
 

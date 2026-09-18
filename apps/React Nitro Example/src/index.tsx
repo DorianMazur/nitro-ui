@@ -1,23 +1,20 @@
-import 'react-nitro-runtime'
+import "react-nitro-runtime";
 import {
   View,
+  Text,
   Application,
   ReactNitroRenderer,
   type ReactRoot,
 } from "react-nitro-renderer";
 
 Application.registerRoot((scene) => {
-  console.log(`Scene created!`, scene);
-
   const viewController = Application.createViewController();
   const reactRootView: ReactRoot = {
     rootView: viewController.view,
   };
 
-  viewController.view.setBackgroundColor(0xffffffff)
-  const time = performance.now();
+  viewController.view.setBackgroundColor(0xffffffff);
 
-  console.log("step 0");
   const reactContainer = ReactNitroRenderer.createContainer(
     reactRootView,
     1, // tag
@@ -42,7 +39,15 @@ Application.registerRoot((scene) => {
   );
 
   ReactNitroRenderer.updateContainer(
-    <View frame={{ x: 50, y: 100, width: 100, height: 100 }} backgroundColor={0xff0000ff}></View>,
+    <View
+      frame={{ x: 50, y: 100, width: 100, height: 100 }}
+      backgroundColor={0xff0000ff}
+    >
+      <Text
+        frame={{ x: 0, y: 0, width: 100, height: 50 }}
+        text="Hello, Nitro!"
+      />
+    </View>,
     reactContainer,
   );
 
