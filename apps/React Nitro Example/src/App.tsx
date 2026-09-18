@@ -8,8 +8,9 @@ export function App() {
     >
       <Text
         frame={{ x: 0, y: 0, width: 100, height: 50 }}
-        text="Hello, Nitro!"
-      />
+      >
+        Hello, Nitro!
+      </Text>
     </View>
   );
 }

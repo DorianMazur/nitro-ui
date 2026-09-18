@@ -7,6 +7,7 @@ import type {
 import { DefaultEventPriority } from 'react-reconciler/constants'
 import { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";
+import { HybridLabelConstructor } from "./specs/Label.nitro";
 
 let currentUpdatePriority = DefaultEventPriority;
 
@@ -39,7 +40,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   },
 
   shouldSetTextContent(type, props) {
-    if (type === "text") {
+    if (type === "Text") {
       return true;
     }
     return false;
@@ -208,6 +209,9 @@ export const ReactNitroRenderer = createReconciler(HostConfig);
 function updatePropsOnView(view: View, props: Record<string, unknown>) {
   for (const key in props) {
     if (key === "children") {
+      if (typeof props.children === "string" && view instanceof HybridLabelConstructor) {
+        view.text = props.children;
+      }
       continue;
     }
 

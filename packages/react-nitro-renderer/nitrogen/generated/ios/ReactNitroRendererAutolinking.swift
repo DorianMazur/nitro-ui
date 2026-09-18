@@ -28,4 +28,12 @@ public final class ReactNitroRendererAutolinking {
       return __cxxWrapped.getCxxPart()
     }()
   }
+  
+  public static func createLabel() -> bridge.std__shared_ptr_HybridLabelSpec_ {
+    let hybridObject = HybridLabel()
+    return { () -> bridge.std__shared_ptr_HybridLabelSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
 }
