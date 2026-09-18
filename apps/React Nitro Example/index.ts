@@ -1,5 +1,4 @@
 import { NitroModulesProxy } from "./NitroModulesProxy"
-import './installGlobals'
 
 const hybridExample = NitroModulesProxy.createHybridObject('ExampleObject')
 const deviceName = hybridExample.getDeviceName()
