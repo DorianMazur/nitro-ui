@@ -22,12 +22,12 @@ await Bun.write(file, `${output[0].code}
 `)
 
 const outputFile = join(tmpdir(), `react-nitro-${process.pid}.js`)
-let version = 0
+let version = ''
 await new Promise<void>((resolve, reject) => {
   watch(bundleOptions(entry, outputFile)).on('event', async (event) => {
     if (event.code === 'BUNDLE_END') {
       await event.result.close()
-      version++
+      version = Bun.hash(await Bun.file(outputFile).arrayBuffer()).toString()
       resolve()
     } else if (event.code === 'ERROR') {
       await event.result.close()
@@ -41,7 +41,7 @@ serve({
   port: 8081,
   fetch(request) {
     if (new URL(request.url).pathname === '/version') {
-      return new Response(String(version), { headers: { 'Cache-Control': 'no-store' } })
+      return new Response(version, { headers: { 'Cache-Control': 'no-store' } })
     }
     return new Response(Bun.file(outputFile), {
       headers: {
