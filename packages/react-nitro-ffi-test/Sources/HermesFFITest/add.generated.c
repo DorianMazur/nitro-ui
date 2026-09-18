@@ -15,7 +15,7 @@ static const SHSrcLoc s_source_locations[];
 static SHNativeFuncInfo s_function_info_table[];
 static SHLegacyValue _0_global(SHRuntime *shr);
 static SHLegacyValue _1_add(SHRuntime *shr);
-// src/add.js:1:1
+// src/add.ts:1:1
 static SHLegacyValue _0_global(SHRuntime *shr) {
   _SH_MODEL();
   struct {
@@ -45,7 +45,7 @@ L0:
   _sh_leave(shr, &locals.head, frame);
   return np0;
 }
-// src/add.js:12:3
+// src/add.ts:12:3
 static SHLegacyValue _1_add(SHRuntime *shr) {
   struct {
     SHLocals head;

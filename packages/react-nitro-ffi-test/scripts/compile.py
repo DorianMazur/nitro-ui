@@ -42,9 +42,9 @@ def main():
     # Keep source paths stable in generated output. Xcode compiles this C for
     # the selected device/simulator architecture using the pinned VM headers.
     compile_command = [
-        compiler_path, "-typed", "-O", "-g0", "-emit-c",
+        compiler_path, "-typed", "-parse-flow", "-O", "-g0", "-emit-c",
         "-exported-unit=react_nitro_ffi_test",
-        "-o", output_path, "src/add.js",
+        "-o", output_path, "src/add.ts",
     ]
     subprocess.run(compile_command, cwd=PACKAGE, check=True)
     print(f"Generated {OUTPUT} with Hermes {version}.")

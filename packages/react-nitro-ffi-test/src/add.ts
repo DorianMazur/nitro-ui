@@ -1,6 +1,6 @@
 "use strict";
 
-// Compiled by shermes, separately from the app's Rolldown bundle.
+// Compiled by shermes using shared TypeScript/Flow syntax, outside the app bundle.
 (function () {
   const nativeAdd = $SHBuiltin.extern_c(
     { include: "FFIAdd.h" },
