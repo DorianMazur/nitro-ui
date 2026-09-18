@@ -13,9 +13,9 @@ import ReactNitroRendererAppleCxx
 public final class ReactNitroRendererAutolinking {
   public typealias bridge = margelo.nitro.renderer.bridge.swift
 
-  public static func createExampleObject() -> bridge.std__shared_ptr_HybridExampleObjectSpec_ {
-    let hybridObject = HybridExampleObject()
-    return { () -> bridge.std__shared_ptr_HybridExampleObjectSpec_ in
+  public static func createApplication() -> bridge.std__shared_ptr_HybridApplicationSpec_ {
+    let hybridObject = HybridApplication()
+    return { () -> bridge.std__shared_ptr_HybridApplicationSpec_ in
       let __cxxWrapped = hybridObject.getCxxWrapper()
       return __cxxWrapped.getCxxPart()
     }()

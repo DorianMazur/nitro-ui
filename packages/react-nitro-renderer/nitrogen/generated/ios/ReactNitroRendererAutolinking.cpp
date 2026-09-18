@@ -10,7 +10,7 @@
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 #include <type_traits>
 
-#include "HybridExampleObjectSpecSwift.hpp"
+#include "HybridApplicationSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
   void registerHybridObjectConstructors() {
@@ -18,9 +18,9 @@ namespace margelo::nitro::renderer {
     using namespace margelo::nitro::renderer;
 
     HybridObjectRegistry::registerHybridObjectConstructor(
-      "ExampleObject",
+      "Application",
       []() -> std::shared_ptr<HybridObject> {
-        std::shared_ptr<HybridExampleObjectSpec> hybridObject = ReactNitroRenderer::ReactNitroRendererAutolinking::createExampleObject();
+        std::shared_ptr<HybridApplicationSpec> hybridObject = ReactNitroRenderer::ReactNitroRendererAutolinking::createApplication();
         return hybridObject;
       }
     );

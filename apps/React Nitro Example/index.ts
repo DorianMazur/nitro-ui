@@ -1,19 +1,24 @@
-import { NitroModulesProxy } from "./NitroModulesProxy"
+import { Application } from './Application'
 
-declare function setExampleText(text: string): void
+Application.registerRoot((scene) => {
+  console.log(`Scene created!`, scene)
 
-const hybridExample = NitroModulesProxy.createHybridObject('ExampleObject')
-const deviceName = hybridExample.getDeviceName()
+  const viewController = Application.createViewController()
+  const label = Application.createLabel()
+  label.text = "Hello from JS!"
+  label.frame = { x: 50, y: 100, width: 200, height: 30 }
+  viewController.view.setBackgroundColor(0xffffffff)
+  viewController.view.addSubView(label)
+
+  return Application.createWindow(scene, viewController)
+})
 const time = performance.now()
 
 console.log(`Console test! Hello`)
 console.log(time)
-console.log(deviceName)
 
 setInterval(() => {
   console.log(performance.now())
 }, 20)
 
-const message = `Phone Name: ${deviceName} (at ${time})`
-setExampleText(message)
-export default message
+export default `JS started at ${time}`

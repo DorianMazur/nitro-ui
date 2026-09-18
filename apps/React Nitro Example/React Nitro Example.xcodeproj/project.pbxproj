@@ -7,11 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F0AA2002305B23CA002C8DF6 /* NitroFetch in Frameworks */ = {isa = PBXBuildFile; productRef = F0AA2001305B23CA002C8DF6 /* NitroFetch */; };
 		B8439CA6305C47AC00534242 /* ReactNitroRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = B8439CA5305C47AC00534242 /* ReactNitroRenderer */; };
 		B85AAA02305B23CA002C8DF6 /* Hermes in Frameworks */ = {isa = PBXBuildFile; productRef = B85AAA01305B23CA002C8DF6 /* Hermes */; };
 		B8F06983305C732E00C39CCB /* ReactNitroCore in Frameworks */ = {isa = PBXBuildFile; productRef = B8F06982305C732E00C39CCB /* ReactNitroCore */; };
 		F0AA1002305B23CA002C8DF6 /* NitroModules in Frameworks */ = {isa = PBXBuildFile; productRef = F0AA1001305B23CA002C8DF6 /* NitroModules */; };
+		F0AA2002305B23CA002C8DF6 /* NitroFetch in Frameworks */ = {isa = PBXBuildFile; productRef = F0AA2001305B23CA002C8DF6 /* NitroFetch */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -166,8 +166,6 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "React Nitro Example/Info.plist";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -200,8 +198,6 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "React Nitro Example/Info.plist";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -366,10 +362,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		F0AA2000305B23CA002C8DF6 /* XCLocalSwiftPackageReference "../../packages/nitro-fetch" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = "../../packages/nitro-fetch";
-		};
 		B8439CA4305C47AC00534242 /* XCLocalSwiftPackageReference "../../packages/react-nitro-renderer" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../packages/react-nitro-renderer";
@@ -386,13 +378,13 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../packages/nitro-modules";
 		};
+		F0AA2000305B23CA002C8DF6 /* XCLocalSwiftPackageReference "../../packages/nitro-fetch" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../packages/nitro-fetch";
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		F0AA2001305B23CA002C8DF6 /* NitroFetch */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = NitroFetch;
-		};
 		B8439CA5305C47AC00534242 /* ReactNitroRenderer */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ReactNitroRenderer;
@@ -408,6 +400,10 @@
 		F0AA1001305B23CA002C8DF6 /* NitroModules */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = NitroModules;
+		};
+		F0AA2001305B23CA002C8DF6 /* NitroFetch */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NitroFetch;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
