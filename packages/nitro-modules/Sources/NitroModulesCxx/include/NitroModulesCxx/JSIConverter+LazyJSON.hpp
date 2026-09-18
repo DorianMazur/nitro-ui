@@ -6,18 +6,12 @@
 
 // Forward declare a few of the common types that might have cyclic includes.
 namespace margelo::nitro {
-class JSICache;
-
 template <typename T, typename Enable>
 struct JSIConverter;
 } // namespace margelo::nitro
 
-#include <NitroModulesCxx/Dispatcher.hpp>
-#include <NitroModulesCxx/JSCallback.hpp>
-#include <NitroModulesCxx/JSICache.hpp>
-#include <NitroModulesCxx/PromiseType.hpp>
-#include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <NitroModulesCxx/LazyJSON.hpp>
+#include <NitroModulesCxx/JSIConverter.hpp>
 #include <jsi/jsi.h>
 
 namespace margelo::nitro {
