@@ -2,6 +2,7 @@ import { serve } from 'bun'
 import { dev } from 'rolldown/experimental'
 import { inputOptions } from './bundle'
 import type { Update } from './client'
+import { startTerminal } from './terminal'
 
 let code = ''
 const clients = new Map<string, { updates: Update[]; lastSeen: number }>()
@@ -25,6 +26,7 @@ const engine = await dev({
   },
   onHmrUpdates(result) {
     if (result instanceof Error) return console.error(result)
+    if (result.updates.some(({ update }) => update.type !== 'Noop')) console.log('Update ready.')
     for (const { clientId, update } of result.updates) {
       if (update.type !== 'Noop') clients.get(clientId)?.updates.push(update)
     }
@@ -32,7 +34,7 @@ const engine = await dev({
 })
 await engine.run()
 
-serve({
+const server = serve({
   port: 8081,
   async fetch(request) {
     const url = new URL(request.url)
@@ -68,4 +70,11 @@ serve({
 
     return new Response('Not found', { status: 404 })
   },
+})
+
+startTerminal(process.argv[2], () => {
+  for (const client of clients.values()) client.updates = [{ type: 'FullReload' }]
+}, async () => {
+  await server.stop(true)
+  await engine.close()
 })
