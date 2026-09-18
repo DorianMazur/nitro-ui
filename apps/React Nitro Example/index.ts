@@ -39,6 +39,7 @@ Application.registerRoot((scene) => {
 })
 const time = performance.now()
 
+console.log(`Requesting fetch...`)
 fetch('https://google.com')
   .then((res) => res.text())
   .then((text) => {
@@ -46,6 +47,7 @@ fetch('https://google.com')
     console.log(text)
   })
   .catch((err) => {
+    console.log(`Fetch doesn't work!`)
     console.error(err)
   })
 
