@@ -1,5 +1,6 @@
 import { NitroModules } from 'nitro-modules'
 import type { Logger } from 'react-nitro-core/src/specs/Logger.nitro'
+import { Networking as networking } from 'react-nitro-networking'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
 // TODO: Fix types
@@ -25,6 +26,8 @@ globalThis.clearInterval = (timeoutId) => {
   // @ts-expect-error We don't have types for `Timers` yet
   return timers.clearInterval(timeoutId)
 }
+
+globalThis.fetch = (url) => networking.fetch(url)
 
 const animationFrameScheduler = NitroModules.createHybridObject('AnimationFrameScheduler')
 globalThis.requestAnimationFrame = (callback) => {
