@@ -13,10 +13,35 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 
   func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-    // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
-    // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
-    // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
-    guard let _ = (scene as? UIWindowScene) else { return }
+    guard let windowScene = scene as? UIWindowScene else {
+      return
+    }
+
+    let root = UIViewController()
+    root.view.backgroundColor = .systemBackground
+
+    let window = UIWindow(windowScene: windowScene)
+    window.rootViewController = root
+    self.window = window // Retain the window.
+
+    // Build the initial UI here.
+    // Your JS renderer will eventually populate this same root.view.
+    let label = UILabel()
+    label.text = "Hello from programmatic UIKit!"
+    label.textColor = .label
+    label.translatesAutoresizingMaskIntoConstraints = false
+    root.view.addSubview(label)
+
+    NSLayoutConstraint.activate([
+      label.centerXAnchor.constraint(
+        equalTo: root.view.safeAreaLayoutGuide.centerXAnchor
+      ),
+      label.centerYAnchor.constraint(
+        equalTo: root.view.safeAreaLayoutGuide.centerYAnchor
+      ),
+    ])
+
+    window.makeKeyAndVisible()
   }
 
   func sceneDidDisconnect(_ scene: UIScene) {
@@ -49,4 +74,3 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 
 }
-

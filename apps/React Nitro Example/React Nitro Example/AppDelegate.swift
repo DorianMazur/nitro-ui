@@ -9,11 +9,13 @@ import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-
-
-
+  private var runtime: margelo.nitro.JSRuntime? = nil
+  
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     // Override point for customization after application launch.
+    self.runtime = margelo.nitro.JSRuntime()
+    let result = self.runtime!.runJavaScriptFromFile("main.js")
+    print("JS returned:", result)
     return true
   }
 
