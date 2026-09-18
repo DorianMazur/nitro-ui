@@ -22,6 +22,25 @@ namespace margelo::nitro {
 
 using namespace facebook;
 
+namespace {
+class MicrotaskDispatcher final : public UIThreadDispatcher {
+public:
+  explicit MicrotaskDispatcher(const std::shared_ptr<jsi::Runtime>& runtime) : _runtime(runtime) {}
+
+  void runAsync(std::function<void()>&& task) override {
+    UIThreadDispatcher::runAsync([runtime = _runtime, task = std::move(task)] {
+      if (auto js = runtime.lock()) {
+        task();
+        js->drainMicrotasks();
+      }
+    });
+  }
+
+private:
+  std::weak_ptr<jsi::Runtime> _runtime;
+};
+}
+
 JSRuntime::JSRuntime() {
   // 1. Create Hermes Runtime
   auto config = ::hermes::vm::RuntimeConfig::Builder()
@@ -34,7 +53,7 @@ JSRuntime::JSRuntime() {
     .build();
   _runtime = facebook::hermes::makeHermesRuntime(config);
   // 2. Install Nitro
-  auto dispatcher = std::make_shared<margelo::nitro::UIThreadDispatcher>();
+  auto dispatcher = std::make_shared<MicrotaskDispatcher>(_runtime);
   margelo::nitro::install(*_runtime, dispatcher);
   // 3. Install all autolinked Hybrid Objects (TODO: Refactor to Prototype system)
   margelo::nitro::core::registerHybridObjectConstructors();
@@ -50,6 +69,7 @@ PreparedJavaScript JSRuntime::prepareJavaScriptFromFile(const std::string& fileP
 
 std::string JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
   jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
+  _runtime->drainMicrotasks();
   jsi::String stringifiedResult = result.toString(*_runtime);
   return stringifiedResult.utf8(*_runtime);
 }

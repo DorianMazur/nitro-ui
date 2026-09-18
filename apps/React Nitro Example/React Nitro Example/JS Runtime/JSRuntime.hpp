@@ -37,7 +37,7 @@ private:
   static std::shared_ptr<jsi::Buffer> loadFile(const std::string& filePath);
   
 private:
-  std::unique_ptr<jsi::Runtime> _runtime;
+  std::shared_ptr<jsi::Runtime> _runtime;
 } SWIFT_NONCOPYABLE;
 
 } // namespace margelo::nitro
