@@ -13,9 +13,13 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
+// Forward declaration of `HybridResponseSpec` to properly resolve imports.
+namespace margelo::nitro::networking { class HybridResponseSpec; }
 
-
-
+#include <memory>
+#include "HybridResponseSpec.hpp"
+#include <NitroModulesCxx/Promise.hpp>
+#include <string>
 
 namespace margelo::nitro::networking {
 
@@ -48,7 +52,7 @@ namespace margelo::nitro::networking {
 
     public:
       // Methods
-      virtual void fetch() = 0;
+      virtual std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> fetch(const std::string& url) = 0;
 
     protected:
       // Hybrid Setup

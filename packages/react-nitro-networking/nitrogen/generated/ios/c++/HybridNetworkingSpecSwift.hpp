@@ -12,9 +12,13 @@
 // Forward declaration of `HybridNetworkingSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 
+// Forward declaration of `HybridResponseSpec` to properly resolve imports.
+namespace margelo::nitro::networking { class HybridResponseSpec; }
 
-
-
+#include <memory>
+#include "HybridResponseSpec.hpp"
+#include <NitroModulesCxx/Promise.hpp>
+#include <string>
 
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
@@ -66,11 +70,13 @@ namespace margelo::nitro::networking {
 
   public:
     // Methods
-    inline void fetch() override {
-      auto __result = _swiftPart.fetch();
+    inline std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> fetch(const std::string& url) override {
+      auto __result = _swiftPart.fetch(url);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
+      auto __value = std::move(__result.value());
+      return __value;
     }
 
   private:

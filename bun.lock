@@ -81,6 +81,7 @@
       "dependencies": {
         "nitro-modules": "workspace:*",
         "react-nitro-core": "workspace:*",
+        "react-nitro-networking": "workspace:*",
       },
     },
   },
