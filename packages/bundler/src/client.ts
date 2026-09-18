@@ -106,25 +106,34 @@ async function poll() {
       return []
     })
 
-  if (updates.length > 0) loadingView.show('Applying updates…')
+  let reload = false
   try {
     for (const update of updates) {
-      if (update.type === 'FullReload' || update.seq !== sequence + 1 || !apply(update)) {
-        return globalThis.__reload()
+      if (update.type === 'FullReload' || update.seq !== sequence + 1) {
+        reload = true
+        break
+      }
+      loadingView.show('refresh')
+      if (!apply(update)) {
+        reload = true
+        break
       }
       sequence = update.seq
     }
   } catch (error) {
     console.error(error)
-    return globalThis.__reload()
-  } finally {
-    if (updates.length > 0) loadingView.hide()
+    reload = true
   }
+  if (reload) {
+    loadingView.show('reload')
+    return globalThis.__reload()
+  }
+  if (updates.length > 0) loadingView.hide()
   setTimeout(poll, 1000)
 }
 
 async function start() {
-  loadingView.show('Loading JS bundle')
+  loadingView.show('reload')
   try {
     const response = await fetch(`${server}/app.js?clientId=${runtime.clientId}`)
     if (!response.ok) throw new Error(await response.text())

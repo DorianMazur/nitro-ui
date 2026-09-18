@@ -13,7 +13,7 @@ public protocol HybridDevLoadingViewSpec_protocol: HybridObject {
   
 
   // Methods
-  func show(message: String) throws -> Void
+  func show(mode: ReloadMode) throws -> Void
   func hide() throws -> Void
 }
 

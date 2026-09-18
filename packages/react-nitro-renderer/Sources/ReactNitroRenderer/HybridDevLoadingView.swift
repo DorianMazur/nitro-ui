@@ -1,13 +1,13 @@
 final class HybridDevLoadingView: HybridDevLoadingViewSpec {
-  func show(message: String) throws {
+  func show(mode: ReloadMode) throws {
     #if DEBUG
-    BundleLoadingView.shared.show(message: message)
+    ReloadAnimation.shared.show(mode: mode)
     #endif
   }
 
   func hide() throws {
     #if DEBUG
-    BundleLoadingView.shared.hide()
+    ReloadAnimation.shared.hide()
     #endif
   }
 }

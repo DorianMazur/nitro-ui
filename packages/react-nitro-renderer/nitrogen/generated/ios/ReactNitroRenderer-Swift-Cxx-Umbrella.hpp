@@ -28,6 +28,8 @@ namespace margelo::nitro::renderer { class HybridViewSpec; }
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSpec; }
+// Forward declaration of `ReloadMode` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class ReloadMode; }
 // Forward declaration of `Size` to properly resolve imports.
 namespace margelo::nitro::renderer { struct Size; }
 
@@ -42,6 +44,7 @@ namespace margelo::nitro::renderer { struct Size; }
 #include "HybridViewSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
 #include "HybridWindowSpec.hpp"
+#include "ReloadMode.hpp"
 #include "Size.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <exception>

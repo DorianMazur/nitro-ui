@@ -13,9 +13,10 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
+// Forward declaration of `ReloadMode` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class ReloadMode; }
 
-
-#include <string>
+#include "ReloadMode.hpp"
 
 namespace margelo::nitro::renderer {
 
@@ -48,7 +49,7 @@ namespace margelo::nitro::renderer {
 
     public:
       // Methods
-      virtual void show(const std::string& message) = 0;
+      virtual void show(ReloadMode mode) = 0;
       virtual void hide() = 0;
 
     protected:

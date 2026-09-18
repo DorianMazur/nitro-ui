@@ -12,9 +12,10 @@
 // Forward declaration of `HybridDevLoadingViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridDevLoadingViewSpec_cxx; }
 
+// Forward declaration of `ReloadMode` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class ReloadMode; }
 
-
-#include <string>
+#include "ReloadMode.hpp"
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
@@ -66,8 +67,8 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    inline void show(const std::string& message) override {
-      auto __result = _swiftPart.show(message);
+    inline void show(ReloadMode mode) override {
+      auto __result = _swiftPart.show(static_cast<int>(mode));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

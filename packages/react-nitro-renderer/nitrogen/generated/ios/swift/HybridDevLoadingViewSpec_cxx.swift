@@ -127,9 +127,9 @@ open class HybridDevLoadingViewSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func show(message: std.string) -> bridge.Result_void_ {
+  public final func show(mode: Int32) -> bridge.Result_void_ {
     do {
-      try self.__implementation.show(message: String(message))
+      try self.__implementation.show(mode: margelo.nitro.renderer.ReloadMode(rawValue: mode)!)
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
