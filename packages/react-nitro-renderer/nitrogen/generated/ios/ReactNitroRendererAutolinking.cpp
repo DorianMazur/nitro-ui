@@ -11,6 +11,8 @@
 #include <type_traits>
 
 #include "HybridExampleObjectSpecSwift.hpp"
+#include "HybridRootElementSpecSwift.hpp"
+#include "HybridHostComponentSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
   void registerHybridObjectConstructors() {
@@ -21,6 +23,20 @@ namespace margelo::nitro::renderer {
       "ExampleObject",
       []() -> std::shared_ptr<HybridObject> {
         std::shared_ptr<HybridExampleObjectSpec> hybridObject = ReactNitroRenderer::ReactNitroRendererAutolinking::createExampleObject();
+        return hybridObject;
+      }
+    );
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "RootElement",
+      []() -> std::shared_ptr<HybridObject> {
+        std::shared_ptr<HybridRootElementSpec> hybridObject = ReactNitroRenderer::ReactNitroRendererAutolinking::createRootElement();
+        return hybridObject;
+      }
+    );
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "HostComponent",
+      []() -> std::shared_ptr<HybridObject> {
+        std::shared_ptr<HybridHostComponentSpec> hybridObject = ReactNitroRenderer::ReactNitroRendererAutolinking::createHostComponent();
         return hybridObject;
       }
     );

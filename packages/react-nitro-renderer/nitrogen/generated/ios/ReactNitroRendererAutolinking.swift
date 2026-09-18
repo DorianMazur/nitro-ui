@@ -20,4 +20,20 @@ public final class ReactNitroRendererAutolinking {
       return __cxxWrapped.getCxxPart()
     }()
   }
+  
+  public static func createRootElement() -> bridge.std__shared_ptr_HybridRootElementSpec_ {
+    let hybridObject = HybridRootElement()
+    return { () -> bridge.std__shared_ptr_HybridRootElementSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
+  
+  public static func createHostComponent() -> bridge.std__shared_ptr_HybridHostComponentSpec_ {
+    let hybridObject = HybridView()
+    return { () -> bridge.std__shared_ptr_HybridHostComponentSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
 }

@@ -18,6 +18,18 @@
         "implementationClassName": "HybridExampleObject",
         "language": "swift"
       }
+    },
+    "RootElement": {
+      "ios": {
+        "implementationClassName": "HybridRootElement",
+        "language": "swift"
+      }
+    },
+    "HostComponent": {
+      "ios": {
+        "implementationClassName": "HybridView",
+        "language": "swift"
+      }
     }
   },
   "ignorePaths": [

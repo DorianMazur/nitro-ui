@@ -1,8 +1,14 @@
 {
   "name": "react-nitro-renderer",
-  "module": "index.ts",
+  "module": "src/index.ts",
   "type": "module",
   "private": true,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/react": "^19.3.0",
