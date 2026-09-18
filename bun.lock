@@ -55,6 +55,15 @@
         "react-reconciler": "^0.34.0",
       },
     },
+    "packages/react-nitro-networking": {
+      "name": "react-nitro-networking",
+      "dependencies": {
+        "nitro-modules": "workspace:*",
+      },
+      "devDependencies": {
+        "nitrogen": "workspace:*",
+      },
+    },
     "packages/react-nitro-renderer": {
       "name": "react-nitro-renderer",
       "dependencies": {
@@ -209,6 +218,8 @@
     "react-nitro-core": ["react-nitro-core@workspace:packages/react-nitro-core"],
 
     "react-nitro-example": ["react-nitro-example@workspace:apps/React Nitro Example"],
+
+    "react-nitro-networking": ["react-nitro-networking@workspace:packages/react-nitro-networking"],
 
     "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
 

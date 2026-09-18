@@ -1,0 +1,16 @@
+{
+  "name": "react-nitro-networking",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "nitro-modules": "workspace:*"
+  },
+  "devDependencies": {
+    "nitrogen": "workspace:*"
+  },
+  "scripts": {
+    "specs": "bun run --bun nitrogen"
+  }
+}
