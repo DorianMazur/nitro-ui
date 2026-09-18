@@ -10,12 +10,14 @@ import NitroModulesAppleSwift
 /// See ``HybridViewSpec``
 public protocol HybridViewSpec_protocol: HybridObject {
   // Properties
-  var backgroundColor: Double { get }
+  var backgroundColor: Double? { get }
   var frame: Frame { get set }
 
   // Methods
   func setBackgroundColor(color: Double) throws -> Void
-  func addSubView(view: (any HybridViewSpec)) throws -> Void
+  func appendChild(child: (any HybridViewSpec)) throws -> Void
+  func insertBefore(child: (any HybridViewSpec), beforeChild: (any HybridViewSpec)) throws -> Void
+  func removeChild(child: (any HybridViewSpec)) throws -> Void
 }
 
 public extension HybridViewSpec_protocol {

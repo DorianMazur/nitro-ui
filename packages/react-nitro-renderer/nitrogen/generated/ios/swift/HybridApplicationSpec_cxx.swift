@@ -127,36 +127,6 @@ open class HybridApplicationSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func createView() -> bridge.Result_std__shared_ptr_HybridViewSpec__ {
-    do {
-      let __result = try self.__implementation.createView()
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridViewSpec_ in
-        let __cxxWrapped = __result.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
-      return bridge.create_Result_std__shared_ptr_HybridViewSpec__(__resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridViewSpec__(__exceptionPtr)
-    }
-  }
-  
-  @inline(__always)
-  public final func createLabel() -> bridge.Result_std__shared_ptr_HybridLabelSpec__ {
-    do {
-      let __result = try self.__implementation.createLabel()
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridLabelSpec_ in
-        let __cxxWrapped = __result.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
-      return bridge.create_Result_std__shared_ptr_HybridLabelSpec__(__resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridLabelSpec__(__exceptionPtr)
-    }
-  }
-  
-  @inline(__always)
   public final func createViewController() -> bridge.Result_std__shared_ptr_HybridViewControllerSpec__ {
     do {
       let __result = try self.__implementation.createViewController()

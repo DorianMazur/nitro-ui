@@ -1,9 +1,13 @@
 import { NitroModules } from 'nitro-modules'
-import type { Logger } from 'react-nitro-core/src/specs/Logger.nitro'
+import type { Logger } from 'react-nitro-core'
 import { Networking as networking } from 'react-nitro-networking'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
 // TODO: Fix types
+
+globalThis.process = {
+  env: "development"
+}
 
 const performance = NitroModules.createHybridObject('Performance')
 // @ts-expect-error We don't have any types for `Performance` yet and it doesnt even implement all APIs.

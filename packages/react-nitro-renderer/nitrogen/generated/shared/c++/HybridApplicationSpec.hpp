@@ -13,10 +13,6 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
-// Forward declaration of `HybridViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpec; }
-// Forward declaration of `HybridLabelSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridLabelSpec; }
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
@@ -25,8 +21,6 @@ namespace margelo::nitro::renderer { class HybridWindowSpec; }
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 
 #include <memory>
-#include "HybridViewSpec.hpp"
-#include "HybridLabelSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
 #include "HybridWindowSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
@@ -63,8 +57,6 @@ namespace margelo::nitro::renderer {
 
     public:
       // Methods
-      virtual std::shared_ptr<HybridViewSpec> createView() = 0;
-      virtual std::shared_ptr<HybridLabelSpec> createLabel() = 0;
       virtual std::shared_ptr<HybridViewControllerSpec> createViewController() = 0;
       virtual std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) = 0;
       virtual void registerRoot(const std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) = 0;

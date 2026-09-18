@@ -87,6 +87,12 @@ namespace margelo::nitro::renderer {
         std::rethrow_exception(__result.error());
       }
     }
+    inline void removeAllChildren() override {
+      auto __result = _swiftPart.removeAllChildren();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
 
   private:
     ReactNitroRenderer::HybridViewControllerSpec_cxx _swiftPart;

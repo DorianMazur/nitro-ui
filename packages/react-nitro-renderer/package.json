@@ -1,19 +1,26 @@
 {
   "name": "react-nitro-renderer",
-  "module": "./src/index.ts",
-  "types": "./src/index.ts",
+  "module": "src/index.ts",
   "type": "module",
   "private": true,
-  "dependencies": {
-    "nitro-modules": "workspace:*"
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
   },
   "devDependencies": {
     "@types/bun": "latest",
+    "@types/react": "^19.3.0",
     "@types/react-reconciler": "^0.33.0",
-    "react-reconciler": "^0.34.0",
-    "nitrogen": "workspace:*"
+    "nitro-modules": "workspace:*",
+    "nitrogen": "workspace:*",
+    "react-reconciler": "^0.34.0"
   },
   "scripts": {
     "specs": "bun run --bun nitrogen"
+  },
+  "dependencies": {
+    "react": "^19.3.0"
   }
 }

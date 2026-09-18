@@ -17,6 +17,7 @@ namespace margelo::nitro::renderer { struct Frame; }
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 
+#include <optional>
 #include "Frame.hpp"
 #include <memory>
 #include "HybridViewSpec.hpp"
@@ -67,8 +68,9 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-    inline double getBackgroundColor() noexcept override {
-      return _swiftPart.getBackgroundColor();
+    inline std::optional<double> getBackgroundColor() noexcept override {
+      auto __result = _swiftPart.getBackgroundColor();
+      return __result;
     }
     inline Frame getFrame() noexcept override {
       return _swiftPart.getFrame();
@@ -85,8 +87,20 @@ namespace margelo::nitro::renderer {
         std::rethrow_exception(__result.error());
       }
     }
-    inline void addSubView(const std::shared_ptr<HybridViewSpec>& view) override {
-      auto __result = _swiftPart.addSubView(view);
+    inline void appendChild(const std::shared_ptr<HybridViewSpec>& child) override {
+      auto __result = _swiftPart.appendChild(child);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) override {
+      auto __result = _swiftPart.insertBefore(child, beforeChild);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void removeChild(const std::shared_ptr<HybridViewSpec>& child) override {
+      auto __result = _swiftPart.removeChild(child);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

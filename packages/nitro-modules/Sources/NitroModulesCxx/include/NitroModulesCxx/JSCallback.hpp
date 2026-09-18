@@ -63,7 +63,9 @@ public:
     }
     
     // Drains microtasks after SyncJSCallback finished, if requested
-    MicrotaskScope scope(_runtime, _drainMicrotasksAfterCall);
+    // TODO: i currently hardcoeded to always drain, we need to fix this so this only happens for when
+    //       a callback (sync or async, doesn't matter) has escaped (was copied)
+    MicrotaskScope scope(_runtime, true);
 
     // Actually call JS function
     jsi::Value result = _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);

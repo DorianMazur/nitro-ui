@@ -12,6 +12,7 @@
 #include "HybridDevLoadingViewSpecSwift.hpp"
 #include "HybridLabelSpecSwift.hpp"
 #include "HybridScreenSpecSwift.hpp"
+#include "HybridUIManagerSpecSwift.hpp"
 #include "HybridViewControllerSpecSwift.hpp"
 #include "HybridViewSpecSwift.hpp"
 #include "HybridWindowSceneSpecSwift.hpp"
@@ -21,38 +22,6 @@
 
 namespace margelo::nitro::renderer::bridge::swift {
 
-  // pragma MARK: std::shared_ptr<HybridViewSpec>
-  std::shared_ptr<HybridViewSpec> create_std__shared_ptr_HybridViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridViewSpec_cxx swiftPart = ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridViewSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridViewSpec_(std__shared_ptr_HybridViewSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridViewSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridViewSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridLabelSpec>
-  std::shared_ptr<HybridLabelSpec> create_std__shared_ptr_HybridLabelSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridLabelSpec_cxx swiftPart = ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridLabelSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridLabelSpec_(std__shared_ptr_HybridLabelSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridLabelSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridLabelSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridLabelSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridLabelSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
   // pragma MARK: std::shared_ptr<HybridViewControllerSpec>
   std::shared_ptr<HybridViewControllerSpec> create_std__shared_ptr_HybridViewControllerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroRenderer::HybridViewControllerSpec_cxx swiftPart = ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -142,6 +111,38 @@ namespace margelo::nitro::renderer::bridge::swift {
     return swiftPart.toUnsafe();
   }
   
+  // pragma MARK: std::shared_ptr<HybridViewSpec>
+  std::shared_ptr<HybridViewSpec> create_std__shared_ptr_HybridViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroRenderer::HybridViewSpec_cxx swiftPart = ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::renderer::HybridViewSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridViewSpec_(std__shared_ptr_HybridViewSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridViewSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroRenderer::HybridViewSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridLabelSpec>
+  std::shared_ptr<HybridLabelSpec> create_std__shared_ptr_HybridLabelSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroRenderer::HybridLabelSpec_cxx swiftPart = ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::renderer::HybridLabelSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridLabelSpec_(std__shared_ptr_HybridLabelSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::renderer::HybridLabelSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridLabelSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridLabelSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroRenderer::HybridLabelSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
   // pragma MARK: std::shared_ptr<HybridScreenSpec>
   std::shared_ptr<HybridScreenSpec> create_std__shared_ptr_HybridScreenSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroRenderer::HybridScreenSpec_cxx swiftPart = ReactNitroRenderer::HybridScreenSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -155,6 +156,22 @@ namespace margelo::nitro::renderer::bridge::swift {
     }
     #endif
     ReactNitroRenderer::HybridScreenSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridUIManagerSpec>
+  std::shared_ptr<HybridUIManagerSpec> create_std__shared_ptr_HybridUIManagerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroRenderer::HybridUIManagerSpec_cxx swiftPart = ReactNitroRenderer::HybridUIManagerSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::renderer::HybridUIManagerSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(std__shared_ptr_HybridUIManagerSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::renderer::HybridUIManagerSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridUIManagerSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridUIManagerSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroRenderer::HybridUIManagerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
   

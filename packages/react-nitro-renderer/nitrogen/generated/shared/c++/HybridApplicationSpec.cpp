@@ -14,8 +14,6 @@ namespace margelo::nitro::renderer {
     HybridObject::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("createView", &HybridApplicationSpec::createView);
-      prototype.registerHybridMethod("createLabel", &HybridApplicationSpec::createLabel);
       prototype.registerHybridMethod("createViewController", &HybridApplicationSpec::createViewController);
       prototype.registerHybridMethod("createWindow", &HybridApplicationSpec::createWindow);
       prototype.registerHybridMethod("registerRoot", &HybridApplicationSpec::registerRoot);

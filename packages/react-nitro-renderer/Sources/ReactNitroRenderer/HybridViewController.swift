@@ -21,4 +21,10 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
     self.viewController.dismiss(animated: animated,
                                 completion: completion)
   }
+  
+  func removeAllChildren() throws {
+    for subview in viewController.view.subviews {
+      subview.removeFromSuperview()
+    }
+  }
 }

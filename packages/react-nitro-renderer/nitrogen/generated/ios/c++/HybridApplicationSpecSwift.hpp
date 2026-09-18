@@ -12,10 +12,6 @@
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
 
-// Forward declaration of `HybridViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpec; }
-// Forward declaration of `HybridLabelSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridLabelSpec; }
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
@@ -24,8 +20,6 @@ namespace margelo::nitro::renderer { class HybridWindowSpec; }
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 
 #include <memory>
-#include "HybridViewSpec.hpp"
-#include "HybridLabelSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
 #include "HybridWindowSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
@@ -81,22 +75,6 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    inline std::shared_ptr<HybridViewSpec> createView() override {
-      auto __result = _swiftPart.createView();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline std::shared_ptr<HybridLabelSpec> createLabel() override {
-      auto __result = _swiftPart.createLabel();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
     inline std::shared_ptr<HybridViewControllerSpec> createViewController() override {
       auto __result = _swiftPart.createViewController();
       if (__result.hasError()) [[unlikely]] {
