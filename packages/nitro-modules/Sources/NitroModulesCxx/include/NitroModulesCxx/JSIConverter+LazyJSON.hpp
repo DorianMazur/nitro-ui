@@ -21,8 +21,8 @@ using namespace facebook;
 // LazyJSON => LazyJSON
 template <>
 struct JSIConverter<LazyJSON> final {
-  static inline LazyJSON fromJSI(jsi::Runtime& runtime, const jsi::Value& arg);
-  static inline jsi::Value toJSI(jsi::Runtime& runtime, const LazyJSON& json);
+  static LazyJSON fromJSI(jsi::Runtime& runtime, const jsi::Value& arg);
+  static jsi::Value toJSI(jsi::Runtime& runtime, const LazyJSON& json);
 
   static inline bool canConvert(jsi::Runtime&, const jsi::Value& value) {
     return value.isObject();

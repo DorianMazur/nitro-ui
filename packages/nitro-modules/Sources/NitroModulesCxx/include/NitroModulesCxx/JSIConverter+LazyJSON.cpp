@@ -24,7 +24,7 @@ LazyJSON JSIConverter<LazyJSON>::fromJSI(jsi::Runtime& runtime, const jsi::Value
 }
 
 jsi::Value JSIConverter<LazyJSON>::toJSI(jsi::Runtime& runtime, const LazyJSON& json) {
-  
+  throw std::runtime_error("TODO: Implement!");
 }
 
 } // namespace margelo::nitro
