@@ -11,6 +11,7 @@ import Foundation
 class HybridResponse: HybridResponseSpec {
   private let bytes: URLSession.AsyncBytes
   private let response: URLResponse
+  private let lazyJSONParser = LazyJSONParser()
 
   var headers: [String: String] {
     guard let response = response as? HTTPURLResponse else { return [:] }
@@ -67,16 +68,14 @@ class HybridResponse: HybridResponseSpec {
   }
   
   func json() throws -> Promise<LazyJSON> {
-    let textPromise = try text()
     return Promise.async {
-      let text = try await textPromise.await()
-      // The current spec returns JSON text rather than a parsed JavaScript value.
-      _ = try JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])
-      return .init()
+      let text = try await self.text().await()
+      let serialized = self.lazyJSONParser.parse(std.string(text))
+      return serialized
     }
   }
   
-  func text() throws -> Promise<String> {
+  func text() -> Promise<String> {
     return Promise.async {
       let data = try await self.data
       // Fetch decodes UTF-8 with replacement and strips a leading UTF-8 BOM.

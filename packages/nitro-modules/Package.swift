@@ -21,9 +21,11 @@ let package = Package(
         .target(
             name: "NitroModulesCxx",
             dependencies: [
+                .product(name: "Hermes", package: "react-nitro-hermes"),
                 .product(name: "HermesJSI", package: "react-nitro-hermes"),
             ],
             cxxSettings: [
+                .define("JSI_UNSTABLE"),
                 .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic"]),
             ]
         ),

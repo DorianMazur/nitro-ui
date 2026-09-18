@@ -27,15 +27,10 @@ using namespace facebook;
 // LazyJSON => LazyJSON
 template <>
 struct JSIConverter<LazyJSON> final {
-  static inline LazyJSON fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-    throw std::runtime_error("TODO: Implement!");
-  }
+  static inline LazyJSON fromJSI(jsi::Runtime& runtime, const jsi::Value& arg);
+  static inline jsi::Value toJSI(jsi::Runtime& runtime, const LazyJSON& json);
 
-  static inline jsi::Value toJSI(jsi::Runtime& runtime, const LazyJSON& json) {
-    throw std::runtime_error("TODO: Implement!");
-  }
-
-  static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
+  static inline bool canConvert(jsi::Runtime&, const jsi::Value& value) {
     return value.isObject();
   }
 };

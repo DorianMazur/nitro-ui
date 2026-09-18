@@ -9,3 +9,5 @@ import Foundation
 import NitroModulesAppleCxx
 
 public typealias LazyJSON = margelo.nitro.LazyJSON
+
+public typealias LazyJSONParser = margelo.nitro.LazyJSONParser
