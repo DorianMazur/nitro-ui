@@ -1,14 +1,17 @@
 import { build } from 'rolldown'
 
-export function bundle(entry: string, file?: string) {
-  return build({
+export function bundleOptions(entry: string, file?: string) {
+  return {
     input: entry,
-    platform: 'neutral',
-    write: Boolean(file),
+    platform: 'neutral' as const,
     output: {
       file,
-      format: 'iife',
+      format: 'iife' as const,
       name: 'NitroExample',
     },
-  })
+  }
+}
+
+export function bundle(entry: string, file?: string) {
+  return build({ ...bundleOptions(entry, file), write: Boolean(file) })
 }
