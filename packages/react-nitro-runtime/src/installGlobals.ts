@@ -1,46 +1,37 @@
 import { NitroModules } from 'nitro-modules'
-import type { Logger } from 'react-nitro-core'
+import type { AnimationFrameScheduler, Logger, Performance, Timers } from 'react-nitro-core'
 import { Networking as networking } from 'react-nitro-networking'
+import type {} from './globals'
 import { formatConsoleArguments } from './formatConsoleArguments'
-
-// TODO: Fix types
 
 globalThis.process = {
   env: "development"
 }
 
-const performance = NitroModules.createHybridObject('Performance')
-// @ts-expect-error We don't have any types for `Performance` yet and it doesnt even implement all APIs.
+const performance = NitroModules.createHybridObject<Performance>('Performance')
 globalThis.performance = performance
 
-const timers = NitroModules.createHybridObject('Timers')
+const timers = NitroModules.createHybridObject<Timers>('Timers')
 globalThis.setTimeout = (callback, ms) => {
-  // @ts-expect-error We don't have types for `Timers` yet
   return timers.setTimeout(callback, ms)
 }
 globalThis.clearTimeout = (timeoutId) => {
-  // @ts-expect-error We don't have types for `Timers` yet
   return timers.clearTimeout(timeoutId)
 }
 globalThis.setInterval = (callback, ms) => {
-  // @ts-expect-error We don't have types for `Timers` yet
   return timers.setInterval(callback, ms)
 }
 globalThis.clearInterval = (timeoutId) => {
-  // @ts-expect-error We don't have types for `Timers` yet
   return timers.clearInterval(timeoutId)
 }
 
-// @ts-expect-error Native fetch currently supports string URLs and a partial Response API.
-globalThis.fetch = (url: string) => networking.fetch(url)
+globalThis.fetch = (url) => networking.fetch(url)
 
-const animationFrameScheduler = NitroModules.createHybridObject('AnimationFrameScheduler')
+const animationFrameScheduler = NitroModules.createHybridObject<AnimationFrameScheduler>('AnimationFrameScheduler')
 globalThis.requestAnimationFrame = (callback) => {
-  // @ts-expect-error We can't import AnimationFrameScheduler (+ types) yet
   return animationFrameScheduler.requestAnimationFrame(callback)
 }
 globalThis.cancelAnimationFrame = (handle) => {
-  // @ts-expect-error We can't import AnimationFrameScheduler (+ types) yet
   return animationFrameScheduler.cancelAnimationFrame(handle)
 }
 
@@ -54,9 +45,4 @@ globalThis.console = {
   error: (...data) => logger.error(formatConsoleArguments(data)),
 }
 
-declare global {
-  var HermesInternal: {
-    enqueueJob(fn: () => void): void
-  }
-}
 globalThis.queueMicrotask = HermesInternal.enqueueJob

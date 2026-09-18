@@ -1,5 +1,5 @@
 import { getHybridObjectConstructor } from 'nitro-modules'
-import { View } from './View.nitro'
+import type { View } from './View.nitro'
 
 export interface Label extends View {
   text?: string

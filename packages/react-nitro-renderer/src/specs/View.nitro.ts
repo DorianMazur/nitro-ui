@@ -1,5 +1,5 @@
 import type { HybridObject } from 'nitro-modules'
-import { Frame } from './Frame'
+import type { Frame } from './Frame'
 
 export interface View extends HybridObject<{ ios: 'swift' }> {
   /**

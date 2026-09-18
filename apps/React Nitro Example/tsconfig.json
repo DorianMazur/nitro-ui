@@ -1,9 +1,6 @@
 {
-  "extends": "../../config/tsconfig.json",
+  "extends": "../../config/tsconfig.hermes.json",
   "compilerOptions": {
-    "jsx": "react-jsx",
-    "composite": false,
-    "noEmit": true,
     "types": ["@react-nitro/bundler/client"]
   },
   "include": ["src"]

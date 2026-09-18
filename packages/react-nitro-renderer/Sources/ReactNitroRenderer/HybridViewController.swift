@@ -2,8 +2,29 @@ import NitroModulesAppleSwift
 import UIKit
 
 class HybridViewController: HybridViewControllerSpec, ViewController {
-  let viewController = UIViewController()
+  let viewController = CustomViewController()
   
+  class CustomViewController: UIViewController {
+    private var onKeyPressedListeners: [UIKeyCommand: () -> Void] = [:]
+    
+    func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: @escaping () -> Void) -> ListenerSubscription {
+      let command = UIKeyCommand(input: key,
+                                 modifierFlags: modifiers.toUIKeyModifierFlags(),
+                                 action: #selector(handleKeyCommand(_:)))
+      self.onKeyPressedListeners[command] = onPress
+      self.addKeyCommand(command)
+      return ListenerSubscription {
+        self.removeKeyCommand(command)
+        self.onKeyPressedListeners.removeValue(forKey: command)
+      }
+    }
+    
+    @objc func handleKeyCommand(_ command: UIKeyCommand) {
+      guard let listener = onKeyPressedListeners[command] else { return }
+      listener()
+    }
+  }
+
   var view: any HybridViewSpec {
     return HybridView(view: viewController.view)
   }
@@ -20,6 +41,12 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
   func dismiss(animated: Bool, completion: @escaping () -> Void) throws {
     self.viewController.dismiss(animated: animated,
                                 completion: completion)
+  }
+  
+  func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: @escaping () -> Void) throws -> ListenerSubscription {
+    self.viewController.addOnKeyPressedListener(key: key,
+                                                modifiers: modifiers,
+                                                onPress: onPress)
   }
   
   func removeAllChildren() throws {

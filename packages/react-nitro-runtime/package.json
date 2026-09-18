@@ -4,6 +4,9 @@
   "type": "module",
   "module": "./src/index.ts",
   "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "nitro-modules": "workspace:*",
     "react-nitro-core": "workspace:*",

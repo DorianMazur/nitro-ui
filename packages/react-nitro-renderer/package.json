@@ -10,14 +10,15 @@
     }
   },
   "devDependencies": {
-    "@types/bun": "latest",
     "@types/react": "^19.3.0",
     "@types/react-reconciler": "^0.33.0",
     "nitro-modules": "workspace:*",
     "nitrogen": "workspace:*",
-    "react-reconciler": "^0.34.0"
+    "react-reconciler": "^0.34.0",
+    "react-nitro-runtime": "workspace:*"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "specs": "bun run --bun nitrogen"
   },
   "dependencies": {

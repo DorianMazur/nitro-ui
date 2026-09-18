@@ -1,6 +1,6 @@
 import { ReactNitroRenderer } from "./NitroRendererHostConfig";
 import type { ViewController } from "./specs/ViewController.nitro";
-import { ReactRoot } from "./types/shared";
+import type { ReactRoot } from "./types/shared";
 
 export function renderRoot(
   reactElement: React.ReactElement,

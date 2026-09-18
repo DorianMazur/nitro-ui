@@ -1,11 +1,8 @@
 import createReconciler from "react-reconciler";
 
-import type {
-  ReactNitroReconcilerHostConfig,
-  ReconcilerProps,
-} from "./types/shared";
+import type { ReactNitroReconcilerHostConfig } from "./types/shared";
 import { DefaultEventPriority } from 'react-reconciler/constants'
-import { View } from "./specs/View.nitro";
+import type { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";
 import { HybridLabelConstructor } from "./specs/Label.nitro";
 
@@ -23,7 +20,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   // TODO: false for now, but check if we can use this as a performance optimization, e.g. for first frame rendering after an app restart
   supportsHydration: false,
 
-  createInstance(type, props, rootContainer, hostContext, internalHandle) {
+  createInstance(type, props) {
     const viewFactory = viewRegistry[type];
     if (viewFactory == null) {
       throw new Error(`No view registered for type: ${type}`);
@@ -33,13 +30,13 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
     return viewInstance;
   },
 
-  createTextInstance(text, rootContainer, hostContext, internalHandle) {
+  createTextInstance() {
     throw new Error(
       `This should never be reached as we use the performance optimized shouldSetTextContent. Have you passed string as a children to a non-text component?`,
     );
   },
 
-  shouldSetTextContent(type, props) {
+  shouldSetTextContent(type) {
     if (type === "Text") {
       return true;
     }
@@ -48,7 +45,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   resetTextContent(_instance) {
     throw new Error("This should never be reached, as text components stay as text in ReactNitro.")
   },
-  commitTextUpdate(textInstance, oldText, newText) {
+  commitTextUpdate(textInstance, _oldText, newText) {
     textInstance.text = newText;
   },
 
@@ -89,16 +86,16 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
     container.clear();
   },
 
-  finalizeInitialChildren(instance, type, props, rootContainer, hostContext) {
+  finalizeInitialChildren() {
     // Called when the render phase is finishing (next is committing it).
     // Returning false for now as at this point i don't see that there is any additional work we'd like to do.
     return false;
   },
 
-  getRootHostContext(rootContainer) {
+  getRootHostContext() {
     return null; // not sure if we are going to use that anywhere
   },
-  getChildHostContext(parentHostContext, type, rootContainer) {
+  getChildHostContext(parentHostContext) {
     return parentHostContext; // returning parent means opting out
   },
 
@@ -106,23 +103,23 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
     return instance;
   },
 
-  prepareForCommit(containerInfo) {
+  prepareForCommit() {
     return null;
   },
-  resetAfterCommit(containerInfo) {
+  resetAfterCommit() {
     // called right after React has performed the tree mutations, but before layout effects
     // TODO: is this "react has done its commit phase"? and we should flush rendering?
   },
-  commitUpdate(instance, type, prevProps, nextProps, internalHandle) {
+  commitUpdate(instance, _type, _prevProps, nextProps) {
     updatePropsOnView(instance, nextProps);
   },
 
-  preparePortalMount(containerInfo) {
+  preparePortalMount() {
     // not used in ReactNitro yet
   },
 
   scheduleTimeout(fn, delay) {
-    return setTimeout(fn, delay);
+    return setTimeout(fn, delay ?? 0);
   },
   cancelTimeout(id) {
     clearTimeout(id);
@@ -155,16 +152,16 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   resolveEventType() {
     return null;
   },
-  requestPostPaintCallback(callback) {
+  requestPostPaintCallback() {
     // used for scheduling tracing
   },
   //#endregion
 
   //#region suspension
-  maySuspendCommit(type, props) {
+  maySuspendCommit() {
     return false;
   },
-  preloadInstance(type, props) {
+  preloadInstance() {
     return false;
   },
   startSuspendingCommit() {},
@@ -175,21 +172,21 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   //#endregion
 
   //#region not sure what those methods are yet
-  getInstanceFromNode(node) {
+  getInstanceFromNode() {
     throw new Error("TODO: called getInstanceFromNode")
   },
   beforeActiveInstanceBlur() {},
   afterActiveInstanceBlur() {},
-  prepareScopeUpdate(scopeInstance, instance) {
+  prepareScopeUpdate() {
     throw new Error("TODO: called prepareScopeUpdate");
   },
-  getInstanceFromScope(scopeInstance) {
+  getInstanceFromScope() {
     throw new Error("TODO: called getInstanceFromScope");
   },
   //#endregion
 
   //#region irrelevant for mobile
-  resetFormInstance(form) {},
+  resetFormInstance() {},
   NotPendingTransition: null,
   HostTransitionContext: {
         $$typeof: Symbol.for("react.context"),
