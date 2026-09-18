@@ -85,8 +85,20 @@ namespace margelo::nitro::renderer {
         std::rethrow_exception(__result.error());
       }
     }
-    inline void addSubView(const std::shared_ptr<HybridViewSpec>& view) override {
-      auto __result = _swiftPart.addSubView(view);
+    inline void appendChild(const std::shared_ptr<HybridViewSpec>& child) override {
+      auto __result = _swiftPart.appendChild(child);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) override {
+      auto __result = _swiftPart.insertBefore(child, beforeChild);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void removeChild(const std::shared_ptr<HybridViewSpec>& child) override {
+      auto __result = _swiftPart.removeChild(child);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

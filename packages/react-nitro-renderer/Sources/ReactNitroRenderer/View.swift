@@ -46,11 +46,32 @@ public extension View {
                           height: newValue.height)
     }
   }
-  
-  func addSubView(view: any HybridViewSpec) throws {
-    guard let newView = view as? any View else {
-      throw RuntimeError("Cannot add \(view) as subview - it is not of type `View`!")
+
+  func appendChild(child: any HybridViewSpec) throws {
+    guard let child = child as? HybridView else {
+      throw RuntimeError.error(withMessage: "Expected child to be a HybridView")
     }
-    self.view.addSubview(newView.view)
+
+    
+    view.addSubview(child.view)
+  }
+  
+  func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
+    guard let child = child as? HybridView else {
+      throw RuntimeError.error(withMessage: "Expected child to be a HybridView")
+    }
+    guard let beforeChild = beforeChild as? HybridView else {
+      throw RuntimeError.error(withMessage: "Expected beforeChild to be a HybridView")
+    }
+    
+    view.insertSubview(child.view, aboveSubview: beforeChild.view)
+  }
+  
+  func removeChild(child: any HybridViewSpec) throws {
+    guard let child = child as? HybridView else {
+      throw RuntimeError.error(withMessage: "Expected child to be a HybridView")
+    }
+    
+    child.view.removeFromSuperview()
   }
 }

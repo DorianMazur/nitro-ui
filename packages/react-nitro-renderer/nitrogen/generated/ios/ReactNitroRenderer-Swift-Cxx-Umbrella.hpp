@@ -12,16 +12,12 @@
 namespace margelo::nitro::renderer { struct Frame; }
 // Forward declaration of `HybridApplicationSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridApplicationSpec; }
-// Forward declaration of `HybridHostComponentSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridHostComponentSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
-// Forward declaration of `HybridRootElementSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridRootElementSpec; }
 // Forward declaration of `HybridScreenSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScreenSpec; }
-// Forward declaration of `HybridTextComponentSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridTextComponentSpec; }
+// Forward declaration of `HybridUIManagerSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridUIManagerSpec; }
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
@@ -36,11 +32,9 @@ namespace margelo::nitro::renderer { struct Size; }
 // Include C++ defined types
 #include "Frame.hpp"
 #include "HybridApplicationSpec.hpp"
-#include "HybridHostComponentSpec.hpp"
 #include "HybridLabelSpec.hpp"
-#include "HybridRootElementSpec.hpp"
 #include "HybridScreenSpec.hpp"
-#include "HybridTextComponentSpec.hpp"
+#include "HybridUIManagerSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
 #include "HybridViewSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
@@ -66,16 +60,12 @@ namespace margelo::nitro::renderer { struct Size; }
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
-// Forward declaration of `HybridHostComponentSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridHostComponentSpec_cxx; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
-// Forward declaration of `HybridRootElementSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridRootElementSpec_cxx; }
 // Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
-// Forward declaration of `HybridTextComponentSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridTextComponentSpec_cxx; }
+// Forward declaration of `HybridUIManagerSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
 // Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
 // Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.

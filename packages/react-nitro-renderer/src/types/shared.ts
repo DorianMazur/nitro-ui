@@ -1,7 +1,6 @@
 import ReactReconciler from "react-reconciler";
-import { RootElement } from "../specs/RootElement.nitro";
-import { HostComponent } from "../specs/HostComponent.nitro";
-import { TextComponent } from "../specs/TextComponent.nitro";
+import { View } from "../specs/View.nitro";
+import { Label } from "../specs/Label.nitro";
 
 export type ReconcilerElementType = string;
 
@@ -9,25 +8,29 @@ export type ReconcilerProps = Record<string, unknown>;
 
 export type ReconcilerHostContext = Readonly<{}>
 
+export type ReactRoot = {
+  rootView: View
+}
+
 export type ReactNitroReconcilerHostConfig = ReactReconciler.HostConfig<
   // type - react transforms <MyHostComp> to a "MyHostComp" string
   ReconcilerElementType,
   // props - the props that can be passed to a fiber node, at this point unknown/unspecific
   ReconcilerProps,
   // container - the renderer's root destination
-  RootElement,
+  ReactRoot,
   // Instance - instances of host elements
-  HostComponent,
+  View,
   // TextInstance - React distinguishes text from other elements
-  TextComponent,
+  Label,
   // Suspense instance
-  HostComponent | TextComponent,
+  View | Label,
   // TODO: Hydratable instance
   never, // TODO: can we leverage hydration somehow (fast first app render from previous state?)
   // FormInstance
   never,
   // PublicInstance,
-  HostComponent | TextComponent,
+  View | Label,
   // TODO: HostContext - Context provided to the host components. not decided yet.
   ReconcilerHostContext,
   // ChildSet - only used in persistence/none-mutation node (e.g. fabric)

@@ -6,14 +6,6 @@ class HybridApplication: HybridApplicationSpec {
     try RegisterRootCallback.registerRoot(onSceneCreated: onSceneCreated)
   }
   
-  func createView() throws -> any HybridViewSpec {
-    return HybridView()
-  }
-  
-  func createLabel() throws -> any HybridLabelSpec {
-    return HybridLabel()
-  }
-  
   func createViewController() throws -> any HybridViewControllerSpec {
     return HybridViewController()
   }

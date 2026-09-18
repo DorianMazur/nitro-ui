@@ -154,10 +154,44 @@ open class HybridViewSpec_cxx {
   }
   
   @inline(__always)
-  public final func addSubView(view: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
+  public final func appendChild(child: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
     do {
-      try self.__implementation.addSubView(view: { () -> any HybridViewSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewSpec_(view)
+      try self.__implementation.appendChild(child: { () -> any HybridViewSpec in
+        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewSpec_(child)
+        let __instance = HybridViewSpec_cxx.fromUnsafe(__unsafePointer)
+        return __instance.getHybridViewSpec()
+      }())
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func insertBefore(child: bridge.std__shared_ptr_HybridViewSpec_, beforeChild: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.insertBefore(child: { () -> any HybridViewSpec in
+        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewSpec_(child)
+        let __instance = HybridViewSpec_cxx.fromUnsafe(__unsafePointer)
+        return __instance.getHybridViewSpec()
+      }(), beforeChild: { () -> any HybridViewSpec in
+        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewSpec_(beforeChild)
+        let __instance = HybridViewSpec_cxx.fromUnsafe(__unsafePointer)
+        return __instance.getHybridViewSpec()
+      }())
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func removeChild(child: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.removeChild(child: { () -> any HybridViewSpec in
+        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewSpec_(child)
         let __instance = HybridViewSpec_cxx.fromUnsafe(__unsafePointer)
         return __instance.getHybridViewSpec()
       }())

@@ -5,14 +5,14 @@ import type {
   ReactNitroReconcilerHostConfig,
   ReconcilerProps,
 } from "./types/shared";
-import { HostComponent } from "./specs/HostComponent.nitro";
 import { DefaultEventPriority } from 'react-reconciler/constants'
+import { View } from "./specs/View.nitro";
 
 const viewRegistry: Record<
   string,
-  (props: ReconcilerProps) => HostComponent
+  (props: ReconcilerProps) => View
 > = {};
-export const registerView = (type: string, factory: (props: ReconcilerProps) => HostComponent) => {
+export const registerView = (type: string, factory: (props: ReconcilerProps) => View) => {
   viewRegistry[type] = factory;
 };
 
@@ -56,7 +56,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
     throw new Error("This should never be reached, as text components stay as text in ReactNitro.")
   },
   commitTextUpdate(textInstance, oldText, newText) {
-    textInstance.commitTextUpdate(oldText, newText);
+    textInstance.text = newText;
   },
 
   appendInitialChild(parentInstance, child) {
@@ -68,7 +68,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   },
 
   appendChildToContainer(container, child) {
-    container.appendChild(child);
+    container.rootView.appendChild(child);
   },
 
   insertBefore(parentInstance, child, beforeChild) {
@@ -76,7 +76,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   },
 
   insertInContainerBefore(container, child, beforeChild) {
-    container.insertBefore(child, beforeChild);
+    container.rootView.insertBefore(child, beforeChild);
   },
 
   removeChild(parentInstance, child) {
@@ -84,7 +84,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   },
 
   removeChildFromContainer(container, child) {
-    container.removeChild(child);
+    container.rootView.removeChild(child);
   },
 
   detachDeletedInstance(instance) {
@@ -93,7 +93,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   },
 
   clearContainer(container) {
-    container.clear();
+    throw new Error("clearContainer is not implemented yet.");
   },
 
   finalizeInitialChildren(instance, type, props, rootContainer, hostContext) {

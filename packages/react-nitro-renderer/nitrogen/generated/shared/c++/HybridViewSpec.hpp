@@ -56,7 +56,9 @@ namespace margelo::nitro::renderer {
     public:
       // Methods
       virtual void setBackgroundColor(double color) = 0;
-      virtual void addSubView(const std::shared_ptr<HybridViewSpec>& view) = 0;
+      virtual void appendChild(const std::shared_ptr<HybridViewSpec>& child) = 0;
+      virtual void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) = 0;
+      virtual void removeChild(const std::shared_ptr<HybridViewSpec>& child) = 0;
 
     protected:
       // Hybrid Setup

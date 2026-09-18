@@ -19,15 +19,9 @@
         "language": "swift"
       }
     },
-    "RootElement": {
+    "UIManager": {
       "ios": {
-        "implementationClassName": "HybridRootElement",
-        "language": "swift"
-      }
-    },
-    "HostComponent": {
-      "ios": {
-        "implementationClassName": "HybridView",
+        "implementationClassName": "HybridUIManager",
         "language": "swift"
       }
     }

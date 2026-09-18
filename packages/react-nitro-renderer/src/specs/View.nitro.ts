@@ -15,5 +15,8 @@ export interface View extends HybridObject<{ ios: 'swift' }> {
    * @throws If color is not a finite integer between `0` and `0xffffffff`.
    */
   setBackgroundColor(color: number): void
-  addSubView(view: View): void
+  
+  appendChild(child: View): void;
+  insertBefore(child: View, beforeChild: View): void;
+  removeChild(child: View): void;
 }
