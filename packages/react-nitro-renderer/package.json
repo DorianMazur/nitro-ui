@@ -18,6 +18,7 @@
     "react-nitro-runtime": "workspace:*"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "specs": "bun run --bun nitrogen"
   },
   "dependencies": {

@@ -11,6 +11,7 @@
     "nitrogen": "workspace:*"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "specs": "bun run --bun nitrogen"
   }
 }

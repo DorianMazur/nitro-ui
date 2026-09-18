@@ -11,6 +11,7 @@
   "author": "Marc Rousavy <me@mrousavy.com> (https://github.com/mrousavy)",
   "license": "MIT",
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "build": "tsc --build"
   }
 }

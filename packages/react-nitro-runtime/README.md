@@ -8,7 +8,19 @@ In your JavaScript entry point, install the runtime globals before importing app
 import 'react-nitro-runtime'
 ```
 
-Importing the runtime installs performance, timers, animation-frame callbacks, and native console logging. Global installation and console argument formatting are internal to the package.
+Importing the runtime installs performance, timers, animation-frame callbacks, native console logging, fetch, and microtasks. The import also loads TypeScript declarations for those globals. Global installation and console argument formatting are internal to the package.
+
+For application TypeScript configs, use `"lib": ["ESNext"]` and `"types": []` to exclude browser and automatically included Node/Bun globals. In this repository, extend `config/tsconfig.hermes.json`; keep build tools in a separate TypeScript project with their own environment types.
+
+The declarations describe the APIs currently installed by the runtime:
+
+- `performance.now()` and `performance.timeOrigin`.
+- `console.log`, `debug`, `info`, `warn`, and `error`.
+- `fetch(url: string)` returning the native response from `react-nitro-networking`, without request options or browser `Request`, `Response`, and `Headers` constructors.
+- `setTimeout` and `setInterval` with a callback and a required delay in milliseconds, returning numeric IDs; `clearTimeout` and `clearInterval` accept those IDs.
+- `requestAnimationFrame`, `cancelAnimationFrame`, and `queueMicrotask`.
+
+Do not add `DOM`, `@types/node`, or `@types/bun` to the application's environment: they advertise APIs that Hermes does not provide. Importing the runtime does not remove declarations loaded by other dependencies. Run `bun run typecheck` from the repository root to check the app and runtime packages.
 
 ```swift
 import ReactNitroRuntime

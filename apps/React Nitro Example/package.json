@@ -2,6 +2,9 @@
   "name": "react-nitro-example",
   "private": true,
   "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "react": "^19.3.0",
     "react-nitro-core": "workspace:*",
