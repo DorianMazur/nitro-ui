@@ -1,4 +1,3 @@
-import type {} from '@react-nitro/bundler/client'
 import { message } from './message'
 import { Application } from 'react-nitro-renderer'
 
