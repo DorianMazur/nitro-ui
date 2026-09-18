@@ -11,6 +11,11 @@
 #include <NitroModulesCxx/InstallNitro.hpp>
 #include <NitroModulesAppleCxx/UIThreadDispatcher.hpp>
 #include <utility>
+#include <mutex>
+
+#if DEBUG
+extern "C" void react_nitro_reload();
+#endif
 
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
@@ -57,9 +62,20 @@ JSRuntime::JSRuntime() {
   auto dispatcher = std::make_shared<MicrotaskDispatcher>(_runtime);
   margelo::nitro::install(*_runtime, dispatcher);
   // 3. Install all autolinked Hybrid Objects (TODO: Refactor to Prototype system)
-  margelo::nitro::core::registerHybridObjectConstructors();
-  margelo::nitro::renderer::registerHybridObjectConstructors();
-  margelo::nitro::nitrofetch::registerHybridObjectConstructors();
+  static std::once_flag registered;
+  std::call_once(registered, [] {
+    margelo::nitro::core::registerHybridObjectConstructors();
+    margelo::nitro::renderer::registerHybridObjectConstructors();
+    margelo::nitro::nitrofetch::registerHybridObjectConstructors();
+  });
+#if DEBUG
+  auto name = jsi::PropNameID::forAscii(*_runtime, "__reload");
+  _runtime->global().setProperty(*_runtime, name, jsi::Function::createFromHostFunction(
+    *_runtime, name, 0, [](jsi::Runtime&, const jsi::Value&, const jsi::Value*, size_t) {
+      react_nitro_reload();
+      return jsi::Value::undefined();
+    }));
+#endif
 }
 
 PreparedJavaScript JSRuntime::prepareJavaScriptFromFile(const std::string& filePath) {

@@ -18,9 +18,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
       return
     }
     
-    RegisterRootCallback.whenReady(windowScene) { [weak self] result in
+    showRoot(in: windowScene)
+  }
+
+  func reload() {
+    if let scene = window?.windowScene {
+      showRoot(in: scene)
+    }
+  }
+
+  private func showRoot(in scene: UIWindowScene) {
+    RegisterRootCallback.whenReady(scene) { [weak self] result in
       do {
         let window = try result.get()
+        self?.window?.isHidden = true
         self?.window = window
         window.makeKeyAndVisible()
         print("Window created! \(window)")

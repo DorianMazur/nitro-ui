@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import ReactNitroRenderer
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -13,6 +14,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     // Override point for customization after application launch.
+    runJavaScript()
+    return true
+  }
+
+  private func runJavaScript() {
     self.runtime = JSRuntime()
     do {
       let result = try self.runtime!.runJavaScript(fromFile: "main.js")
@@ -20,8 +26,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     } catch {
       print("❌ JS threw an error:", error)
     }
-    return true
   }
+
+  #if DEBUG
+  func reload() {
+    RegisterRootCallback.reset()
+    for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+      (scene.delegate as? SceneDelegate)?.reload()
+    }
+    runtime = nil
+    runJavaScript()
+  }
+  #endif
 
   // MARK: UISceneSession Lifecycle
 
@@ -40,3 +56,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 }
 
+#if DEBUG
+@_cdecl("react_nitro_reload")
+func reactNitroReload() {
+  DispatchQueue.main.async {
+    (UIApplication.shared.delegate as? AppDelegate)?.reload()
+  }
+}
+#endif
