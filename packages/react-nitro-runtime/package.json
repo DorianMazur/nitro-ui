@@ -1,0 +1,12 @@
+{
+  "name": "react-nitro-runtime",
+  "private": true,
+  "type": "module",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "nitro-fetch": "workspace:*",
+    "nitro-modules": "workspace:*",
+    "react-nitro-core": "workspace:*"
+  }
+}

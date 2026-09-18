@@ -4,6 +4,9 @@ export function bundleOptions(entry: string, file?: string) {
   return {
     input: entry,
     platform: 'neutral' as const,
+    resolve: {
+      mainFields: ['module', 'main'],
+    },
     output: {
       file,
       format: 'iife' as const,

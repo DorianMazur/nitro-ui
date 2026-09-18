@@ -9,9 +9,10 @@
       },
     },
     "apps/React Nitro Example": {
-      "name": "@react-nitro/example",
+      "name": "react-nitro-example",
       "dependencies": {
-        "nitro-fetch": "workspace:*",
+        "react-nitro-renderer": "workspace:*",
+        "react-nitro-runtime": "workspace:*",
       },
     },
     "packages/bundler": {
@@ -67,12 +68,22 @@
     },
     "packages/react-nitro-renderer": {
       "name": "react-nitro-renderer",
+      "dependencies": {
+        "nitro-modules": "workspace:*",
+      },
       "devDependencies": {
         "@types/bun": "latest",
         "@types/react-reconciler": "^0.33.0",
-        "nitro-modules": "workspace:*",
         "nitrogen": "workspace:*",
         "react-reconciler": "^0.34.0",
+      },
+    },
+    "packages/react-nitro-runtime": {
+      "name": "react-nitro-runtime",
+      "dependencies": {
+        "nitro-fetch": "workspace:*",
+        "nitro-modules": "workspace:*",
+        "react-nitro-core": "workspace:*",
       },
     },
   },
@@ -80,8 +91,6 @@
     "@oxc-project/types": ["@oxc-project/types@0.150.0", "", {}, "sha512-rDS5/31E9HfPl/CIzGrn0DOlvBbXFseQ5URJ9sYMfstbKLD/c6Gm9vmRzRGDdAXyOIL4zmO37lc9RIwYqVruZw=="],
 
     "@react-nitro/bundler": ["@react-nitro/bundler@workspace:packages/bundler"],
-
-    "@react-nitro/example": ["@react-nitro/example@workspace:apps/React Nitro Example"],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.9", "", { "os": "android", "cpu": "arm" }, "sha512-tNISae1QEf/vkb3xkRcjV5SEdzPE97We5IVaa2Z8jSszQPZ8U60B/YCYpw4QI7VidYsBtKavczXf+DyDs9WGxw=="],
 
@@ -213,7 +222,11 @@
 
     "react-nitro-core": ["react-nitro-core@workspace:packages/react-nitro-core"],
 
+    "react-nitro-example": ["react-nitro-example@workspace:apps/React Nitro Example"],
+
     "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
+
+    "react-nitro-runtime": ["react-nitro-runtime@workspace:packages/react-nitro-runtime"],
 
     "react-reconciler": ["react-reconciler@0.34.0", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.0" } }, "sha512-eVibvB1fc9j5Qf1KRkiM3GzRPBdjg2P6G6QV2f3P6Eb3OGMxRBhdg2rrUwjbV5JrQaJj8nOa8uajmmJA5tJWjQ=="],
 

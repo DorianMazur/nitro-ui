@@ -95,6 +95,12 @@ public:
     return *reinterpret_cast<T*>(&_storage);
   }
 
+  // Swift cannot import value() for all T because it returns an interior reference.
+  // Return an owning copy when crossing the Swift boundary.
+  T copyValue() const noexcept(std::is_nothrow_copy_constructible<T>::value) {
+    return value();
+  }
+
   std::exception_ptr error() const noexcept {
     assert(_hasError && "Result<T> does not hold an error!");
     return _error;

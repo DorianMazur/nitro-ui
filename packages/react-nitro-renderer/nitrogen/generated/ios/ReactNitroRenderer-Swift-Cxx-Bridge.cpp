@@ -140,5 +140,13 @@ namespace margelo::nitro::renderer::bridge::swift {
     ReactNitroRenderer::HybridScreenSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
+  
+  // pragma MARK: std::function<void()>
+  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = ReactNitroRenderer::Func_void::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
+      swiftClosure.call();
+    };
+  }
 
 } // namespace margelo::nitro::renderer::bridge::swift

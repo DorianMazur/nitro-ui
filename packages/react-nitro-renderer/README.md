@@ -2,6 +2,14 @@
 
 Install JavaScript dependencies from the repository root with `bun install`.
 
+The JavaScript package exports the native `Application` instance for creating views,
+view controllers, and windows and registering the app's root callback:
+
+```ts
+import 'react-nitro-runtime'
+import { Application } from 'react-nitro-renderer'
+```
+
 The Swift package exposes the `ReactNitroRenderer` library and depends on the
 local `../nitro-modules` package. Add Swift sources under
 `Sources/ReactNitroRenderer/` and use `import NitroModulesAppleSwift` to access

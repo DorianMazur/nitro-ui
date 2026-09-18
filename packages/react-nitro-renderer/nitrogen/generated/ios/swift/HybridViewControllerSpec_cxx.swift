@@ -134,5 +134,39 @@ open class HybridViewControllerSpec_cxx {
   }
 
   // Methods
+  @inline(__always)
+  public final func present(other: bridge.std__shared_ptr_HybridViewControllerSpec_, animated: Bool, completion: bridge.Func_void) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.present(other: { () -> any HybridViewControllerSpec in
+        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewControllerSpec_(other)
+        let __instance = HybridViewControllerSpec_cxx.fromUnsafe(__unsafePointer)
+        return __instance.getHybridViewControllerSpec()
+      }(), animated: animated, completion: { () -> () -> Void in
+        let __wrappedFunction = bridge.wrap_Func_void(completion)
+        return { () -> Void in
+          __wrappedFunction.call()
+        }
+      }())
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
   
+  @inline(__always)
+  public final func dismiss(animated: Bool, completion: bridge.Func_void) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.dismiss(animated: animated, completion: { () -> () -> Void in
+        let __wrappedFunction = bridge.wrap_Func_void(completion)
+        return { () -> Void in
+          __wrappedFunction.call()
+        }
+      }())
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
 }

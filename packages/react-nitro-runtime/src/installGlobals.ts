@@ -1,5 +1,5 @@
-import { NitroModules } from "../../packages/nitro-modules/lib";
-import type { Logger } from '../../packages/react-nitro-core/src/specs/Logger.nitro'
+import { NitroModules } from 'nitro-modules'
+import type { Logger } from 'react-nitro-core/src/specs/Logger.nitro'
 import { formatConsoleArguments } from './formatConsoleArguments'
 import { fetch, Headers, Request, Response } from 'nitro-fetch';
 
@@ -51,3 +51,10 @@ globalThis.fetch = fetch;
 globalThis.Headers = Headers;
 globalThis.Request = Request;
 globalThis.Response = Response;
+
+declare global {
+  var HermesInternal: {
+    enqueueJob(fn: () => void): void
+  }
+}
+globalThis.queueMicrotask = HermesInternal.enqueueJob

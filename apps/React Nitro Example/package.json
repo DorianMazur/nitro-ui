@@ -1,7 +1,9 @@
 {
-  "name": "@react-nitro/example",
+  "name": "react-nitro-example",
   "private": true,
+  "type": "module",
   "dependencies": {
-    "nitro-fetch": "workspace:*"
+    "react-nitro-runtime": "workspace:*",
+    "react-nitro-renderer": "workspace:*"
   }
 }

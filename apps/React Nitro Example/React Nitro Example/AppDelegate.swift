@@ -7,6 +7,7 @@
 
 import UIKit
 import ReactNitroRenderer
+import ReactNitroRuntime
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -19,7 +20,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   }
 
   private func runJavaScript() {
+    #if DEBUG
+    self.runtime = JSRuntime(onReload: {
+      DispatchQueue.main.async {
+        (UIApplication.shared.delegate as? AppDelegate)?.reload()
+      }
+    })
+    #else
     self.runtime = JSRuntime()
+    #endif
     do {
       let result = try self.runtime!.runJavaScript(fromFile: "main.js")
       print("✅ JS returned:", result)
@@ -55,12 +64,3 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
 }
-
-#if DEBUG
-@_cdecl("react_nitro_reload")
-func reactNitroReload() {
-  DispatchQueue.main.async {
-    (UIApplication.shared.delegate as? AppDelegate)?.reload()
-  }
-}
-#endif

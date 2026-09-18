@@ -3,9 +3,9 @@
 #include <cstdio>
 #include <limits>
 #include <memory>
-#include <system_error>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <system_error>
 #include <unistd.h>
 
 namespace margelo::nitro {
@@ -16,7 +16,7 @@ MappedFileBuffer::MappedFileBuffer(const std::string& path) {
     throw std::system_error(errno, std::generic_category(), "Could not open " + path);
   }
 
-  struct stat metadata {};
+  struct stat metadata{};
   const auto descriptor = fileno(file.get());
   if (fstat(descriptor, &metadata) != 0) {
     throw std::system_error(errno, std::generic_category(), "Could not stat " + path);
