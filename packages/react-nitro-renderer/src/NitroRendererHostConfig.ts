@@ -149,6 +149,10 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   resolveUpdatePriority() {
     return currentUpdatePriority;
   },
+  scheduleMicrotask(fn) {
+    // @ts-expect-error TODO: can we expose this properly?
+    return HermesInternal.enqueueJob(fn);
+  },
   shouldAttemptEagerTransition() {
     // whether React should try rendering the current event’s transition synchronously.
     // returning true would force always sync rendering, maybe interesting to consider (basically disabling interrupted rendering phase)

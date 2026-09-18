@@ -31,7 +31,7 @@ const reactContainer = ReactNitroRenderer.createContainer(
 );
 
 console.log("step 1")
-// ReactNitroRenderer.updateContainer(<></>, reactContainer);
-// console.log("i got here without crashing, wohooo")
+ReactNitroRenderer.updateContainer(<></>, reactContainer);
+console.log("i got here without crashing, wohooo")
 
 export default `Phone Name: ${deviceName} (at ${time})`;
