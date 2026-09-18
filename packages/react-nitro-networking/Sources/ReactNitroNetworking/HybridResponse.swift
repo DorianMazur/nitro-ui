@@ -48,13 +48,19 @@ class HybridResponse: HybridResponseSpec {
   
   func json() throws -> Promise<String> {
     return Promise.async {
-      <#code#>
+      let text = try await self.text().await()
+      // The current spec returns JSON text rather than a parsed JavaScript value.
+      _ = try JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])
+      return text
     }
   }
   
   func text() throws -> Promise<String> {
     return Promise.async {
-      <#code#>
+      let data = try await self.data
+      // Fetch decodes UTF-8 with replacement and strips a leading UTF-8 BOM.
+      let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
+      return String(decoding: content, as: UTF8.self)
     }
   }
 }
