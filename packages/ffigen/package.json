@@ -1,0 +1,13 @@
+{
+  "name": "@react-nitro/ffigen",
+  "private": true,
+  "type": "module",
+  "exports": "./src/generate.ts",
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "bun test ./test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2"
+  }
+}

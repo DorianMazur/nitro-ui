@@ -1,0 +1,190 @@
+# Static Hermes FFI generator
+
+A small Bun/TypeScript generator for selected functions in public C headers.
+Clang parses the header with the library's include paths, defines, and target
+flags. The generator emits TypeScript native bindings and public declarations.
+No Python, CastXML, or runtime FFI dependency is needed by the generator.
+
+V1 supports C scalar values, typedefs, named enums whose constants fit `int32_t`,
+and opaque pointers to structs/unions. Struct values, buffers, callbacks,
+variadics, and other unsupported selections fail generation with the function
+and type that need support. Only explicitly selected functions are generated.
+
+## Generate bindings
+
+Create a TypeScript config (paths in `clangArgs` and `outDir` are relative to the
+config directory):
+
+```ts
+import type { BindingConfig } from '@react-nitro/ffigen';
+
+export default {
+  name: 'layout',
+  header: 'yoga/Yoga.h',
+  clangArgs: ['-I', '/absolute/path/to/yoga'],
+  functions: [
+    'YGNodeNew',
+    'YGNodeStyleSetWidth',
+    'YGNodeLayoutGetWidth',
+    'YGNodeFreeRecursive',
+  ],
+  outDir: './generated',
+} satisfies BindingConfig;
+```
+
+From the repository root:
+
+```sh
+bun run ffigen path/to/ffi.config.ts
+```
+
+The output directory contains:
+
+| File | Purpose |
+| --- | --- |
+| `native.ts` | Compile with Static Hermes; installs `globalThis.layout` |
+| `hermes.d.ts` | TypeScript-only declarations for checking `native.ts` |
+| `api.d.ts` | Public application types, including distinct pointer types |
+| `ffigen_layout_adapters.h` | C adapters that normalize enum parameters/results to `int32_t` |
+
+Scalar and pointer calls use the original C prototypes through their public
+header. Enum adapters let the C compiler handle the actual enum ABI, including
+short enums, without assuming that all enums are C `int`. Constants come from
+Clang's evaluated AST, including declarations produced by macros. Typedef chains
+are resolved; mutable pointers can be used as const pointers, but not vice versa.
+Different struct/union handles are incompatible in the public TypeScript API.
+Boolean wrappers convert between JS booleans and Hermes' numeric `c_bool`.
+
+Generation completes before any output files are written. A missing function,
+unsupported selected type, or Clang failure does not silently omit a binding.
+`generateBindings(options)` is also available as a Bun API and returns the four
+files as a `Record<string, string>` without writing them.
+
+## Compile and consume
+
+Check the native source separately from the application declarations:
+
+```sh
+bun tsc --ignoreConfig --noEmit --strict --target ES2020 generated/native.ts
+```
+
+Compile it using the pinned Hermes compiler:
+
+```sh
+packages/react-nitro-hermes/.build/hermes-cmake/bin/shermes \
+  -typed -parse-flow -O -emit-c -exported-unit=layout \
+  -o generated/layout.c generated/native.ts
+```
+
+Compile that C with the generated directory, library headers, and matching Hermes
+headers on the include path. Link it with the native library and Hermes, then
+load it with `evaluateSHUnit(sh_export_layout)`, as the existing FFI example does.
+
+Include only `api.d.ts` in the app's TypeScript project (for example with a
+triple-slash reference). The loaded unit supplies the runtime object:
+
+```ts
+/// <reference path="./generated/api.d.ts" />
+const node = globalThis.layout.YGNodeNew();
+globalThis.layout.YGNodeStyleSetWidth(node, 50);
+globalThis.layout.YGNodeFreeRecursive(node);
+```
+
+Do not include `native.ts` or `hermes.d.ts` in that app project, or send the native
+source through a bundler that erases its annotations. The generated source uses
+the shared TypeScript/Flow syntax supported by the pinned compiler. Ambient
+declarations are separate because `shermes` does not execute them.
+
+Use the same library version, target, SDK, and preprocessor flags for generation
+and native compilation. Generate separately for different target ABIs; typedefs
+such as `size_t` are resolved for the target passed to Clang. `clang` can be
+overridden in the config.
+
+This is a low-level API: ownership and freeing remain explicit. Handles are opaque
+native values, not JS objects with fields or numeric addresses to manipulate.
+No nullability, error-code, lifetime, or garbage-collection policy is inferred.
+Integer values use JS numbers and Hermes' conversions, so full-range 64-bit
+integers are not supported. Enums accept their declared values; arbitrary bitmask
+combinations need a future API-specific policy. No struct layout offsets or
+general macro constants are generated.
+
+## Yoga target (macOS)
+
+The shared builder in `src/build.ts` generates and checks bindings, builds a
+native CMake target, and emits an exported Static Hermes C unit. A target's
+`ffi.config.ts` extends the binding config with its native build settings:
+
+```ts
+native: {
+  sourceDir: 'upstream/yoga',
+  target: 'yogacore',
+},
+```
+
+Use the `TargetConfig` type from `src/build.ts` for these configs. Paths are
+relative to the config directory. Invoke the builder with any target config:
+
+```sh
+bun packages/ffigen/src/build.ts packages/ffigen/targets/yoga/ffi.config.ts
+```
+
+New targets using CMake need only their source and config to use this pipeline.
+Library-specific integration tests remain with each target.
+
+The [Yoga target](targets/yoga/README.md) uses a pinned Git submodule at
+`targets/yoga/upstream`. Its config selects 13 APIs for node creation, sizing,
+child insertion, layout, booleans, and cleanup. No external checkout or
+environment variable is needed.
+
+Initialize the submodules after cloning the repository:
+
+```sh
+git submodule update --init --recursive
+```
+
+Build the pinned compiler first if needed using the repository's existing
+`bun run compile:ffi` command. That existing compiler bootstrap uses Python;
+the generator and Yoga target scripts are entirely Bun/TypeScript.
+
+Build the target from the repository root:
+
+```sh
+bun run build:yoga
+```
+
+This generates and checks the TypeScript bindings, builds native Yoga, and emits
+an exported Static Hermes C unit. Outputs are under `targets/yoga/.build/`:
+
+- `generated/native.ts`, `api.d.ts`, `hermes.d.ts`, and `ffigen_yoga_adapters.h`
+- `generated/yoga.c`, exposing `sh_export_yoga` for `evaluateSHUnit`
+- `yoga/libyogacore.a`, the native Yoga library for the host target
+
+Run the integration test separately:
+
+```sh
+bun run test:yoga
+```
+
+It builds the target, checks the public TypeScript API, builds the Hermes runtime,
+and runs an actual layout through the generated FFI. Expected result:
+
+```text
+Yoga FFI: 50 x 20, one child, boolean round-trip passed
+```
+
+The target requires Clang, CMake, Ninja, Bun, and the configured Hermes CMake build.
+Generated/build files remain in the ignored `.build/` directory. Yoga is pinned
+to `9d159f2d3d8dbc777e1f82c20b94e369c113d608`, validated with this repository's
+Hermes pin `7e5dfcd59b58d87aad5ea4834dc31355374f3c1c`.
+
+## Checks
+
+```sh
+bun run --cwd packages/ffigen typecheck
+bun run --cwd packages/ffigen test
+```
+
+Tests check public pointer/const/enum types, compile the generated TypeScript,
+execute C enum adapters under `-fshort-enums`, and verify that unsupported APIs
+and Clang errors are reported. The Yoga integration test additionally exercises the full
+TypeScript → Static Hermes → native C → Yoga path.
