@@ -44,6 +44,13 @@ class HybridResponse: HybridResponseSpec {
     }
     return data
   }
+  private var data: Data {
+    get async throws {
+      bodyUsed = true
+      let data = try await materializedData.value
+      return data
+    }
+  }
   
   init(bytes: URLSession.AsyncBytes, response: URLResponse, redirected: Bool) {
     self.bytes = bytes
@@ -52,10 +59,9 @@ class HybridResponse: HybridResponseSpec {
   }
   
   func arrayBuffer() throws -> Promise<ArrayBuffer> {
-    bodyUsed = true
-    return Promise.async { [materializedData] in
+    return Promise.async {
       // TODO: Maybe we can figure out a way to avoid copying `Data` here and instead map the `ArrayBuffer` zero-copy?
-      let data = try await materializedData.value
+      let data = try await self.data
       return try ArrayBuffer.copy(data: data)
     }
   }
@@ -71,9 +77,8 @@ class HybridResponse: HybridResponseSpec {
   }
   
   func text() throws -> Promise<String> {
-    bodyUsed = true
-    return Promise.async { [materializedData] in
-      let data = try await materializedData.value
+    return Promise.async {
+      let data = try await self.data
       // Fetch decodes UTF-8 with replacement and strips a leading UTF-8 BOM.
       let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
       return String(decoding: content, as: UTF8.self)
