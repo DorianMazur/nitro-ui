@@ -8,7 +8,7 @@
   "scripts": {
     "postinstall": "bun run build",
     "build": "bun run --filter './packages/*' --if-present build",
-    "dev": "bun run packages/bundler/src/dev.ts \"apps/React Nitro Example/index.ts\" \"apps/React Nitro Example/React Nitro Example/main.js\" \"packages/react-nitro-runtime/src/index.ts\"",
+    "dev": "bun run packages/bundler/src/dev.ts \"apps/React Nitro Example/index.ts\" \"apps/React Nitro Example/React Nitro Example/main.js\"",
     "specs": "bun run --filter './packages/*' --if-present specs",
     "bundle:example": "bun run packages/bundler/src/build.ts \"apps/React Nitro Example/release.ts\" \"apps/React Nitro Example/React Nitro Example/main.js\""
   },

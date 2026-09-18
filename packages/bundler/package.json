@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "react-nitro-runtime": "workspace:*",
     "rolldown": "1.2.9"
   },
   "devDependencies": {

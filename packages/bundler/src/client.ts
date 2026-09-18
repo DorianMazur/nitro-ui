@@ -1,3 +1,4 @@
+import 'react-nitro-runtime'
 import { DevRuntime } from 'rolldown/experimental/runtime'
 import type { BindingClientHmrUpdate } from 'rolldown/experimental'
 

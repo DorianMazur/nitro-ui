@@ -3,10 +3,9 @@ import { dev } from 'rolldown/experimental'
 import { bundle, inputOptions } from './bundle'
 import type { Update } from './client'
 
-const [entry, file, globals] = process.argv.slice(2)
+const [entry, file] = process.argv.slice(2)
 
-const bootstrap = await Promise.all([globals, `${import.meta.dir}/client.ts`].map((entry) => bundle(entry)))
-await Bun.write(file, bootstrap.map(({ output }) => output[0].code).join('\n'))
+await bundle(`${import.meta.dir}/client.ts`, file)
 
 let code = ''
 const clients = new Map<string, { updates: Update[]; lastSeen: number }>()
@@ -45,8 +44,7 @@ serve({
     const headers = { 'Cache-Control': 'no-store' }
 
     if (url.pathname === '/main.js') {
-      const scriptHeaders = { ...headers, 'Content-Type': 'application/javascript' }
-      if (!clientId) return new Response(bootstrap[1].output[0].code, { headers: scriptHeaders })
+      if (!clientId) return new Response('Missing clientId', { status: 400 })
       for (const [id, client] of clients) {
         if (Date.now() - client.lastSeen > 30_000 || id === clientId) {
           clients.delete(id)
@@ -57,7 +55,7 @@ serve({
       await engine.registerClient(clientId)
       await engine.ensureLatestBuildOutput()
       await engine.notifyPayloadDelivered('main.js')
-      return new Response(code, { headers: scriptHeaders })
+      return new Response(code, { headers: { ...headers, 'Content-Type': 'application/javascript' } })
     }
 
     if (url.pathname === '/updates') {
