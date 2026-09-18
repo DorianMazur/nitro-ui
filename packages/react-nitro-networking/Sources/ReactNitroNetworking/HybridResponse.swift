@@ -12,7 +12,7 @@ class HybridResponse: HybridResponseSpec {
   private let bytes: URLSession.AsyncBytes
   private let response: URLResponse
   
-  private lazy var materializedData = Task<Data, Error> {
+  private lazy var materializedData = Task<Data, Error> { [bytes, response] in
     var data = Data()
 
     let expected = response.expectedContentLength
@@ -47,8 +47,9 @@ class HybridResponse: HybridResponseSpec {
   }
   
   func json() throws -> Promise<String> {
+    let textPromise = try text()
     return Promise.async {
-      let text = try await self.text().await()
+      let text = try await textPromise.await()
       // The current spec returns JSON text rather than a parsed JavaScript value.
       _ = try JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])
       return text

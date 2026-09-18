@@ -49,6 +49,9 @@ let package = Package(
                 "nitrogen/generated/ios/ReactNitroNetworkingAutolinking.swift",
             ],
             swiftSettings: [
+                // Match the relaxed concurrency checking used by the renderer.
+                .swiftLanguageMode(.v5),
+                .unsafeFlags(["-strict-concurrency=minimal"]),
                 .interoperabilityMode(.Cxx),
             ]
         ),
