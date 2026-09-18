@@ -17,14 +17,13 @@ namespace margelo::nitro {
 using namespace facebook;
 
 LazyJSON JSIConverter<LazyJSON>::fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-  // We receive a value from JS and capture it as fast as possible using serialization.
   jsi::ISerialization* serializer = jsi::castInterface<jsi::ISerialization>(&runtime);
-  std::shared_ptr<jsi::Serialized> serialized = serializer->serialize(arg);
-  throw std::runtime_error("TODO: Implement!");
+  return serializer->serialize(arg);
 }
 
 jsi::Value JSIConverter<LazyJSON>::toJSI(jsi::Runtime& runtime, const LazyJSON& json) {
-  throw std::runtime_error("TODO: Implement!");
+  jsi::ISerialization* serializer = jsi::castInterface<jsi::ISerialization>(&runtime);
+  return serializer->deserialize(json);
 }
 
 } // namespace margelo::nitro
