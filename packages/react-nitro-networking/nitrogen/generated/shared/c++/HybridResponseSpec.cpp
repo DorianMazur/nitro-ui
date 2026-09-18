@@ -14,6 +14,14 @@ namespace margelo::nitro::networking {
     HybridObject::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridGetter("headers", &HybridResponseSpec::getHeaders);
+      prototype.registerHybridGetter("status", &HybridResponseSpec::getStatus);
+      prototype.registerHybridGetter("ok", &HybridResponseSpec::getOk);
+      prototype.registerHybridGetter("statusText", &HybridResponseSpec::getStatusText);
+      prototype.registerHybridGetter("url", &HybridResponseSpec::getUrl);
+      prototype.registerHybridGetter("redirected", &HybridResponseSpec::getRedirected);
+      prototype.registerHybridGetter("type", &HybridResponseSpec::getType);
+      prototype.registerHybridGetter("bodyUsed", &HybridResponseSpec::getBodyUsed);
       prototype.registerHybridMethod("arrayBuffer", &HybridResponseSpec::arrayBuffer);
       prototype.registerHybridMethod("json", &HybridResponseSpec::json);
       prototype.registerHybridMethod("text", &HybridResponseSpec::text);

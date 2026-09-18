@@ -27,7 +27,8 @@ globalThis.clearInterval = (timeoutId) => {
   return timers.clearInterval(timeoutId)
 }
 
-globalThis.fetch = (url) => networking.fetch(url)
+// @ts-expect-error Native fetch currently supports string URLs and a partial Response API.
+globalThis.fetch = (url: string) => networking.fetch(url)
 
 const animationFrameScheduler = NitroModules.createHybridObject('AnimationFrameScheduler')
 globalThis.requestAnimationFrame = (callback) => {

@@ -11,6 +11,23 @@ import Foundation
 class HybridResponse: HybridResponseSpec {
   private let bytes: URLSession.AsyncBytes
   private let response: URLResponse
+
+  var headers: [String: String] {
+    guard let response = response as? HTTPURLResponse else { return [:] }
+    var headers: [String: String] = [:]
+    for (name, value) in response.allHeaderFields {
+      guard let name = name as? String else { continue }
+      headers[name.lowercased()] = String(describing: value)
+    }
+    return headers
+  }
+  var status: Double { Double((response as? HTTPURLResponse)?.statusCode ?? 0) }
+  var ok: Bool { (200..<300).contains(status) }
+  var statusText: String { "" }
+  var url: String { response.url?.absoluteString ?? "" }
+  let redirected: Bool
+  var type: ResponseType { .basic }
+  private(set) var bodyUsed = false
   
   private lazy var materializedData = Task<Data, Error> { [bytes, response] in
     var data = Data()
@@ -27,21 +44,18 @@ class HybridResponse: HybridResponseSpec {
     }
     return data
   }
-  private var data: Data {
-    get async throws {
-      return try await materializedData.value
-    }
-  }
   
-  init(bytes: URLSession.AsyncBytes, response: URLResponse) {
+  init(bytes: URLSession.AsyncBytes, response: URLResponse, redirected: Bool) {
     self.bytes = bytes
     self.response = response
+    self.redirected = redirected
   }
   
   func arrayBuffer() throws -> Promise<ArrayBuffer> {
-    return Promise.async {
+    bodyUsed = true
+    return Promise.async { [materializedData] in
       // TODO: Maybe we can figure out a way to avoid copying `Data` here and instead map the `ArrayBuffer` zero-copy?
-      let data = try await self.data
+      let data = try await materializedData.value
       return try ArrayBuffer.copy(data: data)
     }
   }
@@ -57,8 +71,9 @@ class HybridResponse: HybridResponseSpec {
   }
   
   func text() throws -> Promise<String> {
-    return Promise.async {
-      let data = try await self.data
+    bodyUsed = true
+    return Promise.async { [materializedData] in
+      let data = try await materializedData.value
       // Fetch decodes UTF-8 with replacement and strips a leading UTF-8 BOM.
       let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
       return String(decoding: content, as: UTF8.self)

@@ -123,7 +123,67 @@ open class HybridResponseSpec_cxx {
   }
 
   // Properties
+  public final var headers: bridge.std__unordered_map_std__string__std__string_ {
+    @inline(__always)
+    get {
+      return { () -> bridge.std__unordered_map_std__string__std__string_ in
+        var __map = bridge.create_std__unordered_map_std__string__std__string_(self.__implementation.headers.count)
+        for (__k, __v) in self.__implementation.headers {
+          bridge.emplace_std__unordered_map_std__string__std__string_(&__map, std.string(__k), std.string(__v))
+        }
+        return __map
+      }()
+    }
+  }
   
+  public final var status: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.status
+    }
+  }
+  
+  public final var ok: Bool {
+    @inline(__always)
+    get {
+      return self.__implementation.ok
+    }
+  }
+  
+  public final var statusText: std.string {
+    @inline(__always)
+    get {
+      return std.string(self.__implementation.statusText)
+    }
+  }
+  
+  public final var url: std.string {
+    @inline(__always)
+    get {
+      return std.string(self.__implementation.url)
+    }
+  }
+  
+  public final var redirected: Bool {
+    @inline(__always)
+    get {
+      return self.__implementation.redirected
+    }
+  }
+  
+  public final var type: Int32 {
+    @inline(__always)
+    get {
+      return self.__implementation.type.rawValue
+    }
+  }
+  
+  public final var bodyUsed: Bool {
+    @inline(__always)
+    get {
+      return self.__implementation.bodyUsed
+    }
+  }
 
   // Methods
   @inline(__always)

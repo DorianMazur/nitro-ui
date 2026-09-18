@@ -9,8 +9,9 @@ final class HybridNetworking: HybridNetworkingSpec {
       throw RuntimeError("Invalid URL: \"\(url)\"")
     }
     return Promise.async { [session] in
-      let (bytes, response) = try await session.bytes(from: url)
-      return HybridResponse(bytes: bytes, response: response)
+      let delegate = NetworkingTaskDelegate()
+      let (bytes, response) = try await session.bytes(from: url, delegate: delegate)
+      return HybridResponse(bytes: bytes, response: response, redirected: delegate.redirected)
     }
   }
 }

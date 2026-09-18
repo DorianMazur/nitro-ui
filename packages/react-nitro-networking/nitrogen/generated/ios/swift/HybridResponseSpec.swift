@@ -10,7 +10,14 @@ import NitroModulesAppleSwift
 /// See ``HybridResponseSpec``
 public protocol HybridResponseSpec_protocol: HybridObject {
   // Properties
-  
+  var headers: Dictionary<String, String> { get }
+  var status: Double { get }
+  var ok: Bool { get }
+  var statusText: String { get }
+  var url: String { get }
+  var redirected: Bool { get }
+  var type: ResponseType { get }
+  var bodyUsed: Bool { get }
 
   // Methods
   func arrayBuffer() throws -> Promise<ArrayBuffer>

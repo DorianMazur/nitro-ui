@@ -12,13 +12,17 @@
 // Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 
+// Forward declaration of `ResponseType` to properly resolve imports.
+namespace margelo::nitro::networking { enum class ResponseType; }
 // Forward declaration of `ArrayBufferHolder` to properly resolve imports.
 namespace NitroModules { class ArrayBufferHolder; }
 
+#include <string>
+#include <unordered_map>
+#include "ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
-#include <string>
 
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
@@ -66,7 +70,34 @@ namespace margelo::nitro::networking {
 
   public:
     // Properties
-    
+    inline std::unordered_map<std::string, std::string> getHeaders() noexcept override {
+      auto __result = _swiftPart.getHeaders();
+      return __result;
+    }
+    inline double getStatus() noexcept override {
+      return _swiftPart.getStatus();
+    }
+    inline bool getOk() noexcept override {
+      return _swiftPart.getOk();
+    }
+    inline std::string getStatusText() noexcept override {
+      auto __result = _swiftPart.getStatusText();
+      return __result;
+    }
+    inline std::string getUrl() noexcept override {
+      auto __result = _swiftPart.getUrl();
+      return __result;
+    }
+    inline bool getRedirected() noexcept override {
+      return _swiftPart.getRedirected();
+    }
+    inline ResponseType getType() noexcept override {
+      auto __result = _swiftPart.getType();
+      return static_cast<ResponseType>(__result);
+    }
+    inline bool getBodyUsed() noexcept override {
+      return _swiftPart.getBodyUsed();
+    }
 
   public:
     // Methods

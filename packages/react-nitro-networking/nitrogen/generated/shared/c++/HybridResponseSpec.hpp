@@ -13,11 +13,14 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
+// Forward declaration of `ResponseType` to properly resolve imports.
+namespace margelo::nitro::networking { enum class ResponseType; }
 
-
+#include <string>
+#include <unordered_map>
+#include "ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
-#include <string>
 
 namespace margelo::nitro::networking {
 
@@ -46,7 +49,14 @@ namespace margelo::nitro::networking {
 
     public:
       // Properties
-      
+      virtual std::unordered_map<std::string, std::string> getHeaders() = 0;
+      virtual double getStatus() = 0;
+      virtual bool getOk() = 0;
+      virtual std::string getStatusText() = 0;
+      virtual std::string getUrl() = 0;
+      virtual bool getRedirected() = 0;
+      virtual ResponseType getType() = 0;
+      virtual bool getBodyUsed() = 0;
 
     public:
       // Methods

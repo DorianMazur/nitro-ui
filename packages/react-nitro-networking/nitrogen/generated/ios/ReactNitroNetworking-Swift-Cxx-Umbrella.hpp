@@ -12,16 +12,20 @@
 namespace margelo::nitro::networking { class HybridNetworkingSpec; }
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpec; }
+// Forward declaration of `ResponseType` to properly resolve imports.
+namespace margelo::nitro::networking { enum class ResponseType; }
 
 // Include C++ defined types
 #include "HybridNetworkingSpec.hpp"
 #include "HybridResponseSpec.hpp"
+#include "ResponseType.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <exception>
 #include <memory>
 #include <string>
+#include <unordered_map>
 
 // C++ helpers for Swift
 #include "ReactNitroNetworking-Swift-Cxx-Bridge.hpp"
