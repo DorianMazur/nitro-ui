@@ -1,7 +1,7 @@
 import { NitroModules } from 'nitro-modules'
 import type { Logger } from 'react-nitro-core/src/specs/Logger.nitro'
 import { formatConsoleArguments } from './formatConsoleArguments'
-import { fetch, Headers, Request, Response } from 'nitro-fetch';
+import { fetch, Headers, Request, Response } from 'nitro-fetch'
 
 // TODO: Fix types
 
@@ -47,10 +47,10 @@ globalThis.console = {
   error: (...data) => logger.error(formatConsoleArguments(data)),
 }
 
-globalThis.fetch = fetch;
-globalThis.Headers = Headers;
-globalThis.Request = Request;
-globalThis.Response = Response;
+globalThis.fetch = fetch
+globalThis.Headers = Headers
+globalThis.Request = Request
+globalThis.Response = Response
 
 declare global {
   var HermesInternal: {
