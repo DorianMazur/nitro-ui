@@ -124,12 +124,11 @@ async function poll() {
 }
 
 async function start() {
-  loadingView.show('Loading JS bundle…')
+  loadingView.show('Loading JS bundle')
   try {
     const response = await fetch(`${server}/app.js?clientId=${runtime.clientId}`)
     if (!response.ok) throw new Error(await response.text())
     const source = await response.text()
-    loadingView.show('Starting…')
     // Keep polling if application code throws during startup.
     setTimeout(poll, 1000)
     globalThis.eval(source)

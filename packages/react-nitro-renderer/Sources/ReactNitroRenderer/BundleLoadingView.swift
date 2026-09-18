@@ -22,22 +22,16 @@
 #if DEBUG
 import UIKit
 
-final class BundleLoadingView: UIView {
+final class BundleLoadingView: UIView, CAAnimationDelegate {
   static let shared = BundleLoadingView()
 
   private let height: CGFloat = 180
   private let blur = UIVisualEffectView(effect: UIBlurEffect(style: .regular))
   private let gradient = CAGradientLayer()
   private let label = UILabel()
-  private var blurFilter: NSObject?
   private weak var backdropLayer: CALayer?
   private var overlayWindow: UIWindow?
   private var showing = false
-  private var displayLink: CADisplayLink?
-  private var progress = 0.0
-  private var from = 0.0
-  private var target = 0.0
-  private var started = 0.0
 
   private init() {
     super.init(frame: .zero)
@@ -55,7 +49,7 @@ final class BundleLoadingView: UIView {
     label.textColor = UIColor(red: 0x0F / 255.0, green: 0x41 / 255.0, blue: 0x5F / 255.0, alpha: 1)
     label.font = .systemFont(ofSize: 14, weight: .medium)
     label.textAlignment = .center
-    label.alpha = 0
+    label.layer.opacity = 0
     addSubview(label)
 
     // The bootstrap can call show before the first scene connects.
@@ -73,7 +67,7 @@ final class BundleLoadingView: UIView {
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
-    guard let window, blurFilter == nil else { return }
+    guard let window, backdropLayer == nil else { return }
 
     // UIKit's backdrop filter is undocumented; keep the gradient if it changes.
     guard let backdrop = blur.subviews.first(where: { NSStringFromClass(type(of: $0)).lowercased().contains("backdrop") }),
@@ -89,13 +83,13 @@ final class BundleLoadingView: UIView {
       context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: height), options: [])
     }
     filter.setValue(mask.cgImage, forKey: "inputMaskImage")
-    filter.setValue(40 * progress, forKey: "inputRadius")
+    filter.setValue("blur", forKey: "name")
+    filter.setValue(40 * gradient.opacity, forKey: "inputRadius")
     filter.setValue(true, forKey: "inputNormalizeEdges")
     backdrop.layer.filters = [filter]
     // Keep the nearly unblurred content at the screen's resolution.
     backdrop.layer.setValue(window.traitCollection.displayScale, forKey: "scale")
     blur.subviews.first(where: { NSStringFromClass(type(of: $0)).lowercased().contains("subview") })?.isHidden = true
-    blurFilter = filter
     backdropLayer = backdrop.layer
     blur.isHidden = false
   }
@@ -108,8 +102,9 @@ final class BundleLoadingView: UIView {
 
   func hide() {
     showing = false
-    // Let a fast update finish fading in before fading out.
-    if displayLink == nil { animate(to: 0) }
+    // Finish the fade-in even when the update completes immediately.
+    if gradient.opacity == 1 && gradient.animation(forKey: "opacity") != nil { return }
+    animate(to: 0)
   }
 
   @objc private func attach() {
@@ -133,43 +128,40 @@ final class BundleLoadingView: UIView {
     animate(to: 1)
   }
 
-  private func animate(to value: Double) {
-    guard target != value else { return }
-    from = progress
-    target = value
-    started = CACurrentMediaTime()
-    displayLink?.invalidate()
-    let link = CADisplayLink(target: self, selector: #selector(tick))
-    displayLink = link
-    link.add(to: .main, forMode: .common)
-  }
-
-  @objc private func tick(_ link: CADisplayLink) {
-    let time = min(max((link.timestamp - started) / 0.25, 0), 1)
-    let eased = time * time * (3 - 2 * time)
-    progress = from + (target - from) * eased
+  private func animate(to value: Float) {
+    guard gradient.opacity != value else { return }
     CATransaction.begin()
     CATransaction.setDisableActions(true)
-    gradient.opacity = Float(progress)
-    label.alpha = progress
-    // Replacing the filter tells Core Animation to render the new radius.
-    if let filter = blurFilter?.copy() as? NSObject {
-      filter.setValue(40 * progress, forKey: "inputRadius")
-      backdropLayer?.filters = [filter]
+    animate(gradient, keyPath: "opacity", to: value)
+    animate(label.layer, keyPath: "opacity", to: value)
+    if let backdropLayer {
+      animate(backdropLayer, keyPath: "filters.blur.inputRadius", to: 40 * value)
     }
     CATransaction.commit()
+    // Submit before synchronous JavaScript can block the main thread.
+    CATransaction.flush()
+  }
 
-    guard time == 1 else { return }
-    link.invalidate()
-    displayLink = nil
-    guard !showing else { return }
-    if target == 1 {
+  private func animate(_ layer: CALayer, keyPath: String, to value: Float) {
+    let animation = CABasicAnimation(keyPath: keyPath)
+    animation.fromValue = (layer.presentation() ?? layer).value(forKeyPath: keyPath)
+    animation.toValue = value
+    animation.duration = value == 0 ? 0.15 : 0.2
+    animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+    if layer === gradient { animation.delegate = self }
+    layer.setValue(value, forKeyPath: keyPath)
+    layer.add(animation, forKey: keyPath)
+  }
+
+  func animationDidStop(_ animation: CAAnimation, finished: Bool) {
+    guard finished, !showing else { return }
+    if gradient.opacity == 1 {
       animate(to: 0)
-    } else {
-      overlayWindow?.isHidden = true
-      removeFromSuperview()
-      overlayWindow = nil
+      return
     }
+    overlayWindow?.isHidden = true
+    removeFromSuperview()
+    overlayWindow = nil
   }
 }
 #endif
