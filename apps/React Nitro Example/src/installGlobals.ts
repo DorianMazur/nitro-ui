@@ -4,6 +4,10 @@ import { formatConsoleArguments } from './formatConsoleArguments'
 
 // TODO: Fix types
 
+globalThis.process = {
+  env: "development"
+}
+
 const performance = NitroModules.createHybridObject('Performance')
 // @ts-expect-error We don't have any types for `Performance` yet and it doesnt even implement all APIs.
 globalThis.performance = performance
