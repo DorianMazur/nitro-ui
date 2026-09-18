@@ -33,15 +33,16 @@ export async function openIOS(entry: string, signal: AbortSignal) {
   const device = iphones.find((device) => device.state === 'Booted') ?? iphones[0]
   if (!device) throw new Error('Install an iPhone simulator in Xcode first.')
 
+  const developer = (await run(['xcode-select', '-p'])).trim()
+  const deviceHub = resolve(developer, '../Applications/DeviceHub.app')
+  const simulator = existsSync(deviceHub) ? deviceHub : join(developer, 'Applications/Simulator.app')
   console.log(`Opening ${device.name}…`)
   if (device.state !== 'Booted') {
     await run(['xcrun', 'simctl', 'boot', device.udid])
-    const developer = (await run(['xcode-select', '-p'])).trim()
-    const deviceHub = resolve(developer, '../Applications/DeviceHub.app')
-    if (existsSync(deviceHub)) {
-      await run(['open', '-a', deviceHub, `devices:///manage/select?id=${device.udid}`])
+    if (simulator === deviceHub) {
+      await run(['open', '-a', simulator, `devices:///manage/select?id=${device.udid}`])
     } else {
-      await run(['open', '-a', join(developer, 'Applications/Simulator.app'), '--args', '-CurrentDeviceUDID', device.udid])
+      await run(['open', '-a', simulator, '--args', '-CurrentDeviceUDID', device.udid])
     }
   }
   await run(['xcrun', 'simctl', 'bootstatus', device.udid, '-b'])
@@ -57,5 +58,6 @@ export async function openIOS(entry: string, signal: AbortSignal) {
   const bundleId = (await run(['plutil', '-extract', 'CFBundleIdentifier', 'raw', '-o', '-', join(app, 'Info.plist')])).trim()
   await run(['xcrun', 'simctl', 'install', device.udid, app])
   await run(['xcrun', 'simctl', 'launch', '--terminate-running-process', device.udid, bundleId])
+  await run(['osascript', '-e', `tell application ${JSON.stringify(simulator)} to activate`])
   console.log('iOS app running.')
 }
