@@ -1,4 +1,4 @@
-import type {} from '../../packages/bundler/src/client'
+import type {} from '../../../packages/bundler/src/client'
 import { message } from './message'
 import { Application } from 'react-nitro-renderer'
 
