@@ -21,6 +21,7 @@ namespace margelo::nitro::networking { enum class ResponseType; }
 #include "ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
+#include <NitroModulesCxx/LazyJSON.hpp>
 
 namespace margelo::nitro::networking {
 
@@ -61,7 +62,7 @@ namespace margelo::nitro::networking {
     public:
       // Methods
       virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> arrayBuffer() = 0;
-      virtual std::shared_ptr<Promise<std::string>> json() = 0;
+      virtual std::shared_ptr<Promise<LazyJSON>> json() = 0;
       virtual std::shared_ptr<Promise<std::string>> text() = 0;
 
     protected:

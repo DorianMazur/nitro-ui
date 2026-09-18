@@ -28,6 +28,7 @@ namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 #include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesCxx/LazyJSON.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <exception>
 #include <functional>
@@ -189,6 +190,40 @@ namespace margelo::nitro::networking::bridge::swift {
     return Func_void_std__shared_ptr_ArrayBuffer__Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<LazyJSON>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<LazyJSON>>`.
+   */
+  using std__shared_ptr_Promise_LazyJSON__ = std::shared_ptr<Promise<LazyJSON>>;
+  inline std::shared_ptr<Promise<LazyJSON>> create_std__shared_ptr_Promise_LazyJSON__() noexcept {
+    return Promise<LazyJSON>::create();
+  }
+  inline PromiseHolder<LazyJSON> wrap_std__shared_ptr_Promise_LazyJSON__(std::shared_ptr<Promise<LazyJSON>> promise) noexcept {
+    return PromiseHolder<LazyJSON>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const LazyJSON& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const LazyJSON&)>`.
+   */
+  using Func_void_LazyJSON = std::function<void(const LazyJSON& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const LazyJSON& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_LazyJSON_Wrapper final {
+  public:
+    explicit Func_void_LazyJSON_Wrapper(std::function<void(const LazyJSON& /* result */)>&& func): _function(std::make_unique<std::function<void(const LazyJSON& /* result */)>>(std::move(func))) {}
+    inline void call(LazyJSON result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const LazyJSON& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_LazyJSON create_Func_void_LazyJSON(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_LazyJSON_Wrapper wrap_Func_void_LazyJSON(Func_void_LazyJSON value) noexcept {
+    return Func_void_LazyJSON_Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<std::string>>
   /**
    * Specialized version of `std::shared_ptr<Promise<std::string>>`.
@@ -230,6 +265,15 @@ namespace margelo::nitro::networking::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ create_Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<LazyJSON>>>
+  using Result_std__shared_ptr_Promise_LazyJSON___ = Result<std::shared_ptr<Promise<LazyJSON>>>;
+  inline Result_std__shared_ptr_Promise_LazyJSON___ create_Result_std__shared_ptr_Promise_LazyJSON___(const std::shared_ptr<Promise<LazyJSON>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<LazyJSON>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_LazyJSON___ create_Result_std__shared_ptr_Promise_LazyJSON___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<LazyJSON>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::string>>>

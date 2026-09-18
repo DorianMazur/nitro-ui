@@ -23,6 +23,7 @@ namespace NitroModules { class ArrayBufferHolder; }
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
+#include <NitroModulesCxx/LazyJSON.hpp>
 
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
@@ -109,7 +110,7 @@ namespace margelo::nitro::networking {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<std::string>> json() override {
+    inline std::shared_ptr<Promise<LazyJSON>> json() override {
       auto __result = _swiftPart.json();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

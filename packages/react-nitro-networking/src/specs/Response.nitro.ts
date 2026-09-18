@@ -1,4 +1,4 @@
-import type { HybridObject } from 'nitro-modules'
+import type { HybridObject, LazyJSON } from 'nitro-modules'
 import type { ResponseType } from '../ResponseType'
 
 export interface Response extends HybridObject<{ ios: 'swift' }> {
@@ -20,6 +20,6 @@ export interface Response extends HybridObject<{ ios: 'swift' }> {
   readonly bodyUsed: boolean
 
   arrayBuffer(): Promise<ArrayBuffer>
-  json(): Promise<string>
+  json(): Promise<LazyJSON>
   text(): Promise<string>
 }

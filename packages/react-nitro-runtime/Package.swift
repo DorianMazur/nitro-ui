@@ -24,6 +24,9 @@ let package = Package(
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),
                 .product(name: "ReactNitroRenderer", package: "react-nitro-renderer"),
+            ],
+            cxxSettings: [
+                .define("JSI_UNSTABLE"),
             ]
         ),
         .target(

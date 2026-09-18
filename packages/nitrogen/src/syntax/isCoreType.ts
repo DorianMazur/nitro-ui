@@ -59,6 +59,11 @@ export function isSyncFunction(type: TSMorphType): boolean {
   return syncTag != null
 }
 
+export function isLazyJSON(type: TSMorphType): boolean {
+  const lazyJSONTag = type.getProperty('__lazyJSONTag')
+  return lazyJSONTag != null
+}
+
 export function isInt64(type: TSMorphType): boolean {
   // Int64 is an intersection: `bigint & {...}`
   const isBigInt = type.getIntersectionTypes().some((i) => i.isBigInt())

@@ -71,6 +71,14 @@ namespace margelo::nitro::networking::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(const LazyJSON& /* result */)>
+  Func_void_LazyJSON create_Func_void_LazyJSON(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = ReactNitroNetworking::Func_void_LazyJSON::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const LazyJSON& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
   // pragma MARK: std::function<void(const std::string& /* result */)>
   Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = ReactNitroNetworking::Func_void_std__string::fromUnsafe(swiftClosureWrapper);

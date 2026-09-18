@@ -126,6 +126,9 @@ function getTypeLooselyness(type: Type): number {
     case 'map':
       // This is just super loose
       return 4
+    case 'lazy-json':
+      // TODO: Check if that needs balancing
+      return 4
     case 'struct':
       // We check each property individually
       return 1

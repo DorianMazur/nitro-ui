@@ -21,6 +21,7 @@ namespace margelo::nitro::networking { enum class ResponseType; }
 #include "ResponseType.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesCxx/LazyJSON.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <exception>
 #include <memory>

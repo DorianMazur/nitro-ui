@@ -19,6 +19,7 @@ export type TypeKind =
   | 'optional'
   | 'promise'
   | 'record'
+  | 'lazy-json'
   | 'string'
   | 'struct'
   | 'tuple'

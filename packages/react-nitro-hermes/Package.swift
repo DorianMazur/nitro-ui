@@ -5,6 +5,7 @@ import PackageDescription
 // Sources and settings match the pinned Hermes V1 release. Review them when
 // updating the submodule; scripts/generate.py only refreshes generated inputs.
 let hermesCSettings: [CSetting] = [
+    .define("JSI_UNSTABLE"),
     .define("HERMESVM_ALLOW_CONCURRENT_GC"),
     .define("HERMESVM_ALLOW_INLINE_ASM"),
     .define("HERMESVM_INDIRECT_THREADING"),
@@ -28,6 +29,7 @@ let hermesCSettings: [CSetting] = [
 ]
 
 let hermesCxxSettings: [CXXSetting] = [
+    .define("JSI_UNSTABLE"),
     .define("HERMESVM_ALLOW_CONCURRENT_GC"),
     .define("HERMESVM_ALLOW_INLINE_ASM"),
     .define("HERMESVM_INDIRECT_THREADING"),
