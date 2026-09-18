@@ -1,1 +1,1 @@
-export const message = 'Hello from JS!'
+export const message = 'Hello from JSsss!'

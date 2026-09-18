@@ -104,6 +104,7 @@ async function poll() {
 
 async function start() {
   const response = await fetch(`${server}/main.js?clientId=${runtime.clientId}`)
+  // TODO: use .arrayBuffer() for better perf
   if (!response.ok) throw new Error(await response.text())
   const source = await response.text()
   // Keep polling if application code throws during startup.
