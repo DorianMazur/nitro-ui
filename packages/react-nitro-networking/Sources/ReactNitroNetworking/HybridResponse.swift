@@ -66,13 +66,13 @@ class HybridResponse: HybridResponseSpec {
     }
   }
   
-  func json() throws -> Promise<String> {
+  func json() throws -> Promise<LazyJSON> {
     let textPromise = try text()
     return Promise.async {
       let text = try await textPromise.await()
       // The current spec returns JSON text rather than a parsed JavaScript value.
       _ = try JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])
-      return text
+      return .init()
     }
   }
   

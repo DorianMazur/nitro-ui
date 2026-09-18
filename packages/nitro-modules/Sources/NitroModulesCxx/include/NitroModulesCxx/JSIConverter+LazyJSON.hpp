@@ -26,7 +26,7 @@ using namespace facebook;
 
 // LazyJSON => LazyJSON
 template <>
-struct JSIConverter<> final {
+struct JSIConverter<LazyJSON> final {
   static inline LazyJSON fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     throw std::runtime_error("TODO: Implement!");
   }

@@ -8,3 +8,4 @@
 import Foundation
 import NitroModulesAppleCxx
 
+public typealias LazyJSON = margelo.nitro.LazyJSON
