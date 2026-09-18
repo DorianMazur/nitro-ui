@@ -107,5 +107,6 @@ apps/*/.harness/
 # Claude Code local settings
 .claude/settings.local.json
 
-# Generated example JavaScript bundle
+# Generated JavaScript bundles
+.nitro/
 /apps/React Nitro Example/React Nitro Example/main.js

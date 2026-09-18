@@ -103,7 +103,7 @@ async function poll() {
 }
 
 async function start() {
-  const response = await fetch(`${server}/main.js?clientId=${runtime.clientId}`)
+  const response = await fetch(`${server}/app.js?clientId=${runtime.clientId}`)
   // TODO: use .arrayBuffer() for better perf
   if (!response.ok) throw new Error(await response.text())
   const source = await response.text()

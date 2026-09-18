@@ -1,11 +1,9 @@
 import { serve } from 'bun'
 import { dev } from 'rolldown/experimental'
-import { bundle, inputOptions } from './bundle'
+import { inputOptions } from './bundle'
 import type { Update } from './client'
 
-const [entry, file] = process.argv.slice(2)
-
-await bundle(`${import.meta.dir}/client.ts`, file)
+const entry = process.argv[2]
 
 let code = ''
 const clients = new Map<string, { updates: Update[]; lastSeen: number }>()
@@ -15,7 +13,7 @@ const engine = await dev({
   preserveEntrySignatures: false,
   experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
 }, {
-  file: 'main.js',
+  file: 'app.js',
   // Rolldown emits the HMR graph only in ESM mode. The result is a single script.
   format: 'esm',
   codeSplitting: false,
@@ -43,7 +41,7 @@ serve({
     const clientId = url.searchParams.get('clientId')
     const headers = { 'Cache-Control': 'no-store' }
 
-    if (url.pathname === '/main.js') {
+    if (url.pathname === '/app.js') {
       if (!clientId) return new Response('Missing clientId', { status: 400 })
       for (const [id, client] of clients) {
         if (Date.now() - client.lastSeen > 30_000 || id === clientId) {
@@ -54,7 +52,7 @@ serve({
       clients.set(clientId, { updates: [], lastSeen: Date.now() })
       await engine.registerClient(clientId)
       await engine.ensureLatestBuildOutput()
-      await engine.notifyPayloadDelivered('main.js')
+      await engine.notifyPayloadDelivered('app.js')
       return new Response(code, { headers: { ...headers, 'Content-Type': 'application/javascript' } })
     }
 
