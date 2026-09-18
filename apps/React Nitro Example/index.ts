@@ -39,6 +39,16 @@ Application.registerRoot((scene) => {
 })
 const time = performance.now()
 
+fetch('https://google.com')
+  .then((res) => res.text())
+  .then((text) => {
+    console.log(`Fetch works!`)
+    console.log(text)
+  })
+  .catch((err) => {
+    console.error(err)
+  })
+
 console.log(`Console test! Hello`)
 console.log(time)
 
