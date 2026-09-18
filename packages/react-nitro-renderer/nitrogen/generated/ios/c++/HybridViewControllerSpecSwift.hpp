@@ -14,9 +14,13 @@ namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
 
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
+// Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 
 #include <memory>
 #include "HybridViewSpec.hpp"
+#include "HybridViewControllerSpec.hpp"
+#include <functional>
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
@@ -71,7 +75,18 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    
+    inline void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const std::function<void()>& completion) override {
+      auto __result = _swiftPart.present(other, std::forward<decltype(animated)>(animated), completion);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void dismiss(bool animated, const std::function<void()>& completion) override {
+      auto __result = _swiftPart.dismiss(std::forward<decltype(animated)>(animated), completion);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
 
   private:
     ReactNitroRenderer::HybridViewControllerSpec_cxx _swiftPart;

@@ -1,18 +1,9 @@
 {
   "name": "react-nitro-example",
-  "module": "src/index.ts",
-  "type": "module",
   "private": true,
-  "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^7"
-  },
+  "type": "module",
   "dependencies": {
-    "react": "^19.3.0",
-    "react-nitro-renderer": "workspace:*",
-    "nitro-modules": "workspace:*",
-    "react-nitro-core": "workspace:*"
+    "react-nitro-runtime": "workspace:*",
+    "react-nitro-renderer": "workspace:*"
   }
 }

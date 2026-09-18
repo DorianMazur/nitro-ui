@@ -11,16 +11,8 @@
     "apps/React Nitro Example": {
       "name": "react-nitro-example",
       "dependencies": {
-        "nitro-modules": "workspace:*",
-        "react": "^19.3.0",
-        "react-nitro-core": "workspace:*",
         "react-nitro-renderer": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "latest",
-      },
-      "peerDependencies": {
-        "typescript": "^7",
+        "react-nitro-runtime": "workspace:*",
       },
     },
     "packages/bundler": {
@@ -75,6 +67,13 @@
         "nitro-modules": "workspace:*",
         "nitrogen": "workspace:*",
         "react-reconciler": "^0.34.0",
+      },
+    },
+    "packages/react-nitro-runtime": {
+      "name": "react-nitro-runtime",
+      "dependencies": {
+        "nitro-modules": "workspace:*",
+        "react-nitro-core": "workspace:*",
       },
     },
   },
@@ -214,6 +213,8 @@
     "react-nitro-example": ["react-nitro-example@workspace:apps/React Nitro Example"],
 
     "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
+
+    "react-nitro-runtime": ["react-nitro-runtime@workspace:packages/react-nitro-runtime"],
 
     "react-reconciler": ["react-reconciler@0.34.0", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.0" } }, "sha512-eVibvB1fc9j5Qf1KRkiM3GzRPBdjg2P6G6QV2f3P6Eb3OGMxRBhdg2rrUwjbV5JrQaJj8nOa8uajmmJA5tJWjQ=="],
 

@@ -5,21 +5,18 @@
 //  Created by Marc Rousavy on 16.09.26.
 //
 
+import ReactNitroRuntime
 import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-  private var runtime: margelo.nitro.JSRuntime? = nil
+  private let runtime = JSRuntime()
   
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    // Override point for customization after application launch.
-    self.runtime = margelo.nitro.JSRuntime()
-    let result = self.runtime!.runJavaScriptFromFile("main.js")
-    if result.hasResult() {
-      let value = result.getResultStringified()
-      print("✅ JS returned:", value)
-    } else {
-      let error = result.getErrorStringified()
+    do {
+      let result = try runtime.runJavaScript(fromFile: "main.js")
+      print("✅ JS returned:", result)
+    } catch {
       print("❌ JS threw an error:", error)
     }
     return true

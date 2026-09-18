@@ -17,7 +17,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     guard let windowScene = scene as? UIWindowScene else {
       return
     }
-    
+
     do {
       let window = try RegisterRootCallback.onSceneCreated(windowScene)
       window.makeKeyAndVisible()

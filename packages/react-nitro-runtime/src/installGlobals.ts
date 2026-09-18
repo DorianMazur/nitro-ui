@@ -1,5 +1,9 @@
 import { NitroModules } from 'nitro-modules'
+<<<<<<<< HEAD:apps/React Nitro Example/src/installGlobals.ts
 import type { Logger } from 'react-nitro-core'
+========
+import type { Logger } from 'react-nitro-core/src/specs/Logger.nitro'
+>>>>>>>> f0fd92e5f7578bfd0c87f7ec70d717a818c31454:packages/react-nitro-runtime/src/installGlobals.ts
 import { formatConsoleArguments } from './formatConsoleArguments'
 
 // TODO: Fix types
@@ -49,3 +53,10 @@ globalThis.console = {
   warn: (...data) => logger.warn(formatConsoleArguments(data)),
   error: (...data) => logger.error(formatConsoleArguments(data)),
 }
+
+declare global {
+  var HermesInternal: {
+    enqueueJob(fn: () => void): void
+  }
+}
+globalThis.queueMicrotask = HermesInternal.enqueueJob

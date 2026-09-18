@@ -1,5 +1,17 @@
-import './installGlobals'
-import { Application } from './Application'
+// Installs Globals and prepares React Nitro
+import 'react-nitro-runtime'
+import { Application } from 'react-nitro-renderer'
+
+const createSecondViewController = () => {
+  const viewController = Application.createViewController()
+  const newLabel = Application.createLabel()
+  newLabel.text = "Second screen!"
+  newLabel.frame = { x: 100, y: 300, width: 200, height: 30 }
+  viewController.view.setBackgroundColor(0xFF9999ff)
+  viewController.view.addSubView(newLabel)
+  return viewController
+}
+
 
 Application.registerRoot((scene) => {
   console.log(`Scene created!`, scene)
@@ -11,6 +23,18 @@ Application.registerRoot((scene) => {
   viewController.view.setBackgroundColor(0xffffffff)
   viewController.view.addSubView(label)
 
+  setTimeout(() => {
+    const newController = createSecondViewController()
+    viewController.present(newController, true, () => {
+      console.log(`Navigation completed!`)
+    })
+    setTimeout(() => {
+      newController.dismiss(true, () => {
+        console.log(`New Controller dismissed again`)
+      })
+    }, 3000)
+  }, 5000)
+
   return Application.createWindow(scene, viewController)
 })
 const time = performance.now()
@@ -20,6 +44,15 @@ console.log(time)
 
 setInterval(() => {
   console.log(performance.now())
+  queueMicrotask(() => {
+    console.log('microtasks')
+  })
+  queueMicrotask(() => {
+    console.log('microtasks')
+  })
+  queueMicrotask(() => {
+    console.log('microtasks')
+  })
 }, 20)
 
 export default `JS started at ${time}`

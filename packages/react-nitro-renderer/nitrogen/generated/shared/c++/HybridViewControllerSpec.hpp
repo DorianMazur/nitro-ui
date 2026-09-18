@@ -15,9 +15,13 @@
 
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
+// Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 
 #include <memory>
 #include "HybridViewSpec.hpp"
+#include "HybridViewControllerSpec.hpp"
+#include <functional>
 
 namespace margelo::nitro::renderer {
 
@@ -50,7 +54,8 @@ namespace margelo::nitro::renderer {
 
     public:
       // Methods
-      
+      virtual void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const std::function<void()>& completion) = 0;
+      virtual void dismiss(bool animated, const std::function<void()>& completion) = 0;
 
     protected:
       // Hybrid Setup
