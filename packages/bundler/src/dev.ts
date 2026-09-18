@@ -3,12 +3,15 @@ import { dev } from 'rolldown/experimental'
 import { inputOptions } from './bundle'
 import type { Update } from './client'
 import { startTerminal } from './terminal'
+import { refreshPlugin } from './refreshPlugin'
 
 let code = ''
 const clients = new Map<string, { updates: Update[]; lastSeen: number }>()
 const engine = await dev({
   ...inputOptions,
   input: process.argv[2],
+  plugins: [refreshPlugin],
+  transform: { define: { 'process.env.NODE_ENV': '"development"' } },
   preserveEntrySignatures: false,
   experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
 }, {

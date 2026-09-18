@@ -8,7 +8,7 @@ export const inputOptions: InputOptions = {
   },
 }
 
-export function bundle(entry: string, file?: string) {
+export function bundle(entry: string, file?: string, development = false) {
   const app = resolve(entry)
   const virtualEntry = '\0nitro:entry'
 
@@ -32,7 +32,13 @@ export function bundle(entry: string, file?: string) {
       format: 'iife',
       name: 'NitroExample',
     },
-    transform: { define: { 'import.meta.hot': 'undefined' } },
+    transform: {
+      jsx: { runtime: 'automatic' },
+      define: {
+        'import.meta.hot': 'undefined',
+        'process.env.NODE_ENV': JSON.stringify(development ? 'development' : 'production'),
+      },
+    },
     write: Boolean(file),
   })
 }

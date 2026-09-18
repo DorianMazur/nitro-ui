@@ -2,6 +2,7 @@ import { NitroModules } from 'nitro-modules'
 import type { DevLoadingView } from 'react-nitro-renderer'
 import { DevRuntime } from 'rolldown/experimental/runtime'
 import type { BindingClientHmrUpdate } from 'rolldown/experimental'
+import { refreshBoundary, performReactRefresh, type RefreshBoundary } from './refresh'
 
 export type Update = Exclude<BindingClientHmrUpdate['update'], { type: 'Noop' }>
 type AcceptCallback = (exports: Record<string, any>) => void
@@ -50,6 +51,7 @@ runtime.hooks = {
 function apply(update: Extract<Update, { type: 'Patch' }>) {
   const affected = new Set<string>()
   const callbacks: (() => void)[] = []
+  const boundaries = new Map<string, RefreshBoundary>()
 
   function accept(id: string, importer = id) {
     const handlers = contexts.get(importer)?.callbacks.get(id)
@@ -65,6 +67,11 @@ function apply(update: Extract<Update, { type: 'Patch' }>) {
     affected.add(id)
 
     if (accept(id)) return true
+    const boundary = refreshBoundary(id, runtime.loadExports(id))
+    if (boundary) {
+      boundaries.set(id, boundary)
+      return true
+    }
     const importers = runtime.getImporters(id)
     return importers.length > 0 && importers.every((importer) =>
       accept(id, importer) || visit(importer, [...ancestors, id]),
@@ -77,7 +84,15 @@ function apply(update: Extract<Update, { type: 'Patch' }>) {
   for (const id of affected) contexts.get(id)?.cleanup.forEach((dispose) => dispose())
   for (const id of affected) runtime.removeModuleCache(id)
   for (const id of affected) runtime.initModule(id)
+  for (const [id, previous] of boundaries) {
+    const next = refreshBoundary(id, runtime.loadExports(id))
+    if (!next || next.size !== previous.size) return false
+    for (const [name, family] of previous) {
+      if (!next.has(name) || next.get(name) !== family) return false
+    }
+  }
   callbacks.forEach((callback) => callback())
+  performReactRefresh()
   return true
 }
 
