@@ -1,14 +1,13 @@
-import "./installGlobals";
 import {
+  Application,
   ReactNitroRenderer,
   type ReactRoot,
   registerView,
   UIManager,
 } from "react-nitro-renderer";
-import { NitroModulesProxy } from "./NitroModulesProxy";
-import { Application } from "./Application";
+import { NitroModules } from "nitro-modules"
 
-const uiManager: UIManager = NitroModulesProxy.createHybridObject("UIManager");
+const uiManager = NitroModules.createHybridObject<UIManager>("UIManager");
 
 Application.registerRoot((scene) => {
   console.log(`Scene created!`, scene);

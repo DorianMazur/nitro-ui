@@ -1,5 +1,5 @@
 export * from './NitroRendererHostConfig'
-export * from './specs/Application.nitro'
 export * from './specs/View.nitro'
 export * from './types/shared'
 export * from './specs/UIManager.nitro'
+export * from './Application'

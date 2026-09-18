@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "react-nitro-runtime": "workspace:*",
-    "react-nitro-renderer": "workspace:*"
+    "react-nitro-renderer": "workspace:*",
+    "react-nitro-core": "workspace:*"
   }
 }

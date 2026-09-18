@@ -1,5 +1,4 @@
 import createReconciler from "react-reconciler";
-import { NitroModules, type HybridObject } from "nitro-modules";
 
 import type {
   ReactNitroReconcilerHostConfig,
@@ -151,8 +150,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
     return currentUpdatePriority;
   },
   scheduleMicrotask(fn) {
-    // @ts-expect-error TODO: can we expose this properly?
-    return HermesInternal.enqueueJob(fn);
+    return globalThis.queueMicrotask(fn);
   },
   shouldAttemptEagerTransition() {
     // whether React should try rendering the current event’s transition synchronously.
