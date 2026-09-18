@@ -6,10 +6,10 @@ export interface View extends HybridObject<{ ios: 'swift' }> {
    * The background color as an unsigned 32-bit `0xRRGGBBAA` sRGB number.
    * Returns `0x00000000` when unset or the native color cannot be represented as RGB.
    */
-  readonly backgroundColor: number
+  readonly backgroundColor?: number
   frame: Frame
 
-  /**
+ /**
    * Sets a fixed sRGB color in `0xRRGGBBAA` format (alpha is the last byte).
    * For example, `0xff0000ff` is opaque red and `0x00000000` is transparent.
    * @throws If color is not a finite integer between `0` and `0xffffffff`.
@@ -18,5 +18,5 @@ export interface View extends HybridObject<{ ios: 'swift' }> {
   
   appendChild(child: View): void;
   insertBefore(child: View, beforeChild: View): void;
-  removeChild(child: View): void;
+  removeChild(child: View): void; 
 }

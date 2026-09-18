@@ -63,7 +63,7 @@ public:
     }
     
     // Drains microtasks after SyncJSCallback finished, if requested
-    MicrotaskScope scope(_runtime, _drainMicrotasksAfterCall);
+    MicrotaskScope scope(_runtime, true);
 
     // Actually call JS function
     jsi::Value result = _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);

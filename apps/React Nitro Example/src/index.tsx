@@ -1,28 +1,20 @@
 import 'react-nitro-runtime'
 import {
+  View,
   Application,
   ReactNitroRenderer,
   type ReactRoot,
-  registerView,
-  UIManager,
 } from "react-nitro-renderer";
-import { NitroModules } from "nitro-modules"
-
-const uiManager = NitroModules.createHybridObject<UIManager>("UIManager");
 
 Application.registerRoot((scene) => {
   console.log(`Scene created!`, scene);
 
-  // hm this is what the root view should do for us …
   const viewController = Application.createViewController();
   const reactRootView: ReactRoot = {
     rootView: viewController.view,
   };
-  // const label = Application.createLabel()
-  // label.text = "Hello from JS!"
-  // label.frame = { x: 50, y: 100, width: 200, height: 30 }
-  // viewController.view.setBackgroundColor(0xffffffff)
-  // viewController.view.addSubView(label)
+
+  viewController.view.setBackgroundColor(0xffffffff)
   const time = performance.now();
 
   console.log("step 0");
@@ -49,13 +41,10 @@ Application.registerRoot((scene) => {
     },
   );
 
-  console.log("step 1");
-  registerView("View", uiManager.createView);
-  const View = "View";
-  const lane = ReactNitroRenderer.updateContainer(
-    <View frame={{ x: 0, y: 0, width: 100, height: 100 }} backgroundColor={0xffffffff}></View>,
+  ReactNitroRenderer.updateContainer(
+    <View frame={{ x: 50, y: 100, width: 100, height: 100 }} backgroundColor={0xff0000ff}></View>,
     reactContainer,
   );
-  console.log("updateContainer() = ", lane);
+
   return Application.createWindow(scene, viewController);
 });

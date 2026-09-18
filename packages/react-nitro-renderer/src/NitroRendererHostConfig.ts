@@ -6,14 +6,7 @@ import type {
 } from "./types/shared";
 import { DefaultEventPriority } from 'react-reconciler/constants'
 import { View } from "./specs/View.nitro";
-
-const viewRegistry: Record<
-  string,
-  (props: ReconcilerProps) => View
-> = {};
-export const registerView = (type: string, factory: (props: ReconcilerProps) => View) => {
-  viewRegistry[type] = factory;
-};
+import { viewRegistry } from "./ViewRegistry";
 
 let currentUpdatePriority = DefaultEventPriority;
 
@@ -35,7 +28,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
       throw new Error(`No view registered for type: ${type}`);
     }
     const viewInstance = viewFactory(props);
-    console.log("created a new instance of ", type);
+    updatePropsOnView(viewInstance, props);
     return viewInstance;
   },
 
@@ -92,7 +85,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   },
 
   clearContainer(container) {
-    throw new Error("clearContainer is not implemented yet.");
+    // throw new Error("clearContainer is not implemented yet.");
   },
 
   finalizeInitialChildren(instance, type, props, rootContainer, hostContext) {
@@ -120,11 +113,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
     // TODO: is this "react has done its commit phase"? and we should flush rendering?
   },
   commitUpdate(instance, type, prevProps, nextProps, internalHandle) {
-    for (const [key, value] of Object.entries(nextProps)) {
-      // TODO: fix this, eventually look into generating JS setters for each component
-      // @ts-expect-error
-      instance[key] = value;
-    }
+    updatePropsOnView(instance, nextProps);
   },
 
   preparePortalMount(containerInfo) {
@@ -201,9 +190,28 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
   //#region irrelevant for mobile
   resetFormInstance(form) {},
   NotPendingTransition: null,
-  // @ts-expect-error
-  HostTransitionContext: null,
+  HostTransitionContext: {
+        $$typeof: Symbol.for("react.context"),
+        // @ts-expect-error Wrongly typed, null is fine here
+        Provider: null,
+        // @ts-expect-error Wrongly typed, null is fine here
+        Consumer: null,
+        _currentValue: null,
+        _currentValue2: null,
+        _threadCount: 0
+      },
   //#endregion
 };
 
 export const ReactNitroRenderer = createReconciler(HostConfig);
+
+function updatePropsOnView(view: View, props: Record<string, unknown>) {
+  for (const key in props) {
+    // @ts-expect-error
+    view[key] = props[key];
+
+    if (key === "backgroundColor") {
+      view.setBackgroundColor(props[key] as number);
+    }
+  }
+}

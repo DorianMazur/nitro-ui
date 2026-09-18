@@ -123,10 +123,16 @@ open class HybridViewSpec_cxx {
   }
 
   // Properties
-  public final var backgroundColor: Double {
+  public final var backgroundColor: bridge.std__optional_double_ {
     @inline(__always)
     get {
-      return self.__implementation.backgroundColor
+      return { () -> bridge.std__optional_double_ in
+        if let __unwrappedValue = self.__implementation.backgroundColor {
+          return bridge.create_std__optional_double_(__unwrappedValue)
+        } else {
+          return .init()
+        }
+      }()
     }
   }
   
