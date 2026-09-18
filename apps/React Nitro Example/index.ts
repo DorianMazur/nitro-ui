@@ -1,11 +1,16 @@
+import type {} from '../../packages/bundler/src/client'
 import { Application } from './Application'
+import { message } from './message'
 
 Application.registerRoot((scene) => {
   console.log(`Scene created!`, scene)
 
   const viewController = Application.createViewController()
   const label = Application.createLabel()
-  label.text = "Hello from JS!"
+  label.text = message
+  import.meta.hot?.accept('./message', ({ message }) => {
+    label.text = message
+  })
   label.frame = { x: 50, y: 100, width: 200, height: 30 }
   viewController.view.setBackgroundColor(0xffffffff)
   viewController.view.addSubView(label)
