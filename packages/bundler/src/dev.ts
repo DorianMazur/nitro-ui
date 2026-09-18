@@ -1,6 +1,6 @@
 import { serve } from 'bun'
 import { dev } from 'rolldown/experimental'
-import { bundle, bundleOptions } from './bundle'
+import { bundle, inputOptions } from './bundle'
 import type { Update } from './client'
 
 const [entry, file, globals] = process.argv.slice(2)
@@ -10,13 +10,13 @@ await Bun.write(file, bootstrap.map(({ output }) => output[0].code).join('\n'))
 
 let code = ''
 const clients = new Map<string, { updates: Update[]; lastSeen: number }>()
-const { output, ...input } = bundleOptions(entry, 'main.js')
 const engine = await dev({
-  ...input,
+  ...inputOptions,
+  input: entry,
   preserveEntrySignatures: false,
   experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
 }, {
-  ...output,
+  file: 'main.js',
   // Rolldown emits the HMR graph only in ESM mode. The result is a single script.
   format: 'esm',
   codeSplitting: false,

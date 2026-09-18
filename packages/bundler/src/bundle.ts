@@ -1,23 +1,21 @@
 import { build } from 'rolldown'
 
-export function bundleOptions(entry: string, file?: string) {
-  return {
-    input: entry,
-    platform: 'neutral' as const,
-    resolve: {
-      mainFields: ['module', 'main'],
-    },
-    output: {
-      file,
-      format: 'iife' as const,
-      name: 'NitroExample',
-    },
-  }
+export const inputOptions = {
+  platform: 'neutral' as const,
+  resolve: {
+    mainFields: ['module', 'main'],
+  },
 }
 
 export function bundle(entry: string, file?: string) {
   return build({
-    ...bundleOptions(entry, file),
+    ...inputOptions,
+    input: entry,
+    output: {
+      file,
+      format: 'iife',
+      name: 'NitroExample',
+    },
     transform: { define: { 'import.meta.hot': 'undefined' } },
     write: Boolean(file),
   })
