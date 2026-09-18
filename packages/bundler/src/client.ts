@@ -49,23 +49,23 @@ function apply(update: Extract<Update, { type: 'Patch' }>) {
   const affected = new Set<string>()
   const callbacks: (() => void)[] = []
 
-  function visit(id: string, ancestors = new Set<string>()): boolean {
+  function accept(id: string, importer = id) {
+    const handlers = contexts.get(importer)?.callbacks.get(id)
+    if (!handlers) return false
+    callbacks.push(() => handlers.forEach((handler) => handler(runtime.loadExports(id))))
+    return true
+  }
+
+  function visit(id: string, ancestors: string[] = []): boolean {
     if (!runtime.isExecuted(id)) return true
-    if (ancestors.has(id)) return false
+    if (ancestors.includes(id)) return false
     if (affected.has(id)) return true
     affected.add(id)
-
-    function accept(contextId: string) {
-      const handlers = contexts.get(contextId)?.callbacks.get(id)
-      if (!handlers) return false
-      callbacks.push(() => handlers.forEach((handler) => handler(runtime.loadExports(id))))
-      return true
-    }
 
     if (accept(id)) return true
     const importers = runtime.getImporters(id)
     return importers.length > 0 && importers.every((importer) =>
-      accept(importer) || visit(importer, new Set([...ancestors, id])),
+      accept(id, importer) || visit(importer, [...ancestors, id]),
     )
   }
 
@@ -81,33 +81,34 @@ function apply(update: Extract<Update, { type: 'Patch' }>) {
 
 let sequence = 0
 async function poll() {
-  const updates: Update[] | undefined = await fetch(`${server}/updates?clientId=${runtime.clientId}&after=${sequence}`)
+  const updates: Update[] = await fetch(`${server}/updates?clientId=${runtime.clientId}&after=${sequence}`)
     .then((response) => response.json())
-    .catch(console.error)
-
-  if (updates) {
-    try {
-      for (const update of updates) {
-        if (update.type === 'FullReload' || update.seq !== sequence + 1 || !apply(update)) {
-          globalThis.__reload()
-          return
-        }
-        sequence = update.seq
-      }
-    } catch (error) {
+    .catch((error) => {
       console.error(error)
-      globalThis.__reload()
-      return
+      return []
+    })
+
+  try {
+    for (const update of updates) {
+      if (update.type === 'FullReload' || update.seq !== sequence + 1 || !apply(update)) {
+        return globalThis.__reload()
+      }
+      sequence = update.seq
     }
+  } catch (error) {
+    console.error(error)
+    return globalThis.__reload()
   }
   setTimeout(poll, 1000)
 }
 
-fetch(`${server}/main.js?clientId=${runtime.clientId}`)
-  .then(async (response) => {
-    if (!response.ok) throw new Error(await response.text())
-    const source = await response.text()
-    setTimeout(poll, 1000)
-    globalThis.eval(source)
-  })
-  .catch(console.error)
+async function start() {
+  const response = await fetch(`${server}/main.js?clientId=${runtime.clientId}`)
+  if (!response.ok) throw new Error(await response.text())
+  const source = await response.text()
+  // Keep polling if application code throws during startup.
+  setTimeout(poll, 1000)
+  globalThis.eval(source)
+}
+
+start().catch(console.error)
