@@ -17,18 +17,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     guard let windowScene = scene as? UIWindowScene else {
       return
     }
-    
-    showRoot(in: windowScene)
-  }
 
-  func reload() {
-    if let scene = window?.windowScene {
-      showRoot(in: scene)
-    }
-  }
-
-  private func showRoot(in scene: UIWindowScene) {
-    RegisterRootCallback.whenReady(scene) { [weak self] result in
+    RegisterRootCallback.registerScene(windowScene) { [weak self] result in
       do {
         let window = try result.get()
         self?.window?.isHidden = true
@@ -46,6 +36,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // This occurs shortly after the scene enters the background, or when its session is discarded.
     // Release any resources associated with this scene that can be re-created the next time the scene connects.
     // The scene may re-connect later, as its session was not necessarily discarded (see `application:didDiscardSceneSessions` instead).
+    if let windowScene = scene as? UIWindowScene {
+      RegisterRootCallback.unregisterScene(windowScene)
+    }
   }
 
   func sceneDidBecomeActive(_ scene: UIScene) {

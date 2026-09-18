@@ -11,42 +11,34 @@ import ReactNitroRuntime
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-  private var runtime: JSRuntime? = nil
+  private var runtime: JSRuntime?
   
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     // Override point for customization after application launch.
-    runJavaScript()
+    loadJavaScript()
     return true
   }
 
-  private func runJavaScript() {
+  private func loadJavaScript() {
+    RegisterRootCallback.reset()
+    runtime = nil
     #if DEBUG
-    self.runtime = JSRuntime(onReload: {
+    let runtime = JSRuntime(onReload: {
       DispatchQueue.main.async {
-        (UIApplication.shared.delegate as? AppDelegate)?.reload()
+        (UIApplication.shared.delegate as? AppDelegate)?.loadJavaScript()
       }
     })
     #else
-    self.runtime = JSRuntime()
+    let runtime = JSRuntime()
     #endif
+    self.runtime = runtime
     do {
-      let result = try self.runtime!.runJavaScript(fromFile: "main.js")
+      let result = try runtime.runJavaScript(fromFile: "main.js")
       print("✅ JS returned:", result)
     } catch {
       print("❌ JS threw an error:", error)
     }
   }
-
-  #if DEBUG
-  func reload() {
-    RegisterRootCallback.reset()
-    for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-      (scene.delegate as? SceneDelegate)?.reload()
-    }
-    runtime = nil
-    runJavaScript()
-  }
-  #endif
 
   // MARK: UISceneSession Lifecycle
 
