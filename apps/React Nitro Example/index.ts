@@ -40,8 +40,8 @@ Application.registerRoot((scene) => {
 const time = performance.now()
 
 console.log(`Requesting fetch...`)
-fetch('https://google.com')
-  .then((res) => res.text())
+fetch('https://jsonplaceholder.typicode.com/photos')
+  .then((res) => res.json())
   .then((text) => {
     console.log(`Fetch works!`)
     console.log(text)
