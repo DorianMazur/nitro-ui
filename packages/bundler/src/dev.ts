@@ -3,13 +3,11 @@ import { dev } from 'rolldown/experimental'
 import { inputOptions } from './bundle'
 import type { Update } from './client'
 
-const entry = process.argv[2]
-
 let code = ''
 const clients = new Map<string, { updates: Update[]; lastSeen: number }>()
 const engine = await dev({
   ...inputOptions,
-  input: entry,
+  input: process.argv[2],
   preserveEntrySignatures: false,
   experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
 }, {
