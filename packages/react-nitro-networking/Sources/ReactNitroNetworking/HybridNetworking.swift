@@ -10,7 +10,7 @@ final class HybridNetworking: HybridNetworkingSpec {
     }
     return Promise.async {
       let (bytes, response) = try await self.session.bytes(from: url)
-      return HybridResponse()
+      return HybridResponse(bytes: bytes, response: response)
     }
   }
 }
