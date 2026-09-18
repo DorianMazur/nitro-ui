@@ -36,6 +36,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
       throw new Error(`No view registered for type: ${type}`);
     }
     const viewInstance = viewFactory(props);
+    console.log("created a new instance of ", type);
     return viewInstance;
   },
 

@@ -1,5 +1,5 @@
 import "./installGlobals";
-import { ReactNitroRenderer } from "react-nitro-renderer";
+import { ReactNitroRenderer, registerView } from "react-nitro-renderer";
 import { NitroModulesProxy } from "./NitroModulesProxy";
 
 const hybridExample = NitroModulesProxy.createHybridObject("ExampleObject");
@@ -31,7 +31,9 @@ const reactContainer = ReactNitroRenderer.createContainer(
 );
 
 console.log("step 1")
-ReactNitroRenderer.updateContainer(<></>, reactContainer);
-console.log("i got here without crashing, wohooo")
+registerView("View", () => NitroModulesProxy.createHybridObject("HostComponent"));
+const View = "View"
+const lane = ReactNitroRenderer.updateContainer(<View></View>, reactContainer);
+console.log("updateContainer() = ", lane)
 
 export default `Phone Name: ${deviceName} (at ${time})`;
