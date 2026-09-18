@@ -13,5 +13,9 @@ export function bundleOptions(entry: string, file?: string) {
 }
 
 export function bundle(entry: string, file?: string) {
-  return build({ ...bundleOptions(entry, file), write: Boolean(file) })
+  return build({
+    ...bundleOptions(entry, file),
+    transform: { define: { 'import.meta.hot': 'undefined' } },
+    write: Boolean(file),
+  })
 }
