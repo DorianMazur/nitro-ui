@@ -26,7 +26,10 @@ public enum RuntimeError: Error, CustomStringConvertible {
   public init(_ message: String) {
     self = .error(withMessage: message)
   }
+}
 
+// Swift's whole-module lookup can miss C++-typed methods declared inside the enum.
+extension RuntimeError {
   /**
    * Creates a new `RuntimeError` from the given C++ `std::exception`.
    */
