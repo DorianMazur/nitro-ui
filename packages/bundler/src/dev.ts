@@ -10,14 +10,14 @@ const { output } = await bundle(globals)
 await Bun.write(file, `${output[0].code}
   (async () => {
     const version = await (await fetch('http://localhost:8081/version')).text()
-    const response = await fetch('http://localhost:8081/main.js')
-    globalThis.eval(await response.text())
     const timer = setInterval(async () => {
       if (await (await fetch('http://localhost:8081/version')).text() !== version) {
         clearInterval(timer)
         globalThis.__reload()
       }
     }, 1000)
+    const response = await fetch('http://localhost:8081/main.js')
+    globalThis.eval(await response.text())
   })().catch(console.error)
 `)
 
