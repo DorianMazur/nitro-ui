@@ -15,7 +15,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // Override point for customization after application launch.
     self.runtime = margelo.nitro.JSRuntime()
     let result = self.runtime!.runJavaScriptFromFile("main.js")
-    print("JS returned:", result)
+    if result.hasResult() {
+      let value = result.getResultStringified()
+      print("✅ JS returned:", value)
+    } else {
+      let error = result.getErrorStringified()
+      print("❌ JS threw an error:", error)
+    }
     return true
   }
 

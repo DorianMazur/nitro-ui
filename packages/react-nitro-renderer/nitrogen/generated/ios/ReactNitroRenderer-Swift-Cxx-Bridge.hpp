@@ -8,34 +8,67 @@
 #pragma once
 
 // Forward declarations of C++ defined types
-// Forward declaration of `HybridExampleObjectSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridExampleObjectSpec; }
+// Forward declaration of `HybridApplicationSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridApplicationSpec; }
 // Forward declaration of `HybridHostComponentSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridHostComponentSpec; }
+// Forward declaration of `HybridLabelSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridLabelSpec; }
 // Forward declaration of `HybridRootElementSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridRootElementSpec; }
+// Forward declaration of `HybridScreenSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridScreenSpec; }
 // Forward declaration of `HybridTextComponentSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridTextComponentSpec; }
+// Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
+// Forward declaration of `HybridViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridViewSpec; }
+// Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
+// Forward declaration of `HybridWindowSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridWindowSpec; }
 
 // Forward declarations of Swift defined types
-// Forward declaration of `HybridExampleObjectSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridExampleObjectSpec_cxx; }
+// Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
 // Forward declaration of `HybridHostComponentSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridHostComponentSpec_cxx; }
+// Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `HybridRootElementSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridRootElementSpec_cxx; }
+// Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
 // Forward declaration of `HybridTextComponentSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridTextComponentSpec_cxx; }
+// Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
+// Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
+// Forward declaration of `HybridWindowSceneSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
+// Forward declaration of `HybridWindowSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 
 // Include C++ defined types
-#include "HybridExampleObjectSpec.hpp"
+#include "HybridApplicationSpec.hpp"
 #include "HybridHostComponentSpec.hpp"
+#include "HybridLabelSpec.hpp"
 #include "HybridRootElementSpec.hpp"
+#include "HybridScreenSpec.hpp"
 #include "HybridTextComponentSpec.hpp"
+#include "HybridViewControllerSpec.hpp"
+#include "HybridViewSpec.hpp"
+#include "HybridWindowSceneSpec.hpp"
+#include "HybridWindowSpec.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <exception>
+#include <functional>
 #include <memory>
+#include <optional>
 #include <string>
+#include <vector>
 
 /**
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
@@ -43,25 +76,147 @@ namespace ReactNitroRenderer { class HybridTextComponentSpec_cxx; }
  */
 namespace margelo::nitro::renderer::bridge::swift {
 
-  // pragma MARK: std::shared_ptr<HybridExampleObjectSpec>
+  // pragma MARK: std::shared_ptr<HybridViewSpec>
   /**
-   * Specialized version of `std::shared_ptr<HybridExampleObjectSpec>`.
+   * Specialized version of `std::shared_ptr<HybridViewSpec>`.
    */
-  using std__shared_ptr_HybridExampleObjectSpec_ = std::shared_ptr<HybridExampleObjectSpec>;
-  std::shared_ptr<HybridExampleObjectSpec> create_std__shared_ptr_HybridExampleObjectSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridExampleObjectSpec_(std__shared_ptr_HybridExampleObjectSpec_ cppType);
+  using std__shared_ptr_HybridViewSpec_ = std::shared_ptr<HybridViewSpec>;
+  std::shared_ptr<HybridViewSpec> create_std__shared_ptr_HybridViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridViewSpec_(std__shared_ptr_HybridViewSpec_ cppType);
   
-  // pragma MARK: std::weak_ptr<HybridExampleObjectSpec>
-  using std__weak_ptr_HybridExampleObjectSpec_ = std::weak_ptr<HybridExampleObjectSpec>;
-  inline std__weak_ptr_HybridExampleObjectSpec_ weakify_std__shared_ptr_HybridExampleObjectSpec_(const std::shared_ptr<HybridExampleObjectSpec>& strong) noexcept { return strong; }
+  // pragma MARK: std::weak_ptr<HybridViewSpec>
+  using std__weak_ptr_HybridViewSpec_ = std::weak_ptr<HybridViewSpec>;
+  inline std__weak_ptr_HybridViewSpec_ weakify_std__shared_ptr_HybridViewSpec_(const std::shared_ptr<HybridViewSpec>& strong) noexcept { return strong; }
   
-  // pragma MARK: Result<std::string>
-  using Result_std__string_ = Result<std::string>;
-  inline Result_std__string_ create_Result_std__string_(const std::string& value) noexcept {
-    return Result<std::string>::withValue(value);
+  // pragma MARK: std::shared_ptr<HybridLabelSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridLabelSpec>`.
+   */
+  using std__shared_ptr_HybridLabelSpec_ = std::shared_ptr<HybridLabelSpec>;
+  std::shared_ptr<HybridLabelSpec> create_std__shared_ptr_HybridLabelSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridLabelSpec_(std__shared_ptr_HybridLabelSpec_ cppType);
+  
+  // pragma MARK: std::shared_ptr<HybridViewSpec>
+  inline std::shared_ptr<HybridViewSpec> upcast_Label_to_View(std::shared_ptr<HybridLabelSpec> child) noexcept { return child; }
+  
+  // pragma MARK: std::weak_ptr<HybridLabelSpec>
+  using std__weak_ptr_HybridLabelSpec_ = std::weak_ptr<HybridLabelSpec>;
+  inline std__weak_ptr_HybridLabelSpec_ weakify_std__shared_ptr_HybridLabelSpec_(const std::shared_ptr<HybridLabelSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::shared_ptr<HybridViewControllerSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridViewControllerSpec>`.
+   */
+  using std__shared_ptr_HybridViewControllerSpec_ = std::shared_ptr<HybridViewControllerSpec>;
+  std::shared_ptr<HybridViewControllerSpec> create_std__shared_ptr_HybridViewControllerSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridViewControllerSpec_(std__shared_ptr_HybridViewControllerSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridViewControllerSpec>
+  using std__weak_ptr_HybridViewControllerSpec_ = std::weak_ptr<HybridViewControllerSpec>;
+  inline std__weak_ptr_HybridViewControllerSpec_ weakify_std__shared_ptr_HybridViewControllerSpec_(const std::shared_ptr<HybridViewControllerSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::shared_ptr<HybridWindowSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridWindowSpec>`.
+   */
+  using std__shared_ptr_HybridWindowSpec_ = std::shared_ptr<HybridWindowSpec>;
+  std::shared_ptr<HybridWindowSpec> create_std__shared_ptr_HybridWindowSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridWindowSpec_(std__shared_ptr_HybridWindowSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridWindowSpec>
+  using std__weak_ptr_HybridWindowSpec_ = std::weak_ptr<HybridWindowSpec>;
+  inline std__weak_ptr_HybridWindowSpec_ weakify_std__shared_ptr_HybridWindowSpec_(const std::shared_ptr<HybridWindowSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::shared_ptr<HybridWindowSceneSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridWindowSceneSpec>`.
+   */
+  using std__shared_ptr_HybridWindowSceneSpec_ = std::shared_ptr<HybridWindowSceneSpec>;
+  std::shared_ptr<HybridWindowSceneSpec> create_std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridWindowSceneSpec_(std__shared_ptr_HybridWindowSceneSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridWindowSceneSpec>
+  using std__weak_ptr_HybridWindowSceneSpec_ = std::weak_ptr<HybridWindowSceneSpec>;
+  inline std__weak_ptr_HybridWindowSceneSpec_ weakify_std__shared_ptr_HybridWindowSceneSpec_(const std::shared_ptr<HybridWindowSceneSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>
+  /**
+   * Specialized version of `std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>&)>`.
+   */
+  using Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ = std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>;
+  /**
+   * Wrapper class for a `std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& / * scene * /)>`, this can be used from Swift.
+   */
+  class Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper final {
+  public:
+    explicit Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper(std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>&& func): _function(std::make_unique<std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>>(std::move(func))) {}
+    inline std::shared_ptr<HybridWindowSpec> call(std::shared_ptr<HybridWindowSceneSpec> scene) const noexcept {
+      auto __result = _function->operator()(scene);
+      return __result;
+    }
+  private:
+    std::unique_ptr<std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper wrap_Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ value) noexcept {
+    return Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper(std::move(value));
   }
-  inline Result_std__string_ create_Result_std__string_(const std::exception_ptr& error) noexcept {
-    return Result<std::string>::withError(error);
+  
+  // pragma MARK: std::shared_ptr<HybridApplicationSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridApplicationSpec>`.
+   */
+  using std__shared_ptr_HybridApplicationSpec_ = std::shared_ptr<HybridApplicationSpec>;
+  std::shared_ptr<HybridApplicationSpec> create_std__shared_ptr_HybridApplicationSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridApplicationSpec_(std__shared_ptr_HybridApplicationSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridApplicationSpec>
+  using std__weak_ptr_HybridApplicationSpec_ = std::weak_ptr<HybridApplicationSpec>;
+  inline std__weak_ptr_HybridApplicationSpec_ weakify_std__shared_ptr_HybridApplicationSpec_(const std::shared_ptr<HybridApplicationSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<std::shared_ptr<HybridViewSpec>>
+  using Result_std__shared_ptr_HybridViewSpec__ = Result<std::shared_ptr<HybridViewSpec>>;
+  inline Result_std__shared_ptr_HybridViewSpec__ create_Result_std__shared_ptr_HybridViewSpec__(const std::shared_ptr<HybridViewSpec>& value) noexcept {
+    return Result<std::shared_ptr<HybridViewSpec>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_HybridViewSpec__ create_Result_std__shared_ptr_HybridViewSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridViewSpec>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<HybridLabelSpec>>
+  using Result_std__shared_ptr_HybridLabelSpec__ = Result<std::shared_ptr<HybridLabelSpec>>;
+  inline Result_std__shared_ptr_HybridLabelSpec__ create_Result_std__shared_ptr_HybridLabelSpec__(const std::shared_ptr<HybridLabelSpec>& value) noexcept {
+    return Result<std::shared_ptr<HybridLabelSpec>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_HybridLabelSpec__ create_Result_std__shared_ptr_HybridLabelSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridLabelSpec>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<HybridViewControllerSpec>>
+  using Result_std__shared_ptr_HybridViewControllerSpec__ = Result<std::shared_ptr<HybridViewControllerSpec>>;
+  inline Result_std__shared_ptr_HybridViewControllerSpec__ create_Result_std__shared_ptr_HybridViewControllerSpec__(const std::shared_ptr<HybridViewControllerSpec>& value) noexcept {
+    return Result<std::shared_ptr<HybridViewControllerSpec>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_HybridViewControllerSpec__ create_Result_std__shared_ptr_HybridViewControllerSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridViewControllerSpec>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<HybridWindowSpec>>
+  using Result_std__shared_ptr_HybridWindowSpec__ = Result<std::shared_ptr<HybridWindowSpec>>;
+  inline Result_std__shared_ptr_HybridWindowSpec__ create_Result_std__shared_ptr_HybridWindowSpec__(const std::shared_ptr<HybridWindowSpec>& value) noexcept {
+    return Result<std::shared_ptr<HybridWindowSpec>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_HybridWindowSpec__ create_Result_std__shared_ptr_HybridWindowSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridWindowSpec>>::withError(error);
+  }
+  
+  // pragma MARK: Result<void>
+  using Result_void_ = Result<void>;
+  inline Result_void_ create_Result_void_() noexcept {
+    return Result<void>::withValue();
+  }
+  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
+    return Result<void>::withError(error);
   }
   
   // pragma MARK: std::shared_ptr<HybridHostComponentSpec>
@@ -76,13 +231,19 @@ namespace margelo::nitro::renderer::bridge::swift {
   using std__weak_ptr_HybridHostComponentSpec_ = std::weak_ptr<HybridHostComponentSpec>;
   inline std__weak_ptr_HybridHostComponentSpec_ weakify_std__shared_ptr_HybridHostComponentSpec_(const std::shared_ptr<HybridHostComponentSpec>& strong) noexcept { return strong; }
   
-  // pragma MARK: Result<void>
-  using Result_void_ = Result<void>;
-  inline Result_void_ create_Result_void_() noexcept {
-    return Result<void>::withValue();
+  // pragma MARK: std::optional<std::string>
+  /**
+   * Specialized version of `std::optional<std::string>`.
+   */
+  using std__optional_std__string_ = std::optional<std::string>;
+  inline std::optional<std::string> create_std__optional_std__string_(const std::string& value) noexcept {
+    return std::optional<std::string>(value);
   }
-  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
-    return Result<void>::withError(error);
+  inline bool has_value_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::string get_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
+    return optional.value();
   }
   
   // pragma MARK: std::shared_ptr<HybridRootElementSpec>
@@ -100,6 +261,18 @@ namespace margelo::nitro::renderer::bridge::swift {
   using std__weak_ptr_HybridRootElementSpec_ = std::weak_ptr<HybridRootElementSpec>;
   inline std__weak_ptr_HybridRootElementSpec_ weakify_std__shared_ptr_HybridRootElementSpec_(const std::shared_ptr<HybridRootElementSpec>& strong) noexcept { return strong; }
   
+  // pragma MARK: std::shared_ptr<HybridScreenSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridScreenSpec>`.
+   */
+  using std__shared_ptr_HybridScreenSpec_ = std::shared_ptr<HybridScreenSpec>;
+  std::shared_ptr<HybridScreenSpec> create_std__shared_ptr_HybridScreenSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridScreenSpec_(std__shared_ptr_HybridScreenSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridScreenSpec>
+  using std__weak_ptr_HybridScreenSpec_ = std::weak_ptr<HybridScreenSpec>;
+  inline std__weak_ptr_HybridScreenSpec_ weakify_std__shared_ptr_HybridScreenSpec_(const std::shared_ptr<HybridScreenSpec>& strong) noexcept { return strong; }
+  
   // pragma MARK: std::shared_ptr<HybridTextComponentSpec>
   /**
    * Specialized version of `std::shared_ptr<HybridTextComponentSpec>`.
@@ -114,5 +287,16 @@ namespace margelo::nitro::renderer::bridge::swift {
   // pragma MARK: std::weak_ptr<HybridTextComponentSpec>
   using std__weak_ptr_HybridTextComponentSpec_ = std::weak_ptr<HybridTextComponentSpec>;
   inline std__weak_ptr_HybridTextComponentSpec_ weakify_std__shared_ptr_HybridTextComponentSpec_(const std::shared_ptr<HybridTextComponentSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::vector<std::shared_ptr<HybridWindowSpec>>
+  /**
+   * Specialized version of `std::vector<std::shared_ptr<HybridWindowSpec>>`.
+   */
+  using std__vector_std__shared_ptr_HybridWindowSpec__ = std::vector<std::shared_ptr<HybridWindowSpec>>;
+  inline std::vector<std::shared_ptr<HybridWindowSpec>> create_std__vector_std__shared_ptr_HybridWindowSpec__(size_t size) noexcept {
+    std::vector<std::shared_ptr<HybridWindowSpec>> vector;
+    vector.reserve(size);
+    return vector;
+  }
 
 } // namespace margelo::nitro::renderer::bridge::swift

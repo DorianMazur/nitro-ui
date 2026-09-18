@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import ReactNitroRenderer
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
@@ -16,32 +17,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     guard let windowScene = scene as? UIWindowScene else {
       return
     }
-
-    let root = UIViewController()
-    root.view.backgroundColor = .systemBackground
-
-    let window = UIWindow(windowScene: windowScene)
-    window.rootViewController = root
-    self.window = window // Retain the window.
-
-    // Build the initial UI here.
-    // Your JS renderer will eventually populate this same root.view.
-    let label = UILabel()
-    label.text = "Hello from programmatic UIKit!"
-    label.textColor = .label
-    label.translatesAutoresizingMaskIntoConstraints = false
-    root.view.addSubview(label)
-
-    NSLayoutConstraint.activate([
-      label.centerXAnchor.constraint(
-        equalTo: root.view.safeAreaLayoutGuide.centerXAnchor
-      ),
-      label.centerYAnchor.constraint(
-        equalTo: root.view.safeAreaLayoutGuide.centerYAnchor
-      ),
-    ])
-
-    window.makeKeyAndVisible()
+    
+    do {
+      let window = try RegisterRootCallback.onSceneCreated(windowScene)
+      window.makeKeyAndVisible()
+      print("Window created! \(window)")
+    } catch {
+      print("Failed to create Window via JS `registerRoot(..)` callback! \(error.localizedDescription)")
+    }
   }
 
   func sceneDidDisconnect(_ scene: UIScene) {

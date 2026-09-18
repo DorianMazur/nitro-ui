@@ -49,6 +49,9 @@ let package = Package(
                 "nitrogen/generated/ios/ReactNitroRendererAutolinking.swift",
             ],
             swiftSettings: [
+                // JS calls UIKit synchronously on the UI thread; relax checking for now.
+                .swiftLanguageMode(.v5),
+                .unsafeFlags(["-strict-concurrency=minimal"]),
                 .interoperabilityMode(.Cxx),
             ]
         ),
