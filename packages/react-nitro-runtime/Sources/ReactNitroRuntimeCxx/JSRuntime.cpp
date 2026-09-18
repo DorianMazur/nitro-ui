@@ -17,7 +17,6 @@
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
 #include <ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
-#include <NitroFetchAppleCxx/NitroFetchAutolinking.hpp>
 
 namespace margelo::nitro {
 
@@ -43,7 +42,6 @@ JSRuntime::JSRuntime(void (*onReload)()) {
     margelo::nitro::core::registerHybridObjectConstructors();
     margelo::nitro::networking::registerHybridObjectConstructors();
     margelo::nitro::renderer::registerHybridObjectConstructors();
-    margelo::nitro::nitrofetch::registerHybridObjectConstructors();
   });
   if (onReload != nullptr) {
     auto name = jsi::PropNameID::forAscii(*_runtime, "__reload");

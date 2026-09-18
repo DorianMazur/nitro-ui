@@ -82,7 +82,8 @@ function apply(update: Extract<Update, { type: 'Patch' }>) {
 let sequence = 0
 async function poll() {
   const updates: Update[] = await fetch(`${server}/updates?clientId=${runtime.clientId}&after=${sequence}`)
-    .then((response) => response.json())
+    .then((response) => response.text())
+    .then(JSON.parse)
     .catch((error) => {
       console.error(error)
       return []

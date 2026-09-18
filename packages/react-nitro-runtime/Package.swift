@@ -14,7 +14,6 @@ let package = Package(
         .package(path: "../react-nitro-core"),
         .package(path: "../react-nitro-networking"),
         .package(path: "../react-nitro-renderer"),
-        .package(path: "../nitro-fetch"),
     ],
     targets: [
         .target(
@@ -25,7 +24,6 @@ let package = Package(
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),
                 .product(name: "ReactNitroRenderer", package: "react-nitro-renderer"),
-                .product(name: "NitroFetch", package: "nitro-fetch"),
             ]
         ),
         .target(
