@@ -52,6 +52,7 @@ Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::strin
 Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
   try {
     jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
+    _runtime->drainMicrotasks();
     return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
   } catch (...) {
     return Result<std::string>::withError(std::current_exception());
@@ -62,6 +63,7 @@ Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath
   try {
     auto buffer = loadFile(filePath);
     auto result = _runtime->evaluateJavaScript(buffer, filePath);
+    _runtime->drainMicrotasks();
     return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
   } catch (...) {
     return Result<std::string>::withError(std::current_exception());

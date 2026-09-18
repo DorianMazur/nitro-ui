@@ -40,7 +40,8 @@ struct JSIConverter<std::function<R(Args...)>> final {
       JSICacheReference cache = JSICache::getOrCreateCache(runtime);
       sharedFunction = cache.makeShared(std::move(function));
     }
-    SyncJSCallback<ActualR(Args...)> callback(runtime, std::move(sharedFunction));
+    bool drainMicrotasksAfterExecution = isAsync;
+    SyncJSCallback<ActualR(Args...)> callback(runtime, std::move(sharedFunction), drainMicrotasksAfterExecution);
 
     if constexpr (isAsync) {
       // Return type is `Promise<T>` or `void` - it's an async callback!
