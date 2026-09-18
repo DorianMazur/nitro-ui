@@ -5,5 +5,8 @@
   "dependencies": {
     "react-nitro-runtime": "workspace:*",
     "react-nitro-renderer": "workspace:*"
+  },
+  "devDependencies": {
+    "@react-nitro/bundler": "workspace:*"
   }
 }

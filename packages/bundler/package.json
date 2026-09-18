@@ -2,6 +2,11 @@
   "name": "@react-nitro/bundler",
   "private": true,
   "type": "module",
+  "exports": {
+    "./client": {
+      "types": "./src/client.ts"
+    }
+  },
   "dependencies": {
     "react-nitro-runtime": "workspace:*",
     "rolldown": "1.2.9"

@@ -14,6 +14,9 @@
         "react-nitro-renderer": "workspace:*",
         "react-nitro-runtime": "workspace:*",
       },
+      "devDependencies": {
+        "@react-nitro/bundler": "workspace:*",
+      },
     },
     "packages/bundler": {
       "name": "@react-nitro/bundler",
