@@ -1,20 +1,20 @@
-import { build } from 'rolldown'
+import { build, type InputOptions } from 'rolldown'
 import { resolve } from 'node:path'
 
-export const inputOptions = {
-  platform: 'neutral' as const,
+export const inputOptions: InputOptions = {
+  platform: 'neutral',
   resolve: {
     mainFields: ['module', 'main'],
   },
 }
 
-export function bundle(entry: string, file?: string, development = false) {
+export function bundle(entry: string, file?: string) {
   const app = resolve(entry)
   const virtualEntry = '\0nitro:entry'
 
   return build({
     ...inputOptions,
-    input: development ? `${import.meta.dir}/client.ts` : virtualEntry,
+    input: virtualEntry,
     plugins: [{
       name: 'nitro-entry',
       resolveId(source, importer) {

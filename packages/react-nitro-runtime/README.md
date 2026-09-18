@@ -10,6 +10,8 @@ import 'react-nitro-runtime'
 
 Importing the runtime installs performance, timers, animation-frame callbacks, `queueMicrotask`, fetch APIs, and native console logging. Global installation and console argument formatting are internal to the package.
 
+`@react-nitro/bundler` adds this import before your app entry, so bundled apps do not need to import it themselves.
+
 ```swift
 import ReactNitroRuntime
 
