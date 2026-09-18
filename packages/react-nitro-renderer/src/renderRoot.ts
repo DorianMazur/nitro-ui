@@ -1,0 +1,36 @@
+import { ReactNitroRenderer } from "./NitroRendererHostConfig";
+import type { ViewController } from "./specs/ViewController.nitro";
+import { ReactRoot } from "./types/shared";
+
+export function renderRoot(
+  reactElement: React.ReactElement,
+  rootViewController: ViewController,
+) {
+  const reactRootView: ReactRoot = {
+    rootView: rootViewController.view,
+  };
+  const reactContainer = ReactNitroRenderer.createContainer(
+    reactRootView,
+    1, // tag
+    null, //hydrationCallbacks
+    false, //isStrictMode
+    false, // concurrentUpdatesByDefaultOverride
+    "surface-", // identifierPrefix,
+    function onUncaughtError(error, info) {
+      console.error("React Nitro Renderer Error:", error, info);
+    },
+    function onCaughtError(error, info) {
+      console.error("React Nitro Renderer Caught Error:", error, info);
+    },
+    function onRecoverableError(error, info) {
+      console.error("React Nitro Renderer Recoverable Error:", error, info);
+    },
+    function onDefaultTransitionIndicator() {
+      console.warn(
+        "onDefaultTransitionIndicator() called, no idea what it does",
+      );
+    },
+  );
+
+  ReactNitroRenderer.updateContainer(reactElement, reactContainer);
+}
