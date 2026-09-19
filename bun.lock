@@ -25,6 +25,7 @@
       "name": "@react-nitro/bundler",
       "dependencies": {
         "nitro-modules": "workspace:*",
+        "react-nitro-networking": "workspace:*",
         "react-nitro-renderer": "workspace:*",
         "react-nitro-runtime": "workspace:*",
         "react-refresh": "^0.19.0",

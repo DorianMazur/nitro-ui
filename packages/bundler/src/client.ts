@@ -1,4 +1,5 @@
 import { NitroModules } from 'nitro-modules'
+import { Networking } from 'react-nitro-networking'
 import type { DevLoadingView } from 'react-nitro-renderer'
 import { DevRuntime } from 'rolldown/experimental/runtime'
 import type { BindingClientHmrUpdate } from 'rolldown/experimental'
@@ -97,53 +98,68 @@ function apply(update: Extract<Update, { type: 'Patch' }>) {
 }
 
 let sequence = 0
-async function poll() {
-  const updates: Update[] = await fetch(`${server}/updates?clientId=${runtime.clientId}&after=${sequence}`)
-    .then((response) => response.text())
-    .then(JSON.parse)
-    .catch((error) => {
-      console.error(error)
-      return []
-    })
+let reloading = false
+let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+const cleanup = new Set<() => void>()
 
-  let reload = false
-  try {
-    for (const update of updates) {
-      if (update.type === 'FullReload' || update.seq !== sequence + 1) {
-        reload = true
-        break
-      }
-      loadingView.show('refresh')
-      if (!apply(update)) {
-        reload = true
-        break
-      }
-      sequence = update.seq
-    }
-  } catch (error) {
-    console.error(error)
-    reload = true
-  }
-  if (reload) {
-    loadingView.show('reload')
-    return globalThis.__reload()
-  }
-  if (updates.length > 0) loadingView.hide()
-  setTimeout(poll, 1000)
+function reload() {
+  if (reloading) return
+  reloading = true
+  if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
+  cleanup.forEach((dispose) => dispose())
+  cleanup.clear()
+  loadingView.show('reload')
+  globalThis.__reload()
 }
 
-async function start() {
+function connect(reconnecting = false) {
+  const socket = Networking.createWebSocket('ws://localhost:8081/hmr')
+  const listeners = [
+    socket.addOnMessageReceivedListener((data) => {
+      if (reloading) return
+      try {
+        const update: Update | { type: 'Connected'; clientId: string } = JSON.parse(data as string)
+        if (update.type === 'Connected') {
+          if (reconnecting) return reload()
+          start(update.clientId).finally(() => socket.send('ready')).catch(console.error)
+          return
+        }
+        if (update.type === 'FullReload' || update.seq !== sequence + 1) return reload()
+        loadingView.show('refresh')
+        if (!apply(update)) return reload()
+        sequence = update.seq
+        socket.send(update.filename).catch(console.error)
+        loadingView.hide()
+      } catch (error) {
+        console.error(error)
+        reload()
+      }
+    }),
+    socket.addOnErrorListener(console.error),
+    socket.addOnClosedListener(() => {
+      cleanup.delete(disconnect)
+      listeners.forEach((listener) => listener.remove())
+      if (!reloading) reconnectTimer = setTimeout(() => connect(true), 1000)
+    }),
+  ]
+
+  function disconnect() {
+    listeners.forEach((listener) => listener.remove())
+    socket.close()
+  }
+  cleanup.add(disconnect)
+}
+
+async function start(clientId: string) {
   loadingView.show('reload')
   try {
-    const response = await fetch(`${server}/app.js?clientId=${runtime.clientId}`)
+    const response = await fetch(`${server}/app.js?clientId=${clientId}`)
     if (!response.ok) throw new Error(await response.text())
     const source = await response.text()
-    // Keep polling if application code throws during startup.
-    setTimeout(poll, 1000)
     globalThis.eval(source)
   } finally {
     loadingView.hide()
   }
 }
 
-start().catch(console.error)
+connect()
