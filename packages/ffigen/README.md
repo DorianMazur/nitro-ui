@@ -78,7 +78,7 @@ packages/react-nitro-hermes/.build/hermes-cmake/bin/shermes \
 
 Compile that C with the generated directory, library headers, and matching Hermes
 headers on the include path. Link it with the native library and Hermes, then
-load it with `evaluateSHUnit(sh_export_layout)`, as the existing FFI example does.
+load it with `evaluateSHUnit(sh_export_layout)`, as the Yoga integration does.
 
 Include only `api.d.ts` in the app's TypeScript project (for example with a
 triple-slash reference). The loaded unit supplies the runtime object:
@@ -142,9 +142,8 @@ Initialize the submodules after cloning the repository:
 git submodule update --init --recursive
 ```
 
-Build the pinned compiler first if needed using the repository's existing
-`bun run compile:ffi` command. That existing compiler bootstrap uses Python;
-the generator and Yoga target scripts are entirely Bun/TypeScript.
+Build the pinned compiler first if needed using `bun run build:shermes`.
+The compiler bootstrap, generator, and Yoga target scripts use Bun/TypeScript.
 
 Build the target from the repository root:
 

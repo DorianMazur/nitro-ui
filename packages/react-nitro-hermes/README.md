@@ -83,6 +83,17 @@ together.
 
 ## Verification
 
+To build the pinned Static Hermes compiler for generating native FFI units,
+run this Bun/TypeScript script from the repository root:
+
+```sh
+bun run build:shermes
+```
+
+It configures and builds `shermes` in `.build/hermes-cmake/` inside this package.
+This host compiler build requires Bun, CMake, Ninja, and Clang. The Yoga target
+uses it through `bun run build:yoga`.
+
 From this package directory, run the native smoke test:
 
 ```sh
@@ -113,4 +124,5 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-On launch, the app evaluates JavaScript and displays `Hermes V1: 42 · 1,234`.
+On launch, the app evaluates JavaScript and displays Yoga-calculated row and
+column layouts through the renderer.

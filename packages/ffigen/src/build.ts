@@ -38,7 +38,7 @@ export async function buildTarget(configPath: string) {
   try {
     await access(compiler);
   } catch {
-    throw new Error('Build the pinned compiler first with bun run compile:ffi from the repository root');
+    throw new Error('Build the pinned compiler first with bun run build:shermes from the repository root');
   }
 
   const directory = resolve(targetDirectory, '.build');

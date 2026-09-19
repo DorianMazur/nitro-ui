@@ -17,8 +17,8 @@ git submodule update --init --recursive
 bun run build:yoga
 ```
 
-If the Hermes compiler has not been configured yet, first run the repository's
-existing `bun run compile:ffi` bootstrap. The target needs Bun, Clang, CMake, and
+If the Hermes compiler has not been configured yet, first run
+`bun run build:shermes` from the repository root. The target needs Bun, Clang, CMake, and
 Ninja. The current native build targets the macOS host.
 
 The build produces `Generated/` with TypeScript bindings, public types,
