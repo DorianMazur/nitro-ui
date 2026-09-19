@@ -15,6 +15,7 @@
 
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
+#include <ReactNitroDevAppleCxx/ReactNitroDevAutolinking.hpp>
 #include <ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 
@@ -40,6 +41,7 @@ JSRuntime::JSRuntime(void (*onReload)()) {
   static std::once_flag registered;
   std::call_once(registered, [] {
     margelo::nitro::core::registerHybridObjectConstructors();
+    margelo::nitro::dev::registerHybridObjectConstructors();
     margelo::nitro::networking::registerHybridObjectConstructors();
     margelo::nitro::renderer::registerHybridObjectConstructors();
   });
@@ -81,6 +83,21 @@ Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath
     return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
   } catch (...) {
     return Result<std::string>::withError(std::current_exception());
+  }
+}
+
+Result<void> JSRuntime::reload() {
+  try {
+    auto dev = _runtime->global().getProperty(*_runtime, "__nitroDev");
+    // Run the dev client's cleanup before replacing the runtime.
+    if (dev.isObject()) {
+      dev.asObject(*_runtime).getPropertyAsFunction(*_runtime, "reload").call(*_runtime);
+    } else {
+      _runtime->global().getPropertyAsFunction(*_runtime, "__reload").call(*_runtime);
+    }
+    return Result<void>::withValue();
+  } catch (...) {
+    return Result<void>::withError(std::current_exception());
   }
 }
 

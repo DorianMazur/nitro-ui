@@ -1,4 +1,5 @@
 import { NitroModules } from 'nitro-modules'
+import { installErrors } from 'react-nitro-dev'
 import { Networking } from 'react-nitro-networking'
 import type { DevLoadingView } from 'react-nitro-renderer'
 import { createHMR, type Update } from './hmr'
@@ -15,6 +16,7 @@ let reloading = false
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const cleanup = new Set<() => void>()
 globalThis.__nitroDev = { reload, cleanup }
+cleanup.add(installErrors())
 
 function reload() {
   if (reloading === true) return

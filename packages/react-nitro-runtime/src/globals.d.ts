@@ -2,6 +2,9 @@ import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-c
 import type { Networking } from 'react-nitro-networking'
 
 declare global {
+  /** The dev client's log hook. Replacing it changes the receiver; undefined removes it. */
+  var __nitroLog: ((level: 'debug' | 'info' | 'warn' | 'error', message: string) => void) | undefined
+
   /** Monotonic timing installed by `react-nitro-runtime`. */
   var performance: Pick<Performance, 'now' | 'timeOrigin'>
 

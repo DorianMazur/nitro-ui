@@ -35,6 +35,8 @@ public:
   Result<std::string> runPreparedJavaScript(PreparedJavaScript preparedJS);
   Result<std::string> runJavaScriptFromFile(const std::string& filePath);
 
+  Result<void> reload();
+
 private:
   static std::shared_ptr<jsi::Buffer> loadFile(const std::string& filePath);
 

@@ -12,6 +12,7 @@ let package = Package(
         .package(path: "../react-nitro-hermes"),
         .package(path: "../nitro-modules"),
         .package(path: "../react-nitro-core"),
+        .package(path: "../react-nitro-dev"),
         .package(path: "../react-nitro-networking"),
         .package(path: "../react-nitro-renderer"),
     ],
@@ -22,6 +23,7 @@ let package = Package(
                 .product(name: "Hermes", package: "react-nitro-hermes"),
                 .product(name: "NitroModules", package: "nitro-modules"),
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),
+                .product(name: "ReactNitroDev", package: "react-nitro-dev"),
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),
                 .product(name: "ReactNitroRenderer", package: "react-nitro-renderer"),
             ]
@@ -30,6 +32,7 @@ let package = Package(
             name: "ReactNitroRuntime",
             dependencies: [
                 "ReactNitroRuntimeCxx",
+                .product(name: "ReactNitroDev", package: "react-nitro-dev"),
                 .product(name: "NitroModules", package: "nitro-modules"),
             ],
             swiftSettings: [

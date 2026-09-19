@@ -36,13 +36,20 @@ globalThis.cancelAnimationFrame = (handle) => {
 }
 
 const logger = NitroModules.createHybridObject<Logger>('Logger')
+function log(level: 'debug' | 'info' | 'warn' | 'error', data: unknown[]) {
+  const message = formatConsoleArguments(data)
+  logger[level](message)
+  // The bootstrap and app bundle share this hook even when globals are reinstalled.
+  globalThis.__nitroLog?.(level, message)
+}
+
 globalThis.console = {
   ...globalThis.console,
-  log: (...data) => logger.info(formatConsoleArguments(data)),
-  debug: (...data) => logger.debug(formatConsoleArguments(data)),
-  info: (...data) => logger.info(formatConsoleArguments(data)),
-  warn: (...data) => logger.warn(formatConsoleArguments(data)),
-  error: (...data) => logger.error(formatConsoleArguments(data)),
+  log: (...data) => log('info', data),
+  debug: (...data) => log('debug', data),
+  info: (...data) => log('info', data),
+  warn: (...data) => log('warn', data),
+  error: (...data) => log('error', data),
 }
 
 globalThis.queueMicrotask = HermesInternal.enqueueJob
