@@ -1,5 +1,5 @@
-import { build, type InputOptions } from 'rolldown'
 import { resolve } from 'node:path'
+import { build, type InputOptions } from 'rolldown'
 
 export const inputOptions: InputOptions = {
   platform: 'neutral',
@@ -8,7 +8,7 @@ export const inputOptions: InputOptions = {
   },
 }
 
-export function bundle(entry: string, file?: string, development = false) {
+export function bundle(entry: string, file: string, development = false) {
   const app = resolve(entry)
   const virtualEntry = '\0nitro:entry'
 
@@ -18,20 +18,14 @@ export function bundle(entry: string, file?: string, development = false) {
     plugins: [{
       name: 'nitro-entry',
       resolveId(source, importer) {
-        if (source === virtualEntry) return virtualEntry
+        if (source === virtualEntry) return source
         if (importer === virtualEntry) return this.resolve(source, app)
       },
       load(id) {
-        if (id === virtualEntry) {
-          return `import 'react-nitro-runtime'; import ${JSON.stringify(app)};`
-        }
+        if (id === virtualEntry) return `import 'react-nitro-runtime'; import ${JSON.stringify(app)};`
       },
     }],
-    output: {
-      file,
-      format: 'iife',
-      name: 'NitroExample',
-    },
+    output: { file, format: 'iife' },
     transform: {
       jsx: { runtime: 'automatic' },
       define: {
@@ -39,6 +33,5 @@ export function bundle(entry: string, file?: string, development = false) {
         'process.env.NODE_ENV': JSON.stringify(development ? 'development' : 'production'),
       },
     },
-    write: Boolean(file),
   })
 }
