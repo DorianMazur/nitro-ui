@@ -1,9 +1,10 @@
+import { stdin } from 'node:process'
 import { emitKeypressEvents, type Key } from 'node:readline'
 import { openIOS } from './ios'
 
 export function startTerminal(entry: string, reload: () => void, close: () => Promise<void>) {
   const controller = new AbortController()
-  let opening = false
+  let building = false
 
   function help() {
     console.log(`
@@ -24,43 +25,39 @@ export function startTerminal(entry: string, reload: () => void, close: () => Pr
   }
 
   async function stop() {
-    if (controller.signal.aborted) return
+    if (controller.signal.aborted === true) return
     controller.abort()
-    process.stdin.off('keypress', onKey)
-    if (process.stdin.isTTY) process.stdin.setRawMode(false)
-    process.stdin.pause()
+    stdin.off('keypress', onKey)
+    if (stdin.isTTY === true) stdin.setRawMode(false)
+    stdin.pause()
     await close()
     process.exit(0)
   }
 
   async function onKey(text: string, key: Key) {
-    if (text === 'q' || (key.ctrl && key.name === 'c')) return stop()
-    if (text === '?') help()
-    if (text === 'c') {
-      console.clear()
-      help()
-    }
+    if (text === 'q' || (key.ctrl === true && key.name === 'c')) return stop()
+    if (text === 'c') console.clear()
+    if (text === '?' || text === 'c') return help()
     if (text === 'r') {
       reload()
       console.log('Reload requested.')
     }
-    if (text === 'i' && !opening) {
-      opening = true
-      try {
-        await openIOS(entry, controller.signal)
-      } catch (error) {
-        if (!controller.signal.aborted) console.error(error)
-      } finally {
-        opening = false
-      }
+    if (text !== 'i' || building === true) return
+    building = true
+    try {
+      await openIOS(entry, controller.signal)
+    } catch (error) {
+      if (controller.signal.aborted === false) console.error(error)
+    } finally {
+      building = false
     }
   }
 
-  if (process.stdin.isTTY) {
-    emitKeypressEvents(process.stdin)
-    process.stdin.setRawMode(true)
-    process.stdin.on('keypress', onKey)
-    process.stdin.resume()
+  if (stdin.isTTY === true) {
+    emitKeypressEvents(stdin)
+    stdin.setRawMode(true)
+    stdin.on('keypress', onKey)
+    stdin.resume()
   }
   process.once('SIGINT', stop)
   process.once('SIGTERM', stop)

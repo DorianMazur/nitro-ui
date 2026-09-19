@@ -6,18 +6,14 @@ import { basename, dirname, join, resolve } from 'node:path'
 type Device = { name: string; udid: string; state: string }
 
 export async function openIOS(entry: string, signal: AbortSignal) {
-  async function run(cmd: string[]) {
-    const child = spawn(cmd, {
-      signal,
-      stdin: 'ignore',
-      stdout: 'pipe',
-      stderr: 'pipe',
-    })
-    const [output, errors] = await Promise.all([
+  async function run(command: string[]) {
+    const child = spawn(command, { signal, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' })
+    const [output, errors, exitCode] = await Promise.all([
       new Response(child.stdout).text(),
       new Response(child.stderr).text(),
+      child.exited,
     ])
-    if (await child.exited !== 0) throw new Error(output + errors || `${cmd[0]} failed.`)
+    if (exitCode !== 0) throw new Error(output + errors || `${command[0]} failed.`)
     return output
   }
 
@@ -31,7 +27,7 @@ export async function openIOS(entry: string, signal: AbortSignal) {
   }
   const iphones = Object.values(devices).flat().filter((device) => device.name.startsWith('iPhone'))
   const device = iphones.find((device) => device.state === 'Booted') ?? iphones[0]
-  if (!device) throw new Error('Install an iPhone simulator in Xcode first.')
+  if (device == null) throw new Error('Install an iPhone simulator in Xcode first.')
 
   if (device.state !== 'Booted') await run(['xcrun', 'simctl', 'boot', device.udid])
   await run(['xcrun', 'simctl', 'bootstatus', device.udid, '-b'])
