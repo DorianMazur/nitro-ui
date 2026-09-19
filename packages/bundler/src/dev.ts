@@ -1,21 +1,24 @@
 import { serve, type ServerWebSocket } from 'bun'
 import { dev } from 'rolldown/experimental'
 import { inputOptions } from './bundle'
-import type { Update } from './client'
+import type { Update } from './hmr'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
 
-let code = ''
 type Client = { id: string; ready: boolean; updates: Update[] }
+
+const entry = process.argv[2]!
+let code = ''
 const clients = new Map<string, ServerWebSocket<Client>>()
+
 function sendUpdate(socket: ServerWebSocket<Client>, update: Update) {
-  if (socket.data.ready) socket.send(JSON.stringify(update))
+  if (socket.data.ready === true) socket.send(JSON.stringify(update))
   else socket.data.updates.push(update)
 }
 
 const engine = await dev({
   ...inputOptions,
-  input: process.argv[2],
+  input: entry,
   plugins: [refreshPlugin],
   transform: { define: { 'process.env.NODE_ENV': '"development"' } },
   preserveEntrySignatures: false,
@@ -35,16 +38,16 @@ const engine = await dev({
   },
   onHmrUpdates(result) {
     if (result instanceof Error) return console.error(result)
-    if (result.updates.some(({ update }) => update.type !== 'Noop')) console.log('Update ready.')
+    if (result.updates.some(({ update }) => update.type !== 'Noop') === true) console.log('Update ready.')
     for (const { clientId, update } of result.updates) {
       const socket = clients.get(clientId)
-      if (socket && update.type !== 'Noop') sendUpdate(socket, update)
+      if (socket != null && update.type !== 'Noop') sendUpdate(socket, update)
     }
   },
 })
 await engine.run()
 
-const server = serve({
+const server = serve<Client>({
   port: 8081,
   async fetch(request, server) {
     const url = new URL(request.url)
@@ -52,14 +55,14 @@ const server = serve({
     if (url.pathname === '/hmr') {
       const id = crypto.randomUUID()
       await engine.registerClient(id)
-      if (server.upgrade(request, { data: { id, ready: false, updates: [] } })) return
+      if (server.upgrade(request, { data: { id, ready: false, updates: [] } }) === true) return
       await engine.removeClient(id)
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
 
     if (url.pathname === '/app.js') {
       const clientId = url.searchParams.get('clientId')
-      if (!clientId || !clients.has(clientId)) return new Response('Unknown client', { status: 400 })
+      if (clientId == null || clients.has(clientId) === false) return new Response('Unknown client', { status: 400 })
       await engine.ensureLatestBuildOutput()
       await engine.notifyPayloadDelivered('app.js')
       return new Response(code, {
@@ -70,7 +73,6 @@ const server = serve({
     return new Response('Not found', { status: 404 })
   },
   websocket: {
-    data: {} as Client,
     idleTimeout: 0,
     open(socket) {
       clients.set(socket.data.id, socket)
@@ -92,7 +94,7 @@ const server = serve({
   },
 })
 
-startTerminal(process.argv[2]!, () => {
+startTerminal(entry, () => {
   for (const socket of clients.values()) sendUpdate(socket, { type: 'FullReload' })
 }, async () => {
   await server.stop(true)
