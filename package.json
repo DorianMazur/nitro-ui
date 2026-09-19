@@ -12,6 +12,7 @@
     "dev": "bun run packages/bundler/src/dev.ts \"apps/React Nitro Example/index.ts\"",
     "specs": "bun run --filter './packages/*' --if-present specs",
     "build:shermes": "bun packages/ffigen/src/build-compiler.ts",
+    "build:yoga": "bun packages/ffigen/src/build.ts packages/ffigen/targets/yoga/ffi.config.ts",
     "bundle:example": "bun run packages/bundler/src/build.ts \"apps/React Nitro Example/src/index.tsx\" \"apps/React Nitro Example/React Nitro Example/main.js\""
   },
   "devDependencies": {

@@ -8,9 +8,11 @@
 #include "MappedFileBuffer.hpp"
 #include <NitroModulesAppleCxx/UIThreadDispatcher.hpp>
 #include <NitroModulesCxx/InstallNitro.hpp>
+#include <ReactNitroRendererAppleCxx/InitializeRuntime.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
 #include <exception>
 #include <hermes/hermes.h>
+#include <utility>
 
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
@@ -31,7 +33,10 @@ JSRuntime::JSRuntime() {
                     .withIntl(true)
                     .withMicrotaskQueue(true)
                     .build();
-  _runtime = facebook::hermes::makeHermesRuntime(config);
+  auto runtime = facebook::hermes::makeHermesRuntime(config);
+  // Initialize renderer bindings.
+  renderer::initializeRuntime(*runtime);
+  _runtime = std::move(runtime);
   // 2. Install Nitro
   auto dispatcher = std::make_shared<margelo::nitro::UIThreadDispatcher>();
   margelo::nitro::install(*_runtime, dispatcher);
