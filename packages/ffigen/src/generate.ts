@@ -2,6 +2,10 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+/**
+ * The main generator that turns a c header into TypeScript bindings.
+ */
+
 export interface BindingOptions {
   /** C include spelling, for example yoga/Yoga.h. */
   header: string;

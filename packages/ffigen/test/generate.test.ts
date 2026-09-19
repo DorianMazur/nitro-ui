@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { generateBindings } from '../src/generate';
 import type { BindingOptions } from '../src/generate';
+import { tscPath as tsc } from '../src/tsc';
 
 const fixture = resolve(import.meta.dir, 'fixtures');
 const options: BindingOptions = {
@@ -65,10 +66,9 @@ testLibrary.test_set_direction(node, 1234);
 // @ts-expect-error C booleans have a boolean public API.
 testLibrary.test_set_enabled(node, 1);
 `);
-  const tsc = resolve(import.meta.dir, '../../../node_modules/.bin/tsc');
   const native = join(directory, 'native.ts');
-  run(['bun', tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', native]);
-  run(['bun', tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', consumer]);
+  run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', native]);
+  run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', consumer]);
 });
 
 test('enum adapters execute correctly with short enums and macro-generated values', async () => {

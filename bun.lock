@@ -34,6 +34,7 @@
       "name": "@react-nitro/ffigen",
       "dependencies": {
         "react-nitro-hermes": "workspace:*",
+        "typescript": "7.0.2",
       },
       "devDependencies": {
         "@types/bun": "^1.4.2",
