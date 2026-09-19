@@ -31,7 +31,7 @@
       },
     },
     "packages/ffigen": {
-      "name": "@react-nitro/ffigen",
+      "name": "react-nitro-ffigen",
       "dependencies": {
         "react-nitro-hermes": "workspace:*",
         "typescript": "7.0.2",
@@ -109,8 +109,6 @@
     "@oxc-project/types": ["@oxc-project/types@0.150.0", "", {}, "sha512-rDS5/31E9HfPl/CIzGrn0DOlvBbXFseQ5URJ9sYMfstbKLD/c6Gm9vmRzRGDdAXyOIL4zmO37lc9RIwYqVruZw=="],
 
     "@react-nitro/bundler": ["@react-nitro/bundler@workspace:packages/bundler"],
-
-    "@react-nitro/ffigen": ["@react-nitro/ffigen@workspace:packages/ffigen"],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.9", "", { "os": "android", "cpu": "arm" }, "sha512-tNISae1QEf/vkb3xkRcjV5SEdzPE97We5IVaa2Z8jSszQPZ8U60B/YCYpw4QI7VidYsBtKavczXf+DyDs9WGxw=="],
 
@@ -241,6 +239,8 @@
     "react-nitro-core": ["react-nitro-core@workspace:packages/react-nitro-core"],
 
     "react-nitro-example": ["react-nitro-example@workspace:apps/React Nitro Example"],
+
+    "react-nitro-ffigen": ["react-nitro-ffigen@workspace:packages/ffigen"],
 
     "react-nitro-hermes": ["react-nitro-hermes@workspace:packages/react-nitro-hermes"],
 

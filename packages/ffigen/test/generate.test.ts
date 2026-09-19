@@ -32,10 +32,10 @@ beforeAll(async () => {
   const prefix = join(root, 'ffigen-test-');
   directory = await mkdtemp(prefix);
   // Install the workspace package into this isolated consumer's node_modules.
-  const scope = join(directory, 'node_modules/@react-nitro');
-  await mkdir(scope, { recursive: true });
+  const nodeModules = join(directory, 'node_modules');
+  await mkdir(nodeModules, { recursive: true });
   const packageDirectory = resolve(import.meta.dir, '..');
-  const packageLink = join(scope, 'ffigen');
+  const packageLink = join(nodeModules, 'react-nitro-ffigen');
   await symlink(packageDirectory, packageLink, 'dir');
 });
 

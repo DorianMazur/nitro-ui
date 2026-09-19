@@ -1,5 +1,5 @@
 // Generated native API types. Include only when checking native.ts.
-import type {} from "@react-nitro/ffigen/hermes";
+import type {} from "react-nitro-ffigen/hermes";
 
 declare global {
   var yoga: {

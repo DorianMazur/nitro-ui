@@ -28,7 +28,7 @@ enum adapters, and `yoga.c`, an exported Static Hermes unit. It also produces
 headers and link Yoga; load the unit with `evaluateSHUnit(sh_export_yoga)` before
 using `globalThis.yoga`. Include `api.d.ts` in the application TypeScript project.
 `native.d.ts` contains only Yoga's native global declaration and references the
-shared Hermes types from `@react-nitro/ffigen/hermes`.
+shared Hermes types from `react-nitro-ffigen/hermes`.
 
 The generated sources are checked in so Xcode does not need Bun or CMake during
 an app build. Regenerate them with `bun run build:yoga`; do not edit them by hand.

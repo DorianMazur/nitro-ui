@@ -1,5 +1,5 @@
 {
-  "name": "@react-nitro/ffigen",
+  "name": "react-nitro-ffigen",
   "private": true,
   "type": "module",
   "exports": {

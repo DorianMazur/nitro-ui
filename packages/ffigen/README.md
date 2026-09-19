@@ -28,7 +28,7 @@ Create a TypeScript config (paths in `clangArgs` and `outDir` are relative to th
 config directory):
 
 ```ts
-import type { BindingConfig } from "@react-nitro/ffigen";
+import type { BindingConfig } from "react-nitro-ffigen";
 
 export default {
   name: "layout",
@@ -60,9 +60,9 @@ The output directory contains:
 | `ffigen_layout_adapters.h` | C adapters that normalize enum parameters/results to `int32_t` |
 
 Shared Hermes declarations (`c_ptr`, the C scalar types, and `$SHBuiltin`) live
-once in `@react-nitro/ffigen/hermes`. Generated `native.d.ts` files import those
+once in `react-nitro-ffigen/hermes`. Generated `native.d.ts` files import those
 types automatically. The project containing generated bindings must have
-`@react-nitro/ffigen` installed; targets do not copy or maintain Hermes types.
+`react-nitro-ffigen` installed; targets do not copy or maintain Hermes types.
 
 Scalar and pointer calls use the original C prototypes through their public
 header. Enum adapters let the C compiler handle the actual enum ABI, including
