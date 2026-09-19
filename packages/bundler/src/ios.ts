@@ -2,12 +2,13 @@ import { spawn } from 'bun'
 import { existsSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
+import { startIOSLogs } from './iosLogs'
 
 type Device = { name: string; udid: string; state: string }
 
 export async function openIOS(entry: string, signal: AbortSignal) {
-  async function run(command: string[]) {
-    const child = spawn(command, { signal, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' })
+  async function run(command: string[], env = process.env) {
+    const child = spawn(command, { signal, env, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' })
     // Read both pipes while the process runs so build output cannot block it.
     const [output, errors, exitCode] = await Promise.all([
       new Response(child.stdout).text(),
@@ -42,8 +43,21 @@ export async function openIOS(entry: string, signal: AbortSignal) {
   ])
   const app = join(derivedData, 'Build', 'Products', 'Debug-iphonesimulator', `${scheme}.app`)
   const bundleId = (await run(['plutil', '-extract', 'CFBundleIdentifier', 'raw', '-o', '-', join(app, 'Info.plist')])).trim()
+  const executable = (await run(['plutil', '-extract', 'CFBundleExecutable', 'raw', '-o', '-', join(app, 'Info.plist')])).trim()
   await run(['xcrun', 'simctl', 'install', device.udid, app])
-  await run(['xcrun', 'simctl', 'launch', '--terminate-running-process', device.udid, bundleId])
+  const container = (await run(['xcrun', 'simctl', 'get_app_container', device.udid, bundleId, 'data'])).trim()
+  const installedApp = (await run(['xcrun', 'simctl', 'get_app_container', device.udid, bundleId, 'app'])).trim()
+  const consoleFile = join(container, 'tmp', 'react-nitro.log')
+  const stopLogs = await startIOSLogs(device.udid, join(installedApp, executable), consoleFile, signal)
+  try {
+    await run([
+      'xcrun', 'simctl', 'launch', '--terminate-running-process',
+      `--stdout=${consoleFile}`, `--stderr=${consoleFile}`, device.udid, bundleId,
+    ], { ...process.env, SIMCTL_CHILD_NSUnbufferedIO: 'YES' })
+  } catch (error) {
+    stopLogs()
+    throw error
+  }
   const developer = (await run(['xcode-select', '-p'])).trim()
   const deviceHub = resolve(developer, '../Applications/DeviceHub.app')
   const destination = existsSync(deviceHub)

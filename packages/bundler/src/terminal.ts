@@ -24,7 +24,7 @@ export function startTerminal(entry: string, reload: () => void, close: () => Pr
 `)
   }
 
-  // Quit also cancels an active Xcode build and restores terminal input.
+  // Quit stops the build and log readers, then restores terminal input.
   async function stop() {
     if (controller.signal.aborted === true) return
     controller.abort()
