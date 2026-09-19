@@ -91,7 +91,8 @@ bun run build:shermes
 ```
 
 It configures and builds `shermes` in `.build/hermes-cmake/` inside this package.
-This host compiler build requires Bun, CMake, Ninja, and Clang.
+This host compiler build requires Bun, CMake, Ninja, and Clang. The Yoga target
+uses it through `bun run build:yoga`.
 
 Build tooling can depend on the `react-nitro-hermes` workspace package and import
 its paths without knowing where this package lives in the repository:

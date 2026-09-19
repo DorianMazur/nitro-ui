@@ -13,7 +13,8 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../nitro-modules"),
-        .package(path: "../ffigen/targets/yoga/upstream"),
+        .package(path: "../ffigen/targets/yoga"),
+        .package(path: "../react-nitro-hermes"),
     ],
     targets: [
         .target(
@@ -29,7 +30,8 @@ let package = Package(
             name: "ReactNitroRendererAppleCxx",
             dependencies: [
                 "ReactNitroRendererCxx",
-                .product(name: "yoga", package: "upstream"),
+                .product(name: "HermesYoga", package: "yoga"),
+                .product(name: "Hermes", package: "react-nitro-hermes"),
             ],
             cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
         ),
