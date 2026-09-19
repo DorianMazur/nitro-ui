@@ -11,10 +11,12 @@ import UIKit
 public struct RegisterRootCallback {
   // TODO: This is kinda ugly because we pull in that callback later in `SceneDelegate`, statically...
   private static var onSceneCreated: ((any HybridWindowSceneSpec) -> any HybridWindowSpec)? = nil
+  private static var pendingScenes: Set<UIWindowScene> = []
   private static var scenes: [UIWindowScene: (Result<UIWindow, Error>) -> Void] = [:]
 
   public static func reset() {
     onSceneCreated = nil
+    pendingScenes.removeAll()
   }
   
   internal static func registerRoot(onSceneCreated: @escaping (any HybridWindowSceneSpec) -> any HybridWindowSpec) throws {
@@ -22,9 +24,12 @@ public struct RegisterRootCallback {
       throw RuntimeError("Tried to call registerRoot(..) twice!")
     }
     Self.onSceneCreated = onSceneCreated
-    // Call JS after registerRoot returns, using only the scenes already connected.
-    DispatchQueue.main.async { [scenes] in
-      for scene in scenes.keys {
+    pendingScenes = Set(scenes.keys)
+    // Call JS after registerRoot returns.
+    DispatchQueue.main.async {
+      let scenes = pendingScenes
+      pendingScenes.removeAll()
+      for scene in scenes {
         Self.scenes[scene]?(Result { try Self.onSceneCreated(scene) })
       }
     }
@@ -33,12 +38,14 @@ public struct RegisterRootCallback {
   public static func registerScene(_ scene: UIWindowScene, onReady: @escaping (Result<UIWindow, Error>) -> Void) {
     scenes[scene] = onReady
     if Self.onSceneCreated != nil {
+      pendingScenes.remove(scene)
       onReady(Result { try Self.onSceneCreated(scene) })
     }
   }
 
   public static func unregisterScene(_ scene: UIWindowScene) {
     scenes.removeValue(forKey: scene)
+    pendingScenes.remove(scene)
   }
   
   public static func onSceneCreated(_ scene: UIWindowScene) throws -> UIWindow {
