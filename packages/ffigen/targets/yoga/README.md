@@ -17,9 +17,11 @@ git submodule update --init --recursive
 bun run build:yoga
 ```
 
-If the Hermes compiler has not been configured yet, first run
+If the Hermes compiler has not been built yet, first run
 `bun run build:shermes` from the repository root. The target needs Bun, Clang, CMake, and
 Ninja. The current native build targets the macOS host.
+Compiler builds are explicit: rerun `build:shermes` after changing the Hermes pin
+or compiler build settings. `build:yoga` fails if the compiler is missing.
 
 The build produces `Generated/` with TypeScript bindings, public types,
 enum adapters, and `yoga.c`, an exported Static Hermes unit. It also produces

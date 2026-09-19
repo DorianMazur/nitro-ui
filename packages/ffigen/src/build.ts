@@ -42,7 +42,7 @@ export async function buildTarget(configPath: string) {
   try {
     await access(compiler);
   } catch {
-    throw new Error('Build the pinned compiler first with bun run build:shermes from the repository root');
+    throw new Error(`Shermes compiler not found at ${compiler}. Run bun run build:shermes from the repository root`);
   }
 
   // Step 1: Generate the TypeScript bindings from the C header:
@@ -60,8 +60,6 @@ export async function buildTarget(configPath: string) {
   const nativePath = join(generated, 'native.ts');
   // Type-check the generated FFI wrappers without emitting JavaScript.
   await run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', nativePath]);
-  // Rebuild the pinned host shermes compiler when its inputs have changed.
-  await run(['cmake', '--build', hermesBuild, '--target', 'shermes', '--parallel', '8']);
   // Configure a Release build of the target's native library using Ninja.
   await run(['cmake', '-S', nativeSource, '-B', nativeBuild, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release']);
   // Compile the configured native library

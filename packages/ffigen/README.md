@@ -145,6 +145,8 @@ git submodule update --init --recursive
 ```
 
 Build the pinned compiler first if needed using `bun run build:shermes`.
+Run that command again after changing the Hermes pin or compiler build settings.
+Target builds use the existing compiler and fail if it is missing.
 The compiler bootstrap, generator, and Yoga target scripts use Bun/TypeScript.
 
 Build the target from the repository root:
