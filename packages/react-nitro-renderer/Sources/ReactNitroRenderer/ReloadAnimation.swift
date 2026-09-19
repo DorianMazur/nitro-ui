@@ -50,7 +50,7 @@ final class ReloadAnimation {
     overlay = window
     content = view
     self.mode = mode
-    let duration = mode == .reload ? 0.45 : 0.4
+    let duration = mode == .reload ? 0.35 : 0.4
     readyAt = CACurrentMediaTime() + duration
     window.isHidden = false
 
