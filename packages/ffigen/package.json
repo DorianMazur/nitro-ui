@@ -6,6 +6,9 @@
     ".": "./src/generate.ts",
     "./hermes": {
       "types": "./src/hermes.d.ts"
+    },
+    "./yoga": {
+      "types": "./targets/yoga/Generated/api.d.ts"
     }
   },
   "scripts": {

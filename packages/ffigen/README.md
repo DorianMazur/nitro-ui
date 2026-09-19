@@ -140,12 +140,12 @@ Compile that C with the generated directory, library headers, and matching Herme
 headers on the include path. Link it with the native library and Hermes, then
 load it with `evaluateSHUnit(sh_export_layout)`, as the Yoga integration does.
 
-Include only `api.d.ts` in the app's TypeScript project (for example with a
-triple-slash reference). The loaded unit supplies the runtime object:
+Import public types from `api.d.ts` in application code. The loaded unit supplies
+the runtime object:
 
 ```ts
-/// <reference path="./generated/api.d.ts" />
-const node = globalThis.layout.YGNodeNew();
+import type { YGNodeRef } from "./generated/api";
+const node: YGNodeRef = globalThis.layout.YGNodeNew();
 globalThis.layout.YGNodeStyleSetWidth(node, 50);
 globalThis.layout.YGNodeFreeRecursive(node);
 ```
@@ -218,6 +218,18 @@ an exported Static Hermes C unit. Outputs are under `targets/yoga/`:
 - `Generated/native.ts`, `api.d.ts`, `native.d.ts`, and `ffigen_yoga_adapters.h`
 - `Generated/yoga.c`, exposing `sh_export_yoga` for `evaluateSHUnit`
 - `.build/yoga/libyogacore.a`, the native Yoga library for the host target
+
+Yoga's public types are exported through `react-nitro-ffigen/yoga`:
+
+```ts
+import type { YGNodeRef } from "react-nitro-ffigen/yoga";
+
+const node: YGNodeRef = globalThis.yoga.YGNodeNew();
+globalThis.yoga.YGNodeFreeRecursive(node);
+```
+
+Declare `react-nitro-ffigen` as a dependency of packages importing these types.
+The type import supplies the global `yoga` declaration without a reference directive.
 
 `Generated/` is checked in for Xcode builds. The target's Swift package compiles
 that C and upstream Yoga for the selected device/simulator. The renderer

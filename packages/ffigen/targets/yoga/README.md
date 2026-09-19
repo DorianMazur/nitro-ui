@@ -26,7 +26,17 @@ The build produces `Generated/` with TypeScript bindings, public types,
 enum adapters, and `yoga.c`, an exported Static Hermes unit. It also produces
 `.build/yoga/libyogacore.a`. Compile the generated C against the matching Hermes
 headers and link Yoga; load the unit with `evaluateSHUnit(sh_export_yoga)` before
-using `globalThis.yoga`. Include `api.d.ts` in the application TypeScript project.
+using `globalThis.yoga`. Import public types through the package export:
+
+```ts
+import type { YGNodeRef } from "react-nitro-ffigen/yoga";
+
+const node: YGNodeRef = globalThis.yoga.YGNodeNew();
+globalThis.yoga.YGNodeFreeRecursive(node);
+```
+
+Declare `react-nitro-ffigen` as a dependency of the consuming package. The type
+import also supplies the global `yoga` declaration; no reference directive is needed.
 `native.d.ts` contains only Yoga's native global declaration and references the
 shared Hermes types from `react-nitro-ffigen/hermes`.
 
