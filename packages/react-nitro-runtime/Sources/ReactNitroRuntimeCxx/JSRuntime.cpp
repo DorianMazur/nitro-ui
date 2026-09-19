@@ -34,17 +34,8 @@ JSRuntime::JSRuntime() {
                     .withMicrotaskQueue(true)
                     .build();
   auto runtime = facebook::hermes::makeHermesRuntime(config);
-  // installGlobals.ts decides when to load Yoga into this runtime.
-  auto* hermesRuntime = runtime.get();
-  auto installYogaName = jsi::PropNameID::forAscii(*runtime, "__installYoga");
-  auto installYoga = jsi::Function::createFromHostFunction(
-      *runtime, installYogaName, 0,
-      [hermesRuntime](jsi::Runtime&, const jsi::Value&, const jsi::Value*, size_t) {
-        hermesRuntime->evaluateSHUnit(sh_export_yoga);
-        return jsi::Value::undefined();
-      });
-  auto global = runtime->global();
-  global.setProperty(*runtime, "__installYoga", std::move(installYoga));
+  // Load Yoga into runtime
+  runtime->evaluateSHUnit(sh_export_yoga);
   _runtime = std::move(runtime);
   // 2. Install Nitro
   auto dispatcher = std::make_shared<margelo::nitro::UIThreadDispatcher>();

@@ -33,5 +33,5 @@ shared Hermes types from `@react-nitro/ffigen/hermes`.
 The generated sources are checked in so Xcode does not need Bun or CMake during
 an app build. Regenerate them with `bun run build:yoga`; do not edit them by hand.
 `Package.swift` exposes `HermesYoga`, compiling the generated unit and the Yoga
-submodule for the selected Apple platform. The runtime loads that unit when
-`installGlobals.ts` calls its native `__installYoga` entry point.
+submodule for the selected Apple platform. Every Hermes runtime loads that unit
+in its constructor, before application JavaScript runs.

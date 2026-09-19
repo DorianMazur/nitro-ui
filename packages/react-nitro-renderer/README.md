@@ -30,9 +30,9 @@ const frames = calculateFlexLayout(
 //  { x: 80, y: 0, width: 120, height: 60 }]
 ```
 
-`react-nitro-runtime/src/installGlobals.ts` calls the native `__installYoga`
-entry point, which loads `sh_export_yoga` into the app's Hermes VM. The compiled
-unit installs `globalThis.yoga`. The renderer uses the generated `api.d.ts` for
+`react-nitro-runtime` evaluates `sh_export_yoga` when creating each Hermes VM,
+before application JavaScript runs. The compiled unit installs `globalThis.yoga`.
+The renderer uses the generated `api.d.ts` for
 its types; its ordinary JavaScript bundle contains no native FFI declarations.
 
 From the repository root, regenerate the bindings and bundle the app:
