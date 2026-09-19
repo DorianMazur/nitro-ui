@@ -1,6 +1,6 @@
 /**
  * The subset of Clang's `-ast-dump=json` output consumed by the generator.
- * These types describe the parsed C declarations, before binding generation.
+ * These types describe the parsed C declarations.
  */
 export interface AstType {
   qualType: string;
