@@ -94,6 +94,20 @@ It configures and builds `shermes` in `.build/hermes-cmake/` inside this package
 This host compiler build requires Bun, CMake, Ninja, and Clang. The Yoga target
 uses it through `bun run build:yoga`.
 
+Build tooling can depend on the `react-nitro-hermes` workspace package and import
+its paths without knowing where this package lives in the repository:
+
+```ts
+import {
+  hermesSourceDirectory,
+  hermesBuildDirectory,
+  shermesPath,
+} from 'react-nitro-hermes';
+```
+
+These exports provide paths for Bun build scripts. Importing them does not build
+or load the native Hermes runtime.
+
 From this package directory, run the native smoke test:
 
 ```sh

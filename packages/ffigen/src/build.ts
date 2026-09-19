@@ -1,6 +1,7 @@
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { hermesBuildDirectory as hermesBuild, shermesPath as compiler } from 'react-nitro-hermes';
 import { generateBindings } from './generate';
 import type { BindingConfig } from './generate';
 
@@ -26,8 +27,6 @@ export async function buildTarget(configPath: string) {
   const config: TargetConfig = module.default;
   const targetDirectory = dirname(path);
   const repository = resolve(import.meta.dir, '../../..');
-  const hermesBuild = join(repository, 'packages/react-nitro-hermes/.build/hermes-cmake');
-  const compiler = join(hermesBuild, 'bin/shermes');
   const nativeSource = resolve(targetDirectory, config.native.sourceDir);
   const cmakeFile = join(nativeSource, 'CMakeLists.txt');
   try {

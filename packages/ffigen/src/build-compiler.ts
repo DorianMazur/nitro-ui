@@ -1,8 +1,9 @@
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import {
+  hermesSourceDirectory as source,
+  hermesBuildDirectory as directory,
+} from 'react-nitro-hermes';
 
-const hermes = resolve(import.meta.dir, '../../react-nitro-hermes');
-const source = join(hermes, 'hermes');
-const directory = join(hermes, '.build/hermes-cmake');
 const versionPath = join(source, 'npm/hermes-compiler/package.json');
 const versionFile = Bun.file(versionPath);
 const { version }: { version: string } = await versionFile.json();
