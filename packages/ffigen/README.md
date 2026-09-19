@@ -232,9 +232,10 @@ Declare `react-nitro-ffigen` as a dependency of packages importing these types.
 The type import supplies the global `yoga` declaration without a reference directive.
 
 `Generated/` is checked in for Xcode builds. The target's Swift package compiles
-that C and upstream Yoga for the selected device/simulator. The renderer
-initializes the compiled unit in each runtime before application JavaScript runs,
-making `globalThis.yoga` available to the application.
+that C and upstream Yoga for the selected device/simulator. The renderer's
+`calculateFlexLayout` helper consumes its typed API. The renderer initializes the
+compiled unit when each Hermes runtime is created. See the
+[renderer example](../react-nitro-renderer/README.md).
 
 The target requires Clang, CMake, Ninja, Bun, and the configured Hermes CMake build.
 Native build files remain in the ignored `.build/` directory. Yoga is pinned
