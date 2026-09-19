@@ -203,7 +203,7 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
 
 export const ReactNitroRenderer = createReconciler(HostConfig);
 
-if (process.env.NODE_ENV !== 'production') {
+if (__DEV__ === true) {
   // @ts-expect-error Reconciler 0.34 takes no arguments; its types still target 0.33.
   ReactNitroRenderer.injectIntoDevTools();
 }

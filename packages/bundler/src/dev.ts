@@ -20,7 +20,7 @@ const engine = await dev({
   ...inputOptions,
   input: entry,
   plugins: [refreshPlugin],
-  transform: { define: { 'process.env.NODE_ENV': '"development"' } },
+  transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
   preserveEntrySignatures: false,
   experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
 }, {

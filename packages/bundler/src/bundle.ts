@@ -29,6 +29,7 @@ export function bundle(entry: string, file: string, development = false) {
     transform: {
       jsx: { runtime: 'automatic' },
       define: {
+        __DEV__: development ? 'true' : 'false',
         'import.meta.hot': 'undefined',
         'process.env.NODE_ENV': JSON.stringify(development ? 'development' : 'production'),
       },

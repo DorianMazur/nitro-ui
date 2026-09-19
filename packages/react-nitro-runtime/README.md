@@ -10,7 +10,7 @@ import 'react-nitro-runtime'
 
 Importing the runtime installs performance, timers, animation-frame callbacks, native console logging, fetch, and microtasks. The import also loads TypeScript declarations for those globals. Global installation and console argument formatting are internal to the package.
 
-`@react-nitro/bundler` adds the runtime import before your app entry. An explicit import also makes the runtime types available to TypeScript.
+`@react-nitro/bundler` adds the runtime import before your app entry. It also replaces `__DEV__` with `true` in development and `false` in release builds. An explicit import makes the runtime types available to TypeScript.
 
 For application TypeScript configs, use `"lib": ["ESNext"]` and `"types": []` to exclude browser and automatically included Node/Bun globals. In this repository, extend `config/tsconfig.hermes.json`; keep build tools in a separate TypeScript project with their own environment types.
 

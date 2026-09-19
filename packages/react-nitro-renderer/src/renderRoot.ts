@@ -3,6 +3,7 @@ import type { ViewController } from "./specs/ViewController.nitro";
 import type { ReactRoot } from "./types/shared";
 
 declare global {
+  const __DEV__: boolean;
   var __nitroDev: {
     reload(): void;
     cleanup: Set<() => void>;
@@ -13,9 +14,9 @@ export function renderRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
 ) {
-  if (process.env.NODE_ENV !== 'production' && globalThis.__nitroDev) {
+  if (__DEV__ === true && globalThis.__nitroDev != null) {
     const dev = globalThis.__nitroDev;
-    const listener = rootViewController.addOnKeyPressedListener('r', ['command'], dev.reload);
+    const listener = rootViewController.addOnKeyPressedListener("r", ["command"], dev.reload);
     dev.cleanup.add(() => listener.remove());
   }
 
