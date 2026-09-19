@@ -94,7 +94,7 @@ function wrapperType(type: Type): string {
   }
 }
 
-async function parseHeader(options: BindingOptions): Promise<AstNode> {
+async function parseHeader(options: BindingOptions, cwd: string): Promise<AstNode> {
   if (/^[A-Za-z0-9_./+-]+$/.test(options.header) === false) {
     throw new Error('header must be a C include path without quotes or newlines');
   }
@@ -109,7 +109,7 @@ async function parseHeader(options: BindingOptions): Promise<AstNode> {
       ...options.clangArgs ?? [],
       '-Xclang', '-ast-dump=json', '-fsyntax-only', input,
     ];
-    const process = Bun.spawn(command, { stdout: 'pipe', stderr: 'pipe' });
+    const process = Bun.spawn(command, { cwd, stdout: 'pipe', stderr: 'pipe' });
     const output = new Response(process.stdout);
     const errors = new Response(process.stderr);
     const [stdout, stderr, exitCode] = await Promise.all([
@@ -126,6 +126,7 @@ async function parseHeader(options: BindingOptions): Promise<AstNode> {
 
 export async function generateBindings(
   options: BindingOptions,
+  cwd: string,
 ): Promise<Record<string, string>> {
   identifier(options.name);
   if (options.functions.length === 0) {
@@ -135,7 +136,7 @@ export async function generateBindings(
   if (selected.size !== options.functions.length) {
     throw new Error('The function allowlist contains duplicates');
   }
-  const ast = await parseHeader(options);
+  const ast = await parseHeader(options, cwd);
   const declarations = new Map<string, AstNode>();
   const enums = new Map<string, AstNode>();
   const typedefs = new Map<string, AstNode>();

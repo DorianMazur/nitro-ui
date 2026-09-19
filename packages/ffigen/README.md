@@ -57,8 +57,10 @@ Boolean wrappers convert between JS booleans and Hermes' numeric `c_bool`.
 
 Generation completes before any output files are written. A missing function,
 unsupported selected type, or Clang failure does not silently omit a binding.
-`generateBindings(options)` is also available as a Bun API and returns the four
-files as a `Record<string, string>` without writing them.
+`generateBindings(options, cwd)` is also available as a Bun API and returns the
+four files as a `Record<string, string>` without writing them. The required `cwd`
+sets Clang's working directory for relative paths; the generator leaves the
+parent process's working directory unchanged.
 
 ## Compile and consume
 

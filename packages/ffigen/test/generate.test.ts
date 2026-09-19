@@ -10,7 +10,7 @@ const fixture = resolve(import.meta.dir, 'fixtures');
 const options: BindingOptions = {
   name: 'testLibrary',
   header: 'library.h',
-  clangArgs: ['-I', fixture, '-DTEST_FEATURE', '-fshort-enums'],
+  clangArgs: ['-I', '.', '-DTEST_FEATURE', '-fshort-enums'],
   functions: [
     'test_new', 'test_free', 'test_set_width', 'test_get_width',
     'test_set_enabled', 'test_get_enabled', 'test_set_direction',
@@ -38,7 +38,7 @@ afterAll(async () => {
 });
 
 test('generated native code and public handle types pass TypeScript checking', async () => {
-  const files = await generateBindings(options);
+  const files = await generateBindings(options, fixture);
   const entries = Object.entries(files);
   for (const [name, contents] of entries) {
     const path = join(directory, name);
@@ -72,7 +72,7 @@ testLibrary.test_set_enabled(node, 1);
 });
 
 test('enum adapters execute correctly with short enums and macro-generated values', async () => {
-  const files = await generateBindings(options);
+  const files = await generateBindings(options, fixture);
   const adapter = join(directory, 'ffigen_testLibrary_adapters.h');
   await writeFile(adapter, files['ffigen_testLibrary_adapters.h']!);
   const input = join(directory, 'adapter.c');
@@ -107,25 +107,45 @@ test.each([
   ['test_long_double', 'Unsupported C type'],
   ['missing_function', 'Function not found'],
 ])('rejects unsupported selection %s', async (name, message) => {
-  const operation = generateBindings({ ...options, functions: [name] });
+  const operation = generateBindings({ ...options, functions: [name] }, fixture);
   const assertion = expect(operation);
   await assertion.rejects.toThrow(message);
 });
 
 test('honors preprocessor flags and propagates Clang errors', async () => {
   const missingFeature = generateBindings({
-    ...options, clangArgs: ['-I', fixture], functions: ['test_feature'],
-  });
+    ...options, clangArgs: ['-I', '.'], functions: ['test_feature'],
+  }, fixture);
   const featureAssertion = expect(missingFeature);
   await featureAssertion.rejects.toThrow('Function not found');
-  const missingHeader = generateBindings({ ...options, header: 'missing.h' });
+  const missingHeader = generateBindings({ ...options, header: 'missing.h' }, fixture);
   const headerAssertion = expect(missingHeader);
   await headerAssertion.rejects.toThrow('Clang could not parse');
 });
 
 test('generation is deterministic', async () => {
-  const first = await generateBindings(options);
-  const second = await generateBindings(options);
+  const first = await generateBindings(options, fixture);
+  const second = await generateBindings(options, fixture);
   const assertion = expect(second);
   assertion.toEqual(first);
+});
+
+test('CLI resolves include and output paths relative to the config directory', async () => {
+  const headerPath = join(directory, 'relative.h');
+  await writeFile(headerPath, 'int relative_function(void);\n');
+  const configPath = join(directory, 'ffi.config.ts');
+  await writeFile(configPath, `export default {
+  name: 'relative',
+  header: 'relative.h',
+  clangArgs: ['-I', '.'],
+  functions: ['relative_function'],
+  outDir: 'generated',
+};`);
+  const cliPath = resolve(import.meta.dir, '../src/cli.ts');
+  run([process.execPath, cliPath, configPath]);
+  const apiPath = join(directory, 'generated/api.d.ts');
+  const apiFile = Bun.file(apiPath);
+  const api = await apiFile.text();
+  const assertion = expect(api);
+  assertion.toContain('relative_function(): number');
 });

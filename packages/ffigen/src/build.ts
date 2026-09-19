@@ -49,14 +49,7 @@ export async function buildTarget(configPath: string) {
   const directory = resolve(targetDirectory, '.build');
   const generated = resolve(targetDirectory, config.outDir);
   const nativeBuild = join(directory, config.name);
-  const previousDirectory = process.cwd();
-  let files: Record<string, string>;
-  process.chdir(targetDirectory);
-  try {
-    files = await generateBindings(config);
-  } finally {
-    process.chdir(previousDirectory);
-  }
+  const files = await generateBindings(config, targetDirectory);
   await mkdir(generated, { recursive: true });
   const entries = Object.entries(files);
   for (const [name, contents] of entries) {
@@ -71,7 +64,7 @@ export async function buildTarget(configPath: string) {
   await run(['cmake', '--build', hermesBuild, '--target', 'shermes', '--parallel', '8']);
   // Configure a Release build of the target's native library using Ninja.
   await run(['cmake', '-S', nativeSource, '-B', nativeBuild, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release']);
-  // Compile the configured native library with up to eight parallel build jobs.
+  // Compile the configured native library
   await run(['cmake', '--build', nativeBuild, '--target', config.native.target, '--parallel', '8']);
 
   const nativeC = join(generated, `${config.name}.c`);

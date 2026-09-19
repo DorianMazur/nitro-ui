@@ -16,9 +16,8 @@ try {
   const module = await import(url.href);
   const config: BindingConfig = module.default;
   const directory = dirname(path);
-  process.chdir(directory);
-  const files = await generateBindings(config);
-  const output = resolve(config.outDir);
+  const files = await generateBindings(config, directory);
+  const output = resolve(directory, config.outDir);
   await mkdir(output, { recursive: true });
   const entries = Object.entries(files);
   for (const [name, contents] of entries) {
