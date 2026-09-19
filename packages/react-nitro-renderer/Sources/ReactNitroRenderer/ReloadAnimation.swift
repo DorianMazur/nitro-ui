@@ -4,10 +4,7 @@ import UIKit
 final class ReloadAnimation {
   static let shared = ReloadAnimation()
 
-  private var overlay: UIWindow?
-  private var content: UIView?
-  private var loadingLabel: UILabel?
-  private var mode: ReloadMode?
+  private var presentation: ReloadPresentation?
   private var readyAt: CFTimeInterval = 0
   private var dismissal: DispatchWorkItem?
   private var finishing = false
@@ -21,7 +18,7 @@ final class ReloadAnimation {
 
   func show(mode: ReloadMode) {
     dismissal?.cancel()
-    if overlay != nil && self.mode == mode && finishing == false { return }
+    if presentation?.mode == mode && finishing == false { return }
     remove()
     // There is no app to animate during the first launch.
     guard let appWindow, let scene = appWindow.windowScene else { return }
@@ -47,12 +44,8 @@ final class ReloadAnimation {
     }
     view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     controller.view.addSubview(view)
-    overlay = window
-    content = view
-    self.mode = mode
     let duration = mode == .reload ? 0.35 : 0.4
     readyAt = CACurrentMediaTime() + duration
-    window.isHidden = false
 
     if mode == .reload {
       let scale: CGFloat = 0.84
@@ -71,12 +64,15 @@ final class ReloadAnimation {
           toItem: controller.view, attribute: .bottom, multiplier: (3 + scale) / 4, constant: 0
         ),
       ])
-      loadingLabel = label
+      presentation = .reload(window: window, content: view, label: label)
+      window.isHidden = false
       UIView.animate(withDuration: duration, delay: 0, usingSpringWithDamping: 0.98, initialSpringVelocity: 0) {
         view.transform = CGAffineTransform(scaleX: scale, y: scale)
         label.alpha = 1
       }
     } else {
+      presentation = .refresh(window: window, container: controller.view)
+      window.isHidden = false
       let pulse = CABasicAnimation(keyPath: "opacity")
       pulse.fromValue = 0
       pulse.toValue = 1
@@ -99,19 +95,23 @@ final class ReloadAnimation {
 
   private func finish() {
     dismissal = nil
-    guard let overlay, let content else { return }
+    guard let presentation else { return }
     finishing = true
-    if mode == .reload {
+    if case .reload(_, let content, _) = presentation {
       // The new runtime has registered its window by the time this runs.
       updateSnapshot(in: content, afterScreenUpdates: true)
     }
     UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseInOut, animations: {
-      content.transform = .identity
-      self.loadingLabel?.alpha = 0
-      // Fade the parent so the pulse keeps moving smoothly underneath.
-      if self.mode == .refresh { overlay.rootViewController?.view.alpha = 0 }
+      switch presentation {
+      case .reload(_, let content, let label):
+        content.transform = .identity
+        label.alpha = 0
+      case .refresh(_, let container):
+        // Fade the parent so the pulse keeps moving smoothly underneath.
+        container.alpha = 0
+      }
     }, completion: { _ in
-      if self.overlay === overlay { self.remove() }
+      if self.presentation?.window === presentation.window { self.remove() }
     })
   }
 
@@ -126,10 +126,8 @@ final class ReloadAnimation {
   private func remove() {
     dismissal?.cancel()
     dismissal = nil
-    overlay?.isHidden = true
-    overlay = nil
-    content = nil
-    loadingLabel = nil
+    presentation?.window.isHidden = true
+    presentation = nil
     finishing = false
   }
 }
