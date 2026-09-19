@@ -13,6 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../nitro-modules"),
+        .package(path: "../ffigen/targets/yoga/upstream"),
     ],
     targets: [
         .target(
@@ -25,7 +26,10 @@ let package = Package(
         ),
         .target(
             name: "ReactNitroRendererAppleCxx",
-            dependencies: ["ReactNitroRendererCxx"]
+            dependencies: [
+                "ReactNitroRendererCxx",
+                .product(name: "yoga", package: "upstream"),
+            ]
         ),
         .target(
             name: "ReactNitroRenderer",
