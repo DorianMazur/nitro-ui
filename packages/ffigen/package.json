@@ -13,6 +13,7 @@
     "test": "bun test ./test"
   },
   "dependencies": {
+    "react-nitro-hermes": "workspace:*",
     "typescript": "7.0.2"
   },
   "devDependencies": {

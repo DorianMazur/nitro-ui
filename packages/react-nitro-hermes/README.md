@@ -83,6 +83,30 @@ together.
 
 ## Verification
 
+To build the pinned Static Hermes compiler for generating native FFI units,
+run this Bun/TypeScript script from the repository root:
+
+```sh
+bun run build:shermes
+```
+
+It configures and builds `shermes` in `.build/hermes-cmake/` inside this package.
+This host compiler build requires Bun, CMake, Ninja, and Clang.
+
+Build tooling can depend on the `react-nitro-hermes` workspace package and import
+its paths without knowing where this package lives in the repository:
+
+```ts
+import {
+  hermesSourceDirectory,
+  hermesBuildDirectory,
+  shermesPath,
+} from 'react-nitro-hermes';
+```
+
+These exports provide paths for Bun build scripts. Importing them does not build
+or load the native Hermes runtime.
+
 From this package directory, run the native smoke test:
 
 ```sh

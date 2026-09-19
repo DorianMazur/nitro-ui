@@ -33,6 +33,7 @@
     "packages/ffigen": {
       "name": "react-nitro-ffigen",
       "dependencies": {
+        "react-nitro-hermes": "workspace:*",
         "typescript": "7.0.2",
       },
       "devDependencies": {
@@ -67,6 +68,9 @@
         "nitrogen": "workspace:*",
         "react-reconciler": "^0.34.0",
       },
+    },
+    "packages/react-nitro-hermes": {
+      "name": "react-nitro-hermes",
     },
     "packages/react-nitro-networking": {
       "name": "react-nitro-networking",
@@ -236,6 +240,8 @@
     "react-nitro-example": ["react-nitro-example@workspace:apps/React Nitro Example"],
 
     "react-nitro-ffigen": ["react-nitro-ffigen@workspace:packages/ffigen"],
+
+    "react-nitro-hermes": ["react-nitro-hermes@workspace:packages/react-nitro-hermes"],
 
     "react-nitro-networking": ["react-nitro-networking@workspace:packages/react-nitro-networking"],
 
