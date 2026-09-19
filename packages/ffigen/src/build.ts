@@ -1,5 +1,5 @@
 import { access, mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { generateBindings } from './generate';
 import type { BindingConfig } from './generate';
@@ -13,8 +13,8 @@ export interface TargetConfig extends BindingConfig {
   };
 }
 
-export async function run(command: string[]): Promise<void> {
-  const child = Bun.spawn(command, { stdout: 'inherit', stderr: 'inherit' });
+export async function run(command: string[], cwd?: string): Promise<void> {
+  const child = Bun.spawn(command, { cwd, stdout: 'inherit', stderr: 'inherit' });
   const code = await child.exited;
   if (code !== 0) throw new Error(`${command[0]} exited with status ${code}`);
 }
@@ -67,10 +67,12 @@ export async function buildTarget(configPath: string) {
   await run(['cmake', '--build', nativeBuild, '--target', config.native.target, '--parallel', '8']);
 
   const nativeC = join(generated, `${config.name}.c`);
+  const relativeNativeC = relative(targetDirectory, nativeC);
+  const relativeNativePath = relative(targetDirectory, nativePath);
   await run([
-    compiler, '-typed', '-parse-flow', '-O', '-emit-c', `-exported-unit=${config.name}`,
-    '-o', nativeC, nativePath,
-  ]);
+    compiler, '-typed', '-parse-flow', '-O', '-g0', '-emit-c', `-exported-unit=${config.name}`,
+    '-o', relativeNativeC, relativeNativePath,
+  ], targetDirectory);
   console.log(`${config.name} target built in ${directory}`);
   return { compiler, directory, generated, hermesBuild, nativePath, tsc, nativeBuild };
 }

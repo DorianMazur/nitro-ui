@@ -1,14 +1,16 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { buildTarget, run } from '../../src/build';
 import { yogaRoot } from './ffi.config';
 
 const configPath = join(import.meta.dir, 'ffi.config.ts');
 const target = await buildTarget(configPath);
 const smokePath = join(import.meta.dir, 'smoke.ts');
+const rendererTestPath = resolve(import.meta.dir, '../../../react-nitro-renderer/test/yoga-layout.ts');
 await run([
   process.execPath, target.tsc, '--ignoreConfig', '--noEmit', '--strict',
-  '--target', 'ES2020', smokePath,
+  '--target', 'ES2020', '--module', 'preserve', '--moduleResolution', 'bundler',
+  smokePath, rendererTestPath,
 ]);
 await run([
   'cmake', '--build', target.hermesBuild, '--target', 'hermesvm', 'shermes_console',
@@ -17,7 +19,14 @@ await run([
 
 const native = await readFile(target.nativePath, 'utf8');
 const smoke = await readFile(smokePath, 'utf8');
-const combined = `${native}\n${smoke}`;
+const bundle = await Bun.build({ entrypoints: [rendererTestPath], format: 'iife', target: 'browser' });
+if (bundle.success === false) throw new Error('Could not bundle the renderer layout test');
+const output = bundle.outputs[0];
+if (output === undefined) throw new Error('Renderer layout test bundle is missing');
+const rendererTest = await output.text();
+// The app interprets its renderer bundle while calling the compiled FFI unit.
+const rendererSource = JSON.stringify(rendererTest);
+const combined = `${native}\n${smoke}\nglobalThis.eval(${rendererSource});`;
 const input = join(target.directory, 'smoke.ts');
 await writeFile(input, combined);
 await run([

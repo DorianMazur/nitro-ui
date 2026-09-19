@@ -11,6 +11,7 @@ let package = Package(
     dependencies: [
         .package(path: "../react-nitro-hermes"),
         .package(path: "../react-nitro-ffi-test"),
+        .package(path: "../ffigen/targets/yoga"),
         .package(path: "../nitro-modules"),
         .package(path: "../react-nitro-core"),
         .package(path: "../react-nitro-networking"),
@@ -22,6 +23,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Hermes", package: "react-nitro-hermes"),
                 .product(name: "HermesFFITest", package: "react-nitro-ffi-test"),
+                .product(name: "HermesYoga", package: "yoga"),
                 .product(name: "NitroModules", package: "nitro-modules"),
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),

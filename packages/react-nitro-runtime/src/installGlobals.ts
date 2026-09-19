@@ -55,8 +55,12 @@ globalThis.console = {
 }
 
 declare global {
+  /** Native entry point that loads the compiled Yoga FFI unit into this VM. */
+  var __installYoga: () => void
   var HermesInternal: {
     enqueueJob(fn: () => void): void
   }
 }
 globalThis.queueMicrotask = HermesInternal.enqueueJob
+
+globalThis.__installYoga()

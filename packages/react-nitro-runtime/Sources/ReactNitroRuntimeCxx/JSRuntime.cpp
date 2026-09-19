@@ -7,6 +7,7 @@
 
 #include "MappedFileBuffer.hpp"
 #include <HermesFFITest.h>
+#include <HermesYoga.h>
 #include <NitroModulesAppleCxx/UIThreadDispatcher.hpp>
 #include <NitroModulesCxx/InstallNitro.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
@@ -36,6 +37,17 @@ JSRuntime::JSRuntime() {
   auto runtime = facebook::hermes::makeHermesRuntime(config);
   // Load the compiled FFI module into the same VM as the interpreted app.
   runtime->evaluateSHUnit(sh_export_react_nitro_ffi_test);
+  // installGlobals.ts decides when to load Yoga into this runtime.
+  auto* hermesRuntime = runtime.get();
+  auto installYogaName = jsi::PropNameID::forAscii(*runtime, "__installYoga");
+  auto installYoga = jsi::Function::createFromHostFunction(
+      *runtime, installYogaName, 0,
+      [hermesRuntime](jsi::Runtime&, const jsi::Value&, const jsi::Value*, size_t) {
+        hermesRuntime->evaluateSHUnit(sh_export_yoga);
+        return jsi::Value::undefined();
+      });
+  auto global = runtime->global();
+  global.setProperty(*runtime, "__installYoga", std::move(installYoga));
   _runtime = std::move(runtime);
   // 2. Install Nitro
   auto dispatcher = std::make_shared<margelo::nitro::UIThreadDispatcher>();

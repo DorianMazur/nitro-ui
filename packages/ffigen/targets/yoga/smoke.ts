@@ -1,4 +1,4 @@
-/// <reference path="./.build/generated/api.d.ts" />
+/// <reference path="./Generated/api.d.ts" />
 /// <reference path="./smoke.globals.d.ts" />
 
 const api = globalThis.yoga;

@@ -132,7 +132,7 @@ New targets using CMake need only their source and config to use this pipeline.
 Library-specific integration tests remain with each target.
 
 The [Yoga target](targets/yoga/README.md) uses a pinned Git submodule at
-`targets/yoga/upstream`. Its config selects 13 APIs for node creation, sizing,
+`targets/yoga/upstream`. Its config selects 14 APIs for node creation, sizing,
 child insertion, layout, booleans, and cleanup. No external checkout or
 environment variable is needed.
 
@@ -153,11 +153,16 @@ bun run build:yoga
 ```
 
 This generates and checks the TypeScript bindings, builds native Yoga, and emits
-an exported Static Hermes C unit. Outputs are under `targets/yoga/.build/`:
+an exported Static Hermes C unit. Outputs are under `targets/yoga/`:
 
-- `generated/native.ts`, `api.d.ts`, `hermes.d.ts`, and `ffigen_yoga_adapters.h`
-- `generated/yoga.c`, exposing `sh_export_yoga` for `evaluateSHUnit`
-- `yoga/libyogacore.a`, the native Yoga library for the host target
+- `Generated/native.ts`, `api.d.ts`, `hermes.d.ts`, and `ffigen_yoga_adapters.h`
+- `Generated/yoga.c`, exposing `sh_export_yoga` for `evaluateSHUnit`
+- `.build/yoga/libyogacore.a`, the native Yoga library for the host target
+
+`Generated/` is checked in for Xcode builds. The target's Swift package compiles
+that C and upstream Yoga for the selected device/simulator. The renderer's
+`calculateFlexLayout` helper consumes its typed API, installed by the runtime's
+`installGlobals.ts`. See the [renderer example](../react-nitro-renderer/README.md).
 
 Run the integration test separately:
 
@@ -170,10 +175,11 @@ and runs an actual layout through the generated FFI. Expected result:
 
 ```text
 Yoga FFI: 50 x 20, one child, boolean round-trip passed
+Renderer Yoga layout: row, column, empty and repeated layouts passed
 ```
 
 The target requires Clang, CMake, Ninja, Bun, and the configured Hermes CMake build.
-Generated/build files remain in the ignored `.build/` directory. Yoga is pinned
+Native build files remain in the ignored `.build/` directory. Yoga is pinned
 to `9d159f2d3d8dbc777e1f82c20b94e369c113d608`, validated with this repository's
 Hermes pin `7e5dfcd59b58d87aad5ea4834dc31355374f3c1c`.
 

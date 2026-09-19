@@ -7,7 +7,7 @@ export default {
   name: 'yoga',
   header: 'yoga/Yoga.h',
   clangArgs: ['-I', yogaRoot],
-  outDir: '.build/generated',
+  outDir: 'Generated',
   native: {
     sourceDir: 'upstream/yoga',
     target: 'yogacore',
@@ -24,6 +24,7 @@ export default {
     'YGNodeLayoutGetWidth',
     'YGNodeLayoutGetHeight',
     'YGNodeLayoutGetLeft',
+    'YGNodeLayoutGetTop',
     'YGNodeSetIsReferenceBaseline',
     'YGNodeIsReferenceBaseline',
   ],
