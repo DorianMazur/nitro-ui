@@ -85,6 +85,7 @@
       "name": "react-nitro-renderer",
       "dependencies": {
         "react": "^19.3.0",
+        "react-nitro-ffigen": "workspace:*",
       },
       "devDependencies": {
         "@types/react": "^19.3.0",
