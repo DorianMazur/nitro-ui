@@ -7,10 +7,12 @@ declare global {
   var __reactRefresh: typeof Refresh
 }
 
+// Install the Refresh hook before the renderer registers itself.
 // @ts-expect-error React Refresh types require Window, but Hermes works too.
 Refresh.injectIntoGlobalHook(globalThis)
 globalThis.__reactRefresh = Refresh
 
+// Mixed exports must update their importers too.
 export function refreshBoundary(id: string, exports: Record<string, unknown>): RefreshBoundary | undefined {
   const entries = Object.entries(exports).filter(([name]) => name !== '__esModule')
   if (entries.length === 0 || entries.every(([, value]) => Refresh.isLikelyComponentType(value)) === false) return

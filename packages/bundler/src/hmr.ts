@@ -56,6 +56,7 @@ export function createHMR(clientId: string) {
       return true
     }
 
+    // Follow importers until an HMR handler or React boundary accepts the change.
     function visit(id: string, ancestors: string[] = []): boolean {
       if (runtime.isExecuted(id) === false) return true
       if (ancestors.includes(id) === true) return false
@@ -77,9 +78,11 @@ export function createHMR(clientId: string) {
     if (update.changedIds.every((id) => visit(id)) === false) return false
     globalThis.eval(update.code)
     if ([...affected].every((id) => runtime.hasFactory(id)) === false) return false
+    // Dispose and clear all affected modules before running any of them again.
     for (const id of affected) contexts.get(id)?.disposers.forEach((dispose) => dispose())
     for (const id of affected) runtime.removeModuleCache(id)
     for (const id of affected) runtime.initModule(id)
+    // A changed export name or component family requires a full reload.
     for (const [id, previous] of boundaries) {
       const next = refreshBoundary(id, runtime.loadExports(id))
       if (next == null || next.size !== previous.size) return false

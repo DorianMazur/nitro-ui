@@ -5,6 +5,7 @@ export const refreshPlugin: Plugin = {
   name: 'nitro-react-refresh',
   async transform(source, id) {
     if (id.includes('/node_modules/') === true || /\.[jt]sx?$/.test(id) === false) return
+    // React uses component IDs and hook signatures to decide which state survives.
     const { code, errors } = await transform(id, source, {
       jsx: { runtime: 'automatic', development: true, refresh: true },
     })

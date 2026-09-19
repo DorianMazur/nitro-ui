@@ -15,6 +15,7 @@ export function bundle(entry: string, file: string, development = false) {
   return build({
     ...inputOptions,
     input: virtualEntry,
+    // Install runtime globals before the app runs.
     plugins: [{
       name: 'nitro-entry',
       resolveId(source, importer) {
@@ -25,6 +26,7 @@ export function bundle(entry: string, file: string, development = false) {
         if (id === virtualEntry) return `import 'react-nitro-runtime'; import ${JSON.stringify(app)};`
       },
     }],
+    // Hermes loads this as one script, without a module loader.
     output: { file, format: 'iife' },
     transform: {
       jsx: { runtime: 'automatic' },

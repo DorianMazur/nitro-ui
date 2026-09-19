@@ -20,12 +20,14 @@ function reload() {
   if (reloading === true) return
   reloading = true
   if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
+  // Remove native listeners before Hermes destroys their JS callbacks.
   cleanup.forEach((dispose) => dispose())
   cleanup.clear()
   loadingView.show('reload')
   globalThis.__reload()
 }
 
+// Fetch the first bundle over HTTP, then receive patches over WebSocket.
 function connect(reconnecting = false) {
   const socket = Networking.createWebSocket(`ws://${server}/hmr`)
   const listeners = [
@@ -37,6 +39,7 @@ function connect(reconnecting = false) {
         start(update.clientId).finally(() => socket.send('ready')).catch(console.error)
         return
       }
+      // A missed patch leaves the module registry out of sync.
       if (update.type === 'FullReload' || update.seq !== sequence + 1) return reload()
       loadingView.show('refresh')
       try {

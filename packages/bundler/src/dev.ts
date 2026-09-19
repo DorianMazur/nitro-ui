@@ -11,6 +11,7 @@ const entry = process.argv[2]!
 let code: string | Error = ''
 const clients = new Map<string, ServerWebSocket<Client>>()
 
+// Queue patches until the client has finished loading its first bundle.
 function sendUpdate(socket: ServerWebSocket<Client>, update: Update) {
   if (socket.data.ready === true) socket.send(JSON.stringify(update))
   else socket.data.updates.push(update)
@@ -39,6 +40,7 @@ const engine = await dev({
     }
     const recovering = code instanceof Error
     code = result.output[0].code
+    // A failed first build needs a full bundle before HMR can work.
     if (recovering === true) reload()
   },
   onHmrUpdates(result) {

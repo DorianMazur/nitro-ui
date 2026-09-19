@@ -8,6 +8,7 @@ type Device = { name: string; udid: string; state: string }
 export async function openIOS(entry: string, signal: AbortSignal) {
   async function run(command: string[]) {
     const child = spawn(command, { signal, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' })
+    // Read both pipes while the process runs so build output cannot block it.
     const [output, errors, exitCode] = await Promise.all([
       new Response(child.stdout).text(),
       new Response(child.stderr).text(),
