@@ -1,5 +1,17 @@
 # Static Hermes FFI generator
 
+```mermaid
+flowchart TD
+    A["Yoga C headers"] -->|ffigen| B["native.ts — FFI wrappers"]
+    B -->|"shermes -emit-c"| C["yoga.c — wrappers translated into C"]
+    C -->|"C compiler"| D["Compiled bridge"]
+
+    E["Yoga C++ implementation"] -->|"C++ compiler"| F["Compiled Yoga"]
+
+    D --> G["Link into the app with the Hermes runtime"]
+    F --> G
+```
+
 A small Bun/TypeScript generator for selected functions in public C headers.
 Clang parses the header with the library's include paths, defines, and target
 flags. The generator emits TypeScript native bindings and public declarations.
@@ -16,19 +28,19 @@ Create a TypeScript config (paths in `clangArgs` and `outDir` are relative to th
 config directory):
 
 ```ts
-import type { BindingConfig } from '@react-nitro/ffigen';
+import type { BindingConfig } from "@react-nitro/ffigen";
 
 export default {
-  name: 'layout',
-  header: 'yoga/Yoga.h',
-  clangArgs: ['-I', '/absolute/path/to/yoga'],
+  name: "layout",
+  header: "yoga/Yoga.h",
+  clangArgs: ["-I", "/absolute/path/to/yoga"],
   functions: [
-    'YGNodeNew',
-    'YGNodeStyleSetWidth',
-    'YGNodeLayoutGetWidth',
-    'YGNodeFreeRecursive',
+    "YGNodeNew",
+    "YGNodeStyleSetWidth",
+    "YGNodeLayoutGetWidth",
+    "YGNodeFreeRecursive",
   ],
-  outDir: './generated',
+  outDir: "./generated",
 } satisfies BindingConfig;
 ```
 
@@ -40,11 +52,11 @@ bun run ffigen path/to/ffi.config.ts
 
 The output directory contains:
 
-| File | Purpose |
-| --- | --- |
-| `native.ts` | Compile with Static Hermes; installs `globalThis.layout` |
-| `native.d.ts` | Target-specific global declaration for checking `native.ts` |
-| `api.d.ts` | Public application types, including distinct pointer types |
+| File                       | Purpose                                                        |
+| -------------------------- | -------------------------------------------------------------- |
+| `native.ts`                | Compile with Static Hermes; installs `globalThis.layout`       |
+| `native.d.ts`              | Target-specific global declaration for checking `native.ts`    |
+| `api.d.ts`                 | Public application types, including distinct pointer types     |
 | `ffigen_layout_adapters.h` | C adapters that normalize enum parameters/results to `int32_t` |
 
 Shared Hermes declarations (`c_ptr`, the C scalar types, and `$SHBuiltin`) live
