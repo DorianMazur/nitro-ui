@@ -25,7 +25,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     #if DEBUG
     let runtime = JSRuntime(onReload: {
       DispatchQueue.main.async {
-        (UIApplication.shared.delegate as? AppDelegate)?.loadJavaScript()
+        (UIApplication.shared.delegate as! AppDelegate).loadJavaScript()
       }
     })
     #else

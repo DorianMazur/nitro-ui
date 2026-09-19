@@ -21,7 +21,7 @@ final class ReloadAnimation {
 
   func show(mode: ReloadMode) {
     dismissal?.cancel()
-    if overlay != nil && self.mode == mode && !finishing { return }
+    if overlay != nil && self.mode == mode && finishing == false { return }
     remove()
     // There is no app to animate during the first launch.
     guard let appWindow, let scene = appWindow.windowScene else { return }
