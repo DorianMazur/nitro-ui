@@ -1,4 +1,8 @@
-// For checking generated native.ts only. Hermes supplies these types itself.
+/**
+ * shermes only works properly with flow typed files, however, we want to consume the binding JS code
+ * as properly typed TypeScript definitions.
+ * This provides definitions currently missing in shermes.
+ */
 type c_char = number;
 type c_schar = number;
 type c_uchar = number;
