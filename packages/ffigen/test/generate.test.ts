@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { generateBindings } from '../src/generate';
@@ -31,6 +31,12 @@ beforeAll(async () => {
   const root = tmpdir();
   const prefix = join(root, 'ffigen-test-');
   directory = await mkdtemp(prefix);
+  // Install the workspace package into this isolated consumer's node_modules.
+  const scope = join(directory, 'node_modules/@react-nitro');
+  await mkdir(scope, { recursive: true });
+  const packageDirectory = resolve(import.meta.dir, '..');
+  const packageLink = join(scope, 'ffigen');
+  await symlink(packageDirectory, packageLink, 'dir');
 });
 
 afterAll(async () => {
@@ -95,6 +101,23 @@ int main(void) {
   const executable = join(directory, 'adapter');
   run(['clang', '-std=c11', '-fshort-enums', '-Wall', '-Wextra', '-Werror', '-I', fixture, input, '-o', executable]);
   run([executable]);
+});
+
+test('multiple targets share the package Hermes types without duplicate declarations', async () => {
+  const sources: string[] = [];
+  for (const name of ['firstLibrary', 'secondLibrary']) {
+    const output = join(directory, name);
+    await mkdir(output);
+    const files = await generateBindings({ ...options, name }, fixture);
+    const entries = Object.entries(files);
+    for (const [filename, contents] of entries) {
+      const path = join(output, filename);
+      await writeFile(path, contents);
+    }
+    const native = join(output, 'native.ts');
+    sources.push(native);
+  }
+  run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', ...sources]);
 });
 
 test.each([

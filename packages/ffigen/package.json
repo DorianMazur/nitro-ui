@@ -2,7 +2,12 @@
   "name": "@react-nitro/ffigen",
   "private": true,
   "type": "module",
-  "exports": "./src/generate.ts",
+  "exports": {
+    ".": "./src/generate.ts",
+    "./hermes": {
+      "types": "./src/hermes.d.ts"
+    }
+  },
   "scripts": {
     "typecheck": "tsc --project tsconfig.json",
     "test": "bun test ./test"

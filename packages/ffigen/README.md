@@ -43,9 +43,14 @@ The output directory contains:
 | File | Purpose |
 | --- | --- |
 | `native.ts` | Compile with Static Hermes; installs `globalThis.layout` |
-| `hermes.d.ts` | TypeScript-only declarations for checking `native.ts` |
+| `native.d.ts` | Target-specific global declaration for checking `native.ts` |
 | `api.d.ts` | Public application types, including distinct pointer types |
 | `ffigen_layout_adapters.h` | C adapters that normalize enum parameters/results to `int32_t` |
+
+Shared Hermes declarations (`c_ptr`, the C scalar types, and `$SHBuiltin`) live
+once in `@react-nitro/ffigen/hermes`. Generated `native.d.ts` files import those
+types automatically. The project containing generated bindings must have
+`@react-nitro/ffigen` installed; targets do not copy or maintain Hermes types.
 
 Scalar and pointer calls use the original C prototypes through their public
 header. Enum adapters let the C compiler handle the actual enum ABI, including
@@ -92,7 +97,7 @@ globalThis.layout.YGNodeStyleSetWidth(node, 50);
 globalThis.layout.YGNodeFreeRecursive(node);
 ```
 
-Do not include `native.ts` or `hermes.d.ts` in that app project, or send the native
+Do not include `native.ts` or `native.d.ts` in that app project, or send the native
 source through a bundler that erases its annotations. The generated source uses
 the shared TypeScript/Flow syntax supported by the pinned compiler. Ambient
 declarations are separate because `shermes` does not execute them.
@@ -157,7 +162,7 @@ bun run build:yoga
 This generates and checks the TypeScript bindings, builds native Yoga, and emits
 an exported Static Hermes C unit. Outputs are under `targets/yoga/`:
 
-- `Generated/native.ts`, `api.d.ts`, `hermes.d.ts`, and `ffigen_yoga_adapters.h`
+- `Generated/native.ts`, `api.d.ts`, `native.d.ts`, and `ffigen_yoga_adapters.h`
 - `Generated/yoga.c`, exposing `sh_export_yoga` for `evaluateSHUnit`
 - `.build/yoga/libyogacore.a`, the native Yoga library for the host target
 
@@ -178,6 +183,6 @@ bun run --cwd packages/ffigen typecheck
 bun run --cwd packages/ffigen test
 ```
 
-Tests check public pointer/const/enum types, compile the generated TypeScript,
-execute C enum adapters under `-fshort-enums`, and verify that unsupported APIs
-and Clang errors are reported.
+Tests check public pointer/const/enum types, compile multiple targets using the
+shared Hermes declarations, execute C enum adapters under `-fshort-enums`, and
+verify that unsupported APIs and Clang errors are reported.
