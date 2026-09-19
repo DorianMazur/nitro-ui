@@ -79,6 +79,37 @@ four files as a `Record<string, string>` without writing them. The required `cwd
 sets Clang's working directory for relative paths; the generator leaves the
 parent process's working directory unchanged.
 
+## Native C adapters
+
+An adapter is a generated C wrapper that exposes a signature Hermes can call
+and invokes the original library function using its declared C types. Adapter
+implementations live in `src/adapters/`; they use the resolved binding descriptions
+in `src/binding-types.ts`, while `src/clang-ast-types.ts` describes Clang's input AST.
+
+The [enum adapter](src/adapters/enum.ts) handles functions with enum parameters
+or return values. Hermes can represent the numeric values, but mapping every C
+enum directly to `c_int` would assume its underlying integer type. Compiler flags
+such as `-fshort-enums` can change that type. Instead, the generated wrapper uses
+`int32_t` at the Hermes boundary (`c_i32` in the binding) and casts to/from the
+original enum. For example:
+
+```c
+static inline void ffigen_yoga_YGNodeStyleSetFlexDirection(
+    YGNodeRef node, int32_t direction) {
+  YGNodeStyleSetFlexDirection(node, (YGFlexDirection)direction);
+}
+```
+
+The C compiler handles the enum's actual calling convention. Compile the adapter
+with the same target and enum-related flags as the library. Generation rejects
+enum constants outside the signed 32-bit range so the adapter can preserve them.
+
+Future APIs may need other adapters, such as for structs passed or returned by
+value. Those require a concrete design for how JS supplies or reads the fields
+and how native storage is managed. Struct values currently remain unsupported;
+opaque struct pointers already work. Add a separate adapter when an API requires
+it, using the enum module as the first concrete implementation.
+
 ## Compile and consume
 
 Check the native source separately from the application declarations:
@@ -180,8 +211,8 @@ an exported Static Hermes C unit. Outputs are under `targets/yoga/`:
 
 `Generated/` is checked in for Xcode builds. The target's Swift package compiles
 that C and upstream Yoga for the selected device/simulator. The renderer's
-`calculateFlexLayout` helper consumes its typed API, installed by the runtime's
-`installGlobals.ts`. See the [renderer example](../react-nitro-renderer/README.md).
+`calculateFlexLayout` helper consumes its typed API, loaded when the Hermes
+runtime is created. See the [renderer example](../react-nitro-renderer/README.md).
 
 The target requires Clang, CMake, Ninja, Bun, and the configured Hermes CMake build.
 Native build files remain in the ignored `.build/` directory. Yoga is pinned

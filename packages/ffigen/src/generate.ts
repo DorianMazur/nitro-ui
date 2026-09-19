@@ -1,6 +1,8 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { generateEnumAdapter } from './adapters/enum';
+import type { FunctionBinding, Parameter, Type } from './binding-types';
 import type { AstNode } from './clang-ast-types';
 
 /**
@@ -23,24 +25,7 @@ export interface BindingConfig extends BindingOptions {
   outDir: string;
 }
 
-interface Type {
-  kind: 'scalar' | 'boolean' | 'pointer' | 'enum' | 'void';
-  native: string;
-  public: string;
-  c: string;
-}
-
-interface Parameter {
-  name: string;
-  type: Type;
-}
-
-interface FunctionBinding {
-  name: string;
-  parameters: Parameter[];
-  result: Type;
-}
-
+// Map of c-scalar types to shermes ffi type names
 const nativeTypes = new Map([
   ['char', 'c_char'],
   ['signed char', 'c_schar'],
@@ -182,6 +167,7 @@ export async function generateBindings(
         if (member.kind !== 'EnumConstantDecl' || member.name === undefined) continue;
         const explicit = constantValue(member);
         const value = explicit === undefined ? next : BigInt(explicit);
+        // The enum adapter exposes int32_t to Hermes; every constant must fit.
         if (value < -2147483648n || value > 2147483647n) {
           throw new Error(`Enum ${enumName} exceeds the supported signed 32-bit range`);
         }
@@ -256,25 +242,26 @@ export async function generateBindings(
   const exported: string[] = [];
 
   for (const binding of functions) {
+    const adapter = generateEnumAdapter(binding, options.name);
+    let symbol = binding.name;
+    let include = options.header;
+    if (adapter !== undefined) {
+      symbol = adapter.symbol;
+      include = adapterName;
+      adapters.push(...adapter.lines);
+    }
     const index = exported.length;
     const nativeParameters: string[] = [];
     const wrapperParameters: string[] = [];
     const publicParameters: string[] = [];
-    const cParameters: string[] = [];
-    const cArguments: string[] = [];
     const argumentsList: string[] = [];
     const conversions: string[] = [];
-    let needsAdapter = binding.result.kind === 'enum';
     for (const parameter of binding.parameters) {
       const { name, type } = parameter;
       nativeParameters.push(`${name}: ${type.native}`);
       const parameterType = wrapperType(type);
       wrapperParameters.push(`${name}: ${parameterType}`);
       publicParameters.push(`${name}: ${type.public}`);
-      const cType = type.kind === 'enum' ? 'int32_t' : type.c;
-      cParameters.push(`${cType} ${name}`);
-      cArguments.push(`(${type.c})${name}`);
-      needsAdapter ||= type.kind === 'enum';
       if (type.kind === 'boolean') {
         const converted = `nativeArg${argumentsList.length}`;
         conversions.push(`    const ${converted} = ${name} ? 1 : 0;`);
@@ -283,8 +270,6 @@ export async function generateBindings(
         argumentsList.push(name);
       }
     }
-    const symbol = needsAdapter ? `ffigen_${options.name}_${binding.name}` : binding.name;
-    const include = needsAdapter ? adapterName : options.header;
     const nativeParams = nativeParameters.join(', ');
     const wrapperParams = wrapperParameters.join(', ');
     const publicParams = publicParameters.join(', ');
@@ -311,14 +296,6 @@ export async function generateBindings(
     }
     body.push('  }', '');
     exported.push(`${binding.name}: call_${index}`);
-    if (needsAdapter) {
-      const cResult = result.kind === 'enum' ? 'int32_t' : result.c;
-      const cParams = cParameters.length === 0 ? 'void' : cParameters.join(', ');
-      const cArgs = cArguments.join(', ');
-      const cCall = `${binding.name}(${cArgs})`;
-      const statement = result.kind === 'void' ? `${cCall};` : `return (${cResult})${cCall};`;
-      adapters.push(`static inline ${cResult} ${symbol}(${cParams}) {`, `  ${statement}`, '}', '');
-    }
   }
   for (const [name, value] of constants) {
     if (selected.has(name)) throw new Error(`Enum constant conflicts with function: ${name}`);
