@@ -165,10 +165,10 @@ open class HybridApplicationSpec_cxx {
   }
   
   @inline(__always)
-  public final func registerRoot(onSceneCreated: bridge.Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.Result_void_ {
+  public final func registerRoot(onSceneCreated: bridge.SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.Result_void_ {
     do {
       try self.__implementation.registerRoot(onSceneCreated: { () -> ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec) in
-        let __wrappedFunction = bridge.wrap_Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(onSceneCreated)
+        let __wrappedFunction = bridge.wrap_SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(onSceneCreated)
         return { (__scene: (any HybridWindowSceneSpec)) -> (any HybridWindowSpec) in
           let __result = __wrappedFunction.call({ () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
             let __cxxWrapped = __scene.getCxxWrapper()

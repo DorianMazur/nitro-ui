@@ -88,7 +88,7 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
         // (A, B) <> std::tuple<A, B>
         return true
       case 'function':
-        // (@ecaping () -> Void) <> std::function<...>
+        // (@escaping () -> Void) <> JSCallback<...>
         return true
       case 'array-buffer':
         // ArrayBufferHolder <> std::shared_ptr<ArrayBuffer>

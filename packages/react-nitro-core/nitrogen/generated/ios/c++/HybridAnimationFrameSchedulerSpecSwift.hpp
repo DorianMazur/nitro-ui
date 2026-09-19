@@ -14,7 +14,7 @@ namespace ReactNitroCore { class HybridAnimationFrameSchedulerSpec_cxx; }
 
 
 
-#include <functional>
+#include <NitroModulesCxx/JSCallback.hpp>
 
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 
@@ -66,7 +66,7 @@ namespace margelo::nitro::core {
 
   public:
     // Methods
-    inline double requestAnimationFrame(const std::function<void(double /* timestamp */)>& callback) override {
+    inline double requestAnimationFrame(const JSCallback<void(double /* timestamp */)>& callback) override {
       auto __result = _swiftPart.requestAnimationFrame(callback);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

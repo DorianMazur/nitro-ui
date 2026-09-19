@@ -11,15 +11,12 @@
 #include <NitroModulesCxx/CommonGlobals.hpp>
 #include <NitroModulesCxx/CountTrailingOptionals.hpp>
 #include <NitroModulesCxx/Dispatcher.hpp>
-#include <NitroModulesCxx/FastVectorCopy.hpp>
-#include <NitroModulesCxx/FutureType.hpp>
 #include <NitroModulesCxx/HybridFunction.hpp>
 #include <NitroModulesCxx/HybridNitroModulesProxy.hpp>
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/HybridObjectPrototype.hpp>
 #include <NitroModulesCxx/HybridObjectRegistry.hpp>
 #include <NitroModulesCxx/InstanceMethod.hpp>
-#include <NitroModulesCxx/IsFunctionProp.hpp>
 #include <NitroModulesCxx/IsSharedPtrTo.hpp>
 #include <NitroModulesCxx/JSCallback.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
@@ -45,7 +42,6 @@
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/Null.hpp>
 #include <NitroModulesCxx/Promise.hpp>
-#include <NitroModulesCxx/PromiseType.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <NitroModulesCxx/Prototype.hpp>
 #include <NitroModulesCxx/PrototypeChain.hpp>

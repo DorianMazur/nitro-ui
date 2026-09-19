@@ -11,7 +11,7 @@ import ReactNitroNetworkingAppleCxx
 
 /**
  * Wraps a Swift `(_ data: Variant_ArrayBuffer_String) -> Void` as a class.
- * This class can be used from C++, e.g. to wrap the Swift closure as a `std::function`.
+ * This class can be used from C++ to wrap the Swift closure as a `JSCallback`.
  */
 public final class Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ {
   public typealias bridge = margelo.nitro.networking.bridge.swift

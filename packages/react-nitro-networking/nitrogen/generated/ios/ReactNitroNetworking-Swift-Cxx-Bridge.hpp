@@ -36,9 +36,9 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesCxx/JSCallback.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <exception>
-#include <functional>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -74,44 +74,44 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<std::shared_ptr<HybridResponseSpec>>(std::move(promise));
   }
   
-  // pragma MARK: std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>
+  // pragma MARK: JSCallback<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>
   /**
-   * Specialized version of `std::function<void(const std::shared_ptr<HybridResponseSpec>&)>`.
+   * Specialized version of `JSCallback<void(const std::shared_ptr<HybridResponseSpec>&)>`.
    */
-  using Func_void_std__shared_ptr_HybridResponseSpec_ = std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>;
+  using Func_void_std__shared_ptr_HybridResponseSpec_ = JSCallback<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>;
   /**
-   * Wrapper class for a `std::function<void(const std::shared_ptr<HybridResponseSpec>& / * result * /)>`, this can be used from Swift.
+   * Wrapper class for a `JSCallback<void(const std::shared_ptr<HybridResponseSpec>& / * result * /)>`, this can be used from Swift.
    */
   class Func_void_std__shared_ptr_HybridResponseSpec__Wrapper final {
   public:
-    explicit Func_void_std__shared_ptr_HybridResponseSpec__Wrapper(std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>>(std::move(func))) {}
+    explicit Func_void_std__shared_ptr_HybridResponseSpec__Wrapper(JSCallback<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>&& func): _function(std::make_unique<JSCallback<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>>(std::move(func))) {}
     inline void call(std::shared_ptr<HybridResponseSpec> result) const noexcept {
-      _function->operator()(result);
+      _function->callAsyncAndForget(result);
     }
   private:
-    std::unique_ptr<std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>> _function;
+    std::unique_ptr<JSCallback<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>> _function;
   } SWIFT_NONCOPYABLE;
   Func_void_std__shared_ptr_HybridResponseSpec_ create_Func_void_std__shared_ptr_HybridResponseSpec_(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_std__shared_ptr_HybridResponseSpec__Wrapper wrap_Func_void_std__shared_ptr_HybridResponseSpec_(Func_void_std__shared_ptr_HybridResponseSpec_ value) noexcept {
     return Func_void_std__shared_ptr_HybridResponseSpec__Wrapper(std::move(value));
   }
   
-  // pragma MARK: std::function<void(const std::exception_ptr& /* error */)>
+  // pragma MARK: JSCallback<void(const std::exception_ptr& /* error */)>
   /**
-   * Specialized version of `std::function<void(const std::exception_ptr&)>`.
+   * Specialized version of `JSCallback<void(const std::exception_ptr&)>`.
    */
-  using Func_void_std__exception_ptr = std::function<void(const std::exception_ptr& /* error */)>;
+  using Func_void_std__exception_ptr = JSCallback<void(const std::exception_ptr& /* error */)>;
   /**
-   * Wrapper class for a `std::function<void(const std::exception_ptr& / * error * /)>`, this can be used from Swift.
+   * Wrapper class for a `JSCallback<void(const std::exception_ptr& / * error * /)>`, this can be used from Swift.
    */
   class Func_void_std__exception_ptr_Wrapper final {
   public:
-    explicit Func_void_std__exception_ptr_Wrapper(std::function<void(const std::exception_ptr& /* error */)>&& func): _function(std::make_unique<std::function<void(const std::exception_ptr& /* error */)>>(std::move(func))) {}
+    explicit Func_void_std__exception_ptr_Wrapper(JSCallback<void(const std::exception_ptr& /* error */)>&& func): _function(std::make_unique<JSCallback<void(const std::exception_ptr& /* error */)>>(std::move(func))) {}
     inline void call(std::exception_ptr error) const noexcept {
-      _function->operator()(error);
+      _function->callAsyncAndForget(error);
     }
   private:
-    std::unique_ptr<std::function<void(const std::exception_ptr& /* error */)>> _function;
+    std::unique_ptr<JSCallback<void(const std::exception_ptr& /* error */)>> _function;
   } SWIFT_NONCOPYABLE;
   Func_void_std__exception_ptr create_Func_void_std__exception_ptr(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_std__exception_ptr_Wrapper wrap_Func_void_std__exception_ptr(Func_void_std__exception_ptr value) noexcept {
@@ -197,22 +197,22 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<std::shared_ptr<ArrayBuffer>>(std::move(promise));
   }
   
-  // pragma MARK: std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>
+  // pragma MARK: JSCallback<void(const std::shared_ptr<ArrayBuffer>& /* result */)>
   /**
-   * Specialized version of `std::function<void(const std::shared_ptr<ArrayBuffer>&)>`.
+   * Specialized version of `JSCallback<void(const std::shared_ptr<ArrayBuffer>&)>`.
    */
-  using Func_void_std__shared_ptr_ArrayBuffer_ = std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>;
+  using Func_void_std__shared_ptr_ArrayBuffer_ = JSCallback<void(const std::shared_ptr<ArrayBuffer>& /* result */)>;
   /**
-   * Wrapper class for a `std::function<void(const std::shared_ptr<ArrayBuffer>& / * result * /)>`, this can be used from Swift.
+   * Wrapper class for a `JSCallback<void(const std::shared_ptr<ArrayBuffer>& / * result * /)>`, this can be used from Swift.
    */
   class Func_void_std__shared_ptr_ArrayBuffer__Wrapper final {
   public:
-    explicit Func_void_std__shared_ptr_ArrayBuffer__Wrapper(std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>>(std::move(func))) {}
+    explicit Func_void_std__shared_ptr_ArrayBuffer__Wrapper(JSCallback<void(const std::shared_ptr<ArrayBuffer>& /* result */)>&& func): _function(std::make_unique<JSCallback<void(const std::shared_ptr<ArrayBuffer>& /* result */)>>(std::move(func))) {}
     inline void call(ArrayBufferHolder result) const noexcept {
-      _function->operator()(result.getArrayBuffer());
+      _function->callAsyncAndForget(result.getArrayBuffer());
     }
   private:
-    std::unique_ptr<std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>> _function;
+    std::unique_ptr<JSCallback<void(const std::shared_ptr<ArrayBuffer>& /* result */)>> _function;
   } SWIFT_NONCOPYABLE;
   Func_void_std__shared_ptr_ArrayBuffer_ create_Func_void_std__shared_ptr_ArrayBuffer_(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_std__shared_ptr_ArrayBuffer__Wrapper wrap_Func_void_std__shared_ptr_ArrayBuffer_(Func_void_std__shared_ptr_ArrayBuffer_ value) noexcept {
@@ -231,22 +231,22 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<std::string>(std::move(promise));
   }
   
-  // pragma MARK: std::function<void(const std::string& /* result */)>
+  // pragma MARK: JSCallback<void(const std::string& /* result */)>
   /**
-   * Specialized version of `std::function<void(const std::string&)>`.
+   * Specialized version of `JSCallback<void(const std::string&)>`.
    */
-  using Func_void_std__string = std::function<void(const std::string& /* result */)>;
+  using Func_void_std__string = JSCallback<void(const std::string& /* result */)>;
   /**
-   * Wrapper class for a `std::function<void(const std::string& / * result * /)>`, this can be used from Swift.
+   * Wrapper class for a `JSCallback<void(const std::string& / * result * /)>`, this can be used from Swift.
    */
   class Func_void_std__string_Wrapper final {
   public:
-    explicit Func_void_std__string_Wrapper(std::function<void(const std::string& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::string& /* result */)>>(std::move(func))) {}
+    explicit Func_void_std__string_Wrapper(JSCallback<void(const std::string& /* result */)>&& func): _function(std::make_unique<JSCallback<void(const std::string& /* result */)>>(std::move(func))) {}
     inline void call(std::string result) const noexcept {
-      _function->operator()(result);
+      _function->callAsyncAndForget(result);
     }
   private:
-    std::unique_ptr<std::function<void(const std::string& /* result */)>> _function;
+    std::unique_ptr<JSCallback<void(const std::string& /* result */)>> _function;
   } SWIFT_NONCOPYABLE;
   Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_std__string_Wrapper wrap_Func_void_std__string(Func_void_std__string value) noexcept {
@@ -283,22 +283,22 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<void>(std::move(promise));
   }
   
-  // pragma MARK: std::function<void()>
+  // pragma MARK: JSCallback<void()>
   /**
-   * Specialized version of `std::function<void()>`.
+   * Specialized version of `JSCallback<void()>`.
    */
-  using Func_void = std::function<void()>;
+  using Func_void = JSCallback<void()>;
   /**
-   * Wrapper class for a `std::function<void()>`, this can be used from Swift.
+   * Wrapper class for a `JSCallback<void()>`, this can be used from Swift.
    */
   class Func_void_Wrapper final {
   public:
-    explicit Func_void_Wrapper(std::function<void()>&& func): _function(std::make_unique<std::function<void()>>(std::move(func))) {}
+    explicit Func_void_Wrapper(JSCallback<void()>&& func): _function(std::make_unique<JSCallback<void()>>(std::move(func))) {}
     inline void call() const noexcept {
-      _function->operator()();
+      _function->callAsyncAndForget();
     }
   private:
-    std::unique_ptr<std::function<void()>> _function;
+    std::unique_ptr<JSCallback<void()>> _function;
   } SWIFT_NONCOPYABLE;
   Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_Wrapper wrap_Func_void(Func_void value) noexcept {
@@ -334,22 +334,22 @@ namespace margelo::nitro::networking::bridge::swift {
     return std__variant_std__shared_ptr_ArrayBuffer___std__string_(value);
   }
   
-  // pragma MARK: std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
+  // pragma MARK: JSCallback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
   /**
-   * Specialized version of `std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>&)>`.
+   * Specialized version of `JSCallback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>&)>`.
    */
-  using Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ = std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>;
+  using Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ = JSCallback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>;
   /**
-   * Wrapper class for a `std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& / * data * /)>`, this can be used from Swift.
+   * Wrapper class for a `JSCallback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& / * data * /)>`, this can be used from Swift.
    */
   class Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper final {
   public:
-    explicit Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper(std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>&& func): _function(std::make_unique<std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>>(std::move(func))) {}
+    explicit Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper(JSCallback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>&& func): _function(std::make_unique<JSCallback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>>(std::move(func))) {}
     inline void call(margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) const noexcept {
-      _function->operator()(data.variant);
+      _function->callAsyncAndForget(data.variant);
     }
   private:
-    std::unique_ptr<std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>> _function;
+    std::unique_ptr<JSCallback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>> _function;
   } SWIFT_NONCOPYABLE;
   Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper wrap_Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ value) noexcept {
@@ -375,11 +375,11 @@ namespace margelo::nitro::networking::bridge::swift {
   }
   
   // pragma MARK: Result<ListenerSubscription>
-  using Result_ListenerSubscription_ = Result<ListenerSubscription>;
-  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const ListenerSubscription& value) noexcept {
+  using Result_ListenerSubscription__Async = Result<ListenerSubscription>;
+  inline Result_ListenerSubscription__Async create_Result_ListenerSubscription__Async(const ListenerSubscription& value) noexcept {
     return Result<ListenerSubscription>::withValue(value);
   }
-  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const std::exception_ptr& error) noexcept {
+  inline Result_ListenerSubscription__Async create_Result_ListenerSubscription__Async(const std::exception_ptr& error) noexcept {
     return Result<ListenerSubscription>::withError(error);
   }
 

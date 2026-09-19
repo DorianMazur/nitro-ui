@@ -910,7 +910,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
     return downcast->cthis()->getFunction();
   } else {
     auto ${parameterName}Ref = jni::make_global(${parameterName});
-    return JNICallable<J${functionType.specializationName}, ${returnType}(${paramTypes.join(', ')})>(std::move(${parameterName}Ref));
+    return ${functionType.getCode('c++')}::${functionType.cppFactoryMethod}(JNICallable<J${functionType.specializationName}, ${returnType}(${paramTypes.join(', ')})>(std::move(${parameterName}Ref)));
   }
 }()
             `.trim()

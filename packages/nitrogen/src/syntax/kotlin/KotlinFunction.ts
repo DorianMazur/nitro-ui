@@ -55,7 +55,7 @@ fun interface ${name}: ${lambdaSignature} {
 
 /**
  * Represents the JavaScript callback \`${functionType.jsName}\`.
- * This is implemented in C++, via a \`std::function<...>\`.
+ * This is implemented in C++, via a \`JSCallback<...>\`.
  * The callback might be coming from JS.
  */
 @DoNotStrip
@@ -152,7 +152,7 @@ class ${name}_java(private val function: ${lambdaSignature}): ${name} {
   let jniCallBody: string
   if (functionType.returnType.kind === 'void') {
     // It returns void
-    cppCallBody = `_func(${paramsForward.join(', ')});`
+    cppCallBody = `_func.${functionType.cppCallMethod}(${paramsForward.join(', ')});`
     jniCallBody = `
 static const auto method = javaClassStatic()->getMethod<${jniSignature}>("invoke");
 method(${jniParamsForward.join(', ')});
@@ -160,7 +160,7 @@ method(${jniParamsForward.join(', ')});
   } else {
     // It returns a type!
     cppCallBody = `
-${functionType.returnType.getCode('c++')} __result = _func(${paramsForward.join(', ')});
+${functionType.returnType.getCode('c++')} __result = _func.${functionType.cppCallMethod}(${paramsForward.join(', ')});
 return ${bridgedReturn.parseFromCppToKotlin('__result', 'c++')};
 `.trim()
     jniCallBody = `
@@ -187,7 +187,6 @@ ${createFileMetadataString(`J${name}.hpp`)}
 #pragma once
 
 #include <fbjni/fbjni.h>
-#include <functional>
 
 ${includes.join('\n')}
 
@@ -213,7 +212,7 @@ namespace ${cxxNamespace} {
   };
 
   /**
-   * An implementation of ${name} that is backed by a C++ implementation (using \`std::function<...>\`)
+   * An implementation of ${name} that is backed by a C++ \`JSCallback<...>\`.
    */
   class J${name}_cxx final: public jni::HybridClass<J${name}_cxx, J${name}> {
   public:
@@ -223,7 +222,7 @@ namespace ${cxxNamespace} {
 
   public:
     /**
-     * Invokes the C++ \`std::function<...>\` this \`J${name}_cxx\` instance holds.
+     * Invokes the C++ \`JSCallback<...>\` this \`J${name}_cxx\` instance holds.
      */
     ${fbjniReturnType} invoke_cxx(${cppParams.join(', ')}) {
       ${indent(cppCallBody, '      ')}

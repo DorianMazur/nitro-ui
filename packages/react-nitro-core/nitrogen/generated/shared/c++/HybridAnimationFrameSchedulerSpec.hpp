@@ -15,7 +15,7 @@
 
 
 
-#include <functional>
+#include <NitroModulesCxx/JSCallback.hpp>
 
 namespace margelo::nitro::core {
 
@@ -48,7 +48,7 @@ namespace margelo::nitro::core {
 
     public:
       // Methods
-      virtual double requestAnimationFrame(const std::function<void(double /* timestamp */)>& callback) = 0;
+      virtual double requestAnimationFrame(const JSCallback<void(double /* timestamp */)>& callback) = 0;
       virtual void cancelAnimationFrame(double id) = 0;
 
     protected:

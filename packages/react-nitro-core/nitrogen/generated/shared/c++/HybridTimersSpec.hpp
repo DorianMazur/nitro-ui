@@ -15,7 +15,7 @@
 
 
 
-#include <functional>
+#include <NitroModulesCxx/JSCallback.hpp>
 
 namespace margelo::nitro::core {
 
@@ -48,9 +48,9 @@ namespace margelo::nitro::core {
 
     public:
       // Methods
-      virtual double setTimeout(const std::function<void()>& callback, double ms) = 0;
+      virtual double setTimeout(const JSCallback<void()>& callback, double ms) = 0;
       virtual void clearTimeout(double id) = 0;
-      virtual double setInterval(const std::function<void()>& callback, double ms) = 0;
+      virtual double setInterval(const JSCallback<void()>& callback, double ms) = 0;
       virtual void clearInterval(double id) = 0;
 
     protected:

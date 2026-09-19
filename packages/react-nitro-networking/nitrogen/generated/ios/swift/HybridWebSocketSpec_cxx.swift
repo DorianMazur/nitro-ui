@@ -169,7 +169,7 @@ open class HybridWebSocketSpec_cxx {
   }
   
   @inline(__always)
-  public final func addOnOpenedListener(listener: bridge.Func_void) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnOpenedListener(listener: bridge.Func_void) -> bridge.Result_ListenerSubscription__Async {
     do {
       let __result = try self.__implementation.addOnOpenedListener(listener: { () -> () -> Void in
         let __wrappedFunction = bridge.wrap_Func_void(listener)
@@ -178,15 +178,15 @@ open class HybridWebSocketSpec_cxx {
         }
       }())
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription__Async(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return bridge.create_Result_ListenerSubscription__Async(__exceptionPtr)
     }
   }
   
   @inline(__always)
-  public final func addOnMessageReceivedListener(listener: bridge.Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnMessageReceivedListener(listener: bridge.Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> bridge.Result_ListenerSubscription__Async {
     do {
       let __result = try self.__implementation.addOnMessageReceivedListener(listener: { () -> (Variant_ArrayBuffer_String) -> Void in
         let __wrappedFunction = bridge.wrap_Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(listener)
@@ -202,15 +202,15 @@ open class HybridWebSocketSpec_cxx {
         }
       }())
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription__Async(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return bridge.create_Result_ListenerSubscription__Async(__exceptionPtr)
     }
   }
   
   @inline(__always)
-  public final func addOnClosedListener(listener: bridge.Func_void) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnClosedListener(listener: bridge.Func_void) -> bridge.Result_ListenerSubscription__Async {
     do {
       let __result = try self.__implementation.addOnClosedListener(listener: { () -> () -> Void in
         let __wrappedFunction = bridge.wrap_Func_void(listener)
@@ -219,15 +219,15 @@ open class HybridWebSocketSpec_cxx {
         }
       }())
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription__Async(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return bridge.create_Result_ListenerSubscription__Async(__exceptionPtr)
     }
   }
   
   @inline(__always)
-  public final func addOnErrorListener(listener: bridge.Func_void_std__exception_ptr) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnErrorListener(listener: bridge.Func_void_std__exception_ptr) -> bridge.Result_ListenerSubscription__Async {
     do {
       let __result = try self.__implementation.addOnErrorListener(listener: { () -> (Error) -> Void in
         let __wrappedFunction = bridge.wrap_Func_void_std__exception_ptr(listener)
@@ -236,10 +236,10 @@ open class HybridWebSocketSpec_cxx {
         }
       }())
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription__Async(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return bridge.create_Result_ListenerSubscription__Async(__exceptionPtr)
     }
   }
 }

@@ -1,10 +1,30 @@
 import type { FileWithReferencedTypes } from '../SourceFile.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
-import type { NamedType } from '../types/Type.js'
+import type { NamedType, Type } from '../types/Type.js'
 import { includeHeader, includeNitroHeader } from './includeNitroHeader.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import type { GetFunctionCodeOptions } from '../types/FunctionType.js'
+import { getTypeAs } from '../types/getTypeAs.js'
+import { StructType } from '../types/StructType.js'
+import { TupleType } from '../types/TupleType.js'
+import { VariantType } from '../types/VariantType.js'
+
+function isDefaultConstructible(type: Type): boolean {
+  switch (type.kind) {
+    case 'function':
+      return false
+    case 'struct':
+      return getTypeAs(type, StructType).properties.every(isDefaultConstructible)
+    case 'tuple':
+      return getTypeAs(type, TupleType).itemTypes.every(isDefaultConstructible)
+    case 'variant':
+      return isDefaultConstructible(getTypeAs(type, VariantType).variants[0]!)
+    default:
+      // Optional/container types can start empty even when their elements cannot.
+      return true
+  }
+}
 
 export function createCppStruct(
   typename: string,
@@ -98,7 +118,7 @@ namespace ${cxxNamespace} {
     ${indent(cppStructProps, '    ')}
 
   public:
-    ${typename}() = default;
+    ${typename}() = ${properties.every(isDefaultConstructible) ? 'default' : 'delete'};
     explicit ${typename}(${cppConstructorParams}): ${cppInitializerParams} {}
 
   public:

@@ -1,6 +1,6 @@
 import type { Language } from '../../getPlatformSpecs.js'
-import { escapeCppName, toReferenceType } from '../helpers.js'
-import { Parameter } from '../Parameter.js'
+import { toReferenceType } from '../helpers.js'
+import { getTypeSpecializationName } from '../getTypeSpecializationName.js'
 import { type SourceFile, type SourceImport } from '../SourceFile.js'
 import { PromiseType } from './PromiseType.js'
 import type { GetCodeOptions, NamedType, Type, TypeKind } from './Type.js'
@@ -10,13 +10,17 @@ export interface GetFunctionCodeOptions extends GetCodeOptions {
 }
 
 export class FunctionType implements Type {
+  // The value returned by the JS function, before an async native call wraps it in a Promise.
+  readonly callbackReturnType: Type
+  // The return type exposed by the generated Swift/Kotlin closure.
   readonly returnType: Type
   readonly parameters: NamedType[]
   readonly isSync: boolean
 
   constructor(returnType: Type, parameters: NamedType[], isSync = false) {
+    this.callbackReturnType = returnType
     if (returnType.kind === 'void' || isSync) {
-      // void callbacks are async, but we don't care about the result.
+      // Sync callbacks return directly; async void callbacks discard the result.
       this.returnType = returnType
     } else {
       // non-void callbacks are async and need to be awaited to get the result from JS.
@@ -24,20 +28,13 @@ export class FunctionType implements Type {
     }
     this.parameters = parameters
     this.isSync = isSync
-
-    if (isSync && returnType.kind === 'void') {
-      throw new Error(
-        `Function \`${this.jsName}\` cannot be sync (\`Sync<...>\`) AND return \`void\`, as this is ambiguous. ` +
-          `Either return a value (even if it's just a \`boolean\`) to keep it sync, or make it async.`
-      )
-    }
   }
 
   get specializationName(): string {
     return (
-      'Func_' +
+      (this.isSync ? 'SyncFunc_' : 'Func_') +
       [this.returnType, ...this.parameters]
-        .map((p) => escapeCppName(p.getCode('c++')))
+        .map(getTypeSpecializationName)
         .join('_')
     )
   }
@@ -51,7 +48,7 @@ export class FunctionType implements Type {
   }
 
   get canBePassedByReference(): boolean {
-    // It's a function<..>, heavy to copy.
+    // Copying a JSCallback retains its implementation and marks it as escaped.
     return true
   }
 
@@ -62,48 +59,13 @@ export class FunctionType implements Type {
     return false
   }
 
-  /**
-   * For a function, get the forward recreation of it:
-   * If variable is called `func`, this would return:
-   * ```cpp
-   * [func = std::move(func)](Params... params) -> ReturnType {
-   *   return func(params...);
-   * }
-   * ```
-   */
-  getForwardRecreationCode(variableName: string, language: Language): string {
-    const returnType = this.returnType.getCode(language)
-    const parameters = this.parameters
-      .map((p) => new Parameter(p.name, p))
-      .map((p) => p.getCode('c++'))
-    const forwardedParameters = this.parameters.map(
-      (p) => `std::forward<decltype(${p.name})>(${p.name})`
-    )
-
-    switch (language) {
-      case 'c++':
-        const closure = `[${variableName} = std::move(${variableName})]`
-        const signature = `(${parameters.join(', ')}) -> ${returnType}`
-        const body = `{ return ${variableName}(${forwardedParameters.join(', ')}); }`
-        return `${closure} ${signature} ${body}`
-      default:
-        throw new Error(
-          `Language ${language} is not yet supported for function forward recreations!`
-        )
-    }
+  get cppCallMethod(): 'callSync' | 'callAsync' | 'callAsyncAndForget' {
+    if (this.isSync) return 'callSync'
+    return this.returnType.kind === 'void' ? 'callAsyncAndForget' : 'callAsync'
   }
 
-  getCppFunctionPointerType(name: string, includeNameInfo = true): string {
-    const params = this.parameters
-      .map((p) => {
-        const type = p.getCode('c++')
-        const code = p.canBePassedByReference ? toReferenceType(type) : type
-        if (includeNameInfo) return `${code} /* ${p.name} */`
-        else return code
-      })
-      .join(', ')
-    const returnType = this.returnType.getCode('c++')
-    return `${returnType}(*${name})(${params})`
+  get cppFactoryMethod(): 'make' | 'makeAsync' {
+    return this.isSync || this.returnType.kind === 'void' ? 'make' : 'makeAsync'
   }
 
   getCode(language: Language, options: GetFunctionCodeOptions = {}): string {
@@ -118,8 +80,8 @@ export class FunctionType implements Type {
             else return code
           })
           .join(', ')
-        const returnType = this.returnType.getCode(language, options)
-        return `std::function<${returnType}(${params})>`
+        const returnType = this.callbackReturnType.getCode(language, options)
+        return `JSCallback<${returnType}(${params})>`
       }
       case 'swift': {
         const params = this.parameters
@@ -163,7 +125,7 @@ export class FunctionType implements Type {
     if (language === 'c++') {
       imports.push({
         language: 'c++',
-        name: 'functional',
+        name: 'NitroModulesCxx/JSCallback.hpp',
         space: 'system',
       })
     }

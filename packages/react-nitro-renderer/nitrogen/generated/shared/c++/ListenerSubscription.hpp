@@ -30,7 +30,7 @@
 
 
 
-#include <functional>
+#include <NitroModulesCxx/JSCallback.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -39,11 +39,11 @@ namespace margelo::nitro::renderer {
    */
   struct ListenerSubscription final {
   public:
-    std::function<void()> remove     SWIFT_PRIVATE;
+    JSCallback<void()> remove     SWIFT_PRIVATE;
 
   public:
-    ListenerSubscription() = default;
-    explicit ListenerSubscription(std::function<void()> remove): remove(remove) {}
+    ListenerSubscription() = delete;
+    explicit ListenerSubscription(JSCallback<void()> remove): remove(remove) {}
 
   public:
     // ListenerSubscription is not equatable because these properties are not equatable: remove
@@ -59,12 +59,12 @@ namespace margelo::nitro {
     static inline margelo::nitro::renderer::ListenerSubscription fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::renderer::ListenerSubscription(
-        JSIConverter<std::function<void()>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "remove")))
+        JSIConverter<JSCallback<void()>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "remove")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::renderer::ListenerSubscription& arg) {
       jsi::Object obj(runtime);
-      obj.setProperty(runtime, PropNameIDCache::get(runtime, "remove"), JSIConverter<std::function<void()>>::toJSI(runtime, arg.remove));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "remove"), JSIConverter<JSCallback<void()>>::toJSI(runtime, arg.remove));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -75,7 +75,7 @@ namespace margelo::nitro {
       if (!nitro::isPlainObject(runtime, obj)) {
         return false;
       }
-      if (!JSIConverter<std::function<void()>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "remove")))) return false;
+      if (!JSIConverter<JSCallback<void()>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "remove")))) return false;
       return true;
     }
   };

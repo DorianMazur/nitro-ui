@@ -47,7 +47,7 @@ ${imports.join('\n')}
 
 /**
  * Wraps a Swift \`${functionType.getCode('swift')}\` as a class.
- * This class can be used from C++, e.g. to wrap the Swift closure as a \`std::function\`.
+ * This class can be used from C++ to wrap the Swift closure as a \`JSCallback\`.
  */
 public final class ${swiftClassName} {
   public typealias bridge = ${bridgeNamespace}

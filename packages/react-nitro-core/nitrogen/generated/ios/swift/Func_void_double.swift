@@ -11,7 +11,7 @@ import ReactNitroCoreAppleCxx
 
 /**
  * Wraps a Swift `(_ timestamp: Double) -> Void` as a class.
- * This class can be used from C++, e.g. to wrap the Swift closure as a `std::function`.
+ * This class can be used from C++ to wrap the Swift closure as a `JSCallback`.
  */
 public final class Func_void_double {
   public typealias bridge = margelo.nitro.core.bridge.swift

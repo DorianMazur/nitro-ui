@@ -24,7 +24,7 @@ namespace margelo::nitro::renderer { enum class ModifierKey; }
 #include <memory>
 #include "HybridViewSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
-#include <functional>
+#include <NitroModulesCxx/JSCallback.hpp>
 #include "ListenerSubscription.hpp"
 #include <string>
 #include "ModifierKey.hpp"
@@ -83,13 +83,13 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    inline void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const std::function<void()>& completion) override {
+    inline void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const JSCallback<void()>& completion) override {
       auto __result = _swiftPart.present(other, std::forward<decltype(animated)>(animated), completion);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
     }
-    inline void dismiss(bool animated, const std::function<void()>& completion) override {
+    inline void dismiss(bool animated, const JSCallback<void()>& completion) override {
       auto __result = _swiftPart.dismiss(std::forward<decltype(animated)>(animated), completion);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -101,7 +101,7 @@ namespace margelo::nitro::renderer {
         std::rethrow_exception(__result.error());
       }
     }
-    inline ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const std::function<void()>& onPress) override {
+    inline ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const JSCallback<void()>& onPress) override {
       auto __result = _swiftPart.addOnKeyPressedListener(key, modifiers, onPress);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

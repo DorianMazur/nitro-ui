@@ -16,7 +16,7 @@ export class PromiseType implements Type {
   }
 
   get canBePassedByReference(): boolean {
-    // It's a future<..>, it cannot be copied.
+    // Avoid copying the shared_ptr used by the C++ Promise representation.
     return true
   }
   get kind(): TypeKind {

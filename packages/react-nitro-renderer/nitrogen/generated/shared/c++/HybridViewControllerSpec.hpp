@@ -25,7 +25,7 @@ namespace margelo::nitro::renderer { enum class ModifierKey; }
 #include <memory>
 #include "HybridViewSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
-#include <functional>
+#include <NitroModulesCxx/JSCallback.hpp>
 #include "ListenerSubscription.hpp"
 #include <string>
 #include "ModifierKey.hpp"
@@ -62,10 +62,10 @@ namespace margelo::nitro::renderer {
 
     public:
       // Methods
-      virtual void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const std::function<void()>& completion) = 0;
-      virtual void dismiss(bool animated, const std::function<void()>& completion) = 0;
+      virtual void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const JSCallback<void()>& completion) = 0;
+      virtual void dismiss(bool animated, const JSCallback<void()>& completion) = 0;
       virtual void removeAllChildren() = 0;
-      virtual ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const std::function<void()>& onPress) = 0;
+      virtual ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const JSCallback<void()>& onPress) = 0;
 
     protected:
       // Hybrid Setup

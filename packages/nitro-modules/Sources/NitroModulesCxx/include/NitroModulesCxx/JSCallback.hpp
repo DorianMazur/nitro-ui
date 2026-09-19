@@ -13,8 +13,9 @@ struct JSIConverter;
 } // namespace margelo::nitro
 
 #include <NitroModulesCxx/BorrowingReference.hpp>
-#include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/Dispatcher.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
+#include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <atomic>
@@ -31,13 +32,18 @@ class JSCallback;
 
 template <typename R, typename... Args>
 class JSCallback<R(Args...)> final {
-  friend JSIConverter<JSCallback>;
+  class Impl;
+  friend JSIConverter<JSCallback, void>;
 public:
   static JSCallback make(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
-    return JSCallback(runtime, std::move(function));
+    return JSCallback(std::make_shared<JSImpl>(runtime, std::move(function)));
   }
   static JSCallback make(std::function<R(Args...)>&& function) {
-    return JSCallback(std::move(function));
+    return JSCallback(std::make_shared<NativeImpl>(std::move(function)));
+  }
+  /** Creates a native callback that returns a Promise and must be called asynchronously. */
+  static JSCallback makeAsync(std::function<std::shared_ptr<Promise<R>>(Args...)>&& function) {
+    return JSCallback(std::make_shared<AsyncNativeImpl>(std::move(function)));
   }
 public:
   JSCallback(const JSCallback& other): _impl(other._impl) {
@@ -46,14 +52,13 @@ public:
   JSCallback(JSCallback&& other): _impl(std::move(other._impl)) {
     _impl->escape();
   }
+  JSCallback& operator=(JSCallback other) {
+    _impl = std::move(other._impl);
+    return *this;
+  }
   ~JSCallback() = default;
 private:
-  JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
-    _impl = std::make_shared<JSImpl>(runtime, std::move(function));
-  }
-  JSCallback(std::function<R(Args...)>&& function) {
-    _impl = std::make_shared<NativeImpl>(std::move(function));
-  }
+  explicit JSCallback(std::shared_ptr<Impl> impl): _impl(std::move(impl)) {}
 
 public:
   [[nodiscard]] R callSync(Args... args) const {
@@ -66,12 +71,7 @@ public:
     return _impl->callAsyncAndForget(std::forward<Args>(args)...);
   }
 
-public:
-  // TODO: Implement operator(), `Promise<void>` becomes callAsyncAndForget(), `Promise<T>` becomes callAsync().
-
-
 private:
-  class Impl;
   std::shared_ptr<Impl> _impl;
 
 
@@ -82,6 +82,9 @@ private:
     virtual R callSync(Args&&... args) = 0;
     virtual std::shared_ptr<Promise<R>> callAsync(Args&&... args) = 0;
     virtual void callAsyncAndForget(Args&&... args) = 0;
+    virtual bool isAsync() const {
+      return false;
+    }
     virtual void escape() {
       // does nothing by default
     }
@@ -90,7 +93,6 @@ private:
    * A callback from JS
    */
   class JSImpl final: public Impl, public std::enable_shared_from_this<JSImpl> {
-    friend JSIConverter<JSCallback>;
   public:
     JSImpl(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function):
       _runtime(runtime), _function(std::move(function)), _hasEscaped(false) {
@@ -132,10 +134,10 @@ private:
       }
       MicrotaskScope scope(_runtime, hasEscaped);
       if constexpr (std::is_void_v<R>) {
-        _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
+        _function->call(_runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(_runtime, std::forward<Args>(args))...);
       } else {
-        jsi::Value result = _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
-        return JSIConverter<R>::fromJSI(_runtime, result);
+        jsi::Value result = _function->call(_runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(_runtime, std::forward<Args>(args))...);
+        return JSIConverter<R, void>::fromJSI(_runtime, result);
       }
     }
 
@@ -159,7 +161,7 @@ private:
         }
         MicrotaskScope scope(runtime, true);
         try {
-          function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
+          function->call(runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(runtime, std::forward<Args>(args))...);
         } catch (...) {
           // ignore errors
         }
@@ -202,7 +204,6 @@ private:
    * A native callback (`std::function`)
    */
   class NativeImpl final: public Impl {
-    friend JSIConverter<JSCallback>;
   public:
     NativeImpl(std::function<R(Args...)>&& function): _function(std::move(function)) { }
     NativeImpl(const NativeImpl&) = delete;
@@ -233,6 +234,33 @@ private:
   private:
     std::function<R(Args...)> _function;
   };
+
+  class AsyncNativeImpl final: public Impl {
+  public:
+    explicit AsyncNativeImpl(std::function<std::shared_ptr<Promise<R>>(Args...)>&& function): _function(std::move(function)) {}
+
+    R callSync(Args&&...) override {
+      throw std::runtime_error("Cannot call an asynchronous native callback synchronously. Use callAsync() instead.");
+    }
+    std::shared_ptr<Promise<R>> callAsync(Args&&... args) override {
+      try {
+        return _function(std::forward<Args>(args)...);
+      } catch (...) {
+        return Promise<R>::rejected(std::current_exception());
+      }
+    }
+    void callAsyncAndForget(Args&&... args) override {
+      _function(std::forward<Args>(args)...);
+    }
+    bool isAsync() const override {
+      return true;
+    }
+
+  private:
+    std::function<std::shared_ptr<Promise<R>>(Args...)> _function;
+  };
 };
 
 } // namespace margelo::nitro
+
+#include <NitroModulesCxx/JSIConverter.hpp>

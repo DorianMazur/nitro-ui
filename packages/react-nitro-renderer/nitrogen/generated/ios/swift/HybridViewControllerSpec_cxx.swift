@@ -182,7 +182,7 @@ open class HybridViewControllerSpec_cxx {
   }
   
   @inline(__always)
-  public final func addOnKeyPressedListener(key: std.string, modifiers: bridge.std__vector_ModifierKey_, onPress: bridge.Func_void) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnKeyPressedListener(key: std.string, modifiers: bridge.std__vector_ModifierKey_, onPress: bridge.Func_void) -> bridge.Result_ListenerSubscription__Async {
     do {
       let __result = try self.__implementation.addOnKeyPressedListener(key: String(key), modifiers: modifiers.map({ __item in __item }), onPress: { () -> () -> Void in
         let __wrappedFunction = bridge.wrap_Func_void(onPress)
@@ -191,10 +191,10 @@ open class HybridViewControllerSpec_cxx {
         }
       }())
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription__Async(__resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return bridge.create_Result_ListenerSubscription__Async(__exceptionPtr)
     }
   }
 }

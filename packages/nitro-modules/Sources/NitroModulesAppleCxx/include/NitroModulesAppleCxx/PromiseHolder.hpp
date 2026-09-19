@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <NitroModulesCxx/JSCallback.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <exception>
@@ -42,15 +43,15 @@ public:
   }
 
 public:
-  void addOnResolvedListener(std::function<void(const T&)> onResolved) const {
-    _promise->addOnResolvedListener([onResolved = std::move(onResolved)](const T& result) { onResolved(result); });
+  void addOnResolvedListener(JSCallback<void(const T&)> onResolved) const {
+    _promise->addOnResolvedListener([onResolved = std::move(onResolved)](const T& result) { onResolved.callAsyncAndForget(result); });
   }
-  void addOnResolvedListenerCopy(std::function<void(T)> onResolved) const {
-    _promise->addOnResolvedListener([onResolved = std::move(onResolved)](const T& result) { onResolved(result); });
+  void addOnResolvedListenerCopy(JSCallback<void(T)> onResolved) const {
+    _promise->addOnResolvedListener([onResolved = std::move(onResolved)](const T& result) { onResolved.callAsyncAndForget(result); });
   }
 
-  void addOnRejectedListener(std::function<void(const std::exception_ptr&)> onRejected) const {
-    _promise->addOnRejectedListener([onRejected = std::move(onRejected)](const std::exception_ptr& error) { onRejected(error); });
+  void addOnRejectedListener(JSCallback<void(const std::exception_ptr&)> onRejected) const {
+    _promise->addOnRejectedListener([onRejected = std::move(onRejected)](const std::exception_ptr& error) { onRejected.callAsyncAndForget(error); });
   }
 
 private:
@@ -78,12 +79,12 @@ public:
   }
 
 public:
-  void addOnResolvedListener(std::function<void()> onResolved) const {
-    _promise->addOnResolvedListener([onResolved = std::move(onResolved)]() { onResolved(); });
+  void addOnResolvedListener(JSCallback<void()> onResolved) const {
+    _promise->addOnResolvedListener([onResolved = std::move(onResolved)]() { onResolved.callAsyncAndForget(); });
   }
 
-  void addOnRejectedListener(std::function<void(const std::exception_ptr&)> onRejected) const {
-    _promise->addOnRejectedListener([onRejected = std::move(onRejected)](const std::exception_ptr& error) { onRejected(error); });
+  void addOnRejectedListener(JSCallback<void(const std::exception_ptr&)> onRejected) const {
+    _promise->addOnRejectedListener([onRejected = std::move(onRejected)](const std::exception_ptr& error) { onRejected.callAsyncAndForget(error); });
   }
 
 private:

@@ -12,14 +12,16 @@ struct JSIConverter;
 } // namespace margelo::nitro
 
 #include <NitroModulesCxx/CommonGlobals.hpp>
+#include <NitroModulesCxx/JSCallback.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
-#include <NitroModulesCxx/Null.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <exception>
 #include <jsi/jsi.h>
 #include <memory>
+#include <utility>
+#include <variant>
 
 namespace margelo::nitro {
 
@@ -35,14 +37,16 @@ struct JSIConverter<std::shared_ptr<Promise<TResult>>> final {
       if constexpr (std::is_void_v<TResult>) {
         // void: resolve()
         // std::monostate is used as a placeholder for the first argument
-        return JSIConverter<std::function<void(std::monostate)>>::toJSI(runtime, [=](std::monostate) { promise->resolve(); });
+        auto callback = JSCallback<void(std::monostate)>::make([promise](std::monostate) { promise->resolve(); });
+        return JSIConverter<decltype(callback)>::toJSI(runtime, std::move(callback));
       } else {
         // T: resolve(T)
-        return JSIConverter<std::function<void(TResult)>>::toJSI(runtime, [=](const TResult& result) { promise->resolve(result); });
+        auto callback = JSCallback<void(TResult)>::make([promise](TResult result) { promise->resolve(std::move(result)); });
+        return JSIConverter<decltype(callback)>::toJSI(runtime, std::move(callback));
       }
     }();
-    auto catchCallback = JSIConverter<std::function<void(std::exception_ptr)>>::toJSI(
-        runtime, [=](const std::exception_ptr& exception) { promise->reject(exception); });
+    auto rejecter = JSCallback<void(std::exception_ptr)>::make([promise](const std::exception_ptr& exception) { promise->reject(exception); });
+    auto catchCallback = JSIConverter<decltype(rejecter)>::toJSI(runtime, std::move(rejecter));
 
     // Chain .then listeners on JS Promise (onResolved and onRejected)
     jsi::Object jsPromise = value.asObject(runtime);
@@ -60,16 +64,16 @@ struct JSIConverter<std::shared_ptr<Promise<TResult>>> final {
         // Add resolver listener
         if constexpr (std::is_void_v<TResult>) {
           // It's resolving to void.
-          auto resolver = JSIConverter<std::function<void()>>::fromJSI(runtime, arguments[0]);
-          promise->addOnResolvedListener(std::move(resolver));
+          auto resolver = JSIConverter<JSCallback<void()>>::fromJSI(runtime, arguments[0]);
+          promise->addOnResolvedListener([resolver = std::move(resolver)]() { resolver.callAsyncAndForget(); });
         } else {
           // It's a type.
-          auto resolver = JSIConverter<std::function<void(TResult)>>::fromJSI(runtime, arguments[0]);
-          promise->addOnResolvedListener(std::move(resolver));
+          auto resolver = JSIConverter<JSCallback<void(const TResult&)>>::fromJSI(runtime, arguments[0]);
+          promise->addOnResolvedListener([resolver = std::move(resolver)](const TResult& result) { resolver.callAsyncAndForget(result); });
         }
         // Add rejecter listener
-        auto rejecter = JSIConverter<std::function<void(std::exception_ptr)>>::fromJSI(runtime, arguments[1]);
-        promise->addOnRejectedListener(std::move(rejecter));
+        auto rejecter = JSIConverter<JSCallback<void(const std::exception_ptr&)>>::fromJSI(runtime, arguments[1]);
+        promise->addOnRejectedListener([rejecter = std::move(rejecter)](const std::exception_ptr& error) { rejecter.callAsyncAndForget(error); });
 
         return jsi::Value::undefined();
       };

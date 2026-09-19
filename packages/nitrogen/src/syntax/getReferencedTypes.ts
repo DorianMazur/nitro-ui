@@ -4,6 +4,7 @@ import { getTypeAs } from './types/getTypeAs.js'
 import { OptionalType } from './types/OptionalType.js'
 import { PromiseType } from './types/PromiseType.js'
 import { RecordType } from './types/RecordType.js'
+import { ResultWrappingType } from './types/ResultWrappingType.js'
 import { StructType } from './types/StructType.js'
 import { TupleType } from './types/TupleType.js'
 import type { Type } from './types/Type.js'
@@ -37,6 +38,14 @@ export function getReferencedTypes(type: Type): Type[] {
         type,
         ...getReferencedTypes(record.keyType),
         ...getReferencedTypes(record.valueType),
+      ]
+
+    case 'result-wrapper':
+      const result = getTypeAs(type, ResultWrappingType)
+      return [
+        type,
+        ...getReferencedTypes(result.result),
+        ...getReferencedTypes(result.error),
       ]
 
     case 'struct':

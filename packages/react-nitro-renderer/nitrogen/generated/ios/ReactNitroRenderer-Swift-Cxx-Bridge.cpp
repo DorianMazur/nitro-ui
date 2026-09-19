@@ -69,13 +69,13 @@ namespace margelo::nitro::renderer::bridge::swift {
     return swiftPart.toUnsafe();
   }
   
-  // pragma MARK: std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>
-  Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroRenderer::Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::shared_ptr<HybridWindowSceneSpec>& scene) mutable -> std::shared_ptr<HybridWindowSpec> {
+  // pragma MARK: JSCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>
+  SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = ReactNitroRenderer::SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_::fromUnsafe(swiftClosureWrapper);
+    return SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_::make([swiftClosure = std::move(swiftClosure)](const std::shared_ptr<HybridWindowSceneSpec>& scene) mutable -> std::shared_ptr<HybridWindowSpec> {
       auto __result = swiftClosure.call(scene);
       return __result;
-    };
+    });
   }
   
   // pragma MARK: std::shared_ptr<HybridApplicationSpec>
@@ -158,12 +158,12 @@ namespace margelo::nitro::renderer::bridge::swift {
     return swiftPart.toUnsafe();
   }
   
-  // pragma MARK: std::function<void()>
+  // pragma MARK: JSCallback<void()>
   Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = ReactNitroRenderer::Func_void::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
+    return Func_void::make([swiftClosure = std::move(swiftClosure)]() mutable -> void {
       swiftClosure.call();
-    };
+    });
   }
 
 } // namespace margelo::nitro::renderer::bridge::swift

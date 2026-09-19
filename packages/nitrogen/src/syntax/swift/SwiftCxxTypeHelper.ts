@@ -1,4 +1,5 @@
 import { escapeCppName, toReferenceType } from '../helpers.js'
+import { getTypeSpecializationName } from '../getTypeSpecializationName.js'
 import type { SourceImport } from '../SourceFile.js'
 import { VariantType } from '../types/VariantType.js'
 import { ArrayType } from '../types/ArrayType.js'
@@ -232,7 +233,7 @@ inline ${specializationName} ${funcName}(const ${parameterType}& strong) noexcep
 function createCxxOptionalSwiftHelper(type: OptionalType): SwiftCxxHelper {
   const actualType = type.getCode('c++')
   const wrappedBridge = new SwiftCxxBridgedType(type.wrappingType, true)
-  const name = escapeCppName(actualType)
+  const name = getTypeSpecializationName(type)
   // TODO: Remove has_ and get_ wrappers once https://github.com/swiftlang/swift/issues/83801 is fixed.
   // TODO: Remove create_ wrapper once https://github.com/swiftlang/swift/issues/75834 is fixed.
   return {
@@ -274,7 +275,7 @@ inline ${wrappedBridge.getTypeCode('c++')} get_${name}(const ${actualType}& opti
 function createCxxVectorSwiftHelper(type: ArrayType): SwiftCxxHelper {
   const actualType = type.getCode('c++')
   const bridgedType = new SwiftCxxBridgedType(type)
-  const name = escapeCppName(actualType)
+  const name = getTypeSpecializationName(type)
   const funcName = `create_${name}`
   const code = `
 /**
@@ -312,7 +313,7 @@ inline ${actualType} create_${name}(size_t size) noexcept {
 function createCxxUnorderedMapSwiftHelper(type: RecordType): SwiftCxxHelper {
   const actualType = type.getCode('c++')
   const bridgedType = new SwiftCxxBridgedType(type)
-  const name = escapeCppName(actualType)
+  const name = getTypeSpecializationName(type)
   const keyType = type.keyType.getCode('c++')
   const valueType = type.valueType.getCode('c++')
   return {
@@ -394,11 +395,11 @@ function createCxxFunctionSwiftHelper(type: FunctionType): SwiftCxxHelper {
   let callCppFuncBody: string
   if (returnBridge.hasType) {
     callCppFuncBody = `
-auto __result = _function->operator()(${callParamsForward.join(', ')});
+auto __result = _function->${type.cppCallMethod}(${callParamsForward.join(', ')});
 return ${returnBridge.parseFromCppToSwift('__result', 'c++')};
     `.trim()
   } else {
-    callCppFuncBody = `_function->operator()(${callParamsForward.join(', ')});`
+    callCppFuncBody = `_function->${type.cppCallMethod}(${callParamsForward.join(', ')});`
   }
 
   let body: string
@@ -413,7 +414,6 @@ return ${returnBridge.parseFromSwiftToCpp('__result', 'c++')};
     `.trim()
   }
 
-  // TODO: Remove our std::function wrapper once https://github.com/swiftlang/swift/issues/75844 is fixed.
   return {
     cxxType: actualType,
     funcName: `create_${name}`,
@@ -443,7 +443,7 @@ inline ${wrapperName} wrap_${name}(${name} value) noexcept {
     `.trim(),
       requiredIncludes: [
         {
-          name: 'functional',
+          name: 'NitroModulesCxx/JSCallback.hpp',
           space: 'system',
           language: 'c++',
         },
@@ -459,9 +459,9 @@ inline ${wrapperName} wrap_${name}(${name} value) noexcept {
       code: `
 ${name} create_${name}(void* NON_NULL swiftClosureWrapper) noexcept {
   auto swiftClosure = ${swiftClassName}::fromUnsafe(swiftClosureWrapper);
-  return [swiftClosure = std::move(swiftClosure)](${paramsSignature.join(', ')}) mutable -> ${type.returnType.getCode('c++')} {
+  return ${name}::${type.cppFactoryMethod}([swiftClosure = std::move(swiftClosure)](${paramsSignature.join(', ')}) mutable -> ${type.returnType.getCode('c++')} {
     ${indent(body, '    ')}
-  };
+  });
 }
 `.trim(),
       requiredIncludes: [
@@ -483,7 +483,7 @@ ${name} create_${name}(void* NON_NULL swiftClosureWrapper) noexcept {
 function createCxxVariantSwiftHelper(type: VariantType): SwiftCxxHelper {
   const actualType = type.getCode('c++')
   const bridgedType = new SwiftCxxBridgedType(type)
-  const name = escapeCppName(actualType)
+  const name = getTypeSpecializationName(type)
   const createFunctions = type.variants.map((t) => {
     const param = t.canBePassedByReference
       ? toReferenceType(t.getCode('c++'))
@@ -546,7 +546,7 @@ ${createFunctions.join('\n')}
 function createCxxTupleSwiftHelper(type: TupleType): SwiftCxxHelper {
   const actualType = type.getCode('c++')
   const bridgedType = new SwiftCxxBridgedType(type)
-  const name = escapeCppName(actualType)
+  const name = getTypeSpecializationName(type)
   const typesSignature = type.itemTypes
     .map((t, i) => {
       const code = t.getCode('c++')
@@ -589,7 +589,7 @@ function createCxxResultWrapperSwiftHelper(
 ): SwiftCxxHelper {
   // TODO: Remove the ResultWrappingType once https://github.com/swiftlang/swift/issues/75290 is fixed.
   const actualType = type.getCode('c++')
-  const name = escapeCppName(type.getCode('c++'))
+  const name = getTypeSpecializationName(type)
   const funcName = `create_${name}`
 
   const functions: string[] = []
@@ -650,7 +650,7 @@ function createCxxPromiseSwiftHelper(type: PromiseType): SwiftCxxHelper {
     new NamedWrappingType('error', new ErrorType()),
   ])
 
-  const name = escapeCppName(actualType)
+  const name = getTypeSpecializationName(type)
   return {
     cxxType: actualType,
     funcName: `create_${name}`,

@@ -59,8 +59,8 @@ namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 #include "ListenerSubscription.hpp"
 #include "ModifierKey.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModulesCxx/JSCallback.hpp>
 #include <exception>
-#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -108,27 +108,27 @@ namespace margelo::nitro::renderer::bridge::swift {
   using std__weak_ptr_HybridWindowSceneSpec_ = std::weak_ptr<HybridWindowSceneSpec>;
   inline std__weak_ptr_HybridWindowSceneSpec_ weakify_std__shared_ptr_HybridWindowSceneSpec_(const std::shared_ptr<HybridWindowSceneSpec>& strong) noexcept { return strong; }
   
-  // pragma MARK: std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>
+  // pragma MARK: JSCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>
   /**
-   * Specialized version of `std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>&)>`.
+   * Specialized version of `JSCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>&)>`.
    */
-  using Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ = std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>;
+  using SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ = JSCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>;
   /**
-   * Wrapper class for a `std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& / * scene * /)>`, this can be used from Swift.
+   * Wrapper class for a `JSCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& / * scene * /)>`, this can be used from Swift.
    */
-  class Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper final {
+  class SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper final {
   public:
-    explicit Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper(std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>&& func): _function(std::make_unique<std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>>(std::move(func))) {}
+    explicit SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper(JSCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>&& func): _function(std::make_unique<JSCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>>(std::move(func))) {}
     inline std::shared_ptr<HybridWindowSpec> call(std::shared_ptr<HybridWindowSceneSpec> scene) const noexcept {
-      auto __result = _function->operator()(scene);
+      auto __result = _function->callSync(scene);
       return __result;
     }
   private:
-    std::unique_ptr<std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>> _function;
+    std::unique_ptr<JSCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>> _function;
   } SWIFT_NONCOPYABLE;
-  Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper wrap_Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ value) noexcept {
-    return Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper(std::move(value));
+  SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper wrap_SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ value) noexcept {
+    return SyncFunc_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Wrapper(std::move(value));
   }
   
   // pragma MARK: std::shared_ptr<HybridApplicationSpec>
@@ -269,22 +269,22 @@ namespace margelo::nitro::renderer::bridge::swift {
     return Result<std::shared_ptr<HybridLabelSpec>>::withError(error);
   }
   
-  // pragma MARK: std::function<void()>
+  // pragma MARK: JSCallback<void()>
   /**
-   * Specialized version of `std::function<void()>`.
+   * Specialized version of `JSCallback<void()>`.
    */
-  using Func_void = std::function<void()>;
+  using Func_void = JSCallback<void()>;
   /**
-   * Wrapper class for a `std::function<void()>`, this can be used from Swift.
+   * Wrapper class for a `JSCallback<void()>`, this can be used from Swift.
    */
   class Func_void_Wrapper final {
   public:
-    explicit Func_void_Wrapper(std::function<void()>&& func): _function(std::make_unique<std::function<void()>>(std::move(func))) {}
+    explicit Func_void_Wrapper(JSCallback<void()>&& func): _function(std::make_unique<JSCallback<void()>>(std::move(func))) {}
     inline void call() const noexcept {
-      _function->operator()();
+      _function->callAsyncAndForget();
     }
   private:
-    std::unique_ptr<std::function<void()>> _function;
+    std::unique_ptr<JSCallback<void()>> _function;
   } SWIFT_NONCOPYABLE;
   Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_Wrapper wrap_Func_void(Func_void value) noexcept {
@@ -303,11 +303,11 @@ namespace margelo::nitro::renderer::bridge::swift {
   }
   
   // pragma MARK: Result<ListenerSubscription>
-  using Result_ListenerSubscription_ = Result<ListenerSubscription>;
-  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const ListenerSubscription& value) noexcept {
+  using Result_ListenerSubscription__Async = Result<ListenerSubscription>;
+  inline Result_ListenerSubscription__Async create_Result_ListenerSubscription__Async(const ListenerSubscription& value) noexcept {
     return Result<ListenerSubscription>::withValue(value);
   }
-  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const std::exception_ptr& error) noexcept {
+  inline Result_ListenerSubscription__Async create_Result_ListenerSubscription__Async(const std::exception_ptr& error) noexcept {
     return Result<ListenerSubscription>::withError(error);
   }
   

@@ -27,9 +27,9 @@ namespace margelo::nitro::networking { enum class ResponseType; }
 #include "ResponseType.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesCxx/JSCallback.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <exception>
-#include <functional>
 #include <memory>
 #include <string>
 #include <unordered_map>
