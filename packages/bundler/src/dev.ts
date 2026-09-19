@@ -8,7 +8,7 @@ import { refreshPlugin } from './refreshPlugin'
 type Client = { id: string; ready: boolean; updates: Update[] }
 
 const entry = process.argv[2]!
-let code = ''
+let code: string | Error = ''
 const clients = new Map<string, ServerWebSocket<Client>>()
 
 function sendUpdate(socket: ServerWebSocket<Client>, update: Update) {
@@ -33,8 +33,13 @@ const engine = await dev({
 }, {
   watch: { skipWrite: true },
   onOutput(result) {
-    if (result instanceof Error) return console.error(result)
+    if (result instanceof Error) {
+      code = result
+      return console.error(result)
+    }
+    const recovering = code instanceof Error
     code = result.output[0].code
+    if (recovering === true) reload()
   },
   onHmrUpdates(result) {
     if (result instanceof Error) return console.error(result)
@@ -64,6 +69,7 @@ const server = serve<Client>({
       const clientId = url.searchParams.get('clientId')
       if (clientId == null || clients.has(clientId) === false) return new Response('Unknown client', { status: 400 })
       await engine.ensureLatestBuildOutput()
+      if (code instanceof Error) return new Response(code.message, { status: 500 })
       await engine.notifyPayloadDelivered('app.js')
       return new Response(code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
@@ -94,9 +100,11 @@ const server = serve<Client>({
   },
 })
 
-startTerminal(entry, () => {
+function reload() {
   for (const socket of clients.values()) sendUpdate(socket, { type: 'FullReload' })
-}, async () => {
+}
+
+startTerminal(entry, reload, async () => {
   await server.stop(true)
   await engine.close()
 })
