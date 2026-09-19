@@ -2,10 +2,23 @@ import { ReactNitroRenderer } from "./NitroRendererHostConfig";
 import type { ViewController } from "./specs/ViewController.nitro";
 import type { ReactRoot } from "./types/shared";
 
+declare global {
+  var __nitroDev: {
+    reload(): void;
+    cleanup: Set<() => void>;
+  } | undefined;
+}
+
 export function renderRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
 ) {
+  if (process.env.NODE_ENV !== 'production' && globalThis.__nitroDev) {
+    const dev = globalThis.__nitroDev;
+    const listener = rootViewController.addOnKeyPressedListener('r', ['command'], dev.reload);
+    dev.cleanup.add(() => listener.remove());
+  }
+
   const reactRootView: ReactRoot = {
     rootView: rootViewController.view,
     clear() {

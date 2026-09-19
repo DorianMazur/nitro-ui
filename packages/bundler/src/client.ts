@@ -101,6 +101,7 @@ let sequence = 0
 let reloading = false
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const cleanup = new Set<() => void>()
+globalThis.__nitroDev = { reload, cleanup }
 
 function reload() {
   if (reloading) return
