@@ -131,7 +131,6 @@ bun packages/ffigen/src/build.ts packages/ffigen/targets/yoga/ffi.config.ts
 ```
 
 New targets using CMake need only their source and config to use this pipeline.
-Library-specific integration tests remain with each target.
 
 The [Yoga target](targets/yoga/README.md) uses a pinned Git submodule at
 `targets/yoga/upstream`. Its config selects 14 APIs for node creation, sizing,
@@ -167,20 +166,6 @@ that C and upstream Yoga for the selected device/simulator. The renderer's
 `calculateFlexLayout` helper consumes its typed API, installed by the runtime's
 `installGlobals.ts`. See the [renderer example](../react-nitro-renderer/README.md).
 
-Run the integration test separately:
-
-```sh
-bun run test:yoga
-```
-
-It builds the target, checks the public TypeScript API, builds the Hermes runtime,
-and runs an actual layout through the generated FFI. Expected result:
-
-```text
-Yoga FFI: 50 x 20, one child, boolean round-trip passed
-Renderer Yoga layout: row, column, empty and repeated layouts passed
-```
-
 The target requires Clang, CMake, Ninja, Bun, and the configured Hermes CMake build.
 Native build files remain in the ignored `.build/` directory. Yoga is pinned
 to `9d159f2d3d8dbc777e1f82c20b94e369c113d608`, validated with this repository's
@@ -195,5 +180,4 @@ bun run --cwd packages/ffigen test
 
 Tests check public pointer/const/enum types, compile the generated TypeScript,
 execute C enum adapters under `-fshort-enums`, and verify that unsupported APIs
-and Clang errors are reported. The Yoga integration test additionally exercises the full
-TypeScript → Static Hermes → native C → Yoga path.
+and Clang errors are reported.

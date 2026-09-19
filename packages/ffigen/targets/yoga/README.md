@@ -8,7 +8,6 @@ unsupported signatures are reported by the generator.
 The config also specifies `upstream/yoga` as the CMake source directory and
 `yogacore` as the native target. The shared builder at `../../src/build.ts`
 handles generation, type checking, native compilation, and the Hermes unit.
-Yoga's own test script exercises its layout API.
 
 From the repository root:
 
@@ -34,14 +33,3 @@ an app build. Regenerate them with `bun run build:yoga`; do not edit them by han
 `Package.swift` exposes `HermesYoga`, compiling the generated unit and the Yoga
 submodule for the selected Apple platform. The runtime loads that unit when
 `installGlobals.ts` calls its native `__installYoga` entry point.
-
-To build and run the layout integration test:
-
-```sh
-bun run test:yoga
-```
-
-The test checks a 50 × 20 child layout, enum arguments, child count, both boolean
-values, and explicit tree cleanup. It also checks the generated native source and
-public API usage with TypeScript, plus the renderer's row, column, empty, and
-repeated layout calculations against native Yoga.

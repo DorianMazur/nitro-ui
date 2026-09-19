@@ -39,15 +39,13 @@ From the repository root, regenerate the bindings and bundle the app:
 
 ```sh
 bun run build:yoga
-bun run test:yoga
 bun run bundle:example
 ```
 
 Then build and run **React Nitro Example** in Xcode. It shows the same three
 children in a row and a column, labeled with their Yoga-calculated coordinates.
 The `HermesYoga` Swift package compiles the checked-in generated C and upstream
-Yoga for the selected device/simulator. The macOS CMake library is used only by
-the command-line integration test.
+Yoga for the selected device/simulator.
 
 This is an explicit frame calculation example. Automatic layout of the React
 tree, text measurement, flex style props, and window resizing remain future work.
