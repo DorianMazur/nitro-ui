@@ -1,6 +1,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { AstNode } from './clang-ast-types';
 
 /**
  * The main generator that turns a c header into TypeScript bindings.
@@ -20,19 +21,6 @@ export interface BindingOptions {
 
 export interface BindingConfig extends BindingOptions {
   outDir: string;
-}
-
-interface AstType {
-  qualType: string;
-}
-
-interface AstNode {
-  kind: string;
-  name?: string;
-  type?: AstType;
-  inner?: AstNode[];
-  value?: string;
-  variadic?: boolean;
 }
 
 interface Type {
@@ -94,6 +82,9 @@ function wrapperType(type: Type): string {
   }
 }
 
+/**
+ * To parse a library's C header we use clang, which gives us a structured JSON representation.
+ */
 async function parseHeader(options: BindingOptions, cwd: string): Promise<AstNode> {
   if (/^[A-Za-z0-9_./+-]+$/.test(options.header) === false) {
     throw new Error('header must be a C include path without quotes or newlines');
@@ -102,8 +93,10 @@ async function parseHeader(options: BindingOptions, cwd: string): Promise<AstNod
   const prefix = join(temporaryRoot, 'shermes-ffigen-');
   const directory = await mkdtemp(prefix);
   try {
+    // We create a temporary c file that include's the library's header
     const input = join(directory, 'input.c');
     await writeFile(input, `#include <${options.header}>\n`);
+    // We use clang to get an AST dump of the library's header file
     const command = [
       options.clang ?? 'clang', '-x', 'c', '-std=c11',
       ...options.clangArgs ?? [],
