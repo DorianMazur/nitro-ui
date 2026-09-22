@@ -1,13 +1,17 @@
 import { serve, type ServerWebSocket } from 'bun'
 import { dev } from 'rolldown/experimental'
+import launchEditor from 'launch-editor'
 import { inputOptions } from './bundle'
 import type { Update } from './hmr'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
+import { dirname, resolve } from 'node:path'
+import { SourceMaps } from './sourceMaps'
 
 type Client = { id: string; ready: boolean; updates: Update[] }
 
 const entry = process.argv[2]!
+const sourceMaps = new SourceMaps(dirname(dirname(resolve(entry))))
 let code: string | Error = ''
 const clients = new Map<string, ServerWebSocket<Client>>()
 
@@ -26,6 +30,7 @@ const engine = await dev({
   experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
 }, {
   file: 'app.js',
+  sourcemap: 'hidden',
   // Rolldown emits the HMR graph only in ESM mode. The result is a single script.
   format: 'esm',
   codeSplitting: false,
@@ -33,22 +38,33 @@ const engine = await dev({
   footer: '})();',
 }, {
   watch: { skipWrite: true },
-  onOutput(result) {
+  async onOutput(result) {
     if (result instanceof Error) {
-      code = result
+      code = new Error(await sourceMaps.buildError(result))
+      for (const socket of clients.values()) sendUpdate(socket, { type: 'BuildError', message: code.message })
       return console.error(result)
     }
     const recovering = code instanceof Error
-    code = result.output[0].code
+    const chunk = result.output[0]
+    code = sourceMaps.add(chunk.code, chunk.map!)
     // A failed first build needs a full bundle before HMR can work.
     if (recovering === true) reload()
   },
-  onHmrUpdates(result) {
-    if (result instanceof Error) return console.error(result)
+  async onHmrUpdates(result) {
+    if (result instanceof Error) {
+      const message = await sourceMaps.buildError(result)
+      for (const socket of clients.values()) sendUpdate(socket, { type: 'BuildError', message })
+      return console.error(result)
+    }
     if (result.updates.some(({ update }) => update.type !== 'Noop') === true) console.log('Update ready.')
     for (const { clientId, update } of result.updates) {
       const socket = clients.get(clientId)
-      if (socket != null && update.type !== 'Noop') sendUpdate(socket, update)
+      if (socket != null && update.type !== 'Noop') {
+        if (update.type === 'Patch') {
+          const { sourcemap, sourcemapFilename, ...patch } = update
+          sendUpdate(socket, { ...patch, code: sourceMaps.add(patch.code, sourcemap!) })
+        } else sendUpdate(socket, update)
+      }
     }
   },
 })
@@ -58,6 +74,19 @@ const server = serve<Client>({
   port: 8081,
   async fetch(request, server) {
     const url = new URL(request.url)
+
+    if (url.pathname === '/symbolicate' && request.method === 'POST') {
+      return Response.json(await sourceMaps.symbolicate(await request.text()))
+    }
+
+    if (url.pathname === '/open-in-editor' && request.method === 'POST') {
+      if (request.headers.get('content-type') !== 'application/json') return new Response('Expected JSON', { status: 415 })
+      const { location } = await request.json()
+      const file = typeof location === 'string' ? sourceMaps.editorFile(location) : undefined
+      if (file == null) return new Response('Unknown source location', { status: 404 })
+      launchEditor(file)
+      return new Response(null, { status: 204 })
+    }
 
     if (url.pathname === '/hmr') {
       const id = crypto.randomUUID()

@@ -2,7 +2,7 @@ import { DevRuntime } from 'rolldown/experimental/runtime'
 import type { BindingClientHmrUpdate } from 'rolldown/experimental'
 import { refreshBoundary, performReactRefresh, type RefreshBoundary } from './refresh'
 
-export type Update = Exclude<BindingClientHmrUpdate['update'], { type: 'Noop' }>
+export type Update = Exclude<BindingClientHmrUpdate['update'], { type: 'Noop' }> | { type: 'BuildError'; message: string }
 type AcceptCallback = (exports: Record<string, unknown>) => void
 
 class HotContext {

@@ -1,7 +1,6 @@
 import { NitroModules } from 'nitro-modules'
-import { installErrors } from 'react-nitro-dev'
+import { installErrors, type DevLoadingView } from 'react-nitro-dev'
 import { Networking } from 'react-nitro-networking'
-import type { DevLoadingView } from 'react-nitro-renderer'
 import { createHMR, type Update } from './hmr'
 
 declare global {
@@ -15,8 +14,8 @@ let sequence = 0
 let reloading = false
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const cleanup = new Set<() => void>()
-globalThis.__nitroDev = { reload, cleanup }
-cleanup.add(installErrors())
+globalThis.__nitroDev = { reload, cleanup, onRenderFinished: () => loadingView.hide() }
+cleanup.add(installErrors(`http://${server}`))
 
 function reload() {
   if (reloading === true) return
@@ -41,6 +40,11 @@ function connect(reconnecting = false) {
         start(update.clientId).finally(() => socket.send('ready')).catch(console.error)
         return
       }
+      if (update.type === 'BuildError') {
+        loadingView.hide()
+        console.error(update.message)
+        return
+      }
       // A missed patch leaves the module registry out of sync.
       if (update.type === 'FullReload' || update.seq !== sequence + 1) return reload()
       loadingView.show('refresh')
@@ -54,7 +58,10 @@ function connect(reconnecting = false) {
         reload()
       }
     }),
-    socket.addOnErrorListener(console.error),
+    socket.addOnErrorListener((error) => {
+      loadingView.hide()
+      console.error(error)
+    }),
     socket.addOnClosedListener(() => {
       cleanup.delete(disconnect)
       listeners.forEach((listener) => listener.remove())
@@ -76,8 +83,9 @@ async function start(clientId: string) {
     const response = await fetch(`http://${server}/app.js?clientId=${clientId}`)
     if (response.ok === false) throw new Error(await response.text())
     globalThis.eval(await response.text())
-  } finally {
+  } catch (error) {
     loadingView.hide()
+    throw error
   }
 }
 
