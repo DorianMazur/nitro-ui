@@ -6,13 +6,15 @@ export const refreshPlugin: Plugin = {
   async transform(source, id) {
     if (id.includes('/node_modules/') === true || /\.[jt]sx?$/.test(id) === false) return
     // React uses component IDs and hook signatures to decide which state survives.
-    const { code, errors } = await transform(id, source, {
+    const { code, map, errors } = await transform(id, source, {
+      sourcemap: true,
       jsx: { runtime: 'automatic', development: true, refresh: true },
     })
-    if (errors.length > 0) this.error(errors.map((error) => error.message).join('\n'))
-    return `
-const $RefreshReg$ = (type, name) => globalThis.__reactRefresh.register(type, ${JSON.stringify(id)} + ' ' + name);
-const $RefreshSig$ = globalThis.__reactRefresh.createSignatureFunctionForTransform;
-${code}`
+    if (errors.length > 0) this.error(errors[0]!)
+    return {
+      code: `const $RefreshReg$ = (type, name) => globalThis.__reactRefresh.register(type, ${JSON.stringify(id)} + ' ' + name);\nconst $RefreshSig$ = globalThis.__reactRefresh.createSignatureFunctionForTransform;\n${code}`,
+      // The two refresh declarations precede the mapped transform output.
+      map: { ...map!, mappings: `;;${map!.mappings}` },
+    }
   },
 }
