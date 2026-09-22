@@ -2,25 +2,21 @@
 import UIKit
 
 @MainActor
-final class ErrorSheet: NSObject, UIAdaptivePresentationControllerDelegate {
+final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   static let shared = ErrorSheet()
 
-  private let textView = UITextView()
-  private let content = UIViewController()
+  private lazy var content = ErrorViewController { [weak self] in self?.dismiss() }
   private var window: UIWindow?
   private weak var appWindow: UIWindow?
   private var pending = false
+  var serverURL: URL?
+  var isReloading = false {
+    didSet { if isReloading == false { present() } }
+  }
+  private var requests: [UUID: Task<Void, Never>] = [:]
 
   private override init() {
     super.init()
-    textView.isEditable = false
-    textView.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
-    textView.textContainerInset = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
-    textView.backgroundColor = .systemBackground
-    content.view = textView
-    content.navigationItem.rightBarButtonItem = UIBarButtonItem(
-      barButtonSystemItem: .done, target: self, action: #selector(hide)
-    )
     // Bundle errors can arrive before the first scene exists.
     NotificationCenter.default.addObserver(
       self, selector: #selector(present), name: UIScene.didActivateNotification, object: nil
@@ -28,19 +24,35 @@ final class ErrorSheet: NSObject, UIAdaptivePresentationControllerDelegate {
   }
 
   func show(_ message: String, title: String) {
-    content.title = title
-    textView.text = message
+    let id = content.append(message, title: title)
     pending = true
     present()
+    guard let serverURL, requests[id] == nil else { return }
+    requests[id] = Task { [weak self] in
+      defer { self?.requests[id] = nil }
+      do {
+        var request = URLRequest(url: serverURL.appendingPathComponent("symbolicate"))
+        request.httpMethod = "POST"
+        request.httpBody = Data(message.utf8)
+        request.setValue("text/plain; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200, Task.isCancelled == false else { return }
+        let result = try JSONDecoder().decode(ErrorSymbolication.self, from: data)
+        self?.content.symbolicate(id, result: result)
+      } catch {
+        // The original error stays visible when the dev server is unavailable.
+      }
+    }
   }
 
   @objc private func present() {
-    guard pending == true, window == nil else { return }
-    guard let scene = UIApplication.shared.connectedScenes
+    guard pending == true, window == nil, isReloading == false else { return }
+    guard let scene = DevTools.appWindow?.windowScene ?? UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene })
-      .first(where: { $0.activationState == .foregroundActive }) else { return }
+      .first(where: { $0.activationState == .foregroundActive }),
+      scene.activationState == .foregroundActive else { return }
 
-    appWindow = scene.windows.first(where: \.isKeyWindow)
+    appWindow = DevTools.appWindow ?? scene.windows.first(where: \.isKeyWindow)
     let window = DevWindow(windowScene: scene)
     let root = UIViewController()
     window.rootViewController = root
@@ -48,22 +60,42 @@ final class ErrorSheet: NSObject, UIAdaptivePresentationControllerDelegate {
     self.window = window
     window.makeKeyAndVisible()
     let navigation = UINavigationController(rootViewController: content)
+    navigation.navigationBar.tintColor = .secondaryLabel
+    navigation.toolbar.tintColor = .secondaryLabel
+    navigation.setToolbarHidden(false, animated: false)
+    navigation.sheetPresentationController?.detents = [content.compactDetent, .large()]
+    navigation.sheetPresentationController?.selectedDetentIdentifier = content.compactIdentifier
+    navigation.sheetPresentationController?.prefersGrabberVisible = true
+    navigation.sheetPresentationController?.prefersScrollingExpandsWhenScrolledToEdge = false
     navigation.presentationController?.delegate = self
     root.present(navigation, animated: true)
     window.becomeFirstResponder()
   }
 
-  @objc func hide() {
+  func hide() {
+    requests.values.forEach { $0.cancel() }
+    requests.removeAll()
+    content.clear()
+    dismiss()
+  }
+
+  private func dismiss() {
     pending = false
+    let navigation = window?.rootViewController?.presentedViewController as? UINavigationController
+    navigation?.setViewControllers([], animated: false)
+    window?.rootViewController?.dismiss(animated: false)
     window?.isHidden = true
     window = nil
-    textView.text = nil
     appWindow?.makeKey()
     appWindow = nil
   }
 
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
-    hide()
+    dismiss()
+  }
+
+  func sheetPresentationControllerDidChangeSelectedDetentIdentifier(_ sheetPresentationController: UISheetPresentationController) {
+    content.updateExpansion()
   }
 }
 #endif

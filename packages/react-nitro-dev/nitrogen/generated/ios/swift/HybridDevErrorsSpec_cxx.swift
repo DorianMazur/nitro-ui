@@ -127,6 +127,17 @@ open class HybridDevErrorsSpec_cxx {
 
   // Methods
   @inline(__always)
+  public final func configure(serverURL: std.string) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.configure(serverURL: String(serverURL))
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func show(message: std.string, title: std.string) -> bridge.Result_void_ {
     do {
       try self.__implementation.show(message: String(message), title: String(title))

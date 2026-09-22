@@ -23,7 +23,7 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
-namespace margelo::nitro::renderer {
+namespace margelo::nitro::dev {
 
   /**
    * An enum which can be represented as a JavaScript union (ReloadMode).
@@ -33,26 +33,26 @@ namespace margelo::nitro::renderer {
     REFRESH      SWIFT_NAME(refresh) = 1,
   } CLOSED_ENUM;
 
-} // namespace margelo::nitro::renderer
+} // namespace margelo::nitro::dev
 
 namespace margelo::nitro {
 
   // C++ ReloadMode <> JS ReloadMode (union)
   template <>
-  struct JSIConverter<margelo::nitro::renderer::ReloadMode> final {
-    static inline margelo::nitro::renderer::ReloadMode fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
+  struct JSIConverter<margelo::nitro::dev::ReloadMode> final {
+    static inline margelo::nitro::dev::ReloadMode fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
-        case hashString("reload"): return margelo::nitro::renderer::ReloadMode::RELOAD;
-        case hashString("refresh"): return margelo::nitro::renderer::ReloadMode::REFRESH;
+        case hashString("reload"): return margelo::nitro::dev::ReloadMode::RELOAD;
+        case hashString("refresh"): return margelo::nitro::dev::ReloadMode::REFRESH;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum ReloadMode - invalid value!");
       }
     }
-    static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::renderer::ReloadMode arg) {
+    static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::dev::ReloadMode arg) {
       switch (arg) {
-        case margelo::nitro::renderer::ReloadMode::RELOAD: return JSIConverter<std::string>::toJSI(runtime, "reload");
-        case margelo::nitro::renderer::ReloadMode::REFRESH: return JSIConverter<std::string>::toJSI(runtime, "refresh");
+        case margelo::nitro::dev::ReloadMode::RELOAD: return JSIConverter<std::string>::toJSI(runtime, "reload");
+        case margelo::nitro::dev::ReloadMode::REFRESH: return JSIConverter<std::string>::toJSI(runtime, "refresh");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert ReloadMode to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");

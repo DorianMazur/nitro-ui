@@ -13,12 +13,6 @@
     "androidCxxLibName": "ReactNitroRenderer"
   },
   "autolinking": {
-    "DevLoadingView": {
-      "ios": {
-        "implementationClassName": "HybridDevLoadingView",
-        "language": "swift"
-      }
-    },
     "Application": {
       "ios": {
         "implementationClassName": "HybridApplication",

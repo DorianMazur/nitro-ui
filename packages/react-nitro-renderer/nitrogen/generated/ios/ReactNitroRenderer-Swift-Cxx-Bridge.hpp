@@ -10,8 +10,6 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridApplicationSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridApplicationSpec; }
-// Forward declaration of `HybridDevLoadingViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridDevLoadingViewSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
 // Forward declaration of `HybridScreenSpec` to properly resolve imports.
@@ -34,8 +32,6 @@ namespace margelo::nitro::renderer { enum class ModifierKey; }
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
-// Forward declaration of `HybridDevLoadingViewSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridDevLoadingViewSpec_cxx; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
@@ -53,7 +49,6 @@ namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridApplicationSpec.hpp"
-#include "HybridDevLoadingViewSpec.hpp"
 #include "HybridLabelSpec.hpp"
 #include "HybridScreenSpec.hpp"
 #include "HybridUIManagerSpec.hpp"
@@ -174,18 +169,6 @@ namespace margelo::nitro::renderer::bridge::swift {
   inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
     return Result<void>::withError(error);
   }
-  
-  // pragma MARK: std::shared_ptr<HybridDevLoadingViewSpec>
-  /**
-   * Specialized version of `std::shared_ptr<HybridDevLoadingViewSpec>`.
-   */
-  using std__shared_ptr_HybridDevLoadingViewSpec_ = std::shared_ptr<HybridDevLoadingViewSpec>;
-  std::shared_ptr<HybridDevLoadingViewSpec> create_std__shared_ptr_HybridDevLoadingViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridDevLoadingViewSpec_(std__shared_ptr_HybridDevLoadingViewSpec_ cppType);
-  
-  // pragma MARK: std::weak_ptr<HybridDevLoadingViewSpec>
-  using std__weak_ptr_HybridDevLoadingViewSpec_ = std::weak_ptr<HybridDevLoadingViewSpec>;
-  inline std__weak_ptr_HybridDevLoadingViewSpec_ weakify_std__shared_ptr_HybridDevLoadingViewSpec_(const std::shared_ptr<HybridDevLoadingViewSpec>& strong) noexcept { return strong; }
   
   // pragma MARK: std::optional<std::string>
   /**

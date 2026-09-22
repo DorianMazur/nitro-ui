@@ -10,16 +10,16 @@
 #include "HybridDevLoadingViewSpec.hpp"
 
 // Forward declaration of `HybridDevLoadingViewSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridDevLoadingViewSpec_cxx; }
+namespace ReactNitroDev { class HybridDevLoadingViewSpec_cxx; }
 
 // Forward declaration of `ReloadMode` to properly resolve imports.
-namespace margelo::nitro::renderer { enum class ReloadMode; }
+namespace margelo::nitro::dev { enum class ReloadMode; }
 
 #include "ReloadMode.hpp"
 
-#include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
+#include "ReactNitroDev-Swift-Cxx-Umbrella.hpp"
 
-namespace margelo::nitro::renderer {
+namespace margelo::nitro::dev {
 
   /**
    * The C++ part of HybridDevLoadingViewSpec_cxx.swift.
@@ -34,13 +34,13 @@ namespace margelo::nitro::renderer {
   class HybridDevLoadingViewSpecSwift: public virtual HybridDevLoadingViewSpec {
   public:
     // Constructor from a Swift instance
-    explicit HybridDevLoadingViewSpecSwift(const ReactNitroRenderer::HybridDevLoadingViewSpec_cxx& swiftPart):
+    explicit HybridDevLoadingViewSpecSwift(const ReactNitroDev::HybridDevLoadingViewSpec_cxx& swiftPart):
       HybridObject(HybridDevLoadingViewSpec::TAG),
       _swiftPart(swiftPart) { }
 
   public:
     // Get the Swift part
-    inline ReactNitroRenderer::HybridDevLoadingViewSpec_cxx& getSwiftPart() noexcept {
+    inline ReactNitroDev::HybridDevLoadingViewSpec_cxx& getSwiftPart() noexcept {
       return _swiftPart;
     }
 
@@ -81,7 +81,7 @@ namespace margelo::nitro::renderer {
     }
 
   private:
-    ReactNitroRenderer::HybridDevLoadingViewSpec_cxx _swiftPart;
+    ReactNitroDev::HybridDevLoadingViewSpec_cxx _swiftPart;
   };
 
-} // namespace margelo::nitro::renderer
+} // namespace margelo::nitro::dev

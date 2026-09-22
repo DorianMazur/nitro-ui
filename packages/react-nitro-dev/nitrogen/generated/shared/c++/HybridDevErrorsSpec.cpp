@@ -14,6 +14,7 @@ namespace margelo::nitro::dev {
     HybridObject::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("configure", &HybridDevErrorsSpec::configure);
       prototype.registerHybridMethod("show", &HybridDevErrorsSpec::show);
       prototype.registerHybridMethod("hide", &HybridDevErrorsSpec::hide);
     });

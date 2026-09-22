@@ -9,7 +9,6 @@
 
 // Include C++ implementation defined types
 #include "HybridApplicationSpecSwift.hpp"
-#include "HybridDevLoadingViewSpecSwift.hpp"
 #include "HybridLabelSpecSwift.hpp"
 #include "HybridScreenSpecSwift.hpp"
 #include "HybridUIManagerSpecSwift.hpp"
@@ -92,22 +91,6 @@ namespace margelo::nitro::renderer::bridge::swift {
     }
     #endif
     ReactNitroRenderer::HybridApplicationSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridDevLoadingViewSpec>
-  std::shared_ptr<HybridDevLoadingViewSpec> create_std__shared_ptr_HybridDevLoadingViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridDevLoadingViewSpec_cxx swiftPart = ReactNitroRenderer::HybridDevLoadingViewSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridDevLoadingViewSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridDevLoadingViewSpec_(std__shared_ptr_HybridDevLoadingViewSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridDevLoadingViewSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridDevLoadingViewSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridDevLoadingViewSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridDevLoadingViewSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
   

@@ -7,6 +7,9 @@
 
 import UIKit
 import ReactNitroRenderer
+#if DEBUG
+import ReactNitroDev
+#endif
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
@@ -24,9 +27,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self?.window?.isHidden = true
         self?.window = window
         window.makeKeyAndVisible()
+        #if DEBUG
+        DevTools.attach(to: window)
+        #endif
         print("Window created! \(window)")
       } catch {
         print("Failed to create Window via JS `registerRoot(..)` callback! \(error.localizedDescription)")
+        #if DEBUG
+        DevErrors.show(error.localizedDescription)
+        DevTools.finishReload()
+        #endif
       }
     }
   }
@@ -38,6 +48,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // The scene may re-connect later, as its session was not necessarily discarded (see `application:didDiscardSceneSessions` instead).
     if let windowScene = scene as? UIWindowScene {
       RegisterRootCallback.unregisterScene(windowScene)
+      #if DEBUG
+      if let window { DevTools.detach(from: window) }
+      #endif
     }
   }
 

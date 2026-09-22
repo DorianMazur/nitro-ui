@@ -1,28 +1,35 @@
 #if DEBUG
 import UIKit
 
-final class ReloadAnimation {
+@MainActor
+final class ReloadAnimation: NSObject {
   static let shared = ReloadAnimation()
 
   private var presentation: ReloadPresentation?
-  private var readyAt: CFTimeInterval = 0
-  private var dismissal: DispatchWorkItem?
+  private var animator: UIViewPropertyAnimator?
+  private var hideRequested = false
   private var finishing = false
 
-  private var appWindow: UIWindow? {
-    UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .flatMap(\.windows)
-      .first(where: \.isKeyWindow)
+  private override init() {
+    super.init()
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(sceneDidEnterBackground),
+      name: UIScene.didEnterBackgroundNotification, object: nil
+    )
   }
 
   func show(mode: ReloadMode) {
-    dismissal?.cancel()
+    hideRequested = false
     if presentation?.mode == mode && finishing == false { return }
     remove()
     // There is no app to animate during the first launch.
-    guard let appWindow, let scene = appWindow.windowScene else { return }
+    guard let appWindow = DevTools.appWindow, let scene = appWindow.windowScene,
+          scene.activationState == .foregroundActive else {
+      ErrorSheet.shared.isReloading = false
+      return
+    }
 
+    ErrorSheet.shared.isReloading = mode == .reload
     let window = UIWindow(windowScene: scene)
     window.windowLevel = .normal + 1
     window.isUserInteractionEnabled = mode == .reload
@@ -31,6 +38,7 @@ final class ReloadAnimation {
     window.rootViewController = controller
 
     let view: UIView
+    let entrance: UIViewPropertyAnimator
     if mode == .reload {
       let container = UIView(frame: window.bounds)
       container.backgroundColor = .black
@@ -39,15 +47,7 @@ final class ReloadAnimation {
       container.clipsToBounds = true
       updateSnapshot(in: container, afterScreenUpdates: false)
       view = container
-    } else {
-      view = ReloadGlowView(frame: window.bounds)
-    }
-    view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    controller.view.addSubview(view)
-    let duration = mode == .reload ? 0.35 : 0.4
-    readyAt = CACurrentMediaTime() + duration
 
-    if mode == .reload {
       let scale: CGFloat = 0.84
       let label = UILabel()
       label.text = "Loading JS bundle"
@@ -65,69 +65,96 @@ final class ReloadAnimation {
         ),
       ])
       presentation = .reload(window: window, content: view, label: label)
-      window.isHidden = false
-      UIView.animate(withDuration: duration, delay: 0, usingSpringWithDamping: 0.98, initialSpringVelocity: 0) {
+      entrance = UIViewPropertyAnimator(duration: 0.35, dampingRatio: 0.98) {
         view.transform = CGAffineTransform(scaleX: scale, y: scale)
         label.alpha = 1
       }
     } else {
+      view = ReloadGlowView(frame: window.bounds)
+      controller.view.alpha = 0
       presentation = .refresh(window: window, container: controller.view)
-      window.isHidden = false
-      let pulse = CABasicAnimation(keyPath: "opacity")
-      pulse.fromValue = 0
-      pulse.toValue = 1
-      pulse.duration = duration
-      pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-      pulse.autoreverses = true
-      pulse.repeatCount = .infinity
-      view.layer.add(pulse, forKey: "pulse")
+      entrance = UIViewPropertyAnimator(duration: 0.4, curve: .easeInOut) {
+        controller.view.alpha = 1
+      }
+      entrance.addCompletion { _ in
+        let pulse = CABasicAnimation(keyPath: "opacity")
+        pulse.fromValue = 1
+        pulse.toValue = 0
+        pulse.duration = 0.4
+        pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        pulse.autoreverses = true
+        pulse.repeatCount = .infinity
+        view.layer.add(pulse, forKey: "pulse")
+      }
     }
+    view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    controller.view.insertSubview(view, at: 0)
+    window.isHidden = false
+    controller.view.layoutIfNeeded()
+    animator = entrance
+    entrance.addCompletion { [self] _ in
+      guard presentation?.window === window else { return }
+      animator = nil
+      if hideRequested { finish() }
+    }
+    entrance.startAnimation()
     // Submit before JavaScript can block the main thread.
     CATransaction.flush()
   }
 
   func hide() {
-    dismissal?.cancel()
-    let work = DispatchWorkItem { [self] in finish() }
-    dismissal = work
-    DispatchQueue.main.asyncAfter(deadline: .now() + max(0, readyAt - CACurrentMediaTime()), execute: work)
+    hideRequested = true
+    if animator == nil { finish() }
   }
 
   private func finish() {
-    dismissal = nil
-    guard let presentation else { return }
+    guard let presentation, finishing == false else { return }
     finishing = true
     if case .reload(_, let content, _) = presentation {
-      // The new runtime has registered its window by the time this runs.
       updateSnapshot(in: content, afterScreenUpdates: true)
     }
-    UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseInOut, animations: {
+    let exit = UIViewPropertyAnimator(duration: 0.3, curve: .easeInOut) {
       switch presentation {
       case .reload(_, let content, let label):
         content.transform = .identity
         label.alpha = 0
       case .refresh(_, let container):
-        // Fade the parent so the pulse keeps moving smoothly underneath.
         container.alpha = 0
       }
-    }, completion: { _ in
-      if self.presentation?.window === presentation.window { self.remove() }
-    })
+    }
+    animator = exit
+    exit.addCompletion { [self] _ in
+      if self.presentation?.window === presentation.window {
+        animator = nil
+        cancel()
+      }
+    }
+    exit.startAnimation()
   }
 
   private func updateSnapshot(in view: UIView, afterScreenUpdates: Bool) {
-    guard let snapshot = appWindow?.snapshotView(afterScreenUpdates: afterScreenUpdates) else { return }
+    guard let snapshot = DevTools.appWindow?.snapshotView(afterScreenUpdates: afterScreenUpdates) else { return }
     view.subviews.forEach { $0.removeFromSuperview() }
     snapshot.frame = view.bounds
     snapshot.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     view.addSubview(snapshot)
   }
 
+  @objc private func sceneDidEnterBackground(_ notification: Notification) {
+    if notification.object as? UIWindowScene === presentation?.window.windowScene { cancel() }
+  }
+
+  func cancel() {
+    remove()
+    ErrorSheet.shared.isReloading = false
+  }
+
   private func remove() {
-    dismissal?.cancel()
-    dismissal = nil
+    animator?.stopAnimation(true)
+    animator = nil
     presentation?.window.isHidden = true
     presentation = nil
+    hideRequested = false
     finishing = false
   }
 }

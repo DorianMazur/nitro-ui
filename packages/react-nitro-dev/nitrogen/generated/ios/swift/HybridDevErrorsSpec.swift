@@ -13,6 +13,7 @@ public protocol HybridDevErrorsSpec_protocol: HybridObject {
   
 
   // Methods
+  func configure(serverURL: String) throws -> Void
   func show(message: String, title: String) throws -> Void
   func hide() throws -> Void
 }

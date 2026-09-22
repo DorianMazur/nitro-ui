@@ -14,11 +14,11 @@
 #endif
 
 // Forward declaration of `ReloadMode` to properly resolve imports.
-namespace margelo::nitro::renderer { enum class ReloadMode; }
+namespace margelo::nitro::dev { enum class ReloadMode; }
 
 #include "ReloadMode.hpp"
 
-namespace margelo::nitro::renderer {
+namespace margelo::nitro::dev {
 
   using namespace margelo::nitro;
 
@@ -61,4 +61,4 @@ namespace margelo::nitro::renderer {
       static constexpr auto TAG = "DevLoadingView";
   };
 
-} // namespace margelo::nitro::renderer
+} // namespace margelo::nitro::dev

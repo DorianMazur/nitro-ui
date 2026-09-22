@@ -5,12 +5,12 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import ReactNitroRendererAppleCxx
+import ReactNitroDevAppleCxx
 
 /**
  * Represents the JS union `ReloadMode`, backed by a C++ enum.
  */
-public typealias ReloadMode = margelo.nitro.renderer.ReloadMode
+public typealias ReloadMode = margelo.nitro.dev.ReloadMode
 
 public extension ReloadMode {
   /**

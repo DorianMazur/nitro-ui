@@ -20,4 +20,12 @@ public final class ReactNitroDevAutolinking {
       return __cxxWrapped.getCxxPart()
     }()
   }
+  
+  public static func createDevLoadingView() -> bridge.std__shared_ptr_HybridDevLoadingViewSpec_ {
+    let hybridObject = HybridDevLoadingView()
+    return { () -> bridge.std__shared_ptr_HybridDevLoadingViewSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
 }

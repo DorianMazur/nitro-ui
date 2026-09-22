@@ -7,7 +7,7 @@
 
 #include "HybridDevLoadingViewSpec.hpp"
 
-namespace margelo::nitro::renderer {
+namespace margelo::nitro::dev {
 
   void HybridDevLoadingViewSpec::loadHybridMethods() {
     // load base methods/properties
@@ -19,4 +19,4 @@ namespace margelo::nitro::renderer {
     });
   }
 
-} // namespace margelo::nitro::renderer
+} // namespace margelo::nitro::dev

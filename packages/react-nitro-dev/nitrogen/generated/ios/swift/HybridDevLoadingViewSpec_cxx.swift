@@ -7,7 +7,7 @@
 
 import NitroModulesAppleSwift
 import CxxStdlib
-import ReactNitroRendererAppleCxx
+import ReactNitroDevAppleCxx
 
 /**
  * A class implementation that bridges HybridDevLoadingViewSpec over to C++.
@@ -20,11 +20,11 @@ import ReactNitroRendererAppleCxx
  */
 open class HybridDevLoadingViewSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
-   * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::dev::bridge::swift`)
+   * from `ReactNitroDev-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.renderer.bridge.swift
+  public typealias bridge = margelo.nitro.dev.bridge.swift
 
   /**
    * Holds an instance of the `HybridDevLoadingViewSpec` Swift protocol.
@@ -129,7 +129,7 @@ open class HybridDevLoadingViewSpec_cxx {
   @inline(__always)
   public final func show(mode: Int32) -> bridge.Result_void_ {
     do {
-      try self.__implementation.show(mode: margelo.nitro.renderer.ReloadMode(rawValue: mode)!)
+      try self.__implementation.show(mode: margelo.nitro.dev.ReloadMode(rawValue: mode)!)
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()

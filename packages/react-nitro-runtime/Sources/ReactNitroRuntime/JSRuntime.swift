@@ -63,6 +63,7 @@ public final class JSRuntime {
     let error = RuntimeError.from(cppError: cppError)
     #if DEBUG
     DevErrors.show(error.description)
+    DevTools.finishReload()
     #endif
     return error
   }

@@ -7,5 +7,5 @@
 
 #include "HybridDevLoadingViewSpecSwift.hpp"
 
-namespace margelo::nitro::renderer {
-} // namespace margelo::nitro::renderer
+namespace margelo::nitro::dev {
+} // namespace margelo::nitro::dev

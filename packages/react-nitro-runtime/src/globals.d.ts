@@ -2,6 +2,12 @@ import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-c
 import type { Networking } from 'react-nitro-networking'
 
 declare global {
+  var __nitroDev: {
+    reload(): void
+    onRenderFinished(): void
+    cleanup: Set<() => void>
+  } | undefined
+
   /** The dev client's log hook. Replacing it changes the receiver; undefined removes it. */
   var __nitroLog: ((level: 'debug' | 'info' | 'warn' | 'error', message: string) => void) | undefined
 

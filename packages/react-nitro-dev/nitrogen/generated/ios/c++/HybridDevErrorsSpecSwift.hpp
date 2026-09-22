@@ -66,6 +66,12 @@ namespace margelo::nitro::dev {
 
   public:
     // Methods
+    inline void configure(const std::string& serverURL) override {
+      auto __result = _swiftPart.configure(serverURL);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
     inline void show(const std::string& message, const std::string& title) override {
       auto __result = _swiftPart.show(message, title);
       if (__result.hasError()) [[unlikely]] {
