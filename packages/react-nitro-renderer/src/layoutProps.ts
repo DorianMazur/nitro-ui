@@ -81,6 +81,46 @@ export const yogaPropSetters: {
     const viewYogaNode = getViewYogaNode(view);
     yoga.YGNodeStyleSetHeight(viewYogaNode, height);
   },
+  margin(view, margin) {
+    const viewYogaNode = getViewYogaNode(view);
+    if (margin === "auto") {
+      yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeAll);
+    } else {
+      yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeAll, margin);
+    }
+  },
+  marginTop(view, marginTop) {
+    const viewYogaNode = getViewYogaNode(view);
+    if (marginTop === "auto") {
+      yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeTop);
+    } else {
+      yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeTop, marginTop);
+    }
+  },
+  marginBottom(view, marginBottom) {
+    const viewYogaNode = getViewYogaNode(view);
+    if (marginBottom === "auto") {
+      yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeBottom);
+    } else {
+      yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeBottom, marginBottom);
+    }
+  },
+  marginLeft(view, marginLeft) {
+    const viewYogaNode = getViewYogaNode(view);
+    if (marginLeft === "auto") {
+      yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeLeft);
+    } else {
+      yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeLeft, marginLeft);
+    }
+  },
+  marginRight(view, marginRight) {
+    const viewYogaNode = getViewYogaNode(view);
+    if (marginRight === "auto") {
+      yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeRight);
+    } else {
+      yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeRight, marginRight);
+    }
+  },
 };
 
 export function applyYogaProps<Key extends keyof YogaStyleValues>(
