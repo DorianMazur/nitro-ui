@@ -1,70 +1,97 @@
 import type { ComponentType, RefAttributes } from "react";
-import type { ReconcilerProps } from "./types/shared";
-import type { View } from "./specs/View.nitro";
-import type { HybridObject } from "nitro-modules";
+import type { ReconcilerElementType } from "./types/shared";
+import type { ViewDefinitionMap, ViewPropsMap } from "./types/viewProps";
 
-// Strips an object of all it's methods, only keeps properties
-type PropertiesOnly<T> = {
-  [K in keyof T as NonNullable<T[K]> extends (...args: any[]) => any
-    ? never
-    : K]: T[K];
+type ViewFactoryMap = {
+  [Type in ReconcilerElementType]: (
+    props: ViewPropsMap[Type],
+  ) => ViewDefinitionMap[Type]["view"];
 };
 
-/** Layout props implemented by the renderer's updatePropsOnView. */
-export interface YogaStyleProps {
-  flex?: number;
-  flexDirection?: "column" | "column-reverse" | "row" | "row-reverse";
-  justifyContent?:
-    | "flex-start"
-    | "flex-end"
-    | "center"
-    | "space-between"
-    | "space-around"
-    | "space-evenly";
-  alignItems?: "flex-start" | "flex-end" | "center" | "stretch" | "baseline";
-  alignSelf?:
-    | "auto"
-    | "flex-start"
-    | "flex-end"
-    | "center"
-    | "stretch"
-    | "baseline";
-  width?: number;
-  height?: number;
-}
+type ViewPropSetterMap = {
+  [Type in ReconcilerElementType]: {
+    [PropName in keyof ViewPropsMap[Type]]: (
+      view: ViewDefinitionMap[Type]["view"],
+      propValue: ViewPropsMap[Type][PropName],
+    ) => void;
+  };
+};
 
-export const yogaStylePropKeys = new Set<keyof YogaStyleProps>([
-  "flex",
-  "flexDirection",
-  "justifyContent",
-  "alignItems",
-  "alignSelf",
-  "width",
-  "height",
-]);
+export const viewRegistry: {
+  factories: Partial<ViewFactoryMap>;
+  propSetters: {
+    [Type in ReconcilerElementType]?: Partial<ViewPropSetterMap[Type]>;
+  };
+} = {
+  factories: {},
+  propSetters: {},
+};
 
-type InternalProps = "frame" | "yogaNodePtr"
-
-type HostComponent<HybridView extends View> = ComponentType<
-  // - omit everything from a hybrid object itself in the props
-  Omit<
-    // - props exposed to react should only be the hybrid object's properties
-    PropertiesOnly<HybridView>,
-    keyof HybridObject<{}> | InternalProps
-  > &
-    YogaStyleProps &
-    // The ref is basically the hybrid object
-    RefAttributes<HybridView>
+type HostComponent<Type extends ReconcilerElementType> = ComponentType<
+  ViewPropsMap[Type] & RefAttributes<ViewDefinitionMap[Type]["view"]>
 >;
 
-export const viewRegistry: Record<string, (props: ReconcilerProps) => View> =
-  {};
+// Type gymnastics for handling inheritable view types and prop setters
+type InheritableViewType<Type extends ReconcilerElementType> = Exclude<
+  {
+    [Base in ReconcilerElementType]: ViewDefinitionMap[Type] extends ViewDefinitionMap[Base]
+      ? Base
+      : never;
+  }[ReconcilerElementType],
+  Type
+>;
+type InheritingPropSetters<
+  Type extends ReconcilerElementType,
+  Base extends ReconcilerElementType,
+> = Omit<ViewPropSetterMap[Type], keyof ViewPropsMap[Base]> &
+  Partial<ViewPropSetterMap[Type]>;
 
-export function registerView<HybridView extends View>(
-  type: string,
-  factory: (props: ReconcilerProps) => HybridView,
-): HostComponent<HybridView> {
-  viewRegistry[type] = factory;
+// Simple case: register a view without inheriting props from another view
+export function registerView<Type extends ReconcilerElementType>(
+  type: Type,
+  factory: ViewFactoryMap[NoInfer<Type>],
+  propSetters?: ViewPropSetterMap[NoInfer<Type>],
+): HostComponent<Type>;
 
-  return type as unknown as HostComponent<HybridView>;
+// Case: register a view that inherits props from another view (commonly inheriting from "View")
+export function registerView<
+  Type extends ReconcilerElementType,
+  Base extends InheritableViewType<NoInfer<Type>>,
+>(
+  type: Type,
+  factory: ViewFactoryMap[NoInfer<Type>],
+  propSetters: InheritingPropSetters<NoInfer<Type>, NoInfer<Base>> | undefined,
+  inheritingPropsFrom: Base,
+): HostComponent<Type>;
+
+// Actual implementation of registerView:
+export function registerView<Type extends ReconcilerElementType>(
+  type: Type,
+  factory: ViewFactoryMap[Type],
+  propSetters?: Partial<ViewPropSetterMap[Type]>,
+  inheritingPropsFrom?: ReconcilerElementType,
+): HostComponent<Type> {
+  let registeredPropSetters = propSetters;
+
+  if (inheritingPropsFrom != null) {
+    const inheritedFactory = viewRegistry.factories[inheritingPropsFrom];
+    if (inheritedFactory == null) {
+      throw new Error(`For registerView(${type}) you tried to inherit from "${inheritingPropsFrom}", but for that type registerView() has not been called yet.`);
+    }
+
+    const inheritedPropSetters = viewRegistry.propSetters[inheritingPropsFrom];
+    registeredPropSetters = Object.assign(
+      {},
+      inheritedPropSetters,
+      registeredPropSetters,
+    );
+  }
+
+  viewRegistry.factories[type] = factory;
+  if (registeredPropSetters != null) {
+    viewRegistry.propSetters[type] = registeredPropSetters;
+  }
+
+  // the react-reconciler actually takes a plain string for host components, so this type quirk is expected
+  return type as unknown as HostComponent<Type>;
 }

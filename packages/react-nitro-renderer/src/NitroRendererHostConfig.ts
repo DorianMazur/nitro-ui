@@ -1,59 +1,30 @@
 import createReconciler from "react-reconciler";
 import type {
-  YGAlign,
-  YGFlexDirection,
-  YGJustify,
   YGNodeRef,
 } from "react-nitro-ffigen/yoga";
 
-import type { ReactNitroReconcilerHostConfig } from "./types/shared";
+import type {
+  ReactNitroReconcilerHostConfig,
+  ReconcilerElementType,
+  ReconcilerProps,
+} from "./types/shared";
 import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
-import {
-  viewRegistry,
-  yogaStylePropKeys,
-  type YogaStyleProps,
-} from "./ViewRegistry";
-import { HybridLabelConstructor } from "./specs/Label.nitro";
+import { viewRegistry } from "./ViewRegistry";
 import { getViewYogaNode } from "./components/View";
 
-type YogaStyleValues = Required<YogaStyleProps>;
-
-// These constants are generated from the pinned Yoga headers.
-const flexDirectionMap: Record<
-  YogaStyleValues["flexDirection"],
-  YGFlexDirection
-> = {
-  column: yoga.YGFlexDirectionColumn,
-  "column-reverse": yoga.YGFlexDirectionColumnReverse,
-  row: yoga.YGFlexDirectionRow,
-  "row-reverse": yoga.YGFlexDirectionRowReverse,
-};
-
-const alignItemsMap: Record<YogaStyleValues["alignItems"], YGAlign> = {
-  "flex-start": yoga.YGAlignFlexStart,
-  center: yoga.YGAlignCenter,
-  "flex-end": yoga.YGAlignFlexEnd,
-  stretch: yoga.YGAlignStretch,
-  baseline: yoga.YGAlignBaseline,
-};
-
-// Only alignSelf supports inheriting the parent's alignItems through "auto".
-const alignSelfMap: Record<YogaStyleValues["alignSelf"], YGAlign> = {
-  auto: yoga.YGAlignAuto,
-  ...alignItemsMap,
-};
-
-const justifyContentMap: Record<
-  YogaStyleValues["justifyContent"],
-  YGJustify
-> = {
-  "flex-start": yoga.YGJustifyFlexStart,
-  center: yoga.YGJustifyCenter,
-  "flex-end": yoga.YGJustifyFlexEnd,
-  "space-between": yoga.YGJustifySpaceBetween,
-  "space-around": yoga.YGJustifySpaceAround,
-  "space-evenly": yoga.YGJustifySpaceEvenly,
+// React's host callbacks don't preserve the relationship between type, props,
+// and instance. Erase it only here; React pairs each instance with its host type.
+const reconcilerViewRegistry = viewRegistry as {
+  factories: Partial<
+    Record<ReconcilerElementType, (props: ReconcilerProps) => View>
+  >;
+  propSetters: Partial<
+    Record<
+      ReconcilerElementType,
+      Record<string, (view: View, propValue: unknown) => void>
+    >
+  >;
 };
 
 export function createNitroRenderer(rootView: View) {
@@ -79,7 +50,7 @@ export function createNitroRenderer(rootView: View) {
     supportsHydration: false,
 
     createInstance(type, props) {
-      const viewFactory = viewRegistry[type];
+      const viewFactory = reconcilerViewRegistry.factories[type];
       if (viewFactory == null) {
         throw new Error(`No view registered for type: ${type}`);
       }
@@ -87,7 +58,7 @@ export function createNitroRenderer(rootView: View) {
       const yogaNode = getViewYogaNode(viewInstance);
       yogaNodeToViewMap.set(yogaNode, viewInstance);
 
-      updatePropsOnView(viewInstance, props);
+      updatePropsOnView(viewInstance, type, props);
       return viewInstance;
     },
 
@@ -217,6 +188,7 @@ export function createNitroRenderer(rootView: View) {
       // called right after React has performed the tree mutations, but before layout effects
 
       // Calculate the layout
+      const start = performance.now();
       const rootView = container.rootView;
       const rootViewNode = getViewYogaNode(rootView);
       const { width, height } = container.rootView.frame;
@@ -227,10 +199,13 @@ export function createNitroRenderer(rootView: View) {
         yoga.YGDirectionLTR,
       );
       // Iterate over all dirty nodes and update the corresponding views with the calculated layout.
+      const end = performance.now();
+      console.log(`Layout calculation took ${end - start} ms`);
       applyLayout(rootViewNode);
+      console.log(`Layout application took ${performance.now() - end} ms`);
     },
-    commitUpdate(instance, _type, _prevProps, nextProps) {
-      updatePropsOnView(instance, nextProps);
+    commitUpdate(instance, type, _prevProps, nextProps) {
+      updatePropsOnView(instance, type, nextProps);
     },
 
     preparePortalMount() {
@@ -348,73 +323,13 @@ export function createNitroRenderer(rootView: View) {
   return createReconciler(HostConfig);
 }
 
-function keyIsYogaProp(key: string): key is keyof YogaStyleProps {
-  return yogaStylePropKeys.has(key as keyof YogaStyleProps);
-}
-
-function updatePropsOnView(view: View, props: Record<string, unknown>) {
+const updatePropsOnView = ((view: View, type: ReconcilerElementType, props: ReconcilerProps) => {
+  const propSetters = reconcilerViewRegistry.propSetters[type]
   for (const key in props) {
-    if (key === "children") {
-      if (
-        typeof props.children === "string" &&
-        view instanceof HybridLabelConstructor
-      ) {
-        view.text = props.children;
-      }
-      continue;
-    }
-
-    // TODO: maybe we can have setter functions for props?
-    if (keyIsYogaProp(key)) {
-      const yoga = globalThis.yoga;
-      const viewYogaNode = getViewYogaNode(view);
-      if (key === "flex") {
-        // TODO: this is shit with the as cast, this must be properly typed from the start
-        const flex = props[key] as number;
-        yoga.YGNodeStyleSetFlex(viewYogaNode, flex);
-      } else if (key === "flexDirection") {
-        const flexDirectionRaw = props[key] as YogaStyleValues["flexDirection"];
-        const flexDirection = flexDirectionMap[flexDirectionRaw];
-        if (flexDirection === undefined) {
-          throw new Error(`Invalid flexDirection value: ${flexDirectionRaw}`);
-        }
-        yoga.YGNodeStyleSetFlexDirection(viewYogaNode, flexDirection);
-      } else if (key === "justifyContent") {
-        const justifyContentRaw = props[key] as YogaStyleValues["justifyContent"];
-        const justifyContent = justifyContentMap[justifyContentRaw];
-        if (justifyContent === undefined) {
-          throw new Error(`Invalid justifyContent value: ${justifyContentRaw}`);
-        }
-        yoga.YGNodeStyleSetJustifyContent(viewYogaNode, justifyContent);
-      } else if (key === "alignItems") {
-        const alignItemsRaw = props[key] as YogaStyleValues["alignItems"];
-        const alignItems = alignItemsMap[alignItemsRaw];
-        if (alignItems === undefined) {
-          throw new Error(`Invalid alignItems value: ${alignItemsRaw}`);
-        }
-        yoga.YGNodeStyleSetAlignItems(viewYogaNode, alignItems);
-      } else if (key === "alignSelf") {
-        const alignSelfRaw = props[key] as YogaStyleValues["alignSelf"];
-        const alignSelf = alignSelfMap[alignSelfRaw];
-        if (alignSelf === undefined) {
-          throw new Error(`Invalid alignSelf value: ${alignSelfRaw}`);
-        }
-        yoga.YGNodeStyleSetAlignSelf(viewYogaNode, alignSelf);
-      } else if (key === "width") {
-        const width = props[key] as number;
-        yoga.YGNodeStyleSetWidth(viewYogaNode, width);
-      } else if (key === "height") {
-        const height = props[key] as number;
-        yoga.YGNodeStyleSetHeight(viewYogaNode, height);
-      }
-      continue;
-    }
-
-    // @ts-expect-error
-    view[key] = props[key];
-
-    if (key === "backgroundColor") {
-      view.setBackgroundColor(props[key] as number);
+    const propSetter = propSetters?.[key]
+    const propValue = props[key]
+    if (propSetter != null) {
+      propSetter(view, propValue)
     }
   }
-}
+});
