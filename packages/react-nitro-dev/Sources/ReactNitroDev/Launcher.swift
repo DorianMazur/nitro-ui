@@ -36,13 +36,12 @@ final class Launcher: NSObject {
     let list = LauncherViewController(bundles: SavedBundles.list()) { [weak self] serverURL in
       self?.onOpen?(serverURL)
     }
-    let window = DevWindow(windowScene: scene)
-    // Stay above the normal level so DevTools.appWindow skips the launcher.
+    // A plain window has no ⌘R; above the normal level, DevTools.appWindow skips it.
+    let window = UIWindow(windowScene: scene)
     window.windowLevel = .normal + 1
     window.rootViewController = UINavigationController(rootViewController: list)
     self.window = window
     window.makeKeyAndVisible()
-    window.becomeFirstResponder()
   }
 }
 #endif
