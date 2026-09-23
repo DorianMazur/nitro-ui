@@ -122,7 +122,11 @@ final class ErrorSourceCard: UIView {
     lineNumber.text = "Line \(source.line)"
     let font = UIFontMetrics.default.scaledFont(for: .monospacedSystemFont(ofSize: 13, weight: .regular))
     let rowHeight = ceil(font.lineHeight) + 8
-    for (index, line) in source.code.components(separatedBy: "\n").enumerated() {
+    let codeLines = source.code.components(separatedBy: "\n")
+    // Fit the widest line number; lines in large files can have five digits.
+    let lastNumber = String(source.firstLine + codeLines.count - 1) as NSString
+    let gutterWidth = max(font.pointSize * 1.8, ceil(lastNumber.size(withAttributes: [.font: font]).width) + 4)
+    for (index, line) in codeLines.enumerated() {
       let number = source.firstLine + index
       let selected = number == source.line
       let gutter = UILabel()
@@ -167,7 +171,7 @@ final class ErrorSourceCard: UIView {
       }
       divider.widthAnchor.constraint(equalToConstant: 0.5).isActive = true
       divider.heightAnchor.constraint(equalTo: row.heightAnchor).isActive = true
-      gutter.widthAnchor.constraint(equalToConstant: font.pointSize * 1.8).isActive = true
+      gutter.widthAnchor.constraint(equalToConstant: gutterWidth).isActive = true
       row.heightAnchor.constraint(equalToConstant: rowHeight).isActive = true
       lines.addArrangedSubview(row)
     }
