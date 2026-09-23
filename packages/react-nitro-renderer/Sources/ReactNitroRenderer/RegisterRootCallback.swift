@@ -13,11 +13,6 @@ public struct RegisterRootCallback {
   private static var onSceneCreated: ((any HybridWindowSceneSpec) -> any HybridWindowSpec)? = nil
   private static var pendingScenes: Set<UIWindowScene> = []
   private static var scenes: [UIWindowScene: (Result<UIWindow, Error>) -> Void] = [:]
-
-  public static func reset() {
-    onSceneCreated = nil
-    pendingScenes.removeAll()
-  }
   
   internal static func registerRoot(onSceneCreated: @escaping (any HybridWindowSceneSpec) -> any HybridWindowSpec) throws {
     guard Self.onSceneCreated == nil else {
