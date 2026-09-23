@@ -7,10 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D51000013000000000000001 /* ReactNitroDev in Frameworks */ = {isa = PBXBuildFile; productRef = D51000013000000000000002 /* ReactNitroDev */; };
 		B8439CA6305C47AC00534242 /* ReactNitroRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = B8439CA5305C47AC00534242 /* ReactNitroRenderer */; };
 		B85AAA02305B23CA002C8DF6 /* ReactNitroRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = B85AAA01305B23CA002C8DF6 /* ReactNitroRuntime */; };
 		B8655EB9305D6D7D00F54F82 /* ReactNitroNetworking in Frameworks */ = {isa = PBXBuildFile; productRef = B8655EB8305D6D7D00F54F82 /* ReactNitroNetworking */; };
+		D51000013000000000000001 /* ReactNitroDev in Frameworks */ = {isa = PBXBuildFile; productRef = D51000013000000000000002 /* ReactNitroDev */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -22,7 +22,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				main.js,
 			);
 			target = B85AA9E7305B1D50002C8DF6 /* React Nitro Example */;
 		};
@@ -78,7 +77,6 @@
 				B85AA9E4305B1D50002C8DF6 /* Sources */,
 				B85AA9E5305B1D50002C8DF6 /* Frameworks */,
 				B85AA9E6305B1D50002C8DF6 /* Resources */,
-				A4931B66225B4B729A8C3911 /* Bundle JavaScript */,
 			);
 			buildRules = (
 			);
@@ -144,23 +142,6 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		A4931B66225B4B729A8C3911 /* Bundle JavaScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			name = "Bundle JavaScript";
-			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/main.js",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$SRCROOT/../../packages/bundler/xcode.sh\"\n";
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
 		B85AA9E4305B1D50002C8DF6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -178,7 +159,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = CJW62Q77E7;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "React Nitro Example/Info.plist";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -210,7 +190,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = CJW62Q77E7;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "React Nitro Example/Info.plist";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -377,10 +356,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		D51000013000000000000003 /* XCLocalSwiftPackageReference "../../packages/react-nitro-dev" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = "../../packages/react-nitro-dev";
-		};
 		B8439CA4305C47AC00534242 /* XCLocalSwiftPackageReference "../../packages/react-nitro-renderer" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../packages/react-nitro-renderer";
@@ -393,13 +368,13 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../packages/react-nitro-networking";
 		};
+		D51000013000000000000003 /* XCLocalSwiftPackageReference "../../packages/react-nitro-dev" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../packages/react-nitro-dev";
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D51000013000000000000002 /* ReactNitroDev */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = ReactNitroDev;
-		};
 		B8439CA5305C47AC00534242 /* ReactNitroRenderer */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ReactNitroRenderer;
@@ -411,6 +386,10 @@
 		B8655EB8305D6D7D00F54F82 /* ReactNitroNetworking */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ReactNitroNetworking;
+		};
+		D51000013000000000000002 /* ReactNitroDev */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ReactNitroDev;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

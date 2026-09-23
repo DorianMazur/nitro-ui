@@ -2,6 +2,7 @@ import { spawn } from 'bun'
 import { existsSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
+import { bundle } from './bundle'
 import { startIOSLogs } from './iosLogs'
 
 type Device = { name: string; udid: string; state: string }
@@ -35,6 +36,8 @@ export async function openIOS(entry: string, signal: AbortSignal) {
   await run(['xcrun', 'simctl', 'bootstatus', device.udid, '-b'])
 
   const derivedData = join(directory, '.nitro', 'ios')
+  // Xcode copies main.js from the app folder; debug builds embed the dev client.
+  await bundle(join(import.meta.dir, 'client.ts'), join(directory, scheme, 'main.js'), true)
   console.log(`Building for ${device.name}…`)
   await run([
     'xcrun', 'xcodebuild', '-quiet', '-project', project, '-scheme', scheme,
