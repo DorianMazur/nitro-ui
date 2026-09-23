@@ -23,6 +23,7 @@ final class ErrorViewController: UIViewController {
 
   var isEmpty: Bool { reports.isEmpty && buildError == nil }
   private var shownReport: ErrorReport { buildError ?? reports[selectedIndex] }
+  var shownReportID: UUID? { isEmpty ? nil : shownReport.id }
 
   var compactIdentifier: UISheetPresentationController.Detent.Identifier {
     if #available(iOS 16, *) { return .init("source") }

@@ -42,11 +42,13 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   // Opening with the mapped source avoids resizing the sheet right after it appears.
   // A slow dev server delays opening by at most 0.3 seconds.
   private func symbolicateThenPresent(_ id: UUID, _ message: String, in controller: ErrorViewController) {
-    guard window == nil else {
-      present()
-      return symbolicate(id, message, in: controller)
+    // A screen already showing updates in place; only a new one waits.
+    let onScreen = controller === content ? sheet != nil : buildScreen != nil
+    guard onScreen == false else { return symbolicate(id, message, in: controller) }
+    symbolicate(id, message, in: controller) { [weak self] in
+      // A newer report may have replaced this one; its own request opens the sheet.
+      if controller.shownReportID == id { self?.present() }
     }
-    symbolicate(id, message, in: controller) { [weak self] in self?.present() }
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.present() }
   }
 
@@ -59,7 +61,9 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   }
 
   private func symbolicate(_ id: UUID, _ message: String, in controller: ErrorViewController, then done: @escaping () -> Void = {}) {
-    guard let serverURL, requests[id] == nil else { return done() }
+    guard let serverURL else { return done() }
+    // The request in flight finishes this report.
+    guard requests[id] == nil else { return }
     requests[id] = Task { [weak self] in
       defer {
         self?.requests[id] = nil
