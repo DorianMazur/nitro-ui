@@ -11,6 +11,7 @@ final class ErrorViewController: UIViewController {
   private lazy var previousButton = pageButton("Previous error", symbol: "chevron.left", action: #selector(showPrevious))
   private lazy var nextButton = pageButton("Next error", symbol: "chevron.right", action: #selector(showNext))
   private lazy var expandButton = button("Expand sheet", symbol: "arrow.up.left.and.arrow.down.right", action: #selector(toggleSize))
+  private lazy var reloadButton = actionButton("Reload", symbol: "arrow.clockwise", action: #selector(reload))
   private lazy var hideButton = actionButton("Hide errors", symbol: "eye.slash", action: #selector(dismissErrors))
   private lazy var deleteButton = actionButton("Delete error", symbol: "trash", action: #selector(deleteError))
   private lazy var copyButton = actionButton("Copy error", symbol: "doc.on.doc", action: #selector(copyError))
@@ -246,6 +247,7 @@ final class ErrorViewController: UIViewController {
     // A build error closes only when an update builds again, so it offers just Copy.
     let paging = buildError == nil && reports.count > 1
     navigationItem.leftBarButtonItem = buildError == nil ? expandButton : nil
+    reloadButton.isHidden = buildError != nil
     hideButton.isHidden = buildError != nil
     deleteButton.isHidden = buildError != nil
     positionLabel.text = buildError == nil ? "\(selectedIndex + 1) of \(reports.count)" : nil
@@ -263,7 +265,7 @@ final class ErrorViewController: UIViewController {
   }
 
   private func actionGroup() -> UIBarButtonItem {
-    let group = UIView(frame: CGRect(x: 0, y: 0, width: 132, height: 44))
+    let group = UIView(frame: CGRect(x: 0, y: 0, width: 176, height: 44))
     group.translatesAutoresizingMaskIntoConstraints = false
     let glass = UIVisualEffectView()
     if #available(iOS 26, *) {
@@ -274,7 +276,7 @@ final class ErrorViewController: UIViewController {
     glass.layer.cornerRadius = 18
     glass.clipsToBounds = true
     glass.isUserInteractionEnabled = false
-    let buttons = UIStackView(arrangedSubviews: [hideButton, deleteButton, copyButton])
+    let buttons = UIStackView(arrangedSubviews: [reloadButton, hideButton, deleteButton, copyButton])
     for view in [glass, buttons] {
       view.translatesAutoresizingMaskIntoConstraints = false
       group.addSubview(view)
@@ -333,6 +335,11 @@ final class ErrorViewController: UIViewController {
   @objc private func showNext() {
     selectedIndex += 1
     update()
+  }
+
+  @objc private func reload() {
+    // TODO: Call the reload API Marc will expose in react-nitro-runtime. Until then onReload is unset.
+    DevErrors.onReload?()
   }
 
   @objc private func dismissErrors() {
