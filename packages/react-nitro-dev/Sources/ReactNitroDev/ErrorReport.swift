@@ -17,7 +17,7 @@ struct ErrorReport {
     symbolicatedMessage = result.message
     frames = result.frames
   }
-  var accentColor: UIColor { title == "Warning" ? .systemYellow : .systemPink }
+  var accentColor: UIColor { title.hasSuffix("Warning") ? .systemYellow : .systemPink }
 
   var textColor: UIColor {
     let accent = accentColor

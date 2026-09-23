@@ -15,7 +15,12 @@ export function installErrors(serverURL: string) {
       original[level](...data)
       const message = formatConsoleArguments(data)
       const stack = /\n\s+at /.test(message) ? '' : new Error().stack?.split('\n').slice(1).join('\n') ?? ''
-      view.show(stack === '' ? message : `${message}\n${stack}`, level === 'warn' ? 'Warning' : 'Error')
+      // TODO: Title uncaught render errors "Render Error", with their component stack, once
+      // react-nitro-renderer reports them; it only logs "React Nitro Renderer Error:" today.
+      // TODO: Show uncaught exceptions as "Uncaught Error" once react-nitro-runtime has a global error handler.
+      // TODO: Check whether our Hermes build exposes HermesInternal.enablePromiseRejectionTracker,
+      // and report "Unhandled Promise Rejection" with it.
+      view.show(stack === '' ? message : `${message}\n${stack}`, level === 'warn' ? 'Console Warning' : 'Console Error')
     }
   }
 
