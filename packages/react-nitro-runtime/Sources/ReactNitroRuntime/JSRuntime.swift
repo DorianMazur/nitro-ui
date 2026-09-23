@@ -18,7 +18,6 @@ public final class JSRuntime {
     self.bundle = bundle
     self.runtime = margelo.nitro.JSRuntime(onReload)
     #if DEBUG
-    DevErrors.hide()
     DevErrors.onReload = { [weak self] in self?.reload() }
     #endif
   }
@@ -28,7 +27,7 @@ public final class JSRuntime {
     let resolvedPath = resolveFilePath(path)
     let result = self.runtime.prepareJavaScriptFromFile(std.string(resolvedPath))
     if result.hasError() {
-      throw reportError(result.error())
+      throw RuntimeError.from(cppError: result.error())
     }
     return PreparedJavaScript(value: result.copyValue())
   }
@@ -37,7 +36,7 @@ public final class JSRuntime {
   public func runPreparedJavaScript(preparedJavaScript: PreparedJavaScript) throws -> String {
     let result = self.runtime.runPreparedJavaScript(preparedJavaScript.value)
     if result.hasError() {
-      throw reportError(result.error())
+      throw RuntimeError.from(cppError: result.error())
     }
     return String(result.copyValue())
   }
@@ -47,7 +46,7 @@ public final class JSRuntime {
     let resolvedPath = resolveFilePath(path)
     let result = self.runtime.runJavaScriptFromFile(std.string(resolvedPath))
     if result.hasError() {
-      throw reportError(result.error())
+      throw RuntimeError.from(cppError: result.error())
     }
     return String(result.copyValue())
   }
@@ -55,17 +54,8 @@ public final class JSRuntime {
   private func reload() {
     let result = runtime.reload()
     if result.hasError() {
-      _ = reportError(result.error())
+      print("❌ JS reload failed:", RuntimeError.from(cppError: result.error()))
     }
-  }
-
-  private func reportError(_ cppError: std.exception_ptr) -> RuntimeError {
-    let error = RuntimeError.from(cppError: cppError)
-    #if DEBUG
-    DevErrors.show(error.description)
-    DevTools.finishReload()
-    #endif
-    return error
   }
 
   private func resolveFilePath(_ path: String) -> String {
