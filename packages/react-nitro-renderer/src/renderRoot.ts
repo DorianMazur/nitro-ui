@@ -4,20 +4,12 @@ import type { ReactRoot } from "./types/shared";
 
 declare global {
   const __DEV__: boolean;
-  /** Set by the bundler's dev client in debug builds. */
-  var __nitroDev: { reload(): void; cleanup: Set<() => void> } | undefined;
 }
 
 export function renderRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
 ) {
-  if (__DEV__ === true && globalThis.__nitroDev != null) {
-    const dev = globalThis.__nitroDev;
-    const listener = rootViewController.addOnKeyPressedListener("r", ["command"], dev.reload);
-    dev.cleanup.add(() => listener.remove());
-  }
-
   const reactRootView: ReactRoot = {
     rootView: rootViewController.view,
     clear() {

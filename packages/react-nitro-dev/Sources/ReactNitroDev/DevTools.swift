@@ -1,6 +1,8 @@
 #if DEBUG
 import UIKit
 
+// TODO: Add a ⌘R key command to the app window's root view controller that calls the reload API
+// Marc will expose in react-nitro-runtime. The renderer no longer binds ⌘R.
 @MainActor
 enum DevTools {
   /// The visible app window in the active scene. Dev windows sit above the normal level.
