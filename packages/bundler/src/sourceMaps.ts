@@ -8,6 +8,41 @@ import { createHighlighter } from 'shiki'
 type RawMap = Omit<SourceMapPayload, 'file' | 'sourceRoot'> & Partial<Pick<SourceMapPayload, 'file' | 'sourceRoot'>>
 type Location = { file: string; code?: string; line: number; column: number }
 
+const base64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+
+// Bun skips one-field, sourceless segments when finding an entry.
+function isUnmapped(mappings: string, line: number, column: number) {
+  let start = 0
+  for (let i = 0; i < line; i++) {
+    const end = mappings.indexOf(';', start)
+    if (end === -1) return true
+    start = end + 1
+  }
+  const end = mappings.indexOf(';', start)
+  const segments = mappings.slice(start, end === -1 ? undefined : end).split(',')
+  let generatedColumn = 0
+  let mapped = false
+  let exact = false
+
+  for (const segment of segments) {
+    if (segment === '') continue
+    let value = 0
+    let shift = 0
+    let index = 0
+    let digit: number
+    do {
+      digit = base64.indexOf(segment[index++]!)
+      value += (digit & 31) * 2 ** shift
+      shift += 5
+    } while (digit >= 32)
+    generatedColumn += value % 2 === 0 ? value / 2 : -(value - 1) / 2
+    if (generatedColumn > column || (exact === true && generatedColumn === column)) break
+    mapped = index < segment.length
+    exact = generatedColumn === column
+  }
+  return mapped === false
+}
+
 const highlighter = createHighlighter({
   langs: ['javascript', 'jsx', 'typescript', 'tsx'],
   themes: ['catppuccin-latte', 'catppuccin-mocha'],
@@ -42,7 +77,7 @@ export class SourceMaps {
     if (map == null) return
     if (!(map instanceof SourceMap)) return map
     const position = map.findEntry(line - 1, column - 1)
-    if (!('originalSource' in position)) return
+    if (!('originalSource' in position) || isUnmapped(map.payload.mappings, line - 1, column - 1)) return
     return {
       file: resolve(map.payload.sourceRoot, position.originalSource),
       code: map.payload.sourcesContent[map.payload.sources.indexOf(position.originalSource)],

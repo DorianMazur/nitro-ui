@@ -100,6 +100,20 @@ test('keeps errors without known mappings readable', async () => {
   expect(result.frames[0]?.editorLocation).toBeNull()
 })
 
+test('does not map generated code across an unmapped segment', async () => {
+  const maps = new SourceMaps('/app')
+  const script = maps.add('', {
+    version: 3, names: [], sources: ['/app/App.ts'], sourcesContent: ['const value = 1'],
+    mappings: 'AAAA,K,CAAA;AAAA',
+  })
+  const url = script.split('sourceURL=')[1]
+
+  expect((await maps.symbolicate(`Error\n    at app (${url}:1:5)`)).source?.fileName).toBe('App.ts')
+  expect((await maps.symbolicate(`Error\n    at generated (${url}:1:6)`)).source).toBeNull()
+  expect((await maps.symbolicate(`Error\n    at app (${url}:1:7)`)).source?.fileName).toBe('App.ts')
+  expect((await maps.symbolicate(`Error\n    at app (${url}:2:1)`)).source?.fileName).toBe('App.ts')
+})
+
 test('shows compiler errors at their original source location', async () => {
   const directory = await mkdtemp(join(import.meta.dir, 'source-maps-'))
   const entry = join(directory, 'Broken.tsx')
