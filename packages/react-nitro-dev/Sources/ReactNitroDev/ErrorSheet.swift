@@ -30,15 +30,24 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   func show(_ message: String, title: String) {
     let id = content.append(message, title: title)
     pending = true
-    present()
-    symbolicate(id, message, in: content)
+    symbolicateThenPresent(id, message, in: content)
   }
 
   func showBuildError(_ message: String, title: String) {
     let id = buildContent.showBuildError(message, title: title)
     pending = true
-    present()
-    symbolicate(id, message, in: buildContent)
+    symbolicateThenPresent(id, message, in: buildContent)
+  }
+
+  // Opening with the mapped source avoids resizing the sheet right after it appears.
+  // A slow dev server delays opening by at most 0.3 seconds.
+  private func symbolicateThenPresent(_ id: UUID, _ message: String, in controller: ErrorViewController) {
+    guard window == nil else {
+      present()
+      return symbolicate(id, message, in: controller)
+    }
+    symbolicate(id, message, in: controller) { [weak self] in self?.present() }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.present() }
   }
 
   func hideBuildError() {
@@ -49,10 +58,13 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     buildScreen.presentingViewController?.dismiss(animated: true) { [weak self] in self?.presentDue() }
   }
 
-  private func symbolicate(_ id: UUID, _ message: String, in controller: ErrorViewController) {
-    guard let serverURL, requests[id] == nil else { return }
+  private func symbolicate(_ id: UUID, _ message: String, in controller: ErrorViewController, then done: @escaping () -> Void = {}) {
+    guard let serverURL, requests[id] == nil else { return done() }
     requests[id] = Task { [weak self] in
-      defer { self?.requests[id] = nil }
+      defer {
+        self?.requests[id] = nil
+        done()
+      }
       do {
         var request = URLRequest(url: serverURL.appendingPathComponent("symbolicate"))
         request.httpMethod = "POST"
