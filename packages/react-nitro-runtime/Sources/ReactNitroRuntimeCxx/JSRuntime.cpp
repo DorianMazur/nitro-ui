@@ -14,6 +14,7 @@
 
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
+#include <ReactNitroDevAppleCxx/ReactNitroDevAutolinking.hpp>
 #include <ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 
@@ -37,6 +38,7 @@ JSRuntime::JSRuntime() {
   margelo::nitro::install(*_runtime, dispatcher);
   // 3. Install all autolinked Hybrid Objects (TODO: Refactor to Prototype system)
   margelo::nitro::core::registerHybridObjectConstructors();
+  margelo::nitro::dev::registerHybridObjectConstructors();
   margelo::nitro::networking::registerHybridObjectConstructors();
   margelo::nitro::renderer::registerHybridObjectConstructors();
 }

@@ -32,7 +32,6 @@ let package = Package(
             name: "ReactNitroRuntime",
             dependencies: [
                 "ReactNitroRuntimeCxx",
-                .product(name: "ReactNitroDev", package: "react-nitro-dev"),
                 .product(name: "NitroModules", package: "nitro-modules"),
             ],
             swiftSettings: [
