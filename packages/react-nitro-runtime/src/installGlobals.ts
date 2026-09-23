@@ -36,18 +36,13 @@ globalThis.cancelAnimationFrame = (handle) => {
 }
 
 const logger = NitroModules.createHybridObject<Logger>('Logger')
-function log(level: 'debug' | 'info' | 'warn' | 'error', data: unknown[]) {
-  const message = formatConsoleArguments(data)
-  logger[level](message)
-}
-
 globalThis.console = {
   ...globalThis.console,
-  log: (...data) => log('info', data),
-  debug: (...data) => log('debug', data),
-  info: (...data) => log('info', data),
-  warn: (...data) => log('warn', data),
-  error: (...data) => log('error', data),
+  log: (...data) => logger.info(formatConsoleArguments(data)),
+  debug: (...data) => logger.debug(formatConsoleArguments(data)),
+  info: (...data) => logger.info(formatConsoleArguments(data)),
+  warn: (...data) => logger.warn(formatConsoleArguments(data)),
+  error: (...data) => logger.error(formatConsoleArguments(data)),
 }
 
 globalThis.queueMicrotask = HermesInternal.enqueueJob
