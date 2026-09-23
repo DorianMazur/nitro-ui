@@ -1,5 +1,6 @@
 import { NitroModules } from 'nitro-modules'
-import { formatConsoleArguments } from 'react-nitro-runtime/formatConsoleArguments'
+// Reaches into the runtime so reports match native logs; the logger listener removes this.
+import { formatConsoleArguments } from 'react-nitro-runtime/src/formatConsoleArguments'
 import type { DevErrors } from './specs/DevErrors.nitro'
 
 /** Shows console warnings and errors in the app. */
