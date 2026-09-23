@@ -16,7 +16,7 @@ public protocol HybridDevErrorsSpec_protocol: HybridObject {
   func configure(serverURL: String) throws -> Void
   func show(message: String, title: String) throws -> Void
   func hide() throws -> Void
-  func showBuildError(message: String) throws -> Void
+  func showBuildError(title: String, message: String) throws -> Void
   func hideBuildError() throws -> Void
 }
 

@@ -84,8 +84,8 @@ namespace margelo::nitro::dev {
         std::rethrow_exception(__result.error());
       }
     }
-    inline void showBuildError(const std::string& message) override {
-      auto __result = _swiftPart.showBuildError(message);
+    inline void showBuildError(const std::string& title, const std::string& message) override {
+      auto __result = _swiftPart.showBuildError(title, message);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

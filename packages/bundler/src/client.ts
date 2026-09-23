@@ -68,7 +68,7 @@ function connect(reconnecting = false) {
         clientId = update.clientId
         return load()
       }
-      if (update.type === 'BuildError') return errors.showBuildError(update.message)
+      if (update.type === 'BuildError') return errors.showBuildError(update.title, update.message)
       errors.hideBuildError()
       // Nothing ran yet, so a fixed first build loads without a new runtime.
       if (update.type === 'FullReload' && started === false) return load()
@@ -112,7 +112,10 @@ async function start(clientId: string) {
   try {
     const response = await fetch(`${serverURL}/app.js?clientId=${clientId}`)
     // The server answers 500 with the build error until the app builds.
-    if (response.status === 500) return errors.showBuildError(await response.text())
+    if (response.status === 500) {
+      const failure: { title: string; message: string } = JSON.parse(await response.text())
+      return errors.showBuildError(failure.title, failure.message)
+    }
     if (response.ok === false) throw new Error(await response.text())
     const code = await response.text()
     run(code)

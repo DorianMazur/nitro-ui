@@ -12,7 +12,7 @@ type Client = { id: string; ready: boolean; updates: Update[] }
 
 const entry = process.argv[2]!
 const sourceMaps = new SourceMaps(dirname(dirname(resolve(entry))))
-let code: string | Error = ''
+let code: string | Extract<Update, { type: 'BuildError' }> = ''
 const clients = new Map<string, ServerWebSocket<Client>>()
 
 // Queue patches until the client has finished loading its first bundle.
@@ -37,11 +37,11 @@ const engine = await dev({
   watch: { skipWrite: true },
   async onOutput(result) {
     if (result instanceof Error) {
-      code = new Error(await sourceMaps.buildError(result))
-      for (const socket of clients.values()) sendUpdate(socket, { type: 'BuildError', message: code.message })
+      code = { type: 'BuildError', title: buildErrorTitle(result), message: await sourceMaps.buildError(result) }
+      for (const socket of clients.values()) sendUpdate(socket, code)
       return console.error(result)
     }
-    const recovering = code instanceof Error
+    const recovering = typeof code !== 'string'
     const chunk = result.output[0]
     code = sourceMaps.add(chunk.code, chunk.map!)
     // A failed first build needs a full bundle before HMR can work.
@@ -49,8 +49,8 @@ const engine = await dev({
   },
   async onHmrUpdates(result) {
     if (result instanceof Error) {
-      const message = await sourceMaps.buildError(result)
-      for (const socket of clients.values()) sendUpdate(socket, { type: 'BuildError', message })
+      const failure = { type: 'BuildError', title: buildErrorTitle(result), message: await sourceMaps.buildError(result) } as const
+      for (const socket of clients.values()) sendUpdate(socket, failure)
       return console.error(result)
     }
     if (result.updates.some(({ update }) => update.type !== 'Noop') === true) console.log('Update ready.')
@@ -97,7 +97,7 @@ const server = serve<Client>({
       const clientId = url.searchParams.get('clientId')
       if (clientId == null || clients.has(clientId) === false) return new Response('Unknown client', { status: 400 })
       await engine.ensureLatestBuildOutput()
-      if (code instanceof Error) return new Response(code.message, { status: 500 })
+      if (typeof code !== 'string') return Response.json(code, { status: 500 })
       await engine.notifyPayloadDelivered('app.js')
       return new Response(code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
@@ -127,6 +127,11 @@ const server = serve<Client>({
     },
   },
 })
+
+// React Native calls parse failures syntax errors.
+function buildErrorTitle(error: Error & { errors?: { code?: string }[] }) {
+  return error.errors?.some((error) => error.code === 'PARSE_ERROR') === true ? 'Syntax Error' : 'Build Error'
+}
 
 function reload() {
   for (const socket of clients.values()) sendUpdate(socket, { type: 'FullReload' })

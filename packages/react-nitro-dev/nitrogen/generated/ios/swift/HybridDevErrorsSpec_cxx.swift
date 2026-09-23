@@ -160,9 +160,9 @@ open class HybridDevErrorsSpec_cxx {
   }
   
   @inline(__always)
-  public final func showBuildError(message: std.string) -> bridge.Result_void_ {
+  public final func showBuildError(title: std.string, message: std.string) -> bridge.Result_void_ {
     do {
-      try self.__implementation.showBuildError(message: String(message))
+      try self.__implementation.showBuildError(title: String(title), message: String(message))
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()

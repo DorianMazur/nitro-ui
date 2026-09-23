@@ -160,11 +160,11 @@ final class ErrorViewController: UIViewController {
     return reports[selectedIndex].id
   }
 
-  func showBuildError(_ message: String) -> UUID {
-    if buildError?.message == message {
+  func showBuildError(_ message: String, title: String) -> UUID {
+    if buildError?.message == message && buildError?.title == title {
       buildError?.occurrences += 1
     } else {
-      buildError = ErrorReport(message: message, title: "Build Error")
+      buildError = ErrorReport(message: message, title: title)
     }
     loadViewIfNeeded()
     update()

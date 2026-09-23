@@ -9,7 +9,7 @@ export interface DevErrors extends HybridObject<{ ios: 'swift' }> {
   /** Clears errors and closes the sheet. */
   hide(): void
   /** Shows a build error that stays open at full height until {@linkcode hideBuildError}. */
-  showBuildError(message: string): void
+  showBuildError(title: string, message: string): void
   /** Closes the build error after an update builds again. */
   hideBuildError(): void
 }

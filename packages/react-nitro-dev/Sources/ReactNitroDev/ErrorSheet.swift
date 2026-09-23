@@ -34,8 +34,8 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     symbolicate(id, message, in: content)
   }
 
-  func showBuildError(_ message: String) {
-    let id = buildContent.showBuildError(message)
+  func showBuildError(_ message: String, title: String) {
+    let id = buildContent.showBuildError(message, title: title)
     pending = true
     present()
     symbolicate(id, message, in: buildContent)
