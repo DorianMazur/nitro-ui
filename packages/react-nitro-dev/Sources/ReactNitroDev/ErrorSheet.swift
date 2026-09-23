@@ -125,7 +125,9 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     guard buildScreen == nil, buildContent.isEmpty == false, top.presentedViewController == nil,
           top.isBeingPresented == false else { return }
     let buildScreen = navigation(for: buildContent)
-    buildScreen.modalPresentationStyle = .fullScreen
+    // Full screen would remove the sheet's view and rebuild it on return, which flashed the code.
+    buildScreen.modalPresentationStyle = .overFullScreen
+    buildScreen.modalPresentationCapturesStatusBarAppearance = true
     self.buildScreen = buildScreen
     top.present(buildScreen, animated: true)
     buildContent.updateExpansion()
