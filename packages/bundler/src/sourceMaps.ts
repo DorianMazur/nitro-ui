@@ -47,10 +47,20 @@ const highlighter = createHighlighter({
   langs: ['javascript', 'jsx', 'typescript', 'tsx'],
   themes: ['catppuccin-latte', 'catppuccin-mocha'],
 })
-// Shiki compiles each grammar on first use; do it before the first error arrives.
+// Shiki compiles grammar rules when they first match, so warm them with typical code.
+const sample = `// comment
+/* block */
+import { value, type Props } from 'module'
+export function View<T extends object>(props: { value: T }): JSX.Element {
+  const text = \`\${props.value}\`; const pattern = /a+b/g; let count = 1_000n
+  if (count > 0 && text !== "x") return <Text style={{ flex: 1 }}>{'hi'}</Text>
+  class Model implements Props { private x = 1; async load() { await Promise.resolve([1, 2]) } }
+  return null as unknown as JSX.Element
+}
+`
 void highlighter.then((syntax) => {
   for (const lang of ['javascript', 'jsx', 'typescript', 'tsx']) {
-    syntax.codeToTokensWithThemes('0', { lang, themes: { light: 'catppuccin-latte', dark: 'catppuccin-mocha' } })
+    syntax.codeToTokensWithThemes(sample, { lang, themes: { light: 'catppuccin-latte', dark: 'catppuccin-mocha' } })
   }
 })
 
@@ -134,16 +144,17 @@ export class SourceMaps {
     if (location == null) return { message: mapped, frames, source: null }
 
     const languages: Record<string, string> = { '.js': 'javascript', '.jsx': 'jsx', '.ts': 'typescript', '.tsx': 'tsx' }
-    // Tokenize the whole file so multiline comments and strings keep their context.
+    const firstLine = Math.max(1, location.line - 2)
+    const end = location.line + 2
+    // Tokenize from the file start so multiline comments and strings keep their context.
+    // Lines after the excerpt cannot change it.
     const syntax = await highlighter
     const lightColor = syntax.getTheme('catppuccin-latte').fg
     const darkColor = syntax.getTheme('catppuccin-mocha').fg
-    const tokens = syntax.codeToTokensWithThemes(location.code, {
+    const tokens = syntax.codeToTokensWithThemes(location.code.split('\n').slice(0, end).join('\n'), {
       lang: languages[extname(location.file)] ?? 'text',
       themes: { light: 'catppuccin-latte', dark: 'catppuccin-mocha' },
     })
-    const firstLine = Math.max(1, location.line - 2)
-    const end = location.line + 2
     const excerpt = tokens.slice(firstLine - 1, end)
     const text = excerpt.map((line) => line.map((token) => token.content).join(''))
     const indents = text.filter((line) => line.trim() !== '').map((line) => /^\s*/.exec(line)![0].length)
