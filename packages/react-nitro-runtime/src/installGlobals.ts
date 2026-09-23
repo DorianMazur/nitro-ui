@@ -39,8 +39,6 @@ const logger = NitroModules.createHybridObject<Logger>('Logger')
 function log(level: 'debug' | 'info' | 'warn' | 'error', data: unknown[]) {
   const message = formatConsoleArguments(data)
   logger[level](message)
-  // The bootstrap and app bundle share this hook even when globals are reinstalled.
-  globalThis.__nitroLog?.(level, message)
 }
 
 globalThis.console = {
