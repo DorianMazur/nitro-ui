@@ -247,8 +247,11 @@ final class ErrorViewController: UIViewController {
     // A build error closes only when an update builds again, so it offers just Reload and Copy.
     let paging = buildError == nil && reports.count > 1
     navigationItem.leftBarButtonItem = buildError == nil ? expandButton : nil
-    hideButton.isHidden = buildError != nil
-    deleteButton.isHidden = buildError != nil
+    if hideButton.isHidden != (buildError != nil) {
+      hideButton.isHidden = buildError != nil
+      deleteButton.isHidden = buildError != nil
+      navigationController?.toolbar.setNeedsLayout()
+    }
     positionLabel.text = buildError == nil ? "\(selectedIndex + 1) of \(reports.count)" : nil
     previousButton.isHidden = paging == false
     nextButton.isHidden = paging == false
@@ -264,7 +267,8 @@ final class ErrorViewController: UIViewController {
   }
 
   private func actionGroup() -> UIBarButtonItem {
-    let group = UIView(frame: CGRect(x: 0, y: 0, width: 176, height: 44))
+    // The visible buttons size the group, so hidden ones leave no gap.
+    let group = UIView()
     group.translatesAutoresizingMaskIntoConstraints = false
     let glass = UIVisualEffectView()
     if #available(iOS 26, *) {
