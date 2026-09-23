@@ -1,5 +1,5 @@
 import { NitroModules } from 'nitro-modules'
-import { installErrors, reloadRuntime, type DevBundles, type DevLoadingView, type DevToast } from 'react-nitro-dev'
+import { installErrors, reloadRuntime, type DevBundles, type DevErrors, type DevLoadingView, type DevToast } from 'react-nitro-dev'
 import { Networking } from 'react-nitro-networking'
 import { createHMR, type Update } from './hmr'
 
@@ -12,6 +12,7 @@ const serverURL = `http://${server}`
 const loadingView = NitroModules.createHybridObject<DevLoadingView>('DevLoadingView')
 const bundles = NitroModules.createHybridObject<DevBundles>('DevBundles')
 const toast = NitroModules.createHybridObject<DevToast>('DevToast')
+const errors = NitroModules.createHybridObject<DevErrors>('DevErrors')
 let applyUpdate: ReturnType<typeof createHMR>
 let sequence = 0
 let reloading = false
@@ -55,6 +56,8 @@ function restart() {
 // Fetch the first bundle over HTTP, then receive patches over WebSocket.
 function connect(reconnecting = false) {
   const socket = Networking.createWebSocket(`ws://${server}/hmr`)
+  let clientId = ''
+  const load = () => start(clientId).finally(() => socket.send('ready')).catch(console.error)
   const listeners = [
     socket.addOnMessageReceivedListener((data) => {
       if (reloading === true) return
@@ -62,14 +65,13 @@ function connect(reconnecting = false) {
       if (update.type === 'Connected') {
         online = true
         if (reconnecting === true) return reload()
-        start(update.clientId).finally(() => socket.send('ready')).catch(console.error)
-        return
+        clientId = update.clientId
+        return load()
       }
-      if (update.type === 'BuildError') {
-        loadingView.hide()
-        console.error(update.message)
-        return
-      }
+      if (update.type === 'BuildError') return errors.showBuildError(update.message)
+      errors.hideBuildError()
+      // Nothing ran yet, so a fixed first build loads without a new runtime.
+      if (update.type === 'FullReload' && started === false) return load()
       // A missed patch leaves the module registry out of sync.
       if (update.type === 'FullReload' || update.seq !== sequence + 1) return reload()
       loadingView.show('refresh')
@@ -109,6 +111,8 @@ async function start(clientId: string) {
   loadingView.show('reload')
   try {
     const response = await fetch(`${serverURL}/app.js?clientId=${clientId}`)
+    // The server answers 500 with the build error until the app builds.
+    if (response.status === 500) return errors.showBuildError(await response.text())
     if (response.ok === false) throw new Error(await response.text())
     const code = await response.text()
     run(code)
