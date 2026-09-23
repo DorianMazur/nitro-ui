@@ -5,39 +5,21 @@
 //  Created by Marc Rousavy on 16.09.26.
 //
 
-import UIKit
-import ReactNitroRenderer
 import ReactNitroRuntime
+import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-  private var runtime: JSRuntime?
+  private let runtime = JSRuntime()
   
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    // Override point for customization after application launch.
-    loadJavaScript()
-    return true
-  }
-
-  private func loadJavaScript() {
-    RegisterRootCallback.reset()
-    runtime = nil
-    #if DEBUG
-    let runtime = JSRuntime(onReload: {
-      DispatchQueue.main.async {
-        (UIApplication.shared.delegate as! AppDelegate).loadJavaScript()
-      }
-    })
-    #else
-    let runtime = JSRuntime()
-    #endif
-    self.runtime = runtime
     do {
       let result = try runtime.runJavaScript(fromFile: "main.js")
       print("✅ JS returned:", result)
     } catch {
       print("❌ JS threw an error:", error)
     }
+    return true
   }
 
   // MARK: UISceneSession Lifecycle
@@ -56,3 +38,4 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
 }
+

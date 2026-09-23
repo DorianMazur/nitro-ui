@@ -1,10 +1,9 @@
 import { NitroModules } from 'nitro-modules'
-import { installErrors, type DevBundles, type DevLoadingView, type DevToast } from 'react-nitro-dev'
+import { installErrors, reloadRuntime, type DevBundles, type DevLoadingView, type DevToast } from 'react-nitro-dev'
 import { Networking } from 'react-nitro-networking'
 import { createHMR, type Update } from './hmr'
 
 declare global {
-  function __reload(): void
   var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
 }
 
@@ -45,13 +44,13 @@ function reload() {
 
 function restart() {
   if (reloading === true) return
+  if (reloadRuntime() === false) return console.warn('Full reload needs a reload API in react-nitro-runtime.')
   reloading = true
   if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
   // Remove native listeners before Hermes destroys their JS callbacks.
   cleanup.forEach((dispose) => dispose())
   cleanup.clear()
   loadingView.show('reload')
-  globalThis.__reload()
 }
 
 // Fetch the first bundle over HTTP, then receive patches over WebSocket.

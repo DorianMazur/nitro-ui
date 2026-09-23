@@ -1,7 +1,8 @@
 @MainActor
 public enum DevErrors {
   #if DEBUG
-  /// Reloads through the current runtime. The runtime replaces this handler when it starts.
+  /// Reloads the app from ⌘R in dev windows.
+  // TODO: Set this with the reload API Marc will expose in react-nitro-runtime. Nothing sets it yet.
   public static var onReload: (() -> Void)?
   #endif
 

@@ -11,11 +11,9 @@
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
 #include <exception>
 #include <hermes/hermes.h>
-#include <mutex>
 
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
-#include <ReactNitroDevAppleCxx/ReactNitroDevAutolinking.hpp>
 #include <ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 
@@ -23,7 +21,7 @@ namespace margelo::nitro {
 
 using namespace facebook;
 
-JSRuntime::JSRuntime(void (*onReload)()) {
+JSRuntime::JSRuntime() {
   // 1. Create Hermes Runtime
   auto config = ::hermes::vm::RuntimeConfig::Builder()
                     .withES6BlockScoping(true)
@@ -38,21 +36,9 @@ JSRuntime::JSRuntime(void (*onReload)()) {
   auto dispatcher = std::make_shared<margelo::nitro::UIThreadDispatcher>();
   margelo::nitro::install(*_runtime, dispatcher);
   // 3. Install all autolinked Hybrid Objects (TODO: Refactor to Prototype system)
-  static std::once_flag registered;
-  std::call_once(registered, [] {
-    margelo::nitro::core::registerHybridObjectConstructors();
-    margelo::nitro::dev::registerHybridObjectConstructors();
-    margelo::nitro::networking::registerHybridObjectConstructors();
-    margelo::nitro::renderer::registerHybridObjectConstructors();
-  });
-  if (onReload != nullptr) {
-    auto name = jsi::PropNameID::forAscii(*_runtime, "__reload");
-    _runtime->global().setProperty(*_runtime, name, jsi::Function::createFromHostFunction(
-      *_runtime, name, 0, [onReload](jsi::Runtime&, const jsi::Value&, const jsi::Value*, size_t) {
-        onReload();
-        return jsi::Value::undefined();
-      }));
-  }
+  margelo::nitro::core::registerHybridObjectConstructors();
+  margelo::nitro::networking::registerHybridObjectConstructors();
+  margelo::nitro::renderer::registerHybridObjectConstructors();
 }
 
 Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::string& filePath) {
@@ -83,21 +69,6 @@ Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath
     return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
   } catch (...) {
     return Result<std::string>::withError(std::current_exception());
-  }
-}
-
-Result<void> JSRuntime::reload() {
-  try {
-    auto dev = _runtime->global().getProperty(*_runtime, "__nitroDev");
-    // Run the dev client's cleanup before replacing the runtime.
-    if (dev.isObject()) {
-      dev.asObject(*_runtime).getPropertyAsFunction(*_runtime, "reload").call(*_runtime);
-    } else {
-      _runtime->global().getPropertyAsFunction(*_runtime, "__reload").call(*_runtime);
-    }
-    return Result<void>::withValue();
-  } catch (...) {
-    return Result<void>::withError(std::current_exception());
   }
 }
 

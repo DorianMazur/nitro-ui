@@ -2,9 +2,6 @@ import CxxStdlib
 import Foundation
 import NitroModulesAppleSwift
 import ReactNitroRuntimeCxx
-#if DEBUG
-import ReactNitroDev
-#endif
 
 /// A Hermes runtime with Nitro and the core and renderer HybridObjects installed.
 /// JavaScript runs on the main thread so it can call UIKit synchronously.
@@ -14,12 +11,9 @@ public final class JSRuntime {
   private let bundle: Bundle
 
   /// Creates a runtime that resolves JavaScript files relative to the given bundle.
-  public init(bundle: Bundle = .main, onReload: (@convention(c) () -> Void)? = nil) {
+  public init(bundle: Bundle = .main) {
     self.bundle = bundle
-    self.runtime = margelo.nitro.JSRuntime(onReload)
-    #if DEBUG
-    DevErrors.onReload = { [weak self] in self?.reload() }
-    #endif
+    self.runtime = margelo.nitro.JSRuntime()
   }
 
   /// Prepares a bundle resource for later execution, throwing on loading or parsing errors.
@@ -49,13 +43,6 @@ public final class JSRuntime {
       throw RuntimeError.from(cppError: result.error())
     }
     return String(result.copyValue())
-  }
-
-  private func reload() {
-    let result = runtime.reload()
-    if result.hasError() {
-      print("❌ JS reload failed:", RuntimeError.from(cppError: result.error()))
-    }
   }
 
   private func resolveFilePath(_ path: String) -> String {
