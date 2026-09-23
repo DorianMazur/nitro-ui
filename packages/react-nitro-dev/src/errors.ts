@@ -6,6 +6,7 @@ import type { DevErrors } from './specs/DevErrors.nitro'
 export function installErrors(serverURL: string) {
   const view = NitroModules.createHybridObject<DevErrors>('DevErrors')
   view.configure(serverURL)
+  // TODO: Replace these console overrides with Logger.setOnLogListener when available.
   const original = { warn: console.warn, error: console.error }
 
   for (const level of ['warn', 'error'] as const) {
