@@ -7,9 +7,6 @@
 
 import UIKit
 import ReactNitroRenderer
-#if DEBUG
-import ReactNitroDev
-#endif
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
@@ -30,10 +27,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         print("Window created! \(window)")
       } catch {
         print("Failed to create Window via JS `registerRoot(..)` callback! \(error.localizedDescription)")
-        #if DEBUG
-        DevErrors.show(error.localizedDescription)
-        DevTools.finishReload()
-        #endif
       }
     }
   }
