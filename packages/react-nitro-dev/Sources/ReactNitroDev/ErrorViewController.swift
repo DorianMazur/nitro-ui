@@ -16,12 +16,11 @@ final class ErrorViewController: UIViewController {
   private lazy var deleteButton = actionButton("Delete error", symbol: "trash", action: #selector(deleteError))
   private lazy var copyButton = actionButton("Copy error", symbol: "doc.on.doc", action: #selector(copyError))
   private var reports: [ErrorReport] = []
-  /// Shown instead of the reports until an update builds again.
+  /// Set on the full-screen controller, which shows no other reports.
   private var buildError: ErrorReport?
   private var selectedIndex = 0
   private var isPresenting = false
 
-  var hasBuildError: Bool { buildError != nil }
   var isEmpty: Bool { reports.isEmpty && buildError == nil }
   private var shownReport: ErrorReport { buildError ?? reports[selectedIndex] }
 
