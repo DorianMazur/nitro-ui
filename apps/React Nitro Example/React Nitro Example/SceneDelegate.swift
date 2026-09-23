@@ -21,7 +21,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     RegisterRootCallback.registerScene(windowScene) { [weak self] result in
       do {
         let window = try result.get()
-        self?.window?.isHidden = true
         self?.window = window
         window.makeKeyAndVisible()
         print("Window created! \(window)")
