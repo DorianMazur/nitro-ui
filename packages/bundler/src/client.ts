@@ -59,30 +59,12 @@ function connect(reconnecting = false) {
   let clientId = ''
   const load = () => start(clientId).finally(() => socket.send('ready')).catch(console.error)
   const listeners = [
+    // A throw here would escape into native code and abort the app.
     socket.addOnMessageReceivedListener((data) => {
-      if (reloading === true) return
-      const update: Update | { type: 'Connected'; clientId: string } = JSON.parse(data as string)
-      if (update.type === 'Connected') {
-        online = true
-        if (reconnecting === true) return reload()
-        clientId = update.clientId
-        return load()
-      }
-      if (update.type === 'BuildError') return errors.showBuildError(update.title, update.message)
-      errors.hideBuildError()
-      // Nothing ran yet, so a fixed first build loads without a new runtime.
-      if (update.type === 'FullReload' && started === false) return load()
-      // A missed patch leaves the module registry out of sync.
-      if (update.type === 'FullReload' || update.seq !== sequence + 1) return reload()
-      loadingView.show('refresh')
       try {
-        if (applyUpdate(update) === false) return reload()
-        sequence = update.seq
-        socket.send(update.filename).catch(console.error)
-        loadingView.hide()
+        receive(data)
       } catch (error) {
         console.error(error)
-        reload()
       }
     }),
     // Also called when connecting fails or the server stops.
@@ -98,6 +80,33 @@ function connect(reconnecting = false) {
       reconnectTimer = setTimeout(() => connect(true), 1000)
     }),
   ]
+
+  function receive(data: string | ArrayBuffer) {
+    if (reloading === true) return
+    const update: Update | { type: 'Connected'; clientId: string } = JSON.parse(data as string)
+    if (update.type === 'Connected') {
+      online = true
+      if (reconnecting === true) return reload()
+      clientId = update.clientId
+      return load()
+    }
+    if (update.type === 'BuildError') return errors.showBuildError(update.title, update.message)
+    errors.hideBuildError()
+    // Nothing ran yet, so a fixed first build loads without a new runtime.
+    if (update.type === 'FullReload' && started === false) return load()
+    // A missed patch leaves the module registry out of sync.
+    if (update.type === 'FullReload' || update.seq !== sequence + 1) return reload()
+    loadingView.show('refresh')
+    try {
+      if (applyUpdate(update) === false) return reload()
+      sequence = update.seq
+      socket.send(update.filename).catch(console.error)
+      loadingView.hide()
+    } catch (error) {
+      console.error(error)
+      reload()
+    }
+  }
 
   function disconnect() {
     listeners.forEach((listener) => listener.remove())
