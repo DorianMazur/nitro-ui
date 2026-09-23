@@ -43,6 +43,20 @@ function isUnmapped(mappings: string, line: number, column: number) {
   return mapped === false
 }
 
+// Highlighting from the file start takes hundreds of milliseconds in React's large files. Start
+// at the closest outermost declaration instead: comments, strings, and JSX cannot span it. React
+// wraps its files in a function, so the outermost level is the smallest declaration indentation.
+const declaration = /^(\s*)(export |import |async function |function |class |const |let |var )/
+
+function highlightStart(lines: string[], firstLine: number) {
+  const indents = lines.flatMap((line) => declaration.exec(line)?.[1]!.length ?? [])
+  const outermost = Math.min(...indents)
+  for (let index = firstLine - 1; index > 0; index--) {
+    if (declaration.exec(lines[index]!)?.[1]!.length === outermost) return index
+  }
+  return 0
+}
+
 const highlighter = createHighlighter({
   langs: ['javascript', 'jsx', 'typescript', 'tsx'],
   themes: ['catppuccin-latte', 'catppuccin-mocha'],
@@ -146,16 +160,17 @@ export class SourceMaps {
     const languages: Record<string, string> = { '.js': 'javascript', '.jsx': 'jsx', '.ts': 'typescript', '.tsx': 'tsx' }
     const firstLine = Math.max(1, location.line - 2)
     const end = location.line + 2
-    // Tokenize from the file start so multiline comments and strings keep their context.
-    // Lines after the excerpt cannot change it.
+    // Lines after the excerpt cannot change its highlighting.
+    const sourceLines = location.code.split('\n')
+    const start = highlightStart(sourceLines, firstLine)
     const syntax = await highlighter
     const lightColor = syntax.getTheme('catppuccin-latte').fg
     const darkColor = syntax.getTheme('catppuccin-mocha').fg
-    const tokens = syntax.codeToTokensWithThemes(location.code.split('\n').slice(0, end).join('\n'), {
+    const tokens = syntax.codeToTokensWithThemes(sourceLines.slice(start, end).join('\n'), {
       lang: languages[extname(location.file)] ?? 'text',
       themes: { light: 'catppuccin-latte', dark: 'catppuccin-mocha' },
     })
-    const excerpt = tokens.slice(firstLine - 1, end)
+    const excerpt = tokens.slice(firstLine - 1 - start, end - start)
     const text = excerpt.map((line) => line.map((token) => token.content).join(''))
     const indents = text.filter((line) => line.trim() !== '').map((line) => /^\s*/.exec(line)![0].length)
     const indent = indents.length === 0 ? 0 : Math.min(...indents)
