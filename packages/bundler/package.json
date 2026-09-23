@@ -8,7 +8,6 @@
     }
   },
   "dependencies": {
-    "@jridgewell/trace-mapping": "^0.3.31",
     "launch-editor": "^2.14.1",
     "nitro-modules": "workspace:*",
     "react-nitro-dev": "workspace:*",

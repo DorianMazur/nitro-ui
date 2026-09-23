@@ -139,7 +139,7 @@ test('trims shared indentation and exposes only mapped editor locations', async 
   const source = '      function demo() {\n        // a comment\n        console.warn("demo")\n        return 1\n      }'
   const script = maps.add('', {
     version: 3, names: [], sources: ['/app/src/App.tsx'], sourcesContent: [source],
-    mappings: [[[0, 0, 2, 8]]],
+    mappings: 'AAEQ',
   })
   const url = script.split('sourceURL=')[1]
   const result = await maps.symbolicate(`Warning: demo\n    at demo (${url}:1:1)\n    at log (/device/Containers/Bundle/app/main.js:12:2)`)
@@ -158,7 +158,7 @@ test('uses theme text colors for source without syntax highlighting', async () =
   const maps = new SourceMaps('/app')
   const script = maps.add('', {
     version: 3, names: [], sources: ['/app/config.json'], sourcesContent: ['plain text'],
-    mappings: [[[0, 0, 0, 0]]],
+    mappings: 'AAAA',
   })
   const url = script.split('sourceURL=')[1]
   const result = await maps.symbolicate(`Error\n    at read (${url}:1:1)`)

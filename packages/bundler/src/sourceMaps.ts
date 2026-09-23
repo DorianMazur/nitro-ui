@@ -1,9 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
+import { SourceMap, type SourceMapPayload } from 'node:module'
 import { extname, relative, resolve } from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
-import { originalPositionFor, sourceContentFor, TraceMap, type SourceMapInput } from '@jridgewell/trace-mapping'
 import { createHighlighter } from 'shiki'
+
+type RawMap = Omit<SourceMapPayload, 'file' | 'sourceRoot'> & Partial<Pick<SourceMapPayload, 'file' | 'sourceRoot'>>
+type Location = { file: string; code?: string; line: number; column: number }
 
 const highlighter = createHighlighter({
   langs: ['javascript', 'jsx', 'typescript', 'tsx'],
@@ -11,7 +14,7 @@ const highlighter = createHighlighter({
 })
 
 export class SourceMaps {
-  private maps = new Map<string, TraceMap>()
+  private maps = new Map<string, SourceMap | Location>()
 
   private editorLocations = new Map<string, string>()
 
@@ -21,15 +24,31 @@ export class SourceMaps {
     return this.editorLocations.get(id)
   }
 
-  add(code: string, map: SourceMapInput) {
-    return `${code}\n//# sourceURL=${this.register(map)}`
+  add(code: string, map: RawMap | string) {
+    const data: RawMap = typeof map === 'string' ? JSON.parse(map) : map
+    const sourceMap = new SourceMap({ ...data, file: data.file ?? '', sourceRoot: data.sourceRoot ?? '' })
+    return `${code}\n//# sourceURL=${this.register(sourceMap)}`
   }
 
-  private register(map: SourceMapInput) {
+  private register(map: SourceMap | Location) {
     // Keep each version addressable while old functions can still appear in stacks.
     const url = `nitro:///${randomUUID()}.js`
-    this.maps.set(url, new TraceMap(map))
+    this.maps.set(url, map)
     return url
+  }
+
+  private original(url: string, line: number, column: number): Location | undefined {
+    const map = this.maps.get(url)
+    if (map == null) return
+    if (!(map instanceof SourceMap)) return map
+    const position = map.findEntry(line - 1, column - 1)
+    if (!('originalSource' in position)) return
+    return {
+      file: resolve(map.payload.sourceRoot, position.originalSource),
+      code: map.payload.sourcesContent[map.payload.sources.indexOf(position.originalSource)],
+      line: position.originalLine + 1,
+      column: position.originalColumn + 1,
+    }
   }
 
   async buildError(error: Error & { errors?: { message: string; loc?: { file: string; line: number; column: number } }[] }) {
@@ -39,27 +58,22 @@ export class SourceMaps {
     const message = stripVTControlCharacters(diagnostic.message)
     const source = await readFile(file, 'utf8').catch(() => undefined)
     if (source == null) return message
-    const url = this.register({
-      version: 3, names: [], sources: [file], sourcesContent: [source],
-      mappings: [[[0, 0, line - 1, column]]],
-    })
+    const url = this.register({ file: resolve(file), code: source, line, column: column + 1 })
     return `${message.split('\n')[0]}\n    at compile (${url}:1:1)`
   }
 
   async symbolicate(message: string) {
     const locations: { file: string; code: string; line: number; column: number; editorLocation: string }[] = []
     const mapped = message.replace(/(nitro:\/\/\/[^\s)]+\.js):(\d+):(\d+)/g, (frame, url, line, column) => {
-      const map = this.maps.get(url)
-      if (map == null || Number(line) < 1 || Number(column) < 1) return frame
-      const original = originalPositionFor(map, { line: Number(line), column: Number(column) - 1 })
-      if (original.source == null) return frame
-      const file = relative(this.root, resolve(original.source))
-      const code = sourceContentFor(map, original.source)
-      const editorFile = `${resolve(original.source)}:${original.line}:${original.column + 1}`
+      if (Number(line) < 1 || Number(column) < 1) return frame
+      const original = this.original(url, Number(line), Number(column))
+      if (original == null) return frame
+      const file = relative(this.root, original.file)
+      const editorFile = `${original.file}:${original.line}:${original.column}`
       const editorLocation = createHash('sha256').update(editorFile).digest('hex')
       this.editorLocations.set(editorLocation, editorFile)
-      if (code != null) locations.push({ file, code, line: original.line, column: original.column + 1, editorLocation })
-      return `${file}:${original.line}:${original.column + 1}`
+      if (original.code != null) locations.push({ file, code: original.code, line: original.line, column: original.column, editorLocation })
+      return `${file}:${original.line}:${original.column}`
     })
     const frames = mapped.split('\n').flatMap((line) => {
       const match = /^\s*at (?:(.*?) \()?(.+?):(\d+):(\d+)\)?$/.exec(line)
