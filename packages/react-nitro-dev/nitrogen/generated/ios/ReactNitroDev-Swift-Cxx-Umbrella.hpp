@@ -14,6 +14,8 @@ namespace margelo::nitro::dev { class HybridDevBundlesSpec; }
 namespace margelo::nitro::dev { class HybridDevErrorsSpec; }
 // Forward declaration of `HybridDevLoadingViewSpec` to properly resolve imports.
 namespace margelo::nitro::dev { class HybridDevLoadingViewSpec; }
+// Forward declaration of `HybridDevToastSpec` to properly resolve imports.
+namespace margelo::nitro::dev { class HybridDevToastSpec; }
 // Forward declaration of `ReloadMode` to properly resolve imports.
 namespace margelo::nitro::dev { enum class ReloadMode; }
 
@@ -21,11 +23,13 @@ namespace margelo::nitro::dev { enum class ReloadMode; }
 #include "HybridDevBundlesSpec.hpp"
 #include "HybridDevErrorsSpec.hpp"
 #include "HybridDevLoadingViewSpec.hpp"
+#include "HybridDevToastSpec.hpp"
 #include "ReloadMode.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 // C++ helpers for Swift
@@ -44,6 +48,8 @@ namespace ReactNitroDev { class HybridDevBundlesSpec_cxx; }
 namespace ReactNitroDev { class HybridDevErrorsSpec_cxx; }
 // Forward declaration of `HybridDevLoadingViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroDev { class HybridDevLoadingViewSpec_cxx; }
+// Forward declaration of `HybridDevToastSpec_cxx` to properly resolve imports.
+namespace ReactNitroDev { class HybridDevToastSpec_cxx; }
 
 // Include Swift defined types
 #if __has_include("ReactNitroDev-Swift.h")

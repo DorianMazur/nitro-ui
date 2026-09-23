@@ -11,6 +11,7 @@
 #include "HybridDevBundlesSpecSwift.hpp"
 #include "HybridDevErrorsSpecSwift.hpp"
 #include "HybridDevLoadingViewSpecSwift.hpp"
+#include "HybridDevToastSpecSwift.hpp"
 #include "ReactNitroDev-Swift-Cxx-Umbrella.hpp"
 #include <NitroModulesCxx/NitroDefines.hpp>
 
@@ -69,6 +70,30 @@ namespace margelo::nitro::dev::bridge::swift {
     }
     #endif
     ReactNitroDev::HybridDevLoadingViewSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::function<void()>
+  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = ReactNitroDev::Func_void::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
+      swiftClosure.call();
+    };
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridDevToastSpec>
+  std::shared_ptr<HybridDevToastSpec> create_std__shared_ptr_HybridDevToastSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroDev::HybridDevToastSpec_cxx swiftPart = ReactNitroDev::HybridDevToastSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::dev::HybridDevToastSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridDevToastSpec_(std__shared_ptr_HybridDevToastSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::dev::HybridDevToastSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::dev::HybridDevToastSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridDevToastSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroDev::HybridDevToastSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
 

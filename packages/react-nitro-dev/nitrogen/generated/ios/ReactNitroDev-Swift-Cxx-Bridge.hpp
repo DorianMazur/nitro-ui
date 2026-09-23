@@ -14,6 +14,8 @@ namespace margelo::nitro::dev { class HybridDevBundlesSpec; }
 namespace margelo::nitro::dev { class HybridDevErrorsSpec; }
 // Forward declaration of `HybridDevLoadingViewSpec` to properly resolve imports.
 namespace margelo::nitro::dev { class HybridDevLoadingViewSpec; }
+// Forward declaration of `HybridDevToastSpec` to properly resolve imports.
+namespace margelo::nitro::dev { class HybridDevToastSpec; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridDevBundlesSpec_cxx` to properly resolve imports.
@@ -22,15 +24,19 @@ namespace ReactNitroDev { class HybridDevBundlesSpec_cxx; }
 namespace ReactNitroDev { class HybridDevErrorsSpec_cxx; }
 // Forward declaration of `HybridDevLoadingViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroDev { class HybridDevLoadingViewSpec_cxx; }
+// Forward declaration of `HybridDevToastSpec_cxx` to properly resolve imports.
+namespace ReactNitroDev { class HybridDevToastSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridDevBundlesSpec.hpp"
 #include "HybridDevErrorsSpec.hpp"
 #include "HybridDevLoadingViewSpec.hpp"
+#include "HybridDevToastSpec.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 /**
@@ -114,5 +120,54 @@ namespace margelo::nitro::dev::bridge::swift {
   // pragma MARK: std::weak_ptr<HybridDevLoadingViewSpec>
   using std__weak_ptr_HybridDevLoadingViewSpec_ = std::weak_ptr<HybridDevLoadingViewSpec>;
   inline std__weak_ptr_HybridDevLoadingViewSpec_ weakify_std__shared_ptr_HybridDevLoadingViewSpec_(const std::shared_ptr<HybridDevLoadingViewSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::function<void()>
+  /**
+   * Specialized version of `std::function<void()>`.
+   */
+  using Func_void = std::function<void()>;
+  /**
+   * Wrapper class for a `std::function<void()>`, this can be used from Swift.
+   */
+  class Func_void_Wrapper final {
+  public:
+    explicit Func_void_Wrapper(std::function<void()>&& func): _function(std::make_unique<std::function<void()>>(std::move(func))) {}
+    inline void call() const noexcept {
+      _function->operator()();
+    }
+  private:
+    std::unique_ptr<std::function<void()>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_Wrapper wrap_Func_void(Func_void value) noexcept {
+    return Func_void_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<std::function<void()>>
+  /**
+   * Specialized version of `std::optional<std::function<void()>>`.
+   */
+  using std__optional_std__function_void____ = std::optional<std::function<void()>>;
+  inline std::optional<std::function<void()>> create_std__optional_std__function_void____(const std::function<void()>& value) noexcept {
+    return std::optional<std::function<void()>>(value);
+  }
+  inline bool has_value_std__optional_std__function_void____(const std::optional<std::function<void()>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::function<void()> get_std__optional_std__function_void____(const std::optional<std::function<void()>>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridDevToastSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridDevToastSpec>`.
+   */
+  using std__shared_ptr_HybridDevToastSpec_ = std::shared_ptr<HybridDevToastSpec>;
+  std::shared_ptr<HybridDevToastSpec> create_std__shared_ptr_HybridDevToastSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridDevToastSpec_(std__shared_ptr_HybridDevToastSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridDevToastSpec>
+  using std__weak_ptr_HybridDevToastSpec_ = std::weak_ptr<HybridDevToastSpec>;
+  inline std__weak_ptr_HybridDevToastSpec_ weakify_std__shared_ptr_HybridDevToastSpec_(const std::shared_ptr<HybridDevToastSpec>& strong) noexcept { return strong; }
 
 } // namespace margelo::nitro::dev::bridge::swift

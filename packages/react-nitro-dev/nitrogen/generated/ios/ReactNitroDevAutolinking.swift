@@ -36,4 +36,12 @@ public final class ReactNitroDevAutolinking {
       return __cxxWrapped.getCxxPart()
     }()
   }
+  
+  public static func createDevToast() -> bridge.std__shared_ptr_HybridDevToastSpec_ {
+    let hybridObject = HybridDevToast()
+    return { () -> bridge.std__shared_ptr_HybridDevToastSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
 }

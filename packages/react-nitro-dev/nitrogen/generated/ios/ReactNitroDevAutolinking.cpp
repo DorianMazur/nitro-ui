@@ -13,6 +13,7 @@
 #include "HybridDevBundlesSpecSwift.hpp"
 #include "HybridDevErrorsSpecSwift.hpp"
 #include "HybridDevLoadingViewSpecSwift.hpp"
+#include "HybridDevToastSpecSwift.hpp"
 
 namespace margelo::nitro::dev {
   void registerHybridObjectConstructors() {
@@ -37,6 +38,13 @@ namespace margelo::nitro::dev {
       "DevLoadingView",
       []() -> std::shared_ptr<HybridObject> {
         std::shared_ptr<HybridDevLoadingViewSpec> hybridObject = ReactNitroDev::ReactNitroDevAutolinking::createDevLoadingView();
+        return hybridObject;
+      }
+    );
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "DevToast",
+      []() -> std::shared_ptr<HybridObject> {
+        std::shared_ptr<HybridDevToastSpec> hybridObject = ReactNitroDev::ReactNitroDevAutolinking::createDevToast();
         return hybridObject;
       }
     );

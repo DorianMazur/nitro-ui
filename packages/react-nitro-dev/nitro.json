@@ -30,6 +30,12 @@
         "implementationClassName": "HybridDevLoadingView",
         "language": "swift"
       }
+    },
+    "DevToast": {
+      "ios": {
+        "implementationClassName": "HybridDevToast",
+        "language": "swift"
+      }
     }
   },
   "ignorePaths": [
