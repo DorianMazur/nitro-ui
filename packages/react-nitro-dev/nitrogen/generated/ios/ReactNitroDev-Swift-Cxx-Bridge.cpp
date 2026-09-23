@@ -25,6 +25,14 @@ namespace margelo::nitro::dev::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void()>
+  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = ReactNitroDev::Func_void::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
+      swiftClosure.call();
+    };
+  }
+  
   // pragma MARK: std::shared_ptr<HybridDevBundlesSpec>
   std::shared_ptr<HybridDevBundlesSpec> create_std__shared_ptr_HybridDevBundlesSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroDev::HybridDevBundlesSpec_cxx swiftPart = ReactNitroDev::HybridDevBundlesSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -71,14 +79,6 @@ namespace margelo::nitro::dev::bridge::swift {
     #endif
     ReactNitroDev::HybridDevLoadingViewSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::function<void()>
-  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroDev::Func_void::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
-      swiftClosure.call();
-    };
   }
   
   // pragma MARK: std::shared_ptr<HybridDevToastSpec>

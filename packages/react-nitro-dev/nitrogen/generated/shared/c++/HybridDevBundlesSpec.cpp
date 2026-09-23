@@ -17,6 +17,7 @@ namespace margelo::nitro::dev {
       prototype.registerHybridMethod("save", &HybridDevBundlesSpec::save);
       prototype.registerHybridMethod("read", &HybridDevBundlesSpec::read);
       prototype.registerHybridMethod("showLauncher", &HybridDevBundlesSpec::showLauncher);
+      prototype.registerHybridMethod("openAfterRestart", &HybridDevBundlesSpec::openAfterRestart);
       prototype.registerHybridMethod("hideLauncher", &HybridDevBundlesSpec::hideLauncher);
     });
   }

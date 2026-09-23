@@ -5,11 +5,14 @@ final class LauncherViewController: UITableViewController {
   private let bundles: [SavedBundles.Entry]
   private let onOpen: (String) -> Void
 
-  init(bundles: [SavedBundles.Entry], onOpen: @escaping (String) -> Void) {
+  init(bundles: [SavedBundles.Entry], onClose: (() -> Void)?, onOpen: @escaping (String) -> Void) {
     self.bundles = bundles
     self.onOpen = onOpen
     super.init(style: .insetGrouped)
     title = "Saved Bundles"
+    if let onClose {
+      navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { _ in onClose() })
+    }
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

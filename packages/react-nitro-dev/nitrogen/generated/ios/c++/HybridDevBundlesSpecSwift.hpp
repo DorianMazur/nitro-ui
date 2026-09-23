@@ -16,6 +16,7 @@ namespace ReactNitroDev { class HybridDevBundlesSpec_cxx; }
 
 #include <string>
 #include <functional>
+#include <optional>
 
 #include "ReactNitroDev-Swift-Cxx-Umbrella.hpp"
 
@@ -81,8 +82,14 @@ namespace margelo::nitro::dev {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline void showLauncher(const std::function<void(const std::string& /* serverURL */)>& onOpen) override {
-      auto __result = _swiftPart.showLauncher(onOpen);
+    inline void showLauncher(const std::function<void(const std::string& /* serverURL */)>& onOpen, const std::optional<std::function<void()>>& onClose) override {
+      auto __result = _swiftPart.showLauncher(onOpen, onClose);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void openAfterRestart(const std::string& serverURL) override {
+      auto __result = _swiftPart.openAfterRestart(serverURL);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

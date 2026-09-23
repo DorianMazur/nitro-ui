@@ -15,7 +15,8 @@ public protocol HybridDevBundlesSpec_protocol: HybridObject {
   // Methods
   func save(serverURL: String, code: String) throws -> Void
   func read(serverURL: String) throws -> String
-  func showLauncher(onOpen: @escaping (_ serverURL: String) -> Void) throws -> Void
+  func showLauncher(onOpen: @escaping (_ serverURL: String) -> Void, onClose: (() -> Void)?) throws -> Void
+  func openAfterRestart(serverURL: String) throws -> Void
   func hideLauncher() throws -> Void
 }
 

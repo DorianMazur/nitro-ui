@@ -6,8 +6,13 @@ export interface DevBundles extends HybridObject<{ ios: 'swift' }> {
   save(serverURL: string, code: string): void
   /** Returns the saved bundle of a server. */
   read(serverURL: string): string
-  /** Lists saved bundles and calls {@linkcode onOpen} with the one the user picks. */
-  showLauncher(onOpen: (serverURL: string) => void): void
+  /**
+   * Lists saved bundles and calls {@linkcode onOpen} with the one the user picks.
+   * Shows a close button when {@linkcode onClose} is set.
+   */
+  showLauncher(onOpen: (serverURL: string) => void, onClose?: () => void): void
+  /** Makes the next {@linkcode showLauncher} call open this bundle directly, even in a new runtime. */
+  openAfterRestart(serverURL: string): void
   /** Closes the saved bundle list. */
   hideLauncher(): void
 }

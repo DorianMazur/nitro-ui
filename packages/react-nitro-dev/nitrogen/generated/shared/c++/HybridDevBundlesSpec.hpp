@@ -17,6 +17,7 @@
 
 #include <string>
 #include <functional>
+#include <optional>
 
 namespace margelo::nitro::dev {
 
@@ -51,7 +52,8 @@ namespace margelo::nitro::dev {
       // Methods
       virtual void save(const std::string& serverURL, const std::string& code) = 0;
       virtual std::string read(const std::string& serverURL) = 0;
-      virtual void showLauncher(const std::function<void(const std::string& /* serverURL */)>& onOpen) = 0;
+      virtual void showLauncher(const std::function<void(const std::string& /* serverURL */)>& onOpen, const std::optional<std::function<void()>>& onClose) = 0;
+      virtual void openAfterRestart(const std::string& serverURL) = 0;
       virtual void hideLauncher() = 0;
 
     protected:

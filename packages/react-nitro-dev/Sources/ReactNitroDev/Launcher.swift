@@ -8,6 +8,9 @@ final class Launcher: NSObject {
 
   private var window: UIWindow?
   private var onOpen: ((String) -> Void)?
+  private var onClose: (() -> Void)?
+  /// Outlives the runtime, so a restart can open the picked bundle.
+  var pendingServerURL: String?
 
   private override init() {
     super.init()
@@ -17,15 +20,29 @@ final class Launcher: NSObject {
     )
   }
 
-  func show(onOpen: @escaping (String) -> Void) {
+  func show(onOpen: @escaping (String) -> Void, onClose: (() -> Void)?) {
+    if let pendingServerURL {
+      self.pendingServerURL = nil
+      return onOpen(pendingServerURL)
+    }
     self.onOpen = onOpen
+    self.onClose = onClose
     present()
   }
 
   func hide() {
     onOpen = nil
-    window?.isHidden = true
-    window = nil
+    onClose = nil
+    guard let window else { return }
+    window.isHidden = true
+    self.window = nil
+    DevTools.appWindow?.makeKey()
+  }
+
+  private func close() {
+    let onClose = self.onClose
+    hide()
+    onClose?()
   }
 
   @objc private func present() {
@@ -33,7 +50,8 @@ final class Launcher: NSObject {
       .compactMap({ $0 as? UIWindowScene })
       .first(where: { $0.activationState == .foregroundActive }) else { return }
 
-    let list = LauncherViewController(bundles: SavedBundles.list()) { [weak self] serverURL in
+    let close: (() -> Void)? = onClose == nil ? nil : { [weak self] in self?.close() }
+    let list = LauncherViewController(bundles: SavedBundles.list(), onClose: close) { [weak self] serverURL in
       self?.onOpen?(serverURL)
     }
     // A plain window has no ⌘R; above the normal level, DevTools.appWindow skips it.

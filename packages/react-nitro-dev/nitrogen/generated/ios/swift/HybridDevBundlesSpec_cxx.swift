@@ -150,14 +150,37 @@ open class HybridDevBundlesSpec_cxx {
   }
   
   @inline(__always)
-  public final func showLauncher(onOpen: bridge.Func_void_std__string) -> bridge.Result_void_ {
+  public final func showLauncher(onOpen: bridge.Func_void_std__string, onClose: bridge.std__optional_std__function_void____) -> bridge.Result_void_ {
     do {
       try self.__implementation.showLauncher(onOpen: { () -> (String) -> Void in
         let __wrappedFunction = bridge.wrap_Func_void_std__string(onOpen)
         return { (__serverURL: String) -> Void in
           __wrappedFunction.call(std.string(__serverURL))
         }
+      }(), onClose: { () -> (() -> Void)? in
+        if bridge.has_value_std__optional_std__function_void____(onClose) {
+          let __unwrapped = bridge.get_std__optional_std__function_void____(onClose)
+          return { () -> () -> Void in
+            let __wrappedFunction = bridge.wrap_Func_void(__unwrapped)
+            return { () -> Void in
+              __wrappedFunction.call()
+            }
+          }()
+        } else {
+          return nil
+        }
       }())
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func openAfterRestart(serverURL: std.string) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.openAfterRestart(serverURL: String(serverURL))
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
