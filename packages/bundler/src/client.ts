@@ -1,5 +1,5 @@
 import { NitroModules } from 'nitro-modules'
-import { installErrors, type DevLoadingView } from 'react-nitro-dev'
+import { installErrors, type DevBundles, type DevLoadingView } from 'react-nitro-dev'
 import { Networking } from 'react-nitro-networking'
 import { createHMR, type Update } from './hmr'
 
@@ -9,15 +9,20 @@ declare global {
 }
 
 const server = 'localhost:8081'
+const serverURL = `http://${server}`
 const loadingView = NitroModules.createHybridObject<DevLoadingView>('DevLoadingView')
+const bundles = NitroModules.createHybridObject<DevBundles>('DevBundles')
 let applyUpdate: ReturnType<typeof createHMR>
 let sequence = 0
 let reloading = false
 let rendering = false
+let connected = false
+let started = false
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const cleanup = new Set<() => void>()
 globalThis.__nitroDev = { reload, cleanup }
-cleanup.add(installErrors(`http://${server}`))
+cleanup.add(installErrors(serverURL))
+cleanup.add(() => bundles.hideLauncher())
 
 // React Refresh installed this hook; the renderer reports each commit to it.
 const hook = globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__
@@ -50,6 +55,7 @@ function connect(reconnecting = false) {
       if (reloading === true) return
       const update: Update | { type: 'Connected'; clientId: string } = JSON.parse(data as string)
       if (update.type === 'Connected') {
+        connected = true
         if (reconnecting === true) return reload()
         start(update.clientId).finally(() => socket.send('ready')).catch(console.error)
         return
@@ -74,7 +80,9 @@ function connect(reconnecting = false) {
     }),
     socket.addOnErrorListener((error) => {
       loadingView.hide()
-      console.error(error)
+      // Before the first connection, offer saved bundles instead of an error.
+      if (connected === true) console.error(error)
+      else if (started === false) bundles.showLauncher(openSaved)
     }),
     socket.addOnClosedListener(() => {
       cleanup.delete(disconnect)
@@ -94,14 +102,33 @@ async function start(clientId: string) {
   applyUpdate = createHMR(clientId)
   loadingView.show('reload')
   try {
-    const response = await fetch(`http://${server}/app.js?clientId=${clientId}`)
+    const response = await fetch(`${serverURL}/app.js?clientId=${clientId}`)
     if (response.ok === false) throw new Error(await response.text())
-    rendering = true
-    globalThis.eval(await response.text())
+    const code = await response.text()
+    run(code)
+    // Save only bundles that evaluated without throwing.
+    bundles.save(serverURL, code)
   } catch (error) {
     loadingView.hide()
     throw error
   }
+}
+
+// Runs a saved bundle while the dev server is unreachable.
+function openSaved(url: string) {
+  bundles.hideLauncher()
+  applyUpdate = createHMR('saved')
+  try {
+    run(bundles.read(url))
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+function run(code: string) {
+  started = true
+  rendering = true
+  globalThis.eval(code)
 }
 
 connect()
