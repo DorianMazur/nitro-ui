@@ -16,7 +16,7 @@ let applyUpdate: ReturnType<typeof createHMR>
 let sequence = 0
 let reloading = false
 let rendering = false
-let connected = false
+let online = false
 let started = false
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const cleanup = new Set<() => void>()
@@ -37,7 +37,8 @@ hook.onCommitFiberRoot = (...args) => {
 }
 
 function reload() {
-  if (reloading === true) return
+  // A new runtime could only show the launcher while the server is unreachable.
+  if (reloading === true || online === false) return
   reloading = true
   if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
   // Remove native listeners before Hermes destroys their JS callbacks.
@@ -55,7 +56,7 @@ function connect(reconnecting = false) {
       if (reloading === true) return
       const update: Update | { type: 'Connected'; clientId: string } = JSON.parse(data as string)
       if (update.type === 'Connected') {
-        connected = true
+        online = true
         if (reconnecting === true) return reload()
         start(update.clientId).finally(() => socket.send('ready')).catch(console.error)
         return
@@ -80,11 +81,12 @@ function connect(reconnecting = false) {
     }),
     socket.addOnErrorListener((error) => {
       loadingView.hide()
-      // Before the first connection, offer saved bundles instead of an error.
-      if (connected === true) console.error(error)
+      // Report a lost connection once; before any connection, offer saved bundles.
+      if (online === true) console.error(error)
       else if (started === false) bundles.showLauncher(openSaved)
     }),
     socket.addOnClosedListener(() => {
+      online = false
       cleanup.delete(disconnect)
       listeners.forEach((listener) => listener.remove())
       if (reloading === false) reconnectTimer = setTimeout(() => connect(true), 1000)
