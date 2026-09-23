@@ -35,8 +35,7 @@ test('maps initial bundles and HMR patches to their own original TS source', asy
     preserveEntrySignatures: false,
     experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
   }, {
-    file: 'app.js', format: 'esm', codeSplitting: false, sourcemap: 'hidden',
-    banner: '(() => {', footer: '})();',
+    file: 'app.js', format: 'iife', codeSplitting: false, sourcemap: 'hidden',
   }, {
     watch: { skipWrite: true, usePolling: true, pollInterval: 50 },
     onOutput(result) {

@@ -31,11 +31,8 @@ const engine = await dev({
 }, {
   file: 'app.js',
   sourcemap: 'hidden',
-  // Rolldown emits the HMR graph only in ESM mode. The result is a single script.
-  format: 'esm',
+  format: 'iife',
   codeSplitting: false,
-  banner: '(() => {',
-  footer: '})();',
 }, {
   watch: { skipWrite: true },
   async onOutput(result) {
