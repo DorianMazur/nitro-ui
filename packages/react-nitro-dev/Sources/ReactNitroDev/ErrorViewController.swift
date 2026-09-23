@@ -287,8 +287,8 @@ final class ErrorViewController: UIViewController {
       group.heightAnchor.constraint(equalToConstant: 44),
       buttons.topAnchor.constraint(equalTo: group.topAnchor),
       buttons.bottomAnchor.constraint(equalTo: group.bottomAnchor),
-      buttons.leadingAnchor.constraint(equalTo: group.leadingAnchor),
-      buttons.trailingAnchor.constraint(equalTo: group.trailingAnchor),
+      buttons.leadingAnchor.constraint(equalTo: group.leadingAnchor, constant: 8),
+      buttons.trailingAnchor.constraint(equalTo: group.trailingAnchor, constant: -8),
       glass.topAnchor.constraint(equalTo: group.topAnchor, constant: 4),
       glass.bottomAnchor.constraint(equalTo: group.bottomAnchor, constant: -4),
       glass.leadingAnchor.constraint(equalTo: group.leadingAnchor),
@@ -302,12 +302,12 @@ final class ErrorViewController: UIViewController {
   private func actionButton(_ label: String, symbol: String, action: Selector) -> UIButton {
     var style = UIButton.Configuration.plain()
     style.image = UIImage(systemName: symbol)
-    style.preferredSymbolConfigurationForImage = .init(pointSize: 14, weight: .medium)
+    style.preferredSymbolConfigurationForImage = .init(pointSize: 13, weight: .medium)
     style.baseForegroundColor = .secondaryLabel
     let button = UIButton(configuration: style)
     button.accessibilityLabel = label
     button.addTarget(self, action: action, for: .touchUpInside)
-    button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+    button.widthAnchor.constraint(equalToConstant: 36).isActive = true
     return button
   }
 
