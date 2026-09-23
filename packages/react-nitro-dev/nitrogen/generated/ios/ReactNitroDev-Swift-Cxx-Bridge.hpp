@@ -8,23 +8,30 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `HybridDevBundlesSpec` to properly resolve imports.
+namespace margelo::nitro::dev { class HybridDevBundlesSpec; }
 // Forward declaration of `HybridDevErrorsSpec` to properly resolve imports.
 namespace margelo::nitro::dev { class HybridDevErrorsSpec; }
 // Forward declaration of `HybridDevLoadingViewSpec` to properly resolve imports.
 namespace margelo::nitro::dev { class HybridDevLoadingViewSpec; }
 
 // Forward declarations of Swift defined types
+// Forward declaration of `HybridDevBundlesSpec_cxx` to properly resolve imports.
+namespace ReactNitroDev { class HybridDevBundlesSpec_cxx; }
 // Forward declaration of `HybridDevErrorsSpec_cxx` to properly resolve imports.
 namespace ReactNitroDev { class HybridDevErrorsSpec_cxx; }
 // Forward declaration of `HybridDevLoadingViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroDev { class HybridDevLoadingViewSpec_cxx; }
 
 // Include C++ defined types
+#include "HybridDevBundlesSpec.hpp"
 #include "HybridDevErrorsSpec.hpp"
 #include "HybridDevLoadingViewSpec.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <exception>
+#include <functional>
 #include <memory>
+#include <string>
 
 /**
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
@@ -32,6 +39,58 @@ namespace ReactNitroDev { class HybridDevLoadingViewSpec_cxx; }
  */
 namespace margelo::nitro::dev::bridge::swift {
 
+  // pragma MARK: std::function<void(const std::string& /* serverURL */)>
+  /**
+   * Specialized version of `std::function<void(const std::string&)>`.
+   */
+  using Func_void_std__string = std::function<void(const std::string& /* serverURL */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::string& / * serverURL * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__string_Wrapper final {
+  public:
+    explicit Func_void_std__string_Wrapper(std::function<void(const std::string& /* serverURL */)>&& func): _function(std::make_unique<std::function<void(const std::string& /* serverURL */)>>(std::move(func))) {}
+    inline void call(std::string serverURL) const noexcept {
+      _function->operator()(serverURL);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::string& /* serverURL */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__string_Wrapper wrap_Func_void_std__string(Func_void_std__string value) noexcept {
+    return Func_void_std__string_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridDevBundlesSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridDevBundlesSpec>`.
+   */
+  using std__shared_ptr_HybridDevBundlesSpec_ = std::shared_ptr<HybridDevBundlesSpec>;
+  std::shared_ptr<HybridDevBundlesSpec> create_std__shared_ptr_HybridDevBundlesSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridDevBundlesSpec_(std__shared_ptr_HybridDevBundlesSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridDevBundlesSpec>
+  using std__weak_ptr_HybridDevBundlesSpec_ = std::weak_ptr<HybridDevBundlesSpec>;
+  inline std__weak_ptr_HybridDevBundlesSpec_ weakify_std__shared_ptr_HybridDevBundlesSpec_(const std::shared_ptr<HybridDevBundlesSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<void>
+  using Result_void_ = Result<void>;
+  inline Result_void_ create_Result_void_() noexcept {
+    return Result<void>::withValue();
+  }
+  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
+    return Result<void>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::string>
+  using Result_std__string_ = Result<std::string>;
+  inline Result_std__string_ create_Result_std__string_(const std::string& value) noexcept {
+    return Result<std::string>::withValue(value);
+  }
+  inline Result_std__string_ create_Result_std__string_(const std::exception_ptr& error) noexcept {
+    return Result<std::string>::withError(error);
+  }
+  
   // pragma MARK: std::shared_ptr<HybridDevErrorsSpec>
   /**
    * Specialized version of `std::shared_ptr<HybridDevErrorsSpec>`.
@@ -43,15 +102,6 @@ namespace margelo::nitro::dev::bridge::swift {
   // pragma MARK: std::weak_ptr<HybridDevErrorsSpec>
   using std__weak_ptr_HybridDevErrorsSpec_ = std::weak_ptr<HybridDevErrorsSpec>;
   inline std__weak_ptr_HybridDevErrorsSpec_ weakify_std__shared_ptr_HybridDevErrorsSpec_(const std::shared_ptr<HybridDevErrorsSpec>& strong) noexcept { return strong; }
-  
-  // pragma MARK: Result<void>
-  using Result_void_ = Result<void>;
-  inline Result_void_ create_Result_void_() noexcept {
-    return Result<void>::withValue();
-  }
-  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
-    return Result<void>::withError(error);
-  }
   
   // pragma MARK: std::shared_ptr<HybridDevLoadingViewSpec>
   /**

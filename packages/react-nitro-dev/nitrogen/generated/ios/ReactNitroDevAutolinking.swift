@@ -13,6 +13,14 @@ import ReactNitroDevAppleCxx
 public final class ReactNitroDevAutolinking {
   public typealias bridge = margelo.nitro.dev.bridge.swift
 
+  public static func createDevBundles() -> bridge.std__shared_ptr_HybridDevBundlesSpec_ {
+    let hybridObject = HybridDevBundles()
+    return { () -> bridge.std__shared_ptr_HybridDevBundlesSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
+  
   public static func createDevErrors() -> bridge.std__shared_ptr_HybridDevErrorsSpec_ {
     let hybridObject = HybridDevErrors()
     return { () -> bridge.std__shared_ptr_HybridDevErrorsSpec_ in

@@ -10,6 +10,7 @@
 #include "ReactNitroDev-Swift-Cxx-Umbrella.hpp"
 #include <type_traits>
 
+#include "HybridDevBundlesSpecSwift.hpp"
 #include "HybridDevErrorsSpecSwift.hpp"
 #include "HybridDevLoadingViewSpecSwift.hpp"
 
@@ -18,6 +19,13 @@ namespace margelo::nitro::dev {
     using namespace margelo::nitro;
     using namespace margelo::nitro::dev;
 
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "DevBundles",
+      []() -> std::shared_ptr<HybridObject> {
+        std::shared_ptr<HybridDevBundlesSpec> hybridObject = ReactNitroDev::ReactNitroDevAutolinking::createDevBundles();
+        return hybridObject;
+      }
+    );
     HybridObjectRegistry::registerHybridObjectConstructor(
       "DevErrors",
       []() -> std::shared_ptr<HybridObject> {

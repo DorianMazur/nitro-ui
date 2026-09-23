@@ -8,6 +8,7 @@
 #include "ReactNitroDev-Swift-Cxx-Bridge.hpp"
 
 // Include C++ implementation defined types
+#include "HybridDevBundlesSpecSwift.hpp"
 #include "HybridDevErrorsSpecSwift.hpp"
 #include "HybridDevLoadingViewSpecSwift.hpp"
 #include "ReactNitroDev-Swift-Cxx-Umbrella.hpp"
@@ -15,6 +16,30 @@
 
 namespace margelo::nitro::dev::bridge::swift {
 
+  // pragma MARK: std::function<void(const std::string& /* serverURL */)>
+  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = ReactNitroDev::Func_void_std__string::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::string& serverURL) mutable -> void {
+      swiftClosure.call(serverURL);
+    };
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridDevBundlesSpec>
+  std::shared_ptr<HybridDevBundlesSpec> create_std__shared_ptr_HybridDevBundlesSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroDev::HybridDevBundlesSpec_cxx swiftPart = ReactNitroDev::HybridDevBundlesSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::dev::HybridDevBundlesSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridDevBundlesSpec_(std__shared_ptr_HybridDevBundlesSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::dev::HybridDevBundlesSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::dev::HybridDevBundlesSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridDevBundlesSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroDev::HybridDevBundlesSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
   // pragma MARK: std::shared_ptr<HybridDevErrorsSpec>
   std::shared_ptr<HybridDevErrorsSpec> create_std__shared_ptr_HybridDevErrorsSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroDev::HybridDevErrorsSpec_cxx swiftPart = ReactNitroDev::HybridDevErrorsSpec_cxx::fromUnsafe(swiftUnsafePointer);

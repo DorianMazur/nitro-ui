@@ -13,6 +13,12 @@
     "androidCxxLibName": "ReactNitroDev"
   },
   "autolinking": {
+    "DevBundles": {
+      "ios": {
+        "implementationClassName": "HybridDevBundles",
+        "language": "swift"
+      }
+    },
     "DevErrors": {
       "ios": {
         "implementationClassName": "HybridDevErrors",
