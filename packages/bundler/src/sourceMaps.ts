@@ -47,6 +47,12 @@ const highlighter = createHighlighter({
   langs: ['javascript', 'jsx', 'typescript', 'tsx'],
   themes: ['catppuccin-latte', 'catppuccin-mocha'],
 })
+// Shiki compiles each grammar on first use; do it before the first error arrives.
+void highlighter.then((syntax) => {
+  for (const lang of ['javascript', 'jsx', 'typescript', 'tsx']) {
+    syntax.codeToTokensWithThemes('0', { lang, themes: { light: 'catppuccin-latte', dark: 'catppuccin-mocha' } })
+  }
+})
 
 export class SourceMaps {
   private maps = new Map<string, SourceMap | Location>()
