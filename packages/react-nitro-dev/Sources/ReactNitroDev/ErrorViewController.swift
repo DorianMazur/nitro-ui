@@ -141,7 +141,7 @@ final class ErrorViewController: UIViewController {
   }
 
   func updateExpansion() {
-    let expanded = navigationController?.sheetPresentationController?.selectedDetentIdentifier == .large
+    let expanded = buildError != nil || navigationController?.sheetPresentationController?.selectedDetentIdentifier == .large
     if detailsView.isExpanded != expanded { detailsView.isExpanded = expanded }
     expandButton.image = UIImage(systemName: expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
     expandButton.accessibilityLabel = expanded ? "Collapse sheet" : "Expand sheet"

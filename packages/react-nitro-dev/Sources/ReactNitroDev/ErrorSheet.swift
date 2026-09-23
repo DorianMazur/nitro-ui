@@ -37,17 +37,13 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   func showBuildError(_ message: String) {
     let id = content.showBuildError(message)
     pending = true
-    if let navigation { configure(navigation, animated: true) } else { present() }
+    if navigation != nil { updateStyle() } else { present() }
     symbolicate(id, message)
   }
 
   func hideBuildError() {
     guard content.hideBuildError() else { return }
-    if content.isEmpty {
-      dismiss()
-    } else if let navigation {
-      configure(navigation, animated: true)
-    }
+    if content.isEmpty { dismiss() } else { updateStyle() }
   }
 
   private func symbolicate(_ id: UUID, _ message: String) {
@@ -87,10 +83,7 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     navigation.navigationBar.tintColor = .secondaryLabel
     navigation.toolbar.tintColor = .secondaryLabel
     navigation.setToolbarHidden(false, animated: false)
-    navigation.sheetPresentationController?.prefersScrollingExpandsWhenScrolledToEdge = false
-    configure(navigation, animated: false)
-    navigation.presentationController?.delegate = self
-    root.present(navigation, animated: true)
+    presentNavigation(navigation, from: root)
     window.becomeFirstResponder()
   }
 
@@ -101,18 +94,28 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     dismiss()
   }
 
-  // Build errors stay open at full height until an update builds again.
-  private func configure(_ navigation: UINavigationController, animated: Bool) {
-    guard let sheet = navigation.sheetPresentationController else { return }
-    let locked = content.hasBuildError
-    navigation.isModalInPresentation = locked
-    let apply = { [content] in
-      sheet.detents = locked ? [.large()] : [content.compactDetent, .large()]
-      sheet.selectedDetentIdentifier = locked ? .large : content.compactIdentifier
-      sheet.prefersGrabberVisible = locked == false
+  // Build errors cover the screen until an update builds again; other reports use a sheet.
+  private func presentNavigation(_ navigation: UINavigationController, from root: UIViewController) {
+    navigation.modalPresentationStyle = content.hasBuildError ? .fullScreen : .pageSheet
+    if let sheet = navigation.sheetPresentationController {
+      sheet.detents = [content.compactDetent, .large()]
+      sheet.selectedDetentIdentifier = content.compactIdentifier
+      sheet.prefersGrabberVisible = true
+      sheet.prefersScrollingExpandsWhenScrolledToEdge = false
     }
-    if animated { sheet.animateChanges(apply) } else { apply() }
+    navigation.presentationController?.delegate = self
+    root.present(navigation, animated: true)
     content.updateExpansion()
+  }
+
+  // A presented controller cannot change its style, so present it again.
+  private func updateStyle() {
+    guard let navigation, let root = window?.rootViewController, navigation.isBeingDismissed == false,
+          navigation.modalPresentationStyle != (content.hasBuildError ? .fullScreen : .pageSheet) else { return }
+    root.dismiss(animated: true) { [weak self] in
+      guard let self, self.window?.rootViewController === root, root.presentedViewController == nil else { return }
+      self.presentNavigation(navigation, from: root)
+    }
   }
 
   private func dismiss() {
