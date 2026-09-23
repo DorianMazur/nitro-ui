@@ -1,5 +1,5 @@
 import { NitroModules } from 'nitro-modules'
-import { installErrors, type DevBundles, type DevLoadingView } from 'react-nitro-dev'
+import { installErrors, type DevBundles, type DevLoadingView, type DevToast } from 'react-nitro-dev'
 import { Networking } from 'react-nitro-networking'
 import { createHMR, type Update } from './hmr'
 
@@ -12,6 +12,7 @@ const server = 'localhost:8081'
 const serverURL = `http://${server}`
 const loadingView = NitroModules.createHybridObject<DevLoadingView>('DevLoadingView')
 const bundles = NitroModules.createHybridObject<DevBundles>('DevBundles')
+const toast = NitroModules.createHybridObject<DevToast>('DevToast')
 let applyUpdate: ReturnType<typeof createHMR>
 let sequence = 0
 let reloading = false
@@ -23,6 +24,7 @@ const cleanup = new Set<() => void>()
 globalThis.__nitroDev = { reload, cleanup }
 cleanup.add(installErrors(serverURL))
 cleanup.add(() => bundles.hideLauncher())
+cleanup.add(() => toast.hide())
 
 // React Refresh installed this hook; the renderer reports each commit to it.
 const hook = globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__
@@ -38,7 +40,11 @@ hook.onCommitFiberRoot = (...args) => {
 
 function reload() {
   // A new runtime could only show the launcher while the server is unreachable.
-  if (reloading === true || online === false) return
+  if (online === true) restart()
+}
+
+function restart() {
+  if (reloading === true) return
   reloading = true
   if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
   // Remove native listeners before Hermes destroys their JS callbacks.
@@ -79,17 +85,17 @@ function connect(reconnecting = false) {
         reload()
       }
     }),
-    socket.addOnErrorListener((error) => {
-      loadingView.hide()
-      // Report a lost connection once; before any connection, offer saved bundles.
-      if (online === true) console.error(error)
-      else if (started === false) bundles.showLauncher(openSaved)
-    }),
+    // Also called when connecting fails or the server stops.
     socket.addOnClosedListener(() => {
-      online = false
       cleanup.delete(disconnect)
       listeners.forEach((listener) => listener.remove())
-      if (reloading === false) reconnectTimer = setTimeout(() => connect(true), 1000)
+      if (reloading === true) return
+      loadingView.hide()
+      // Without an app, list saved bundles; with one, show the lost connection once.
+      if (started === false) bundles.showLauncher(openSaved)
+      else if (online === true) showDisconnected()
+      online = false
+      reconnectTimer = setTimeout(() => connect(true), 1000)
     }),
   ]
 
@@ -116,8 +122,21 @@ async function start(clientId: string) {
   }
 }
 
+// The pill opens the saved bundles over the running app.
+function showDisconnected() {
+  toast.show('Disconnected', 'wifi.slash', () => {
+    toast.hide()
+    bundles.showLauncher(openSaved, showDisconnected)
+  })
+}
+
 // Runs a saved bundle while the dev server is unreachable.
 function openSaved(url: string) {
+  // A running app needs a fresh runtime; the next client opens the pick.
+  if (started === true) {
+    bundles.openAfterRestart(url)
+    return restart()
+  }
   bundles.hideLauncher()
   applyUpdate = createHMR('saved')
   try {
@@ -125,6 +144,7 @@ function openSaved(url: string) {
   } catch (error) {
     console.error(error)
   }
+  showDisconnected()
 }
 
 function run(code: string) {
