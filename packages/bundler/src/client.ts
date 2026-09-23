@@ -5,6 +5,7 @@ import { createHMR, type Update } from './hmr'
 
 declare global {
   function __reload(): void
+  var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
 }
 
 const server = 'localhost:8081'
@@ -12,10 +13,23 @@ const loadingView = NitroModules.createHybridObject<DevLoadingView>('DevLoadingV
 let applyUpdate: ReturnType<typeof createHMR>
 let sequence = 0
 let reloading = false
+let rendering = false
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const cleanup = new Set<() => void>()
-globalThis.__nitroDev = { reload, cleanup, onRenderFinished: () => loadingView.hide() }
+globalThis.__nitroDev = { reload, cleanup }
 cleanup.add(installErrors(`http://${server}`))
+
+// React Refresh installed this hook; the renderer reports each commit to it.
+const hook = globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__
+const onCommitFiberRoot = hook.onCommitFiberRoot
+hook.onCommitFiberRoot = (...args) => {
+  // The loading view stays until the new bundle commits its first views.
+  if (rendering === true) {
+    rendering = false
+    loadingView.hide()
+  }
+  onCommitFiberRoot.apply(hook, args)
+}
 
 function reload() {
   if (reloading === true) return
@@ -82,6 +96,7 @@ async function start(clientId: string) {
   try {
     const response = await fetch(`http://${server}/app.js?clientId=${clientId}`)
     if (response.ok === false) throw new Error(await response.text())
+    rendering = true
     globalThis.eval(await response.text())
   } catch (error) {
     loadingView.hide()

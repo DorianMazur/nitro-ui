@@ -4,7 +4,6 @@ import type { Networking } from 'react-nitro-networking'
 declare global {
   var __nitroDev: {
     reload(): void
-    onRenderFinished(): void
     cleanup: Set<() => void>
   } | undefined
 

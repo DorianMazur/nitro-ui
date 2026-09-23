@@ -31,7 +31,6 @@ export function renderRoot(
     "surface-", // identifierPrefix,
     function onUncaughtError(error, info) {
       console.error("React Nitro Renderer Error:", error, info);
-      if (__DEV__ === true) globalThis.__nitroDev?.onRenderFinished();
     },
     function onCaughtError(error, info) {
       console.error("React Nitro Renderer Caught Error:", error, info);
@@ -46,8 +45,5 @@ export function renderRoot(
     },
   );
 
-  ReactNitroRenderer.updateContainer(reactElement, reactContainer, null, () => {
-    // Bundle evaluation finishes before React commits the first native views.
-    if (__DEV__ === true) globalThis.__nitroDev?.onRenderFinished();
-  });
+  ReactNitroRenderer.updateContainer(reactElement, reactContainer);
 }

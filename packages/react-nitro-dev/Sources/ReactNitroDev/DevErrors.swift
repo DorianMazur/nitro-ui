@@ -7,6 +7,8 @@ public enum DevErrors {
 
   public static func show(_ message: String, title: String = "Error") {
     #if DEBUG
+    // A report during loading would otherwise wait behind the loading view.
+    ReloadAnimation.shared.hide()
     ErrorSheet.shared.show(message, title: title)
     #endif
   }
