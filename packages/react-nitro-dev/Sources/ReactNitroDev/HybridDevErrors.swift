@@ -18,4 +18,12 @@ final class HybridDevErrors: @preconcurrency HybridDevErrorsSpec {
   @MainActor func hide() throws {
     DevErrors.hide()
   }
+
+  @MainActor func showBuildError(message: String) throws {
+    DevErrors.showBuildError(message)
+  }
+
+  @MainActor func hideBuildError() throws {
+    DevErrors.hideBuildError()
+  }
 }

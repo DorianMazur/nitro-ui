@@ -84,6 +84,18 @@ namespace margelo::nitro::dev {
         std::rethrow_exception(__result.error());
       }
     }
+    inline void showBuildError(const std::string& message) override {
+      auto __result = _swiftPart.showBuildError(message);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void hideBuildError() override {
+      auto __result = _swiftPart.hideBuildError();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
 
   private:
     ReactNitroDev::HybridDevErrorsSpec_cxx _swiftPart;

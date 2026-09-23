@@ -23,10 +23,34 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     )
   }
 
+  private var navigation: UINavigationController? {
+    window?.rootViewController?.presentedViewController as? UINavigationController
+  }
+
   func show(_ message: String, title: String) {
     let id = content.append(message, title: title)
     pending = true
     present()
+    symbolicate(id, message)
+  }
+
+  func showBuildError(_ message: String) {
+    let id = content.showBuildError(message)
+    pending = true
+    if let navigation { configure(navigation, animated: true) } else { present() }
+    symbolicate(id, message)
+  }
+
+  func hideBuildError() {
+    guard content.hideBuildError() else { return }
+    if content.isEmpty {
+      dismiss()
+    } else if let navigation {
+      configure(navigation, animated: true)
+    }
+  }
+
+  private func symbolicate(_ id: UUID, _ message: String) {
     guard let serverURL, requests[id] == nil else { return }
     requests[id] = Task { [weak self] in
       defer { self?.requests[id] = nil }
@@ -63,10 +87,8 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     navigation.navigationBar.tintColor = .secondaryLabel
     navigation.toolbar.tintColor = .secondaryLabel
     navigation.setToolbarHidden(false, animated: false)
-    navigation.sheetPresentationController?.detents = [content.compactDetent, .large()]
-    navigation.sheetPresentationController?.selectedDetentIdentifier = content.compactIdentifier
-    navigation.sheetPresentationController?.prefersGrabberVisible = true
     navigation.sheetPresentationController?.prefersScrollingExpandsWhenScrolledToEdge = false
+    configure(navigation, animated: false)
     navigation.presentationController?.delegate = self
     root.present(navigation, animated: true)
     window.becomeFirstResponder()
@@ -79,9 +101,22 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     dismiss()
   }
 
+  // Build errors stay open at full height until an update builds again.
+  private func configure(_ navigation: UINavigationController, animated: Bool) {
+    guard let sheet = navigation.sheetPresentationController else { return }
+    let locked = content.hasBuildError
+    navigation.isModalInPresentation = locked
+    let apply = { [content] in
+      sheet.detents = locked ? [.large()] : [content.compactDetent, .large()]
+      sheet.selectedDetentIdentifier = locked ? .large : content.compactIdentifier
+      sheet.prefersGrabberVisible = locked == false
+    }
+    if animated { sheet.animateChanges(apply) } else { apply() }
+    content.updateExpansion()
+  }
+
   private func dismiss() {
     pending = false
-    let navigation = window?.rootViewController?.presentedViewController as? UINavigationController
     navigation?.setViewControllers([], animated: false)
     window?.rootViewController?.dismiss(animated: false)
     window?.isHidden = true

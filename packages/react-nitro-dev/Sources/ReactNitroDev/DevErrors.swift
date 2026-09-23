@@ -14,6 +14,19 @@ public enum DevErrors {
     #endif
   }
 
+  static func showBuildError(_ message: String) {
+    #if DEBUG
+    ReloadAnimation.shared.hide()
+    ErrorSheet.shared.showBuildError(message)
+    #endif
+  }
+
+  static func hideBuildError() {
+    #if DEBUG
+    ErrorSheet.shared.hideBuildError()
+    #endif
+  }
+
   public static func hide() {
     #if DEBUG
     ErrorSheet.shared.hide()

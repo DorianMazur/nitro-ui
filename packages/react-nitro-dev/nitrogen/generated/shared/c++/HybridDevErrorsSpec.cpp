@@ -17,6 +17,8 @@ namespace margelo::nitro::dev {
       prototype.registerHybridMethod("configure", &HybridDevErrorsSpec::configure);
       prototype.registerHybridMethod("show", &HybridDevErrorsSpec::show);
       prototype.registerHybridMethod("hide", &HybridDevErrorsSpec::hide);
+      prototype.registerHybridMethod("showBuildError", &HybridDevErrorsSpec::showBuildError);
+      prototype.registerHybridMethod("hideBuildError", &HybridDevErrorsSpec::hideBuildError);
     });
   }
 

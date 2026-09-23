@@ -51,6 +51,8 @@ namespace margelo::nitro::dev {
       virtual void configure(const std::string& serverURL) = 0;
       virtual void show(const std::string& message, const std::string& title) = 0;
       virtual void hide() = 0;
+      virtual void showBuildError(const std::string& message) = 0;
+      virtual void hideBuildError() = 0;
 
     protected:
       // Hybrid Setup

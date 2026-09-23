@@ -11,9 +11,18 @@ final class ErrorViewController: UIViewController {
   private lazy var previousButton = pageButton("Previous error", symbol: "chevron.left", action: #selector(showPrevious))
   private lazy var nextButton = pageButton("Next error", symbol: "chevron.right", action: #selector(showNext))
   private lazy var expandButton = button("Expand sheet", symbol: "arrow.up.left.and.arrow.down.right", action: #selector(toggleSize))
+  private lazy var hideButton = actionButton("Hide errors", symbol: "eye.slash", action: #selector(dismissErrors))
+  private lazy var deleteButton = actionButton("Delete error", symbol: "trash", action: #selector(deleteError))
+  private lazy var copyButton = actionButton("Copy error", symbol: "doc.on.doc", action: #selector(copyError))
   private var reports: [ErrorReport] = []
+  /// Shown instead of the reports until an update builds again.
+  private var buildError: ErrorReport?
   private var selectedIndex = 0
   private var isPresenting = false
+
+  var hasBuildError: Bool { buildError != nil }
+  var isEmpty: Bool { reports.isEmpty && buildError == nil }
+  private var shownReport: ErrorReport { buildError ?? reports[selectedIndex] }
 
   var compactIdentifier: UISheetPresentationController.Detent.Identifier {
     if #available(iOS 16, *) { return .init("source") }
@@ -151,16 +160,38 @@ final class ErrorViewController: UIViewController {
     return reports[selectedIndex].id
   }
 
+  func showBuildError(_ message: String) -> UUID {
+    if buildError?.message == message {
+      buildError?.occurrences += 1
+    } else {
+      buildError = ErrorReport(message: message, title: "Build Error")
+    }
+    loadViewIfNeeded()
+    update()
+    return buildError!.id
+  }
+
+  /// Returns whether a build error was shown.
+  func hideBuildError() -> Bool {
+    guard buildError != nil else { return false }
+    buildError = nil
+    update()
+    return true
+  }
+
   func symbolicate(_ id: UUID, result: ErrorSymbolication) {
+    if buildError?.id == id {
+      buildError?.apply(result)
+      return update()
+    }
     guard let index = reports.firstIndex(where: { $0.id == id }) else { return }
-    reports[index].source = result.source
-    reports[index].symbolicatedMessage = result.message
-    reports[index].frames = result.frames
+    reports[index].apply(result)
     if selectedIndex == index { update() }
   }
 
   func clear() {
     reports.removeAll()
+    buildError = nil
     selectedIndex = 0
     detailsView.clear()
   }
@@ -177,7 +208,7 @@ final class ErrorViewController: UIViewController {
   }
 
   private func update() {
-    guard reports.isEmpty == false else { return }
+    guard isEmpty == false else { return }
     // Apply queued reports once the initial presentation has finished.
     if isPresenting == true { return }
     let oldHeight = preferredContentSize.height
@@ -195,7 +226,7 @@ final class ErrorViewController: UIViewController {
   }
 
   private func updateContents() {
-    let report = reports[selectedIndex]
+    let report = shownReport
     gradientColor = report.accentColor
     view.setNeedsLayout()
     navigationItem.title = report.title
@@ -212,9 +243,14 @@ final class ErrorViewController: UIViewController {
     occurrenceBadge.configuration?.title = String(report.occurrences)
     occurrenceBadge.isHidden = report.occurrences == 1
     occurrenceBadge.accessibilityLabel = "Occurred \(report.occurrences) times"
-    positionLabel.text = "\(selectedIndex + 1) of \(reports.count)"
-    previousButton.isHidden = reports.count == 1
-    nextButton.isHidden = reports.count == 1
+    // A build error closes only when an update builds again, so it offers just Copy.
+    let paging = buildError == nil && reports.count > 1
+    navigationItem.leftBarButtonItem = buildError == nil ? expandButton : nil
+    hideButton.isHidden = buildError != nil
+    deleteButton.isHidden = buildError != nil
+    positionLabel.text = buildError == nil ? "\(selectedIndex + 1) of \(reports.count)" : nil
+    previousButton.isHidden = paging == false
+    nextButton.isHidden = paging == false
     previousButton.isEnabled = selectedIndex > 0
     nextButton.isEnabled = selectedIndex < reports.count - 1
   }
@@ -238,22 +274,7 @@ final class ErrorViewController: UIViewController {
     glass.layer.cornerRadius = 18
     glass.clipsToBounds = true
     glass.isUserInteractionEnabled = false
-    let buttons = UIStackView()
-    for (label, symbol, action) in [
-      ("Hide errors", "eye.slash", #selector(dismissErrors)),
-      ("Delete error", "trash", #selector(deleteError)),
-      ("Copy error", "doc.on.doc", #selector(copyError)),
-    ] {
-      var style = UIButton.Configuration.plain()
-      style.image = UIImage(systemName: symbol)
-      style.preferredSymbolConfigurationForImage = .init(pointSize: 14, weight: .medium)
-      style.baseForegroundColor = .secondaryLabel
-      let button = UIButton(configuration: style)
-      button.accessibilityLabel = label
-      button.addTarget(self, action: action, for: .touchUpInside)
-      button.widthAnchor.constraint(equalToConstant: 44).isActive = true
-      buttons.addArrangedSubview(button)
-    }
+    let buttons = UIStackView(arrangedSubviews: [hideButton, deleteButton, copyButton])
     for view in [glass, buttons] {
       view.translatesAutoresizingMaskIntoConstraints = false
       group.addSubview(view)
@@ -272,6 +293,18 @@ final class ErrorViewController: UIViewController {
     let item = UIBarButtonItem(customView: group)
     if #available(iOS 26, *) { item.hidesSharedBackground = true }
     return item
+  }
+
+  private func actionButton(_ label: String, symbol: String, action: Selector) -> UIButton {
+    var style = UIButton.Configuration.plain()
+    style.image = UIImage(systemName: symbol)
+    style.preferredSymbolConfigurationForImage = .init(pointSize: 14, weight: .medium)
+    style.baseForegroundColor = .secondaryLabel
+    let button = UIButton(configuration: style)
+    button.accessibilityLabel = label
+    button.addTarget(self, action: action, for: .touchUpInside)
+    button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+    return button
   }
 
   private func pageButton(_ label: String, symbol: String, action: Selector) -> UIButton {
@@ -317,7 +350,7 @@ final class ErrorViewController: UIViewController {
   }
 
   @objc private func copyError() {
-    UIPasteboard.general.string = reports[selectedIndex].displayMessage
+    UIPasteboard.general.string = shownReport.displayMessage
   }
 
   @objc private func toggleSize() {

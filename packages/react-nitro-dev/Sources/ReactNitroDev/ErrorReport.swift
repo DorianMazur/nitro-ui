@@ -11,6 +11,12 @@ struct ErrorReport {
   var frames: [ErrorStackFrame] = []
 
   var displayMessage: String { symbolicatedMessage ?? message }
+
+  mutating func apply(_ result: ErrorSymbolication) {
+    source = result.source
+    symbolicatedMessage = result.message
+    frames = result.frames
+  }
   var accentColor: UIColor { title == "Warning" ? .systemYellow : .systemPink }
 
   var textColor: UIColor {
