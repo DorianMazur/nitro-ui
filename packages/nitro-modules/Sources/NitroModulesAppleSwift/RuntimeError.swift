@@ -31,6 +31,14 @@ public enum RuntimeError: LocalizedError, CustomStringConvertible {
   public init(_ message: String) {
     self = .error(withMessage: message)
   }
+
+  /**
+   * Creates a new `RuntimeError` from the given C++ `std::exception`.
+   */
+  public static func from(cppError: std.exception_ptr) -> RuntimeError {
+    let message = margelo.nitro.getExceptionMessage(cppError)
+    return .error(withMessage: String(message))
+  }
 }
 
 extension Error {
