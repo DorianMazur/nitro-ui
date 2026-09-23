@@ -52,7 +52,7 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
       .first(where: { $0.activationState == .foregroundActive }),
       scene.activationState == .foregroundActive else { return }
 
-    appWindow = DevTools.appWindow ?? scene.windows.first(where: \.isKeyWindow)
+    appWindow = DevTools.appWindow
     let window = DevWindow(windowScene: scene)
     let root = UIViewController()
     window.rootViewController = root

@@ -3,17 +3,12 @@ import UIKit
 
 @MainActor
 public enum DevTools {
-  static private(set) weak var appWindow: UIWindow?
-
-  public static func attach(to window: UIWindow) {
-    appWindow = window
-  }
-
-  public static func detach(from window: UIWindow) {
-    guard appWindow === window else { return }
-    DevErrors.hide()
-    ReloadAnimation.shared.cancel()
-    appWindow = nil
+  /// The visible app window in the active scene. Dev windows sit above the normal level.
+  static var appWindow: UIWindow? {
+    UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive }?
+      .windows.first { $0.windowLevel == .normal && $0.isHidden == false }
   }
 
   public static func finishReload() {
