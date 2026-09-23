@@ -244,10 +244,9 @@ final class ErrorViewController: UIViewController {
     occurrenceBadge.configuration?.title = String(report.occurrences)
     occurrenceBadge.isHidden = report.occurrences == 1
     occurrenceBadge.accessibilityLabel = "Occurred \(report.occurrences) times"
-    // A build error closes only when an update builds again, so it offers just Copy.
+    // A build error closes only when an update builds again, so it offers just Reload and Copy.
     let paging = buildError == nil && reports.count > 1
     navigationItem.leftBarButtonItem = buildError == nil ? expandButton : nil
-    reloadButton.isHidden = buildError != nil
     hideButton.isHidden = buildError != nil
     deleteButton.isHidden = buildError != nil
     positionLabel.text = buildError == nil ? "\(selectedIndex + 1) of \(reports.count)" : nil
