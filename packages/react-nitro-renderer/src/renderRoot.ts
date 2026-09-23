@@ -4,6 +4,8 @@ import type { ReactRoot } from "./types/shared";
 
 declare global {
   const __DEV__: boolean;
+  /** Set by the bundler's dev client in debug builds. */
+  var __nitroDev: { reload(): void; cleanup: Set<() => void> } | undefined;
 }
 
 export function renderRoot(

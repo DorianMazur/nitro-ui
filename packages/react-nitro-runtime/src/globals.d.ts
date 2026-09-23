@@ -2,11 +2,6 @@ import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-c
 import type { Networking } from 'react-nitro-networking'
 
 declare global {
-  var __nitroDev: {
-    reload(): void
-    cleanup: Set<() => void>
-  } | undefined
-
   /** Monotonic timing installed by `react-nitro-runtime`. */
   var performance: Pick<Performance, 'now' | 'timeOrigin'>
 

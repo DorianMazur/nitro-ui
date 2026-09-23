@@ -4,6 +4,8 @@ import { Networking } from 'react-nitro-networking'
 import { createHMR, type Update } from './hmr'
 
 declare global {
+  /** Also declared by the renderer, which binds ⌘R with it. */
+  var __nitroDev: { reload(): void; cleanup: Set<() => void> } | undefined
   var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
 }
 
