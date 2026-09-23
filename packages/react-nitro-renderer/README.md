@@ -6,10 +6,9 @@ The JavaScript package exports the native `Application` instance for creating vi
 view controllers, and windows and registering the app's root callback:
 
 ```ts
+import 'react-nitro-runtime'
 import { Application } from 'react-nitro-renderer'
 ```
-
-The bundler installs `react-nitro-runtime` before the app runs.
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the
 local `../nitro-modules` package. Add Swift sources under
