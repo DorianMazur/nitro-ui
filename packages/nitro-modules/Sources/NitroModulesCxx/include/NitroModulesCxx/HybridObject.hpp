@@ -144,9 +144,18 @@ protected:
   virtual void loadHybridMethods() override;
 
 private:
+  /**
+   * A weak reference to the `jsi::Object` created for this `HybridObject` in a Runtime,
+   * and the external memory size last reported to the JS GC for that object.
+   */
+  struct CachedObject {
+    BorrowingReference<jsi::WeakObject> weakObject;
+    size_t externalMemorySize;
+  };
+
   static constexpr auto TAG = "HybridObject";
   const char* NON_NULL _name = TAG;
-  std::unordered_map<jsi::Runtime*, BorrowingReference<jsi::WeakObject>> _objectCache;
+  std::unordered_map<jsi::Runtime*, CachedObject> _objectCache;
 };
 
 } // namespace margelo::nitro

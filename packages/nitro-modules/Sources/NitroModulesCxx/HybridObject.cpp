@@ -68,12 +68,16 @@ void HybridObject::loadHybridMethods() {
 jsi::Value HybridObject::toObject(jsi::Runtime& runtime) {
   // 1. Check if we have a jsi::WeakObject in cache that we can use to avoid re-creating the object each time
   auto cachedObject = _objectCache.find(&runtime);
-  if (cachedObject != _objectCache.end() && cachedObject->second != nullptr) {
+  if (cachedObject != _objectCache.end() && cachedObject->second.weakObject != nullptr) {
     // 1.1. We have a WeakObject, try to see if it is still alive
-    jsi::Value value = cachedObject->second->lock(runtime);
+    jsi::Value value = cachedObject->second.weakObject->lock(runtime);
     if (!value.isUndefined()) {
-      // 1.2. It is still alive - we can use it instead of creating a new one! But first, let's update memory-size
-      value.getObject(runtime).setExternalMemoryPressure(runtime, getExternalMemorySize());
+      // 1.2. It is still alive - we can use it instead of creating a new one! But first, update memory-size if it changed
+      size_t externalMemorySize = getExternalMemorySize();
+      if (externalMemorySize != cachedObject->second.externalMemorySize) {
+        value.getObject(runtime).setExternalMemoryPressure(runtime, externalMemorySize);
+        cachedObject->second.externalMemorySize = externalMemorySize;
+      }
       // 1.3. Return it now
       return value;
     }
@@ -88,8 +92,11 @@ jsi::Value HybridObject::toObject(jsi::Runtime& runtime) {
   // 4. Assign NativeState to the object so the prototype can resolve the native methods
   object.setNativeState(runtime, shared());
 
-  // 5. Set memory size so Hermes GC knows about actual memory
-  object.setExternalMemoryPressure(runtime, getExternalMemorySize());
+  // 5. Set memory size so Hermes GC knows about actual memory (a new object has none, so 0 is a no-op)
+  size_t externalMemorySize = getExternalMemorySize();
+  if (externalMemorySize > 0) {
+    object.setExternalMemoryPressure(runtime, externalMemorySize);
+  }
 
 #ifdef NITRO_DEBUG
   // 6. Assign a private __type property for debugging - this will be used so users know it's not just an empty object.
@@ -107,7 +114,10 @@ jsi::Value HybridObject::toObject(jsi::Runtime& runtime) {
   // 7. Throw a jsi::WeakObject pointing to our object into cache so subsequent calls can use it from cache
   {
     JSICacheReference cache = JSICache::getOrCreateCache(runtime);
-    _objectCache[&runtime] = cache.makeShared(jsi::WeakObject(runtime, object));
+    _objectCache[&runtime] = CachedObject{
+        .weakObject = cache.makeShared(jsi::WeakObject(runtime, object)),
+        .externalMemorySize = externalMemorySize,
+    };
   }
 
   // 8. Return it!
