@@ -7,8 +7,8 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/NitroHash.hpp>)
-#include <NitroModulesCxx/NitroHash.hpp>
+#if __has_include(<NitroModulesCxx/JSIString.hpp>)
+#include <NitroModulesCxx/JSIString.hpp>
 #else
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
@@ -22,6 +22,7 @@
 #else
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
+#include <optional>
 
 namespace margelo::nitro::networking {
 
@@ -45,26 +46,20 @@ namespace margelo::nitro {
   template <>
   struct JSIConverter<margelo::nitro::networking::ResponseType> final {
     static inline margelo::nitro::networking::ResponseType fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-      std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
-      switch (hashString(unionValue.c_str(), unionValue.size())) {
-        case hashString("basic"): return margelo::nitro::networking::ResponseType::BASIC;
-        case hashString("cors"): return margelo::nitro::networking::ResponseType::CORS;
-        case hashString("default"): return margelo::nitro::networking::ResponseType::DEFAULT;
-        case hashString("error"): return margelo::nitro::networking::ResponseType::ERROR;
-        case hashString("opaque"): return margelo::nitro::networking::ResponseType::OPAQUE;
-        case hashString("opaqueredirect"): return margelo::nitro::networking::ResponseType::OPAQUEREDIRECT;
-        default: [[unlikely]]
-          throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum ResponseType - invalid value!");
+      jsi::String string = arg.asString(runtime);
+      if (auto result = tryFromJSI(runtime, string)) {
+        return *result;
       }
+      throw std::invalid_argument("Cannot convert \"" + string.utf8(runtime) + "\" to enum ResponseType - invalid value!");
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::networking::ResponseType arg) {
       switch (arg) {
-        case margelo::nitro::networking::ResponseType::BASIC: return JSIConverter<std::string>::toJSI(runtime, "basic");
-        case margelo::nitro::networking::ResponseType::CORS: return JSIConverter<std::string>::toJSI(runtime, "cors");
-        case margelo::nitro::networking::ResponseType::DEFAULT: return JSIConverter<std::string>::toJSI(runtime, "default");
-        case margelo::nitro::networking::ResponseType::ERROR: return JSIConverter<std::string>::toJSI(runtime, "error");
-        case margelo::nitro::networking::ResponseType::OPAQUE: return JSIConverter<std::string>::toJSI(runtime, "opaque");
-        case margelo::nitro::networking::ResponseType::OPAQUEREDIRECT: return JSIConverter<std::string>::toJSI(runtime, "opaqueredirect");
+        case margelo::nitro::networking::ResponseType::BASIC: return jsi::String::createFromAscii(runtime, "basic", 5);
+        case margelo::nitro::networking::ResponseType::CORS: return jsi::String::createFromAscii(runtime, "cors", 4);
+        case margelo::nitro::networking::ResponseType::DEFAULT: return jsi::String::createFromAscii(runtime, "default", 7);
+        case margelo::nitro::networking::ResponseType::ERROR: return jsi::String::createFromAscii(runtime, "error", 5);
+        case margelo::nitro::networking::ResponseType::OPAQUE: return jsi::String::createFromAscii(runtime, "opaque", 6);
+        case margelo::nitro::networking::ResponseType::OPAQUEREDIRECT: return jsi::String::createFromAscii(runtime, "opaqueredirect", 14);
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert ResponseType to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -74,18 +69,48 @@ namespace margelo::nitro {
       if (!value.isString()) {
         return false;
       }
-      std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, value);
-      switch (hashString(unionValue.c_str(), unionValue.size())) {
-        case hashString("basic"):
-        case hashString("cors"):
-        case hashString("default"):
-        case hashString("error"):
-        case hashString("opaque"):
-        case hashString("opaqueredirect"):
-          return true;
-        default:
-          return false;
-      }
+      return tryFromJSI(runtime, value.getString(runtime)).has_value();
+    }
+
+  private:
+    static inline std::optional<margelo::nitro::networking::ResponseType> tryFromJSI(jsi::Runtime& runtime, const jsi::String& string) {
+      auto match = [](uint64_t hash, const auto& equals) -> std::optional<margelo::nitro::networking::ResponseType> {
+        switch (hash) {
+          case hashString("basic"):
+            if (equals("basic")) {
+              return margelo::nitro::networking::ResponseType::BASIC;
+            }
+            break;
+          case hashString("cors"):
+            if (equals("cors")) {
+              return margelo::nitro::networking::ResponseType::CORS;
+            }
+            break;
+          case hashString("default"):
+            if (equals("default")) {
+              return margelo::nitro::networking::ResponseType::DEFAULT;
+            }
+            break;
+          case hashString("error"):
+            if (equals("error")) {
+              return margelo::nitro::networking::ResponseType::ERROR;
+            }
+            break;
+          case hashString("opaque"):
+            if (equals("opaque")) {
+              return margelo::nitro::networking::ResponseType::OPAQUE;
+            }
+            break;
+          case hashString("opaqueredirect"):
+            if (equals("opaqueredirect")) {
+              return margelo::nitro::networking::ResponseType::OPAQUEREDIRECT;
+            }
+            break;
+          default: break;
+        }
+        return std::nullopt;
+      };
+      return matchString<margelo::nitro::networking::ResponseType>(runtime, string, match);
     }
   };
 

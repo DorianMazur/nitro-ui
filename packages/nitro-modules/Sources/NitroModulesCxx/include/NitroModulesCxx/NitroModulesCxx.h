@@ -37,6 +37,7 @@
 #include <NitroModulesCxx/JSIConverter+Vector.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/JSIHelpers.hpp>
+#include <NitroModulesCxx/JSIString.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroHash.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>

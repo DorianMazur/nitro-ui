@@ -7,8 +7,8 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/NitroHash.hpp>)
-#include <NitroModulesCxx/NitroHash.hpp>
+#if __has_include(<NitroModulesCxx/JSIString.hpp>)
+#include <NitroModulesCxx/JSIString.hpp>
 #else
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
@@ -22,6 +22,7 @@
 #else
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
+#include <optional>
 
 namespace margelo::nitro::renderer {
 
@@ -43,22 +44,18 @@ namespace margelo::nitro {
   template <>
   struct JSIConverter<margelo::nitro::renderer::ModifierKey> final {
     static inline margelo::nitro::renderer::ModifierKey fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-      std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
-      switch (hashString(unionValue.c_str(), unionValue.size())) {
-        case hashString("command"): return margelo::nitro::renderer::ModifierKey::COMMAND;
-        case hashString("alternate"): return margelo::nitro::renderer::ModifierKey::ALTERNATE;
-        case hashString("control"): return margelo::nitro::renderer::ModifierKey::CONTROL;
-        case hashString("shift"): return margelo::nitro::renderer::ModifierKey::SHIFT;
-        default: [[unlikely]]
-          throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum ModifierKey - invalid value!");
+      jsi::String string = arg.asString(runtime);
+      if (auto result = tryFromJSI(runtime, string)) {
+        return *result;
       }
+      throw std::invalid_argument("Cannot convert \"" + string.utf8(runtime) + "\" to enum ModifierKey - invalid value!");
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::renderer::ModifierKey arg) {
       switch (arg) {
-        case margelo::nitro::renderer::ModifierKey::COMMAND: return JSIConverter<std::string>::toJSI(runtime, "command");
-        case margelo::nitro::renderer::ModifierKey::ALTERNATE: return JSIConverter<std::string>::toJSI(runtime, "alternate");
-        case margelo::nitro::renderer::ModifierKey::CONTROL: return JSIConverter<std::string>::toJSI(runtime, "control");
-        case margelo::nitro::renderer::ModifierKey::SHIFT: return JSIConverter<std::string>::toJSI(runtime, "shift");
+        case margelo::nitro::renderer::ModifierKey::COMMAND: return jsi::String::createFromAscii(runtime, "command", 7);
+        case margelo::nitro::renderer::ModifierKey::ALTERNATE: return jsi::String::createFromAscii(runtime, "alternate", 9);
+        case margelo::nitro::renderer::ModifierKey::CONTROL: return jsi::String::createFromAscii(runtime, "control", 7);
+        case margelo::nitro::renderer::ModifierKey::SHIFT: return jsi::String::createFromAscii(runtime, "shift", 5);
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert ModifierKey to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -68,16 +65,38 @@ namespace margelo::nitro {
       if (!value.isString()) {
         return false;
       }
-      std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, value);
-      switch (hashString(unionValue.c_str(), unionValue.size())) {
-        case hashString("command"):
-        case hashString("alternate"):
-        case hashString("control"):
-        case hashString("shift"):
-          return true;
-        default:
-          return false;
-      }
+      return tryFromJSI(runtime, value.getString(runtime)).has_value();
+    }
+
+  private:
+    static inline std::optional<margelo::nitro::renderer::ModifierKey> tryFromJSI(jsi::Runtime& runtime, const jsi::String& string) {
+      auto match = [](uint64_t hash, const auto& equals) -> std::optional<margelo::nitro::renderer::ModifierKey> {
+        switch (hash) {
+          case hashString("command"):
+            if (equals("command")) {
+              return margelo::nitro::renderer::ModifierKey::COMMAND;
+            }
+            break;
+          case hashString("alternate"):
+            if (equals("alternate")) {
+              return margelo::nitro::renderer::ModifierKey::ALTERNATE;
+            }
+            break;
+          case hashString("control"):
+            if (equals("control")) {
+              return margelo::nitro::renderer::ModifierKey::CONTROL;
+            }
+            break;
+          case hashString("shift"):
+            if (equals("shift")) {
+              return margelo::nitro::renderer::ModifierKey::SHIFT;
+            }
+            break;
+          default: break;
+        }
+        return std::nullopt;
+      };
+      return matchString<margelo::nitro::renderer::ModifierKey>(runtime, string, match);
     }
   };
 

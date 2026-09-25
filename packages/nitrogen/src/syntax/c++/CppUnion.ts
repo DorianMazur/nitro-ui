@@ -5,6 +5,33 @@ import type { EnumMember } from '../types/EnumType.js'
 import { includeNitroHeader } from './includeNitroHeader.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 
+/** Use byte literals for ASCII, and UTF-16 code units for all other strings. */
+function getStringLiteral(value: string): {
+  code: string
+  encoding: 'Ascii' | 'Utf16'
+} {
+  const isAscii = /^[\x00-\x7f]*$/.test(value)
+  const prefix = isAscii ? '' : 'u'
+  let literal = `${prefix}"`
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i)
+    const character = value[i]!
+    if (character === '"' || character === '\\') {
+      literal += `\\${character}`
+    } else if (code >= 0x20 && code <= 0x7e) {
+      literal += character
+    } else {
+      literal += `\\x${code.toString(16).padStart(4, '0')}`
+      // C++ hex escapes consume all following hex digits. End this literal
+      // before a printable hex digit, then concatenate the remaining text.
+      if (/[0-9a-fA-F]/.test(value[i + 1] ?? '')) {
+        literal += `" ${prefix}"`
+      }
+    }
+  }
+  return { code: `${literal}"`, encoding: isAscii ? 'Ascii' : 'Utf16' }
+}
+
 /**
  * Creates a C++ enum that converts to a TypeScript union (aka just strings).
  */
@@ -23,18 +50,21 @@ export function createCppUnion(
     )
     .join('\n')
   const cppFromJsiHashCases = enumMembers
-    .map((v) =>
-      `case hashString("${v.stringValue}"): return ${fullyQualifiedTypename}::${v.name};`.trim()
-    )
+    .map((v) => {
+      const { code: literal } = getStringLiteral(v.stringValue)
+      return `
+case hashString(${literal}):
+  if (equals(${literal})) {
+    return ${fullyQualifiedTypename}::${v.name};
+  }
+  break;`.trim()
+    })
     .join('\n')
   const cppToJsiCases = enumMembers
-    .map(
-      (v) =>
-        `case ${fullyQualifiedTypename}::${v.name}: return JSIConverter<std::string>::toJSI(runtime, "${v.stringValue}");`
-    )
-    .join('\n')
-  const cppCanConvertCases = enumMembers
-    .map((m) => `case hashString("${m.stringValue}"):`)
+    .map((v) => {
+      const { code, encoding } = getStringLiteral(v.stringValue)
+      return `case ${fullyQualifiedTypename}::${v.name}: return jsi::String::createFrom${encoding}(runtime, ${code}, ${v.stringValue.length});`
+    })
     .join('\n')
   const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
 
@@ -43,9 +73,10 @@ ${createFileMetadataString(`${typename}.hpp`)}
 
 #pragma once
 
-${includeNitroHeader('NitroHash.hpp')}
+${includeNitroHeader('JSIString.hpp')}
 ${includeNitroHeader('JSIConverter.hpp')}
 ${includeNitroHeader('NitroDefines.hpp')}
+#include <optional>
 
 namespace ${cxxNamespace} {
 
@@ -64,12 +95,11 @@ namespace margelo::nitro {
   template <>
   struct JSIConverter<${fullyQualifiedTypename}> final {
     static inline ${fullyQualifiedTypename} fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-      std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
-      switch (hashString(unionValue.c_str(), unionValue.size())) {
-        ${indent(cppFromJsiHashCases, '        ')}
-        default: [[unlikely]]
-          throw std::invalid_argument("Cannot convert \\"" + unionValue + "\\" to enum ${typename} - invalid value!");
+      jsi::String string = arg.asString(runtime);
+      if (auto result = tryFromJSI(runtime, string)) {
+        return *result;
       }
+      throw std::invalid_argument("Cannot convert \\"" + string.utf8(runtime) + "\\" to enum ${typename} - invalid value!");
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, ${fullyQualifiedTypename} arg) {
       switch (arg) {
@@ -83,13 +113,19 @@ namespace margelo::nitro {
       if (!value.isString()) {
         return false;
       }
-      std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, value);
-      switch (hashString(unionValue.c_str(), unionValue.size())) {
-        ${indent(cppCanConvertCases, '        ')}
-          return true;
-        default:
-          return false;
-      }
+      return tryFromJSI(runtime, value.getString(runtime)).has_value();
+    }
+
+  private:
+    static inline std::optional<${fullyQualifiedTypename}> tryFromJSI(jsi::Runtime& runtime, const jsi::String& string) {
+      auto match = [](uint64_t hash, const auto& equals) -> std::optional<${fullyQualifiedTypename}> {
+        switch (hash) {
+          ${indent(cppFromJsiHashCases, '          ')}
+          default: break;
+        }
+        return std::nullopt;
+      };
+      return matchString<${fullyQualifiedTypename}>(runtime, string, match);
     }
   };
 

@@ -11,17 +11,19 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <string_view>
 
 namespace margelo::nitro {
 
 /**
- * Hashes the given C-String using the FNV-1a hashing algorithm.
+ * Hashes the given string's code units using the FNV-1a hashing algorithm.
+ * Pass the previous hash to continue hashing another chunk of the same string.
  *
  * This function can be used at compile time as a constexpr to build
  * statically optimized switch statements.
  */
-constexpr uint64_t hashString(const char* NON_NULL str, size_t length) {
-  uint64_t hash = 14695981039346656037ull; // FNV offset basis
+template <typename Char>
+constexpr uint64_t hashString(const Char* NON_NULL str, size_t length, uint64_t hash = 14695981039346656037ull) {
   const uint64_t fnv_prime = 1099511628211ull;
 
   for (size_t i = 0; i < length; ++i) {
@@ -37,8 +39,8 @@ constexpr uint64_t hashString(const char* NON_NULL str, size_t length) {
  *
  * String length is known at compile time.
  */
-template <size_t N>
-constexpr uint64_t hashString(const char (&str)[N]) {
+template <typename Char, size_t N>
+constexpr uint64_t hashString(const Char (&str)[N]) {
   return hashString(str, N - 1); // N includes the null terminator, so subtract 1
 }
 
