@@ -22,6 +22,7 @@ struct JSIConverter;
 #include <functional>
 #include <jsi/jsi.h>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 
@@ -117,8 +118,13 @@ public:
         // 3. Actually call the method with JSI values as arguments and return a JSI value again.
         //    Internally, this method converts the JSI values to C++ values using `JSIConverter<T>`.
         return callMethod(hybridInstance.get(), method, runtime, args, count, std::index_sequence_for<Args...>{});
+      } catch (const jsi::JSError&) {
+        // A JS error was thrown (e.g. by a JS callback that was called synchronously) - re-throw it as-is so JS
+        // receives the original error object, including its type, custom properties and stack.
+        throw;
       } catch (const std::exception& exception) {
-        // Some exception was thrown - add method name information and re-throw as `JSError`.
+        // Some native exception was thrown - add method name information and re-throw as `JSError`.
+        // This includes `jsi::JSINativeException`, which does not hold a JS value that we could preserve.
         std::string funcName = getHybridFuncFullName<THybrid>(kind, name, hybridInstance.get());
         std::string message = exception.what();
         throw jsi::JSError(runtime, funcName + ": " + message);
@@ -172,12 +178,39 @@ private:
 
     if constexpr (std::is_void_v<ReturnType>) {
       // It's a void method.
-      (obj->*method)(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, Is < argsSize ? args[Is] : defaultValue)...);
+      (obj->*method)(argumentFromJSI<std::decay_t<Args>>(runtime, Is < argsSize ? args[Is] : defaultValue)...);
       return jsi::Value::undefined();
     } else {
       // It's returning some C++ type, we need to convert that to a JSI value now.
-      ReturnType result = (obj->*method)(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, Is < argsSize ? args[Is] : defaultValue)...);
-      return JSIConverter<ReturnType>::toJSI(runtime, std::forward<ReturnType>(result));
+      ReturnType result = (obj->*method)(argumentFromJSI<std::decay_t<Args>>(runtime, Is < argsSize ? args[Is] : defaultValue)...);
+      return returnValueToJSI<ReturnType>(runtime, std::forward<ReturnType>(result));
+    }
+  }
+
+  /**
+   * Converts the given JS argument to `T` using `JSIConverter<T>`.
+   * JSI throws conversion errors (e.g. "Value is undefined, expected a String") as `jsi::JSError`s, which would be passed
+   * through to JS as-is - so we re-throw them as native errors to get the method name added to them.
+   */
+  template <typename T>
+  static inline T argumentFromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
+    try {
+      return JSIConverter<T>::fromJSI(runtime, value);
+    } catch (const jsi::JSError& error) {
+      throw std::runtime_error(error.what());
+    }
+  }
+
+  /**
+   * Converts the given return value to a `jsi::Value` using `JSIConverter<T>`.
+   * Like in `argumentFromJSI(...)`, conversion errors are re-thrown as native errors to get the method name added to them.
+   */
+  template <typename T>
+  static inline jsi::Value returnValueToJSI(jsi::Runtime& runtime, T&& value) {
+    try {
+      return JSIConverter<T>::toJSI(runtime, std::forward<T>(value));
+    } catch (const jsi::JSError& error) {
+      throw std::runtime_error(error.what());
     }
   }
 
