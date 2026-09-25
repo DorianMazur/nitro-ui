@@ -1,14 +1,28 @@
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
-extension UIColor {
+extension PlatformColor {
   /// The color packed as 0xRRGGBBAA, or nil if it cannot be converted to RGB.
   var rgba: UInt32? {
     var red: CGFloat = 0
     var green: CGFloat = 0
     var blue: CGFloat = 0
     var alpha: CGFloat = 0
-    guard getRed(&red, green: &green, blue: &blue, alpha: &alpha),
-          red.isFinite, green.isFinite, blue.isFinite, alpha.isFinite else {
+    #if os(macOS)
+    // NSColor.getRed(...) raises unless the color is already in an RGB color space.
+    guard let color = usingColorSpace(.sRGB) else {
+      return nil
+    }
+    color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+    #else
+    guard getRed(&red, green: &green, blue: &blue, alpha: &alpha) else {
+      return nil
+    }
+    #endif
+    guard red.isFinite, green.isFinite, blue.isFinite, alpha.isFinite else {
       return nil
     }
 

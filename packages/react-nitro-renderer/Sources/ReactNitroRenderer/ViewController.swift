@@ -5,9 +5,7 @@
 //  Created by Marc Rousavy on 18.09.26.
 //
 
-import UIKit
-
 public protocol ViewController {
-  associatedtype ViewControllerType: UIViewController
+  associatedtype ViewControllerType: PlatformViewController
   var viewController: ViewControllerType { get }
 }

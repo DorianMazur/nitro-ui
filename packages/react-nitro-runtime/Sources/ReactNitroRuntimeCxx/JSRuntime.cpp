@@ -9,12 +9,16 @@
 #include <NitroModulesAppleCxx/UIThreadDispatcher.hpp>
 #include <NitroModulesCxx/InstallNitro.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
+#include <TargetConditionals.h>
 #include <exception>
 #include <hermes/hermes.h>
 
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
+// ReactNitroDev is UIKit-only for now.
+#if !TARGET_OS_OSX
 #include <ReactNitroDevAppleCxx/ReactNitroDevAutolinking.hpp>
+#endif
 #include <ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 
@@ -38,7 +42,9 @@ JSRuntime::JSRuntime() {
   margelo::nitro::install(*_runtime, dispatcher);
   // 3. Install all autolinked Hybrid Objects (TODO: Refactor to Prototype system)
   margelo::nitro::core::registerHybridObjectConstructors();
+#if !TARGET_OS_OSX
   margelo::nitro::dev::registerHybridObjectConstructors();
+#endif
   margelo::nitro::networking::registerHybridObjectConstructors();
   margelo::nitro::renderer::registerHybridObjectConstructors();
 }

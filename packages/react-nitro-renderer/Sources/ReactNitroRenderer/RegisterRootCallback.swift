@@ -6,13 +6,17 @@
 //
 
 import NitroModulesAppleSwift
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 public struct RegisterRootCallback {
   // TODO: This is kinda ugly because we pull in that callback later in `SceneDelegate`, statically...
   private static var onSceneCreated: ((any HybridWindowSceneSpec) -> any HybridWindowSpec)? = nil
-  private static var pendingScenes: Set<UIWindowScene> = []
-  private static var scenes: [UIWindowScene: (Result<UIWindow, Error>) -> Void] = [:]
+  private static var pendingScenes: Set<PlatformWindowScene> = []
+  private static var scenes: [PlatformWindowScene: (Result<PlatformWindow, Error>) -> Void] = [:]
   
   internal static func registerRoot(onSceneCreated: @escaping (any HybridWindowSceneSpec) -> any HybridWindowSpec) throws {
     guard Self.onSceneCreated == nil else {
@@ -30,7 +34,7 @@ public struct RegisterRootCallback {
     }
   }
 
-  public static func registerScene(_ scene: UIWindowScene, onReady: @escaping (Result<UIWindow, Error>) -> Void) {
+  public static func registerScene(_ scene: PlatformWindowScene, onReady: @escaping (Result<PlatformWindow, Error>) -> Void) {
     scenes[scene] = onReady
     if Self.onSceneCreated != nil {
       pendingScenes.remove(scene)
@@ -38,12 +42,12 @@ public struct RegisterRootCallback {
     }
   }
 
-  public static func unregisterScene(_ scene: UIWindowScene) {
+  public static func unregisterScene(_ scene: PlatformWindowScene) {
     scenes.removeValue(forKey: scene)
     pendingScenes.remove(scene)
   }
   
-  public static func onSceneCreated(_ scene: UIWindowScene) throws -> UIWindow {
+  public static func onSceneCreated(_ scene: PlatformWindowScene) throws -> PlatformWindow {
     guard let onSceneCreated = Self.onSceneCreated else {
       throw RuntimeError("No `onSceneCreated` listener was installed - was `registerRoot(..)` called?")
     }

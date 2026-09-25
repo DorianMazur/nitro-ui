@@ -1,5 +1,9 @@
 import NitroModulesAppleSwift
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 class HybridApplication: HybridApplicationSpec {
   func registerRoot(onSceneCreated: @escaping (any HybridWindowSceneSpec) -> any HybridWindowSpec) throws {
@@ -18,8 +22,15 @@ class HybridApplication: HybridApplicationSpec {
       throw RuntimeError("The given viewController is not of type `ViewController`!")
     }
     
+    #if os(macOS)
+    let window = NSWindow(contentViewController: viewController.viewController)
+    // ARC owns the window, so AppKit must not release it again on close.
+    window.isReleasedWhenClosed = false
+    scene.scene.windows.append(window)
+    #else
     let window = UIWindow(windowScene: scene.scene)
     window.rootViewController = viewController.viewController
+    #endif
     return HybridWindow(window: window)
   }
 }

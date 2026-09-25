@@ -46,6 +46,8 @@ public final class JSRuntime {
   }
 
   private func resolveFilePath(_ path: String) -> String {
-    return bundle.bundleURL.appendingPathComponent(path).path
+    // iOS bundles are flat; macOS bundles keep resources in Contents/Resources.
+    let resourceURL = bundle.resourceURL ?? bundle.bundleURL
+    return resourceURL.appendingPathComponent(path).path
   }
 }

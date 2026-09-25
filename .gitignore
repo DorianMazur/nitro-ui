@@ -109,6 +109,7 @@ apps/*/.harness/
 
 # Generated example JavaScript bundle
 /apps/React Nitro Example/React Nitro Example/main.js
+/apps/React Nitro Example/macOS/Sources/ReactNitroExampleMacOS/main.js
 
 # React Nitro CLI build output
 .nitro/
