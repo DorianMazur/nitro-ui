@@ -32,7 +32,20 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
   const properties = spec.properties.map((p) =>
     p.getCode('c++', { virtual: true })
   )
-  const methods = spec.methods.map((m) => m.getCode('c++', { virtual: true }))
+  const methods = spec.methods.map((m) => {
+    const code = m.getCode('c++', { virtual: true })
+    const borrowed = m.parameters
+      .filter((p) => p.type.kind === 'borrowed-array-buffer')
+      .map((p) => `\`${p.name}\``)
+    if (borrowed.length === 0) return code
+    // Borrowed spans point into JS memory, so implementers must not keep them.
+    const names = borrowed.join(', ')
+    const verb = borrowed.length === 1 ? 'is' : 'are'
+    return `
+// ${names} ${verb} only valid until this method returns. Use \`ArrayBuffer::copy(...)\` to keep the data.
+${code}
+    `.trim()
+  })
 
   const bases = ['public virtual HybridObject']
   for (const base of spec.baseTypes) {

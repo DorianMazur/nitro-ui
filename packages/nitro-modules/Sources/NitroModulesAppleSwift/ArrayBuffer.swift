@@ -96,6 +96,23 @@ extension ArrayBuffer {
   }
 
   /**
+   * Copy the given bytes into a new **owning** `ArrayBuffer`.
+   *
+   * Use this to keep the contents of a borrowed `MutableRawSpan` parameter
+   * (`BorrowedArrayBuffer` in TS) after the call returns, e.g. `ArrayBuffer.copy(of: data.bytes)`.
+   */
+  public static func copy(of bytes: RawSpan) -> ArrayBuffer {
+    let size = bytes.byteCount
+    let arrayBuffer = ArrayBuffer.allocate(size: size)
+    bytes.withUnsafeBytes { rawPointer in
+      if let baseAddress = rawPointer.baseAddress {
+        memcpy(arrayBuffer.data, baseAddress, size)
+      }
+    }
+    return arrayBuffer
+  }
+
+  /**
    * Copy the given `Data` into a new **owning** `ArrayBuffer`.
    */
   public static func copy(data: Data) throws -> ArrayBuffer {

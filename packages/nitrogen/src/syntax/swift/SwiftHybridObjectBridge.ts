@@ -534,6 +534,10 @@ function getMethodForwardImplementation(method: Method): string {
     return `${p.name}: ${bridgedType.getTypeCode('swift')}`
   })
   const passParams = method.parameters.map((p) => {
+    if (p.type.kind === 'borrowed-array-buffer') {
+      // Created in `getBorrowedSpans(...)`
+      return `${p.name}: &${getBorrowedSpanName(p.name)}`
+    }
     const bridgedType = new SwiftCxxBridgedType(p.type)
     return `${p.name}: ${bridgedType.parseFromCppToSwift(p.name, 'swift')}`
   })
@@ -555,6 +559,11 @@ return bridge.${resultBridge.funcName}()
 `.trim()
   }
 
+  const borrowedSpans = getBorrowedSpans(method)
+  if (borrowedSpans.length > 0) {
+    body = [...borrowedSpans, body].join('\n')
+  }
+
   return `
 @inline(__always)
 public final func ${method.name}(${params.join(', ')}) -> ${bridgedResultType.getTypeCode('swift')} {
@@ -566,4 +575,45 @@ public final func ${method.name}(${params.join(', ')}) -> ${bridgedResultType.ge
   }
 }
   `.trim()
+}
+
+/**
+ * `BorrowedArrayBuffer` parameters are passed as `inout MutableRawSpan`s, which need a local `var`.
+ * A `MutableRawSpan` requires exclusive access to its memory, so if a method has multiple
+ * borrowed parameters, we throw if JS passed the same buffer twice.
+ */
+function getBorrowedSpans(method: Method): string[] {
+  const borrowed = method.parameters.filter(
+    (p) => p.type.kind === 'borrowed-array-buffer'
+  )
+  const lines: string[] = []
+  for (const p of borrowed) {
+    const bridgedType = new SwiftCxxBridgedType(p.type)
+    const bytes = bridgedType.parseFromCppToSwift(p.name, 'swift')
+    lines.push(`let ${getBorrowedBytesName(p.name)} = ${bytes}`)
+  }
+  for (let i = 0; i < borrowed.length; i++) {
+    for (let j = i + 1; j < borrowed.length; j++) {
+      const a = borrowed[i]!.name
+      const b = borrowed[j]!.name
+      lines.push(
+        `try BorrowedArrayBufferHelper.assertNoOverlap(${getBorrowedBytesName(a)}, "${a}", ${getBorrowedBytesName(b)}, "${b}")`
+      )
+    }
+  }
+  for (const p of borrowed) {
+    lines.push(
+      `var ${getBorrowedSpanName(p.name)} = unsafe ${getBorrowedBytesName(p.name)}.mutableBytes`
+    )
+  }
+  return lines
+}
+
+// Parameter names cannot start with `__`, and the suffixes differ, so these
+// never collide with parameters, with each other, or with `__result`/`__resultCpp`.
+function getBorrowedBytesName(parameterName: string): string {
+  return `__borrowed_${parameterName}_bytes`
+}
+function getBorrowedSpanName(parameterName: string): string {
+  return `__borrowed_${parameterName}_span`
 }

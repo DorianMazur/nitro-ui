@@ -13,6 +13,7 @@ import {
 import type { HybridObjectSpec } from './syntax/HybridObjectSpec.js'
 import { Property } from './syntax/Property.js'
 import { Method } from './syntax/Method.js'
+import { assertNoBorrowedArrayBufferInCppPromise } from './syntax/assertNoBorrowedArrayBuffer.js'
 import { createSwiftHybridObject } from './syntax/swift/SwiftHybridObject.js'
 import { createKotlinHybridObject } from './syntax/kotlin/KotlinHybridObject.js'
 import { createType } from './syntax/createType.js'
@@ -134,9 +135,15 @@ function getHybridObjectSpec(type: Type, language: Language): HybridObjectSpec {
       const methodParameters = declaration
         .getParameters()
         .map((p) => new Parameter(p, language))
-      methods.push(
-        new Method(prop.getName(), methodReturnType, methodParameters)
+      const method = new Method(
+        prop.getName(),
+        methodReturnType,
+        methodParameters
       )
+      if (language === 'c++') {
+        assertNoBorrowedArrayBufferInCppPromise(method)
+      }
+      methods.push(method)
     } else {
       throw new Error(
         `${name}: Property "${prop.getName()}" is neither a property, nor a method!`

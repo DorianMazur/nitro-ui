@@ -10,6 +10,7 @@
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <jsi/jsi.h>
+#include <span>
 #include <thread>
 #include <vector>
 
@@ -75,6 +76,11 @@ public:
    * Create a new `NativeArrayBuffer` that copies the given `std::vector`.
    */
   static std::shared_ptr<ArrayBuffer> copy(const std::vector<uint8_t>& data);
+  /**
+   * Create a new `NativeArrayBuffer` that copies the given `std::span`,
+   * for example a borrowed JS `ArrayBuffer` that needs to outlive the call it was passed to.
+   */
+  static std::shared_ptr<ArrayBuffer> copy(std::span<const uint8_t> data);
   /**
    * Create a new `NativeArrayBuffer` that moves the given `std::vector`.
    */

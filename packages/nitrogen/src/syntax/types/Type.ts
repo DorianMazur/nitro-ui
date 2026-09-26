@@ -4,6 +4,7 @@ import type { SourceFile, SourceImport } from '../SourceFile.js'
 export type TypeKind =
   | 'array-buffer'
   | 'array'
+  | 'borrowed-array-buffer'
   | 'int64'
   | 'uint64'
   | 'boolean'

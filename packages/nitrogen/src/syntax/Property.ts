@@ -6,6 +6,7 @@ import type { Type } from './types/Type.js'
 import { Method } from './Method.js'
 import { VoidType } from './types/VoidType.js'
 import { Parameter } from './Parameter.js'
+import { assertNoBorrowedArrayBuffer } from './assertNoBorrowedArrayBuffer.js'
 
 export interface PropertyBody {
   getter: string
@@ -65,6 +66,7 @@ export class Property implements CodeNode {
         `Property names are not allowed to start with two underscores (__)! (In ${this.jsSignature})`
       )
     }
+    assertNoBorrowedArrayBuffer(this.type, `property ${this.jsSignature}`)
   }
 
   get jsSignature(): string {

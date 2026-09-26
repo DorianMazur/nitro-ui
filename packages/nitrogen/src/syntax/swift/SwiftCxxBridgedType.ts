@@ -92,6 +92,9 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
       case 'array-buffer':
         // ArrayBufferHolder <> std::shared_ptr<ArrayBuffer>
         return true
+      case 'borrowed-array-buffer':
+        // std::span<uint8_t> is passed to Swift as-is, and only wrapped in a MutableRawSpan there.
+        return false
       case 'date':
         // Date <> double
         return true
@@ -237,6 +240,7 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
       case 'tuple':
       case 'record':
       case 'result-wrapper':
+      case 'borrowed-array-buffer':
       case 'promise': {
         const bridge = this.getBridgeOrThrow()
         switch (language) {
@@ -370,6 +374,19 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
             } else {
               return `ArrayBufferHolder(${cppParameterName})`
             }
+          default:
+            return cppParameterName
+        }
+      }
+      case 'borrowed-array-buffer': {
+        switch (language) {
+          case 'swift': {
+            // The method bridge wraps this in a `MutableRawSpan` that cannot escape the call.
+            const bridge = this.getBridgeOrThrow()
+            const data = `bridge.${bridge.funcName}(${cppParameterName})`
+            const size = `${cppParameterName}.size()`
+            return `UnsafeMutableRawBufferPointer(start: ${data}, count: ${size})`
+          }
           default:
             return cppParameterName
         }

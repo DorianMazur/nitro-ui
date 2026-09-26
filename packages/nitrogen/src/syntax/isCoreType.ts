@@ -32,6 +32,19 @@ export function isArrayBuffer(type: TSMorphType): boolean {
   return isSymbol(type, 'ArrayBuffer')
 }
 
+export function isBorrowedArrayBuffer(type: TSMorphType): boolean {
+  // BorrowedArrayBuffer is an intersection: `ArrayBuffer & {...}`
+  const isArrayBufferType = type
+    .getIntersectionTypes()
+    .some((i) => isArrayBuffer(i))
+  if (!isArrayBufferType) {
+    // not an ArrayBuffer
+    return false
+  }
+  const borrowedTag = type.getProperty('__borrowedTag')
+  return borrowedTag != null
+}
+
 export function isDate(type: TSMorphType): boolean {
   return isSymbol(type, 'Date')
 }

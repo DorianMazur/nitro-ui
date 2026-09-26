@@ -2,6 +2,7 @@ import { escapeCppName, toReferenceType } from '../helpers.js'
 import type { SourceImport } from '../SourceFile.js'
 import { VariantType } from '../types/VariantType.js'
 import { ArrayType } from '../types/ArrayType.js'
+import { BorrowedArrayBufferType } from '../types/BorrowedArrayBufferType.js'
 import { FunctionType } from '../types/FunctionType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { OptionalType } from '../types/OptionalType.js'
@@ -43,6 +44,10 @@ export function createSwiftCxxHelpers(type: Type): SwiftCxxHelper | undefined {
       return createCxxOptionalSwiftHelper(getTypeAs(type, OptionalType))
     case 'array':
       return createCxxVectorSwiftHelper(getTypeAs(type, ArrayType))
+    case 'borrowed-array-buffer':
+      return createCxxSpanSwiftHelper(
+        getTypeAs(type, BorrowedArrayBufferType)
+      )
     case 'record':
       return createCxxUnorderedMapSwiftHelper(getTypeAs(type, RecordType))
     case 'function':
@@ -298,6 +303,36 @@ inline ${actualType} create_${name}(size_t size) noexcept {
         },
         ...bridgedType.getRequiredImports('c++'),
       ],
+    },
+    dependencies: [],
+  }
+}
+
+/**
+ * Creates a C++ `get_data_std__span_uint8_t_(span)` function that can be called from Swift,
+ * because Swift cannot call `std::span::data()` (it returns an interior pointer).
+ */
+function createCxxSpanSwiftHelper(
+  type: BorrowedArrayBufferType
+): SwiftCxxHelper {
+  const actualType = type.getCode('c++')
+  const name = escapeCppName(actualType)
+  const code = `
+/**
+ * Specialized version of \`${escapeComments(actualType)}\`.
+ */
+using ${name} = ${actualType};
+inline uint8_t* _Nullable get_data_${name}(const ${name}& span) noexcept {
+  return span.data();
+}`.trim()
+
+  return {
+    cxxType: actualType,
+    funcName: `get_data_${name}`,
+    specializationName: name,
+    cxxHeader: {
+      code: code,
+      requiredIncludes: type.getRequiredImports('c++'),
     },
     dependencies: [],
   }

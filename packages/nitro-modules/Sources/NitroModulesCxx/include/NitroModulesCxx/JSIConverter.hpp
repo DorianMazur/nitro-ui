@@ -191,6 +191,7 @@ struct JSIConverter<std::monostate> final {
 #include <NitroModulesCxx/JSIConverter+Null.hpp>
 #include <NitroModulesCxx/JSIConverter+Optional.hpp>
 #include <NitroModulesCxx/JSIConverter+Promise.hpp>
+#include <NitroModulesCxx/JSIConverter+Span.hpp>
 #include <NitroModulesCxx/JSIConverter+Tuple.hpp>
 #include <NitroModulesCxx/JSIConverter+UnorderedMap.hpp>
 #include <NitroModulesCxx/JSIConverter+Variant.hpp>

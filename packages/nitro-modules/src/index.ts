@@ -1,5 +1,6 @@
 export * from './AnyHybridObject'
 export * from './AnyMap'
+export * from './BorrowedArrayBuffer'
 export * from './BoxedHybridObject'
 export * from './CustomType'
 export * from './getHybridObjectConstructor'

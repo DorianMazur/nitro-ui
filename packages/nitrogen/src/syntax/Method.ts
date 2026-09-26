@@ -4,6 +4,7 @@ import { type SourceFile, type SourceImport } from './SourceFile.js'
 import { Parameter } from './Parameter.js'
 import type { Type } from './types/Type.js'
 import { indent } from '../utils.js'
+import { assertNoBorrowedArrayBuffer } from './assertNoBorrowedArrayBuffer.js'
 
 export type MethodBody = string
 
@@ -54,6 +55,18 @@ export class Method implements CodeNode {
       // .dispose() does some special JSI magic that we loose if the user overrides it in his spec.
       throw new Error(
         `dispose() must not be overridden from TypeScript! You can override dispose() natively.`
+      )
+    }
+    assertNoBorrowedArrayBuffer(
+      this.returnType,
+      `return type of ${this.jsSignature}`
+    )
+    for (const parameter of this.parameters) {
+      // A direct parameter is the only place where a borrow is sound.
+      if (parameter.type.kind === 'borrowed-array-buffer') continue
+      assertNoBorrowedArrayBuffer(
+        parameter.type,
+        `parameter "${parameter.name}" of ${this.jsSignature}`
       )
     }
   }

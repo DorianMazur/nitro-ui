@@ -63,6 +63,10 @@ export class Parameter implements CodeNode {
         }
         return `${cppType} ${name}`
       case 'swift':
+        if (this.type.kind === 'borrowed-array-buffer') {
+          // Non-escapable spans are passed `inout` so they can be mutated.
+          return `${name}: inout ${this.type.getCode('swift')}`
+        }
         return `${name}: ${this.type.getCode('swift')}`
       case 'kotlin':
         return `${name}: ${this.type.getCode('kotlin')}`

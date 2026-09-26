@@ -8,6 +8,7 @@
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
+#include <algorithm>
 #include <functional>
 #include <jsi/jsi.h>
 #include <thread>
@@ -30,6 +31,14 @@ std::shared_ptr<ArrayBuffer> ArrayBuffer::copy(const uint8_t* NON_NULL data, siz
 
 std::shared_ptr<ArrayBuffer> ArrayBuffer::copy(const std::vector<uint8_t>& data) {
   return ArrayBuffer::copy(data.data(), data.size());
+}
+
+std::shared_ptr<ArrayBuffer> ArrayBuffer::copy(std::span<const uint8_t> data) {
+  // Doesn't delegate to copy(const uint8_t*, size_t): an empty span may have a null data(),
+  // which that overload doesn't accept.
+  uint8_t* copy = new uint8_t[data.size()];
+  std::copy(data.begin(), data.end(), copy);
+  return ArrayBuffer::wrap(copy, data.size(), [=]() { delete[] copy; });
 }
 
 std::shared_ptr<ArrayBuffer> ArrayBuffer::move(std::vector<uint8_t>&& data) {

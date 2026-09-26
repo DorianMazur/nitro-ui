@@ -10,6 +10,7 @@ import { FunctionType } from './types/FunctionType.js'
 import { PromiseType } from './types/PromiseType.js'
 import { RecordType } from './types/RecordType.js'
 import { ArrayBufferType } from './types/ArrayBufferType.js'
+import { BorrowedArrayBufferType } from './types/BorrowedArrayBufferType.js'
 import { EnumType } from './types/EnumType.js'
 import { HybridObjectType } from './types/HybridObjectType.js'
 import { StructType } from './types/StructType.js'
@@ -33,6 +34,7 @@ import { NitroConfig } from '../config/NitroConfig.js'
 import { CustomType } from './types/CustomType.js'
 import {
   isArrayBuffer,
+  isBorrowedArrayBuffer,
   isCustomType,
   isDate,
   isError,
@@ -324,6 +326,15 @@ export function createType(
         isOptionalType(valueTypeT)
       )
       return new RecordType(keyType, valueType)
+    } else if (isBorrowedArrayBuffer(type)) {
+      // BorrowedArrayBuffer (ArrayBuffer & { __borrowedTag })
+      if (language === 'kotlin') {
+        throw new Error(
+          `BorrowedArrayBuffer is not yet supported in Kotlin! ` +
+            `Use ArrayBuffer instead.`
+        )
+      }
+      return new BorrowedArrayBufferType()
     } else if (isArrayBuffer(type)) {
       // ArrayBuffer
       return new ArrayBufferType()

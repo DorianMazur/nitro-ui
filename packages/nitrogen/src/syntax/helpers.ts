@@ -67,6 +67,7 @@ export function escapeCppName(string: string): string {
 function getTypeLooselyness(type: Type): number {
   switch (type.kind) {
     case 'array-buffer':
+    case 'borrowed-array-buffer':
       // We have `.isArrayBuffer()`
       return 0
     case 'int64':
