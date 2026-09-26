@@ -54,6 +54,15 @@ public:
   [[nodiscard]]
   static JSICacheReference getOrCreateCache(jsi::Runtime& runtime);
 
+  /**
+   Gets or creates a `JSICache` for the given `jsi::Runtime`, and returns a `weak_ptr` to it.
+   The `JSICache` is deleted when the `jsi::Runtime` gets torn down, so once the returned `weak_ptr`
+   has expired, `jsi::Value`s of this `jsi::Runtime` must no longer be accessed or released.
+   This is cheaper than `getOrCreateCache(...)` as it does not lock the cache.
+   */
+  [[nodiscard]]
+  static std::weak_ptr<JSICache> getWeakCache(jsi::Runtime& runtime);
+
 private:
   friend class JSICacheReference;
 

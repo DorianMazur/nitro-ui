@@ -10,12 +10,15 @@
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <jsi/jsi.h>
+#include <memory>
 #include <thread>
 #include <vector>
 
 namespace margelo::nitro {
 
 using namespace facebook;
+
+class JSICache;
 
 using DeleteFn = std::function<void()>;
 
@@ -138,7 +141,7 @@ private:
  */
 class JSArrayBuffer final : public ArrayBuffer {
 public:
-  explicit JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer> jsReference);
+  explicit JSArrayBuffer(jsi::Runtime& runtime, jsi::ArrayBuffer&& arrayBuffer);
   ~JSArrayBuffer();
 
 public:
@@ -156,14 +159,28 @@ public:
   bool isOwner() const noexcept override;
 
 public:
-  BorrowingReference<jsi::ArrayBuffer> getJSReference() const noexcept {
-    return _jsReference;
-  }
+  /**
+   * Gets the `jsi::ArrayBuffer` this `JSArrayBuffer` points to, or `nullptr` if the given
+   * `jsi::Runtime` is not the one it was created in, or if that `jsi::Runtime` has already been deleted.
+   * The returned `jsi::ArrayBuffer` may only be used synchronously on the JS Runtime Thread.
+   */
+  const jsi::ArrayBuffer* NULLABLE getJSArrayBuffer(jsi::Runtime& runtime) const noexcept;
+  /**
+   * Creates a new `BorrowingReference` to the `jsi::ArrayBuffer` this `JSArrayBuffer` points to,
+   * or `nullptr` if its `jsi::Runtime` has already been deleted.
+   * This can only be called synchronously on the JS Runtime Thread.
+   */
+  BorrowingReference<jsi::ArrayBuffer> getJSReference() const;
 
 private:
   jsi::Runtime& _runtime;
-  BorrowingReference<jsi::ArrayBuffer> _jsReference;
+  // Expires once the `jsi::Runtime` has been torn down, so we don't need to register every `JSArrayBuffer` in the `JSICache`.
+  std::weak_ptr<JSICache> _jsiCache;
   std::thread::id _initialThreadId;
+  union {
+    // Only released in `~JSArrayBuffer()` if the `jsi::Runtime` is still alive.
+    jsi::ArrayBuffer _arrayBuffer;
+  };
 };
 
 } // namespace margelo::nitro

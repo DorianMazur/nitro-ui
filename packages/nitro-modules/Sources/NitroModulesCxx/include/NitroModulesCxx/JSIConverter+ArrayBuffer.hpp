@@ -53,27 +53,22 @@ struct JSIConverter<T, std::enable_if_t<is_shared_ptr_to_v<T, jsi::MutableBuffer
                                   "Are you maybe passing a TypedArray (e.g. Uint8Array)? Try to pass its `.buffer` value.");
     }
 #endif
-    if (object.hasNativeState<MutableBufferNativeState>(runtime)) {
-      // It already is a NativeBuffer! Let's get the jsi::MutableBuffer from the jsi::NativeState...
-      auto mutableBufferHolder = object.getNativeState<MutableBufferNativeState>(runtime);
-      auto mutableBuffer = mutableBufferHolder->buffer;
-      if (auto arrayBuffer = std::dynamic_pointer_cast<ArrayBuffer>(mutableBuffer)) [[likely]] {
-        return arrayBuffer;
+    if (object.hasNativeState(runtime)) {
+      // It might already be a NativeBuffer! Let's try to get the jsi::MutableBuffer from the jsi::NativeState...
+      auto mutableBufferHolder = std::dynamic_pointer_cast<MutableBufferNativeState>(object.getNativeState(runtime));
+      if (mutableBufferHolder != nullptr) [[likely]] {
+        if (auto arrayBuffer = std::dynamic_pointer_cast<ArrayBuffer>(mutableBufferHolder->buffer)) [[likely]] {
+          return arrayBuffer;
+        }
       }
     }
 
-    BorrowingReference<jsi::ArrayBuffer> borrowingArrayBuffer;
-    {
-      JSICacheReference cache = JSICache::getOrCreateCache(runtime);
-      borrowingArrayBuffer = cache.makeShared(object.getArrayBuffer(runtime));
-    }
-
-    return std::make_shared<JSArrayBuffer>(runtime, borrowingArrayBuffer);
+    return std::make_shared<JSArrayBuffer>(runtime, std::move(object).getArrayBuffer(runtime));
   }
   static inline jsi::Value toJSI(jsi::Runtime& runtime, const std::shared_ptr<jsi::MutableBuffer>& buffer) {
     if (auto jsBuffer = std::dynamic_pointer_cast<JSArrayBuffer>(buffer)) {
       // It already is a JSBuffer! Let's try to just get its existing jsi::Value...
-      auto jsValue = jsBuffer->getJSReference();
+      const jsi::ArrayBuffer* jsValue = jsBuffer->getJSArrayBuffer(runtime);
       if (jsValue != nullptr) [[likely]] {
         return jsi::Value(runtime, *jsValue);
       }

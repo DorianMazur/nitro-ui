@@ -69,4 +69,15 @@ JSICacheReference JSICache::getOrCreateCache(jsi::Runtime& runtime) {
   return JSICacheReference(nativeState);
 }
 
+std::weak_ptr<JSICache> JSICache::getWeakCache(jsi::Runtime& runtime) {
+  auto found = _globalCache.find(&runtime);
+  if (found != _globalCache.end() && !found->second.expired()) [[likely]] {
+    // Fast path: the JSICache already exists and is still alive.
+    return found->second;
+  }
+  // Cache doesn't exist yet - create it.
+  JSICacheReference cache = getOrCreateCache(runtime);
+  return cache._strongCache;
+}
+
 } // namespace margelo::nitro

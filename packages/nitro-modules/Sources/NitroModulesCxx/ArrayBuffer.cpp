@@ -7,9 +7,11 @@
 
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/BorrowingReference.hpp>
+#include <NitroModulesCxx/JSICache.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <functional>
 #include <jsi/jsi.h>
+#include <memory>
 #include <thread>
 
 namespace margelo::nitro {
@@ -75,10 +77,40 @@ size_t NativeArrayBuffer::getExternalMemorySize() const {
 
 // 3. JSArrayBuffer
 
-JSArrayBuffer::JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer> jsReference)
-    : ArrayBuffer(), _runtime(runtime), _jsReference(jsReference), _initialThreadId(std::this_thread::get_id()) {}
+JSArrayBuffer::JSArrayBuffer(jsi::Runtime& runtime, jsi::ArrayBuffer&& arrayBuffer)
+    : ArrayBuffer(), _runtime(runtime), _jsiCache(JSICache::getWeakCache(runtime)), _initialThreadId(std::this_thread::get_id()),
+      _arrayBuffer(std::move(arrayBuffer)) {}
 
-JSArrayBuffer::~JSArrayBuffer() {}
+JSArrayBuffer::~JSArrayBuffer() {
+  if (_jsiCache.expired()) [[unlikely]] {
+    // The jsi::Runtime has already been deleted, and with it all of its jsi::Values - we must not release it anymore.
+    return;
+  }
+  std::destroy_at(&_arrayBuffer);
+}
+
+const jsi::ArrayBuffer* NULLABLE JSArrayBuffer::getJSArrayBuffer(jsi::Runtime& runtime) const noexcept {
+  if (&runtime != &_runtime || _jsiCache.expired()) [[unlikely]] {
+    // It's a different jsi::Runtime, or ours has already been deleted.
+    return nullptr;
+  }
+  return &_arrayBuffer;
+}
+
+BorrowingReference<jsi::ArrayBuffer> JSArrayBuffer::getJSReference() const {
+  if (_initialThreadId != std::this_thread::get_id()) [[unlikely]] {
+    throw std::runtime_error("`getJSReference()` can only be accessed synchronously on the JS Thread!");
+  }
+
+  const jsi::ArrayBuffer* arrayBuffer = getJSArrayBuffer(_runtime);
+  if (arrayBuffer == nullptr) [[unlikely]] {
+    // JS Runtime has been deleted - return nullptr.
+    return BorrowingReference<jsi::ArrayBuffer>();
+  }
+  jsi::ArrayBuffer copy = jsi::Value(_runtime, *arrayBuffer).getObject(_runtime).getArrayBuffer(_runtime);
+  JSICacheReference cache = JSICache::getOrCreateCache(_runtime);
+  return cache.makeShared(std::move(copy));
+}
 
 uint8_t* NULLABLE JSArrayBuffer::data() {
   if (_initialThreadId != std::this_thread::get_id()) [[unlikely]] {
@@ -86,12 +118,12 @@ uint8_t* NULLABLE JSArrayBuffer::data() {
                              "If you want to access it elsewhere, copy it first.");
   }
 
-  if (!_jsReference) [[unlikely]] {
-    // JS Part has been deleted - data is now nullptr.
+  if (_jsiCache.expired()) [[unlikely]] {
+    // JS Runtime has been deleted - data is now nullptr.
     return nullptr;
   }
-  // JS Part is still alive - we can assume that the jsi::Runtime is safe to access here too.
-  return _jsReference->data(_runtime);
+  // JS Runtime is still alive and we are on the JS Thread - we can safely access the jsi::ArrayBuffer.
+  return _arrayBuffer.data(_runtime);
 }
 
 size_t JSArrayBuffer::size() const {
@@ -100,12 +132,12 @@ size_t JSArrayBuffer::size() const {
                              "If you want to access it elsewhere, copy it first.");
   }
 
-  if (!_jsReference) [[unlikely]] {
-    // JS Part has been deleted - size is now 0.
+  if (_jsiCache.expired()) [[unlikely]] {
+    // JS Runtime has been deleted - size is now 0.
     return 0;
   }
-  // JS Part is still alive - we can assume that the jsi::Runtime is safe to access here too.
-  return _jsReference->size(_runtime);
+  // JS Runtime is still alive and we are on the JS Thread - we can safely access the jsi::ArrayBuffer.
+  return _arrayBuffer.size(_runtime);
 }
 
 bool JSArrayBuffer::isOwner() const noexcept {
