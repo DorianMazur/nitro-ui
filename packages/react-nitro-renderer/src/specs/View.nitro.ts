@@ -1,5 +1,6 @@
 import type { HybridObject } from 'nitro-modules'
 import type { Frame } from './Frame'
+import type { EdgeInsets } from './EdgeInsets'
 
 export interface View extends HybridObject<{ ios: 'swift' }> {
   /**
@@ -14,6 +15,14 @@ export interface View extends HybridObject<{ ios: 'swift' }> {
    */
   readonly backgroundColor?: number
   frame: Frame
+  readonly safeAreaInsets: EdgeInsets
+  borderRadius: number
+  borderWidth: number
+  borderColor: number
+  opacity: number
+  clipsToBounds: boolean
+  userInteractionEnabled: boolean
+  accessibilityLabel?: string
 
  /**
    * Sets a fixed sRGB color in `0xRRGGBBAA` format (alpha is the last byte).

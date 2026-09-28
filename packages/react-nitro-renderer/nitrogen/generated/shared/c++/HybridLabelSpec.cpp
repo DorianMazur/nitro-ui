@@ -17,6 +17,18 @@ namespace margelo::nitro::renderer {
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridGetter("text", &HybridLabelSpec::getText);
       prototype.registerHybridSetter("text", &HybridLabelSpec::setText);
+      prototype.registerHybridGetter("color", &HybridLabelSpec::getColor);
+      prototype.registerHybridSetter("color", &HybridLabelSpec::setColor);
+      prototype.registerHybridGetter("fontSize", &HybridLabelSpec::getFontSize);
+      prototype.registerHybridSetter("fontSize", &HybridLabelSpec::setFontSize);
+      prototype.registerHybridGetter("fontWeight", &HybridLabelSpec::getFontWeight);
+      prototype.registerHybridSetter("fontWeight", &HybridLabelSpec::setFontWeight);
+      prototype.registerHybridGetter("lineHeight", &HybridLabelSpec::getLineHeight);
+      prototype.registerHybridSetter("lineHeight", &HybridLabelSpec::setLineHeight);
+      prototype.registerHybridGetter("numberOfLines", &HybridLabelSpec::getNumberOfLines);
+      prototype.registerHybridSetter("numberOfLines", &HybridLabelSpec::setNumberOfLines);
+      prototype.registerHybridGetter("ellipsizeMode", &HybridLabelSpec::getEllipsizeMode);
+      prototype.registerHybridSetter("ellipsizeMode", &HybridLabelSpec::setEllipsizeMode);
     });
   }
 

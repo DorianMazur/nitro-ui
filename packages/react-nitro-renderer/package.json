@@ -19,6 +19,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "bun test ./test",
     "specs": "bun run --bun nitrogen"
   },
   "dependencies": {

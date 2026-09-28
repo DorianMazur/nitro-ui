@@ -1,50 +1,48 @@
 import type { YGNodeRef } from "react-nitro-ffigen/yoga";
+import type { PropsWithChildren } from "react";
 import { uiManager } from "../UIManager";
 import { registerView } from "../ViewRegistry";
-import type { View as TView } from "../specs/View.nitro";
+import type { View as NativeView } from "../specs/View.nitro";
 import { applyYogaProps } from "../layoutProps";
-import type { PropsWithChildren } from "react";
 import type { YogaStyleProps } from "../types/yogaProps";
+
+export interface ViewStyle {
+  backgroundColor?: number;
+  borderRadius?: number;
+  borderWidth?: number;
+  borderColor?: number;
+  overflow?: "visible" | "hidden";
+  opacity?: number;
+}
 
 export type ViewProps = PropsWithChildren<{
   layout?: YogaStyleProps;
-  style?: {
-    backgroundColor?: number;
-  };
+  style?: ViewStyle;
+  pointerEvents?: "auto" | "none";
+  accessibilityLabel?: string;
 }>;
 
-const stylePropSetters: {
-  [PropName in keyof Required<ViewProps>["style"]]: (
-    view: TView,
-    value: Required<ViewProps>["style"][PropName],
-  ) => void;
-} = {
-  backgroundColor(view, value) {
-    if (value != null) {
-      view.setBackgroundColor(value);
-    }
-  },
-};
+export function applyViewStyle(view: NativeView, style: ViewStyle = {}) {
+  view.setBackgroundColor(style.backgroundColor ?? 0);
+  view.borderRadius = style.borderRadius ?? 0;
+  view.borderWidth = style.borderWidth ?? 0;
+  view.borderColor = style.borderColor ?? 0;
+  view.clipsToBounds = style.overflow === "hidden";
+  view.opacity = style.opacity ?? 1;
+}
 
-export const View = registerView(
-  "View",
-  () => uiManager.createView(),
-  {
-    layout: applyYogaProps,
-    style(view, styleObject) {
-      for (const propKeyUntyped in styleObject) {
-        const propKey = propKeyUntyped as keyof typeof styleObject;
-        const propValue = styleObject[propKey];
-        const setter = stylePropSetters[propKey]!; // TODO(PR): why is this optional?
-        setter(view, propValue)
-      }
-    },
+export const View = registerView("View", () => uiManager.createView(), {
+  layout: applyYogaProps,
+  style: applyViewStyle,
+  pointerEvents(view, value) {
+    view.userInteractionEnabled = value !== "none";
   },
-);
+  accessibilityLabel(view, value) {
+    view.accessibilityLabel = value;
+  },
+});
 
-export function getViewYogaNode(view: TView) {
-  // TODO: We can't use the JSIConverter yet with swift,
-  // so the yoga node is passed to us as a pointer address as number.
-  // But actually tht YGNodeRef type we use with shermes yoga is also just a pointer.
+export function getViewYogaNode(view: NativeView): YGNodeRef {
+  // The FFI represents pointers as numbers; the native owner retains the node.
   return view.yogaNodePtr as unknown as YGNodeRef;
 }

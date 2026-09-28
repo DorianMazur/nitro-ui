@@ -153,6 +153,103 @@ open class HybridViewSpec_cxx {
       self.__implementation.frame = newValue
     }
   }
+  
+  public final var safeAreaInsets: EdgeInsets {
+    @inline(__always)
+    get {
+      return self.__implementation.safeAreaInsets
+    }
+  }
+  
+  public final var borderRadius: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.borderRadius
+    }
+    @inline(__always)
+    set {
+      self.__implementation.borderRadius = newValue
+    }
+  }
+  
+  public final var borderWidth: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.borderWidth
+    }
+    @inline(__always)
+    set {
+      self.__implementation.borderWidth = newValue
+    }
+  }
+  
+  public final var borderColor: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.borderColor
+    }
+    @inline(__always)
+    set {
+      self.__implementation.borderColor = newValue
+    }
+  }
+  
+  public final var opacity: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.opacity
+    }
+    @inline(__always)
+    set {
+      self.__implementation.opacity = newValue
+    }
+  }
+  
+  public final var clipsToBounds: Bool {
+    @inline(__always)
+    get {
+      return self.__implementation.clipsToBounds
+    }
+    @inline(__always)
+    set {
+      self.__implementation.clipsToBounds = newValue
+    }
+  }
+  
+  public final var userInteractionEnabled: Bool {
+    @inline(__always)
+    get {
+      return self.__implementation.userInteractionEnabled
+    }
+    @inline(__always)
+    set {
+      self.__implementation.userInteractionEnabled = newValue
+    }
+  }
+  
+  public final var accessibilityLabel: bridge.std__optional_std__string_ {
+    @inline(__always)
+    get {
+      return { () -> bridge.std__optional_std__string_ in
+        if let __unwrappedValue = self.__implementation.accessibilityLabel {
+          return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+        } else {
+          return .init()
+        }
+      }()
+    }
+    @inline(__always)
+    set {
+      self.__implementation.accessibilityLabel = { () -> String? in
+        if bridge.has_value_std__optional_std__string_(newValue) {
+          let __unwrapped = bridge.get_std__optional_std__string_(newValue)
+          return String(__unwrapped)
+        } else {
+          return nil
+        }
+      }()
+    }
+  }
 
   // Methods
   @inline(__always)

@@ -20,6 +20,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     do {
       let window = try RegisterRootCallback.onSceneCreated(windowScene)
+      self.window = window
       window.makeKeyAndVisible()
       print("Window created! \(window)")
     } catch {

@@ -1,4 +1,6 @@
-import { createNitroRenderer } from "./NitroRendererHostConfig";
+import { createElement } from "react";
+import { SafeAreaContext } from "./components/SafeArea";
+import { renderer as ReactNitroRenderer } from "./renderer";
 import type { ViewController } from "./specs/ViewController.nitro";
 import type { ReactRoot } from "./types/shared";
 
@@ -12,7 +14,6 @@ export function renderRoot(
       rootViewController.removeAllChildren();
     }
   };
-  const ReactNitroRenderer = createNitroRenderer(reactRootView.rootView);
   const reactContainer = ReactNitroRenderer.createContainer(
     reactRootView,
     1, // tag
@@ -36,5 +37,23 @@ export function renderRoot(
     },
   );
 
-  ReactNitroRenderer.updateContainer(reactElement, reactContainer);
+  let previousMetrics = "";
+  function updateLayout() {
+    const frame = reactRootView.rootView.frame;
+    const insets = reactRootView.rootView.safeAreaInsets;
+    const metrics = `${frame.width}:${frame.height}:${insets.top}:${insets.right}:${insets.bottom}:${insets.left}`;
+    if (metrics === previousMetrics) { return; }
+    previousMetrics = metrics;
+    const content = createElement(SafeAreaContext, { value: insets }, reactElement);
+    ReactNitroRenderer.updateContainer(content, reactContainer);
+  }
+  const subscription = rootViewController.addOnLayoutListener(updateLayout);
+  updateLayout();
+  return {
+    unmount() {
+      subscription.remove();
+      ReactNitroRenderer.updateContainerSync(null, reactContainer, null, null);
+      ReactNitroRenderer.flushSyncWork();
+    },
+  };
 }

@@ -5,6 +5,13 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
   let viewController = CustomViewController()
   
   class CustomViewController: UIViewController {
+    var onLayoutListeners: [UUID: () -> Void] = [:]
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override func viewDidLayoutSubviews() {
+      super.viewDidLayoutSubviews()
+      for listener in onLayoutListeners.values { listener() }
+    }
+
     private var onKeyPressedListeners: [UIKeyCommand: () -> Void] = [:]
     
     func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: @escaping () -> Void) -> ListenerSubscription {
@@ -25,8 +32,16 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
     }
   }
 
-  var view: any HybridViewSpec {
-    return HybridView(view: viewController.view)
+  lazy var rootView = HybridView(view: viewController.view)
+  var view: any HybridViewSpec { rootView }
+
+  func addOnLayoutListener(onLayout: any Callback<(), Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    viewController.onLayoutListeners[id] = { onLayout.callSync() }
+    let remove = Callback_void { [weak self] in
+      self?.viewController.onLayoutListeners.removeValue(forKey: id)
+    }
+    return ListenerSubscription(remove: remove)
   }
   
   func present(other: any HybridViewControllerSpec, animated: Bool, completion: any Callback<(), Void>) throws {

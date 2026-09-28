@@ -47,3 +47,15 @@ Use Swift 6.4's default Swift Build backend (or Xcode). The C++ wrappers use its
 it references; importing that header as an isolated Clang module loses those types.
 
 Generate native bindings from the TypeScript specs with `bun run specs`.
+
+## CollectionView experiment
+
+`CollectionView<T>` uses `UICollectionView` with fixed-size cells. A vertical list takes `itemHeight`; a horizontal list additionally takes `horizontal` and `itemWidth`. Supply `data`, `renderItem`, `keyExtractor`, and optionally `getItemType` for distinct native reuse pools. Insets use `{ top, right, bottom, left }` in points.
+
+There is one reconciler and one application React tree. The native collection requests a cell via a synchronous Nitro callback. A new native cell adds a slot to the bounded React pool; reusing a cell updates only that slot's component state with `flushSyncFromReconciler`. Unchanged item assignments and bounds do not trigger a render. A `CollectionCell` hosts the native cell's existing content view. These remain logical React children, so providers, hooks, and effects behave normally. UIKit owns their frames. The collection's children are detached Yoga roots laid out against their cell bounds after the React commit; only dirty roots are recalculated.
+
+The slot key is the native cell ID. The content key is the item key: assigning a different item resets that row's component state. Persistent item state should live above the list or in an external store. No per-cell React roots or pre-rendering of the complete dataset are used. Unmount clears the native render callback.
+
+The experiment supports fixed dimensions, full dataset replacement, stable keys, and reuse by type. It does not implement variable-height measurement, sticky sections, animated insert/delete, or nested synchronous collections inside a cell. Keep `data`, `keyExtractor`, and `getItemType` references stable when they have not changed.
+
+Additional primitives are `Image` (asset, SF Symbol, or URI), `LinearGradient`, and `MaskedView`. Masking uses the first native child as the alpha mask, with an absolute Yoga wrapper supplied by the React component. `useSafeAreaInsets()` reads the root view controller's current native insets and updates when its layout changes.

@@ -15,6 +15,10 @@ public protocol HybridUIManagerSpec_protocol: HybridObject {
   // Methods
   func createView() throws -> (any HybridViewSpec)
   func createLabel() throws -> (any HybridLabelSpec)
+  func createImage() throws -> (any HybridImageSpec)
+  func createLinearGradient() throws -> (any HybridLinearGradientSpec)
+  func createMaskedView() throws -> (any HybridMaskedViewSpec)
+  func createCollectionView() throws -> (any HybridCollectionViewSpec)
 }
 
 public extension HybridUIManagerSpec_protocol {

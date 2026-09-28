@@ -3,6 +3,22 @@
 #include <stdint.h>
 #include <yoga/Yoga.h>
 
+static inline void  ffigen_yoga_YGNodeStyleSetPositionType(YGNodeRef _node, int32_t _positionType) {
+  YGNodeStyleSetPositionType((YGNodeRef)_node, (YGPositionType)_positionType);
+}
+
+static inline void  ffigen_yoga_YGNodeStyleSetPosition(YGNodeRef _node, int32_t _edge, float _position) {
+  YGNodeStyleSetPosition((YGNodeRef)_node, (YGEdge)_edge, (float)_position);
+}
+
+static inline void  ffigen_yoga_YGNodeStyleSetPadding(YGNodeRef _node, int32_t _edge, float _padding) {
+  YGNodeStyleSetPadding((YGNodeRef)_node, (YGEdge)_edge, (float)_padding);
+}
+
+static inline void  ffigen_yoga_YGNodeStyleSetGap(YGNodeRef _node, int32_t _gutter, float _gapLength) {
+  YGNodeStyleSetGap((YGNodeRef)_node, (YGGutter)_gutter, (float)_gapLength);
+}
+
 static inline void  ffigen_yoga_YGNodeStyleSetMargin(YGNodeRef _node, int32_t _edge, float _margin) {
   YGNodeStyleSetMargin((YGNodeRef)_node, (YGEdge)_edge, (float)_margin);
 }

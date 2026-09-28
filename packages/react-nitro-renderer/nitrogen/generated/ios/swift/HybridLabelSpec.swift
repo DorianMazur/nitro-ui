@@ -11,6 +11,12 @@ import NitroModulesAppleSwift
 public protocol HybridLabelSpec_protocol: HybridObject, HybridViewSpec_protocol {
   // Properties
   var text: String? { get set }
+  var color: Double { get set }
+  var fontSize: Double { get set }
+  var fontWeight: FontWeight { get set }
+  var lineHeight: Double? { get set }
+  var numberOfLines: Double { get set }
+  var ellipsizeMode: EllipsizeMode { get set }
 
   // Methods
   

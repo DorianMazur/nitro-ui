@@ -1,5 +1,22 @@
 export interface YogaStyleProps {
   flex?: number;
+  flexGrow?: number;
+  flexShrink?: number;
+  minWidth?: number;
+  minHeight?: number;
+  maxWidth?: number;
+  maxHeight?: number;
+  position?: 'relative' | 'absolute';
+  top?: number;
+  right?: number;
+  bottom?: number;
+  left?: number;
+  padding?: number;
+  paddingTop?: number;
+  paddingRight?: number;
+  paddingBottom?: number;
+  paddingLeft?: number;
+  gap?: number;
   flexDirection?: "column" | "column-reverse" | "row" | "row-reverse";
   justifyContent?:
     | "flex-start"

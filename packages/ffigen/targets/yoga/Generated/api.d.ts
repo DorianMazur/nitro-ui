@@ -7,7 +7,9 @@ type Pointer<Record extends string, Const extends boolean> = {
 export type YGNodeRef = Pointer<"struct YGNode", false>;
 export type size_t = number;
 export type YGNodeConstRef = Pointer<"struct YGNode", boolean>;
+export type YGPositionType = 0 | 1 | 2;
 export type YGEdge = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type YGGutter = 0 | 1 | 2;
 export type YGJustify = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type YGAlign = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type YGFlexDirection = 0 | 1 | 2 | 3;
@@ -23,6 +25,16 @@ export interface API {
   YGNodeStyleSetWidth(_node: YGNodeRef, _width: number): void;
   YGNodeStyleSetHeight(_node: YGNodeRef, _height: number): void;
   YGNodeStyleSetFlex(_node: YGNodeRef, _flex: number): void;
+  YGNodeStyleSetFlexGrow(_node: YGNodeRef, _flexGrow: number): void;
+  YGNodeStyleSetFlexShrink(_node: YGNodeRef, _flexShrink: number): void;
+  YGNodeStyleSetMinWidth(_node: YGNodeRef, _minWidth: number): void;
+  YGNodeStyleSetMinHeight(_node: YGNodeRef, _minHeight: number): void;
+  YGNodeStyleSetMaxWidth(_node: YGNodeRef, _maxWidth: number): void;
+  YGNodeStyleSetMaxHeight(_node: YGNodeRef, _maxHeight: number): void;
+  YGNodeStyleSetPositionType(_node: YGNodeRef, _positionType: YGPositionType): void;
+  YGNodeStyleSetPosition(_node: YGNodeRef, _edge: YGEdge, _position: number): void;
+  YGNodeStyleSetPadding(_node: YGNodeRef, _edge: YGEdge, _padding: number): void;
+  YGNodeStyleSetGap(_node: YGNodeRef, _gutter: YGGutter, _gapLength: number): void;
   YGNodeStyleSetMargin(_node: YGNodeRef, _edge: YGEdge, _margin: number): void;
   YGNodeStyleSetMarginAuto(_node: YGNodeRef, _edge: YGEdge): void;
   YGNodeStyleSetJustifyContent(_node: YGNodeRef, _justifyContent: YGJustify): void;
@@ -30,6 +42,7 @@ export interface API {
   YGNodeStyleSetAlignSelf(_node: YGNodeRef, _alignSelf: YGAlign): void;
   YGNodeStyleSetFlexDirection(_node: YGNodeRef, _flexDirection: YGFlexDirection): void;
   YGNodeCalculateLayout(_node: YGNodeRef, _availableWidth: number, _availableHeight: number, _ownerDirection: YGDirection): void;
+  YGNodeIsDirty(_node: YGNodeConstRef): boolean;
   YGNodeGetHasNewLayout(_node: YGNodeConstRef): boolean;
   YGNodeSetHasNewLayout(_node: YGNodeRef, _hasNewLayout: boolean): void;
   YGNodeLayoutGetWidth(_node: YGNodeConstRef): number;
@@ -38,6 +51,9 @@ export interface API {
   YGNodeLayoutGetTop(_node: YGNodeConstRef): number;
   YGNodeSetIsReferenceBaseline(_node: YGNodeRef, _isReferenceBaseline: boolean): void;
   YGNodeIsReferenceBaseline(_node: YGNodeConstRef): boolean;
+  readonly YGPositionTypeStatic: 0;
+  readonly YGPositionTypeRelative: 1;
+  readonly YGPositionTypeAbsolute: 2;
   readonly YGEdgeLeft: 0;
   readonly YGEdgeTop: 1;
   readonly YGEdgeRight: 2;
@@ -47,6 +63,9 @@ export interface API {
   readonly YGEdgeHorizontal: 6;
   readonly YGEdgeVertical: 7;
   readonly YGEdgeAll: 8;
+  readonly YGGutterColumn: 0;
+  readonly YGGutterRow: 1;
+  readonly YGGutterAll: 2;
   readonly YGJustifyAuto: 0;
   readonly YGJustifyFlexStart: 1;
   readonly YGJustifyCenter: 2;

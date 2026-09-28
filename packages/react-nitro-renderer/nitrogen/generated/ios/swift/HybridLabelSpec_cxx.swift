@@ -149,6 +149,85 @@ open class HybridLabelSpec_cxx : HybridViewSpec_cxx {
       }()
     }
   }
+  
+  public final var color: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.color
+    }
+    @inline(__always)
+    set {
+      self.__implementation.color = newValue
+    }
+  }
+  
+  public final var fontSize: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.fontSize
+    }
+    @inline(__always)
+    set {
+      self.__implementation.fontSize = newValue
+    }
+  }
+  
+  public final var fontWeight: Int32 {
+    @inline(__always)
+    get {
+      return self.__implementation.fontWeight.rawValue
+    }
+    @inline(__always)
+    set {
+      self.__implementation.fontWeight = margelo.nitro.renderer.FontWeight(rawValue: newValue)!
+    }
+  }
+  
+  public final var lineHeight: bridge.std__optional_double_ {
+    @inline(__always)
+    get {
+      return { () -> bridge.std__optional_double_ in
+        if let __unwrappedValue = self.__implementation.lineHeight {
+          return bridge.create_std__optional_double_(__unwrappedValue)
+        } else {
+          return .init()
+        }
+      }()
+    }
+    @inline(__always)
+    set {
+      self.__implementation.lineHeight = { () -> Double? in
+        if bridge.has_value_std__optional_double_(newValue) {
+          let __unwrapped = bridge.get_std__optional_double_(newValue)
+          return __unwrapped
+        } else {
+          return nil
+        }
+      }()
+    }
+  }
+  
+  public final var numberOfLines: Double {
+    @inline(__always)
+    get {
+      return self.__implementation.numberOfLines
+    }
+    @inline(__always)
+    set {
+      self.__implementation.numberOfLines = newValue
+    }
+  }
+  
+  public final var ellipsizeMode: Int32 {
+    @inline(__always)
+    get {
+      return self.__implementation.ellipsizeMode.rawValue
+    }
+    @inline(__always)
+    set {
+      self.__implementation.ellipsizeMode = margelo.nitro.renderer.EllipsizeMode(rawValue: newValue)!
+    }
+  }
 
   // Methods
   

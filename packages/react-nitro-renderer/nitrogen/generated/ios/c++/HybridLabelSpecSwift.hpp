@@ -12,11 +12,17 @@
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 
+// Forward declaration of `FontWeight` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class FontWeight; }
+// Forward declaration of `EllipsizeMode` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class EllipsizeMode; }
 // Forward declaration of `HybridViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpecSwift; }
 
 #include <string>
 #include <optional>
+#include "FontWeight.hpp"
+#include "EllipsizeMode.hpp"
 #include "HybridViewSpecSwift.hpp"
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
@@ -72,6 +78,45 @@ namespace margelo::nitro::renderer {
     }
     inline void setText(const std::optional<std::string>& text) noexcept override {
       _swiftPart.setText(text);
+    }
+    inline double getColor() noexcept override {
+      return _swiftPart.getColor();
+    }
+    inline void setColor(double color) noexcept override {
+      _swiftPart.setColor(std::forward<decltype(color)>(color));
+    }
+    inline double getFontSize() noexcept override {
+      return _swiftPart.getFontSize();
+    }
+    inline void setFontSize(double fontSize) noexcept override {
+      _swiftPart.setFontSize(std::forward<decltype(fontSize)>(fontSize));
+    }
+    inline FontWeight getFontWeight() noexcept override {
+      auto __result = _swiftPart.getFontWeight();
+      return static_cast<FontWeight>(__result);
+    }
+    inline void setFontWeight(FontWeight fontWeight) noexcept override {
+      _swiftPart.setFontWeight(static_cast<int>(fontWeight));
+    }
+    inline std::optional<double> getLineHeight() noexcept override {
+      auto __result = _swiftPart.getLineHeight();
+      return __result;
+    }
+    inline void setLineHeight(std::optional<double> lineHeight) noexcept override {
+      _swiftPart.setLineHeight(lineHeight);
+    }
+    inline double getNumberOfLines() noexcept override {
+      return _swiftPart.getNumberOfLines();
+    }
+    inline void setNumberOfLines(double numberOfLines) noexcept override {
+      _swiftPart.setNumberOfLines(std::forward<decltype(numberOfLines)>(numberOfLines));
+    }
+    inline EllipsizeMode getEllipsizeMode() noexcept override {
+      auto __result = _swiftPart.getEllipsizeMode();
+      return static_cast<EllipsizeMode>(__result);
+    }
+    inline void setEllipsizeMode(EllipsizeMode ellipsizeMode) noexcept override {
+      _swiftPart.setEllipsizeMode(static_cast<int>(ellipsizeMode));
     }
 
   public:

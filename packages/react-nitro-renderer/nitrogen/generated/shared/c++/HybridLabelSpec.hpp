@@ -13,11 +13,17 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
+// Forward declaration of `FontWeight` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class FontWeight; }
+// Forward declaration of `EllipsizeMode` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class EllipsizeMode; }
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 
 #include <string>
 #include <optional>
+#include "FontWeight.hpp"
+#include "EllipsizeMode.hpp"
 #include <memory>
 #include "HybridViewSpec.hpp"
 
@@ -50,6 +56,18 @@ namespace margelo::nitro::renderer {
       // Properties
       virtual std::optional<std::string> getText() = 0;
       virtual void setText(const std::optional<std::string>& text) = 0;
+      virtual double getColor() = 0;
+      virtual void setColor(double color) = 0;
+      virtual double getFontSize() = 0;
+      virtual void setFontSize(double fontSize) = 0;
+      virtual FontWeight getFontWeight() = 0;
+      virtual void setFontWeight(FontWeight fontWeight) = 0;
+      virtual std::optional<double> getLineHeight() = 0;
+      virtual void setLineHeight(std::optional<double> lineHeight) = 0;
+      virtual double getNumberOfLines() = 0;
+      virtual void setNumberOfLines(double numberOfLines) = 0;
+      virtual EllipsizeMode getEllipsizeMode() = 0;
+      virtual void setEllipsizeMode(EllipsizeMode ellipsizeMode) = 0;
 
     public:
       // Methods

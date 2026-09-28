@@ -8,10 +8,20 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `CollectionItem` to properly resolve imports.
+namespace margelo::nitro::renderer { struct CollectionItem; }
 // Forward declaration of `HybridApplicationSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridApplicationSpec; }
+// Forward declaration of `HybridCollectionViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridCollectionViewSpec; }
+// Forward declaration of `HybridImageSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridImageSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
+// Forward declaration of `HybridLinearGradientSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridLinearGradientSpec; }
+// Forward declaration of `HybridMaskedViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridMaskedViewSpec; }
 // Forward declaration of `HybridScreenSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScreenSpec; }
 // Forward declaration of `HybridUIManagerSpec` to properly resolve imports.
@@ -32,8 +42,16 @@ namespace margelo::nitro::renderer { enum class ModifierKey; }
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
+// Forward declaration of `HybridCollectionViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridCollectionViewSpec_cxx; }
+// Forward declaration of `HybridImageSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridImageSpec_cxx; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
+// Forward declaration of `HybridLinearGradientSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridLinearGradientSpec_cxx; }
+// Forward declaration of `HybridMaskedViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridMaskedViewSpec_cxx; }
 // Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
 // Forward declaration of `HybridUIManagerSpec_cxx` to properly resolve imports.
@@ -48,8 +66,13 @@ namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
 namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 
 // Include C++ defined types
+#include "CollectionItem.hpp"
 #include "HybridApplicationSpec.hpp"
+#include "HybridCollectionViewSpec.hpp"
+#include "HybridImageSpec.hpp"
 #include "HybridLabelSpec.hpp"
+#include "HybridLinearGradientSpec.hpp"
+#include "HybridMaskedViewSpec.hpp"
 #include "HybridScreenSpec.hpp"
 #include "HybridUIManagerSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
@@ -174,18 +197,64 @@ namespace margelo::nitro::renderer::bridge::swift {
     return Result<void>::withError(error);
   }
   
-  // pragma MARK: std::optional<std::string>
+  // pragma MARK: std::vector<CollectionItem>
   /**
-   * Specialized version of `std::optional<std::string>`.
+   * Specialized version of `std::vector<CollectionItem>`.
    */
-  using std__optional_std__string_ = std::optional<std::string>;
-  inline std::optional<std::string> create_std__optional_std__string_(const std::string& value) noexcept {
-    return std::optional<std::string>(value);
+  using std__vector_CollectionItem_ = std::vector<CollectionItem>;
+  inline std::vector<CollectionItem> create_std__vector_CollectionItem_(size_t size) noexcept {
+    std::vector<CollectionItem> vector;
+    vector.reserve(size);
+    return vector;
   }
-  inline bool has_value_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
+  
+  // pragma MARK: std::shared_ptr<HybridViewSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridViewSpec>`.
+   */
+  using std__shared_ptr_HybridViewSpec_ = std::shared_ptr<HybridViewSpec>;
+  std::shared_ptr<HybridViewSpec> create_std__shared_ptr_HybridViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridViewSpec_(std__shared_ptr_HybridViewSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridViewSpec>
+  using std__weak_ptr_HybridViewSpec_ = std::weak_ptr<HybridViewSpec>;
+  inline std__weak_ptr_HybridViewSpec_ weakify_std__shared_ptr_HybridViewSpec_(const std::shared_ptr<HybridViewSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)>
+  /**
+   * Specialized version of `Callback<void(double, double, const std::shared_ptr<HybridViewSpec>&)>`.
+   */
+  using Callback_void_double_double_std__shared_ptr_HybridViewSpec_ = Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)>;
+  
+  Callback_void_double_double_std__shared_ptr_HybridViewSpec_ create_Callback_void_double_double_std__shared_ptr_HybridViewSpec_(std::function<void(double, double, std::shared_ptr<HybridViewSpec>)> closure);
+  void callSync_Callback_void_double_double_std__shared_ptr_HybridViewSpec_(const Callback_void_double_double_std__shared_ptr_HybridViewSpec_& callback, double cellId, double index, std::shared_ptr<HybridViewSpec> container);
+  std::shared_ptr<Promise<void>> callAsync_Callback_void_double_double_std__shared_ptr_HybridViewSpec_(const Callback_void_double_double_std__shared_ptr_HybridViewSpec_& callback, double cellId, double index, std::shared_ptr<HybridViewSpec> container);
+  void callAndForget_Callback_void_double_double_std__shared_ptr_HybridViewSpec_(const Callback_void_double_double_std__shared_ptr_HybridViewSpec_& callback, double cellId, double index, std::shared_ptr<HybridViewSpec> container);
+  
+  // pragma MARK: std::shared_ptr<Promise<void>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<void>>`.
+   */
+  using std__shared_ptr_Promise_void__ = std::shared_ptr<Promise<void>>;
+  inline std::shared_ptr<Promise<void>> create_std__shared_ptr_Promise_void__() noexcept {
+    return Promise<void>::create();
+  }
+  inline PromiseHolder<void> wrap_std__shared_ptr_Promise_void__(std::shared_ptr<Promise<void>> promise) noexcept {
+    return PromiseHolder<void>(std::move(promise));
+  }
+  
+  // pragma MARK: std::optional<Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)>>
+  /**
+   * Specialized version of `std::optional<Callback<void(double / * cellId * /, double / * index * /, const std::shared_ptr<HybridViewSpec>& / * container * /)>>`.
+   */
+  using std__optional_Callback_void_double____cellId_____double____index_____const_std__shared_ptr_HybridViewSpec______container______ = std::optional<Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)>>;
+  inline std::optional<Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)>> create_std__optional_Callback_void_double____cellId_____double____index_____const_std__shared_ptr_HybridViewSpec______container______(const Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)>& value) noexcept {
+    return std::optional<Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)>>(value);
+  }
+  inline bool has_value_std__optional_Callback_void_double____cellId_____double____index_____const_std__shared_ptr_HybridViewSpec______container______(const std::optional<Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)>>& optional) noexcept {
     return optional.has_value();
   }
-  inline std::string get_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
+  inline Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)> get_std__optional_Callback_void_double____cellId_____double____index_____const_std__shared_ptr_HybridViewSpec______container______(const std::optional<Callback<void(double /* cellId */, double /* index */, const std::shared_ptr<HybridViewSpec>& /* container */)>>& optional) noexcept {
     return optional.value();
   }
   
@@ -204,17 +273,50 @@ namespace margelo::nitro::renderer::bridge::swift {
     return optional.value();
   }
   
-  // pragma MARK: std::shared_ptr<HybridViewSpec>
+  // pragma MARK: std::optional<std::string>
   /**
-   * Specialized version of `std::shared_ptr<HybridViewSpec>`.
+   * Specialized version of `std::optional<std::string>`.
    */
-  using std__shared_ptr_HybridViewSpec_ = std::shared_ptr<HybridViewSpec>;
-  std::shared_ptr<HybridViewSpec> create_std__shared_ptr_HybridViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridViewSpec_(std__shared_ptr_HybridViewSpec_ cppType);
+  using std__optional_std__string_ = std::optional<std::string>;
+  inline std::optional<std::string> create_std__optional_std__string_(const std::string& value) noexcept {
+    return std::optional<std::string>(value);
+  }
+  inline bool has_value_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::string get_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
+    return optional.value();
+  }
   
-  // pragma MARK: std::weak_ptr<HybridViewSpec>
-  using std__weak_ptr_HybridViewSpec_ = std::weak_ptr<HybridViewSpec>;
-  inline std__weak_ptr_HybridViewSpec_ weakify_std__shared_ptr_HybridViewSpec_(const std::shared_ptr<HybridViewSpec>& strong) noexcept { return strong; }
+  // pragma MARK: std::shared_ptr<HybridCollectionViewSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridCollectionViewSpec>`.
+   */
+  using std__shared_ptr_HybridCollectionViewSpec_ = std::shared_ptr<HybridCollectionViewSpec>;
+  std::shared_ptr<HybridCollectionViewSpec> create_std__shared_ptr_HybridCollectionViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridCollectionViewSpec_(std__shared_ptr_HybridCollectionViewSpec_ cppType);
+  
+  // pragma MARK: std::shared_ptr<HybridViewSpec>
+  inline std::shared_ptr<HybridViewSpec> upcast_CollectionView_to_View(std::shared_ptr<HybridCollectionViewSpec> child) noexcept { return child; }
+  
+  // pragma MARK: std::weak_ptr<HybridCollectionViewSpec>
+  using std__weak_ptr_HybridCollectionViewSpec_ = std::weak_ptr<HybridCollectionViewSpec>;
+  inline std__weak_ptr_HybridCollectionViewSpec_ weakify_std__shared_ptr_HybridCollectionViewSpec_(const std::shared_ptr<HybridCollectionViewSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::shared_ptr<HybridImageSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridImageSpec>`.
+   */
+  using std__shared_ptr_HybridImageSpec_ = std::shared_ptr<HybridImageSpec>;
+  std::shared_ptr<HybridImageSpec> create_std__shared_ptr_HybridImageSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridImageSpec_(std__shared_ptr_HybridImageSpec_ cppType);
+  
+  // pragma MARK: std::shared_ptr<HybridViewSpec>
+  inline std::shared_ptr<HybridViewSpec> upcast_Image_to_View(std::shared_ptr<HybridImageSpec> child) noexcept { return child; }
+  
+  // pragma MARK: std::weak_ptr<HybridImageSpec>
+  using std__weak_ptr_HybridImageSpec_ = std::weak_ptr<HybridImageSpec>;
+  inline std__weak_ptr_HybridImageSpec_ weakify_std__shared_ptr_HybridImageSpec_(const std::shared_ptr<HybridImageSpec>& strong) noexcept { return strong; }
   
   // pragma MARK: std::shared_ptr<HybridLabelSpec>
   /**
@@ -230,6 +332,62 @@ namespace margelo::nitro::renderer::bridge::swift {
   // pragma MARK: std::weak_ptr<HybridLabelSpec>
   using std__weak_ptr_HybridLabelSpec_ = std::weak_ptr<HybridLabelSpec>;
   inline std__weak_ptr_HybridLabelSpec_ weakify_std__shared_ptr_HybridLabelSpec_(const std::shared_ptr<HybridLabelSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::vector<double>
+  /**
+   * Specialized version of `std::vector<double>`.
+   */
+  using std__vector_double_ = std::vector<double>;
+  inline std::vector<double> create_std__vector_double_(size_t size) noexcept {
+    std::vector<double> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<std::vector<double>>
+  /**
+   * Specialized version of `std::optional<std::vector<double>>`.
+   */
+  using std__optional_std__vector_double__ = std::optional<std::vector<double>>;
+  inline std::optional<std::vector<double>> create_std__optional_std__vector_double__(const std::vector<double>& value) noexcept {
+    return std::optional<std::vector<double>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_double__(const std::optional<std::vector<double>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<double> get_std__optional_std__vector_double__(const std::optional<std::vector<double>>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridLinearGradientSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridLinearGradientSpec>`.
+   */
+  using std__shared_ptr_HybridLinearGradientSpec_ = std::shared_ptr<HybridLinearGradientSpec>;
+  std::shared_ptr<HybridLinearGradientSpec> create_std__shared_ptr_HybridLinearGradientSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridLinearGradientSpec_(std__shared_ptr_HybridLinearGradientSpec_ cppType);
+  
+  // pragma MARK: std::shared_ptr<HybridViewSpec>
+  inline std::shared_ptr<HybridViewSpec> upcast_LinearGradient_to_View(std::shared_ptr<HybridLinearGradientSpec> child) noexcept { return child; }
+  
+  // pragma MARK: std::weak_ptr<HybridLinearGradientSpec>
+  using std__weak_ptr_HybridLinearGradientSpec_ = std::weak_ptr<HybridLinearGradientSpec>;
+  inline std__weak_ptr_HybridLinearGradientSpec_ weakify_std__shared_ptr_HybridLinearGradientSpec_(const std::shared_ptr<HybridLinearGradientSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::shared_ptr<HybridMaskedViewSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridMaskedViewSpec>`.
+   */
+  using std__shared_ptr_HybridMaskedViewSpec_ = std::shared_ptr<HybridMaskedViewSpec>;
+  std::shared_ptr<HybridMaskedViewSpec> create_std__shared_ptr_HybridMaskedViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridMaskedViewSpec_(std__shared_ptr_HybridMaskedViewSpec_ cppType);
+  
+  // pragma MARK: std::shared_ptr<HybridViewSpec>
+  inline std::shared_ptr<HybridViewSpec> upcast_MaskedView_to_View(std::shared_ptr<HybridMaskedViewSpec> child) noexcept { return child; }
+  
+  // pragma MARK: std::weak_ptr<HybridMaskedViewSpec>
+  using std__weak_ptr_HybridMaskedViewSpec_ = std::weak_ptr<HybridMaskedViewSpec>;
+  inline std__weak_ptr_HybridMaskedViewSpec_ weakify_std__shared_ptr_HybridMaskedViewSpec_(const std::shared_ptr<HybridMaskedViewSpec>& strong) noexcept { return strong; }
   
   // pragma MARK: std::shared_ptr<HybridScreenSpec>
   /**
@@ -273,6 +431,42 @@ namespace margelo::nitro::renderer::bridge::swift {
     return Result<std::shared_ptr<HybridLabelSpec>>::withError(error);
   }
   
+  // pragma MARK: Result<std::shared_ptr<HybridImageSpec>>
+  using Result_std__shared_ptr_HybridImageSpec__ = Result<std::shared_ptr<HybridImageSpec>>;
+  inline Result_std__shared_ptr_HybridImageSpec__ create_Result_std__shared_ptr_HybridImageSpec__(std::shared_ptr<HybridImageSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridImageSpec>>::withValue(std::move(value));
+  }
+  inline Result_std__shared_ptr_HybridImageSpec__ create_Result_std__shared_ptr_HybridImageSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridImageSpec>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<HybridLinearGradientSpec>>
+  using Result_std__shared_ptr_HybridLinearGradientSpec__ = Result<std::shared_ptr<HybridLinearGradientSpec>>;
+  inline Result_std__shared_ptr_HybridLinearGradientSpec__ create_Result_std__shared_ptr_HybridLinearGradientSpec__(std::shared_ptr<HybridLinearGradientSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridLinearGradientSpec>>::withValue(std::move(value));
+  }
+  inline Result_std__shared_ptr_HybridLinearGradientSpec__ create_Result_std__shared_ptr_HybridLinearGradientSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridLinearGradientSpec>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<HybridMaskedViewSpec>>
+  using Result_std__shared_ptr_HybridMaskedViewSpec__ = Result<std::shared_ptr<HybridMaskedViewSpec>>;
+  inline Result_std__shared_ptr_HybridMaskedViewSpec__ create_Result_std__shared_ptr_HybridMaskedViewSpec__(std::shared_ptr<HybridMaskedViewSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridMaskedViewSpec>>::withValue(std::move(value));
+  }
+  inline Result_std__shared_ptr_HybridMaskedViewSpec__ create_Result_std__shared_ptr_HybridMaskedViewSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridMaskedViewSpec>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<HybridCollectionViewSpec>>
+  using Result_std__shared_ptr_HybridCollectionViewSpec__ = Result<std::shared_ptr<HybridCollectionViewSpec>>;
+  inline Result_std__shared_ptr_HybridCollectionViewSpec__ create_Result_std__shared_ptr_HybridCollectionViewSpec__(std::shared_ptr<HybridCollectionViewSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridCollectionViewSpec>>::withValue(std::move(value));
+  }
+  inline Result_std__shared_ptr_HybridCollectionViewSpec__ create_Result_std__shared_ptr_HybridCollectionViewSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridCollectionViewSpec>>::withError(error);
+  }
+  
   // pragma MARK: Callback<void()>
   /**
    * Specialized version of `Callback<void()>`.
@@ -283,18 +477,6 @@ namespace margelo::nitro::renderer::bridge::swift {
   void callSync_Callback_void(const Callback_void& callback);
   std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback);
   void callAndForget_Callback_void(const Callback_void& callback);
-  
-  // pragma MARK: std::shared_ptr<Promise<void>>
-  /**
-   * Specialized version of `std::shared_ptr<Promise<void>>`.
-   */
-  using std__shared_ptr_Promise_void__ = std::shared_ptr<Promise<void>>;
-  inline std::shared_ptr<Promise<void>> create_std__shared_ptr_Promise_void__() noexcept {
-    return Promise<void>::create();
-  }
-  inline PromiseHolder<void> wrap_std__shared_ptr_Promise_void__(std::shared_ptr<Promise<void>> promise) noexcept {
-    return PromiseHolder<void>(std::move(promise));
-  }
   
   // pragma MARK: std::vector<ModifierKey>
   /**

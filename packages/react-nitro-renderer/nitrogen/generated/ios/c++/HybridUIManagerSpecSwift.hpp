@@ -16,10 +16,22 @@ namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
+// Forward declaration of `HybridImageSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridImageSpec; }
+// Forward declaration of `HybridLinearGradientSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridLinearGradientSpec; }
+// Forward declaration of `HybridMaskedViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridMaskedViewSpec; }
+// Forward declaration of `HybridCollectionViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridCollectionViewSpec; }
 
 #include <memory>
 #include "HybridViewSpec.hpp"
 #include "HybridLabelSpec.hpp"
+#include "HybridImageSpec.hpp"
+#include "HybridLinearGradientSpec.hpp"
+#include "HybridMaskedViewSpec.hpp"
+#include "HybridCollectionViewSpec.hpp"
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
@@ -81,6 +93,38 @@ namespace margelo::nitro::renderer {
     }
     inline std::shared_ptr<HybridLabelSpec> createLabel() override {
       auto __result = _swiftPart.createLabel();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<HybridImageSpec> createImage() override {
+      auto __result = _swiftPart.createImage();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<HybridLinearGradientSpec> createLinearGradient() override {
+      auto __result = _swiftPart.createLinearGradient();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<HybridMaskedViewSpec> createMaskedView() override {
+      auto __result = _swiftPart.createMaskedView();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<HybridCollectionViewSpec> createCollectionView() override {
+      auto __result = _swiftPart.createCollectionView();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

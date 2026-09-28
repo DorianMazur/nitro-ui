@@ -49,6 +49,75 @@ export const yogaPropSetters: {
     value: YogaStyleValues[Key],
   ) => void;
 } = {
+  flexGrow(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetFlexGrow(node, value);
+  },
+  flexShrink(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetFlexShrink(node, value);
+  },
+  minWidth(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetMinWidth(node, value);
+  },
+  minHeight(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetMinHeight(node, value);
+  },
+  maxWidth(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetMaxWidth(node, value);
+  },
+  maxHeight(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetMaxHeight(node, value);
+  },
+  top(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetPosition(node, yoga.YGEdgeTop, value);
+  },
+  right(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetPosition(node, yoga.YGEdgeRight, value);
+  },
+  bottom(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetPosition(node, yoga.YGEdgeBottom, value);
+  },
+  left(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetPosition(node, yoga.YGEdgeLeft, value);
+  },
+  padding(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetPadding(node, yoga.YGEdgeAll, value);
+  },
+  paddingTop(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetPadding(node, yoga.YGEdgeTop, value);
+  },
+  paddingRight(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetPadding(node, yoga.YGEdgeRight, value);
+  },
+  paddingBottom(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetPadding(node, yoga.YGEdgeBottom, value);
+  },
+  paddingLeft(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetPadding(node, yoga.YGEdgeLeft, value);
+  },
+  position(view, value) {
+    const node = getViewYogaNode(view);
+    const type = value === 'absolute' ? yoga.YGPositionTypeAbsolute : yoga.YGPositionTypeRelative;
+    yoga.YGNodeStyleSetPositionType(node, type);
+  },
+  gap(view, value) {
+    const node = getViewYogaNode(view);
+    yoga.YGNodeStyleSetGap(node, yoga.YGGutterAll, value);
+  },
   flex(view, flex) {
     const viewYogaNode = getViewYogaNode(view);
     yoga.YGNodeStyleSetFlex(viewYogaNode, flex);
@@ -123,16 +192,32 @@ export const yogaPropSetters: {
   },
 };
 
-export function applyYogaProps<Key extends keyof YogaStyleValues>(
-  view: View,
-  props: Partial<Pick<YogaStyleValues, Key>> | undefined,
-): void {
-  for (const key in props) {
-    const value = props[key];
-    if (value === undefined) {
-      continue;
-    }
-    const setter = yogaPropSetters[key];
-    setter(view, value);
+const previousLayouts = new WeakMap<View, YogaStyleProps>();
+const defaults: YogaStyleValues = {
+  flex: NaN, flexGrow: NaN, flexShrink: NaN,
+  width: NaN, height: NaN, minWidth: NaN, minHeight: NaN, maxWidth: NaN, maxHeight: NaN,
+  position: 'relative', top: NaN, right: NaN, bottom: NaN, left: NaN,
+  padding: 0, paddingTop: NaN, paddingRight: NaN, paddingBottom: NaN, paddingLeft: NaN,
+  gap: 0, margin: 0, marginTop: NaN, marginRight: NaN, marginBottom: NaN, marginLeft: NaN,
+  flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch', alignSelf: 'auto',
+};
+
+function setYogaProp<Key extends keyof YogaStyleValues>(view: View, key: Key, value: YogaStyleValues[Key]) {
+  const setter = yogaPropSetters[key];
+  setter(view, value);
+}
+
+export function applyYogaProps(view: View, props: YogaStyleProps = {}): void {
+  const previous = previousLayouts.get(view);
+  for (const rawKey in previous) {
+    const key = rawKey as keyof YogaStyleValues;
+    if (props[key] !== undefined) { continue; }
+    setYogaProp(view, key, defaults[key]);
   }
+  for (const rawKey in props) {
+    const key = rawKey as keyof YogaStyleValues;
+    const value = props[key] ?? defaults[key];
+    setYogaProp(view, key, value);
+  }
+  previousLayouts.set(view, props);
 }

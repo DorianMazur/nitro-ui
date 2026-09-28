@@ -10,7 +10,7 @@ let hermesDirectory = hermesURL.path
 
 let package = Package(
     name: "HermesYoga",
-    platforms: [.iOS(.v15), .macOS(.v12)],
+    platforms: [.iOS(.v16), .macOS(.v12)],
     products: [
         .library(name: "HermesYoga", targets: ["HermesYoga"]),
     ],

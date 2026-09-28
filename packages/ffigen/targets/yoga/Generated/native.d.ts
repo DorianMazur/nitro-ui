@@ -12,6 +12,16 @@ declare global {
     YGNodeStyleSetWidth: (_node: c_ptr, _width: number) => void;
     YGNodeStyleSetHeight: (_node: c_ptr, _height: number) => void;
     YGNodeStyleSetFlex: (_node: c_ptr, _flex: number) => void;
+    YGNodeStyleSetFlexGrow: (_node: c_ptr, _flexGrow: number) => void;
+    YGNodeStyleSetFlexShrink: (_node: c_ptr, _flexShrink: number) => void;
+    YGNodeStyleSetMinWidth: (_node: c_ptr, _minWidth: number) => void;
+    YGNodeStyleSetMinHeight: (_node: c_ptr, _minHeight: number) => void;
+    YGNodeStyleSetMaxWidth: (_node: c_ptr, _maxWidth: number) => void;
+    YGNodeStyleSetMaxHeight: (_node: c_ptr, _maxHeight: number) => void;
+    YGNodeStyleSetPositionType: (_node: c_ptr, _positionType: number) => void;
+    YGNodeStyleSetPosition: (_node: c_ptr, _edge: number, _position: number) => void;
+    YGNodeStyleSetPadding: (_node: c_ptr, _edge: number, _padding: number) => void;
+    YGNodeStyleSetGap: (_node: c_ptr, _gutter: number, _gapLength: number) => void;
     YGNodeStyleSetMargin: (_node: c_ptr, _edge: number, _margin: number) => void;
     YGNodeStyleSetMarginAuto: (_node: c_ptr, _edge: number) => void;
     YGNodeStyleSetJustifyContent: (_node: c_ptr, _justifyContent: number) => void;
@@ -19,6 +29,7 @@ declare global {
     YGNodeStyleSetAlignSelf: (_node: c_ptr, _alignSelf: number) => void;
     YGNodeStyleSetFlexDirection: (_node: c_ptr, _flexDirection: number) => void;
     YGNodeCalculateLayout: (_node: c_ptr, _availableWidth: number, _availableHeight: number, _ownerDirection: number) => void;
+    YGNodeIsDirty: (_node: c_ptr) => boolean;
     YGNodeGetHasNewLayout: (_node: c_ptr) => boolean;
     YGNodeSetHasNewLayout: (_node: c_ptr, _hasNewLayout: boolean) => void;
     YGNodeLayoutGetWidth: (_node: c_ptr) => number;
@@ -27,6 +38,9 @@ declare global {
     YGNodeLayoutGetTop: (_node: c_ptr) => number;
     YGNodeSetIsReferenceBaseline: (_node: c_ptr, _isReferenceBaseline: boolean) => void;
     YGNodeIsReferenceBaseline: (_node: c_ptr) => boolean;
+    YGPositionTypeStatic: number;
+    YGPositionTypeRelative: number;
+    YGPositionTypeAbsolute: number;
     YGEdgeLeft: number;
     YGEdgeTop: number;
     YGEdgeRight: number;
@@ -36,6 +50,9 @@ declare global {
     YGEdgeHorizontal: number;
     YGEdgeVertical: number;
     YGEdgeAll: number;
+    YGGutterColumn: number;
+    YGGutterRow: number;
+    YGGutterAll: number;
     YGJustifyAuto: number;
     YGJustifyFlexStart: number;
     YGJustifyCenter: number;

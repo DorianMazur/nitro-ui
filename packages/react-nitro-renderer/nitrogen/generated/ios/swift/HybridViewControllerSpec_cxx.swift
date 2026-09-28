@@ -172,6 +172,18 @@ open class HybridViewControllerSpec_cxx {
   }
   
   @inline(__always)
+  public final func addOnLayoutListener(onLayout: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
+    do {
+      let __result = try self.__implementation.addOnLayoutListener(onLayout: onLayout)
+      let __resultCpp = __result
+      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func addOnKeyPressedListener(key: std.string, modifiers: bridge.std__vector_ModifierKey_, onPress: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
     do {
       let __result = try self.__implementation.addOnKeyPressedListener(key: String(key), modifiers: modifiers.map({ __item in __item }), onPress: onPress)

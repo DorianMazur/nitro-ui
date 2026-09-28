@@ -14,11 +14,15 @@ namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
 
 // Forward declaration of `Frame` to properly resolve imports.
 namespace margelo::nitro::renderer { struct Frame; }
+// Forward declaration of `EdgeInsets` to properly resolve imports.
+namespace margelo::nitro::renderer { struct EdgeInsets; }
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 
 #include <optional>
 #include "Frame.hpp"
+#include "EdgeInsets.hpp"
+#include <string>
 #include <memory>
 #include "HybridViewSpec.hpp"
 
@@ -80,6 +84,52 @@ namespace margelo::nitro::renderer {
     }
     inline void setFrame(const Frame& frame) noexcept override {
       _swiftPart.setFrame(std::forward<decltype(frame)>(frame));
+    }
+    inline EdgeInsets getSafeAreaInsets() noexcept override {
+      return _swiftPart.getSafeAreaInsets();
+    }
+    inline double getBorderRadius() noexcept override {
+      return _swiftPart.getBorderRadius();
+    }
+    inline void setBorderRadius(double borderRadius) noexcept override {
+      _swiftPart.setBorderRadius(std::forward<decltype(borderRadius)>(borderRadius));
+    }
+    inline double getBorderWidth() noexcept override {
+      return _swiftPart.getBorderWidth();
+    }
+    inline void setBorderWidth(double borderWidth) noexcept override {
+      _swiftPart.setBorderWidth(std::forward<decltype(borderWidth)>(borderWidth));
+    }
+    inline double getBorderColor() noexcept override {
+      return _swiftPart.getBorderColor();
+    }
+    inline void setBorderColor(double borderColor) noexcept override {
+      _swiftPart.setBorderColor(std::forward<decltype(borderColor)>(borderColor));
+    }
+    inline double getOpacity() noexcept override {
+      return _swiftPart.getOpacity();
+    }
+    inline void setOpacity(double opacity) noexcept override {
+      _swiftPart.setOpacity(std::forward<decltype(opacity)>(opacity));
+    }
+    inline bool getClipsToBounds() noexcept override {
+      return _swiftPart.getClipsToBounds();
+    }
+    inline void setClipsToBounds(bool clipsToBounds) noexcept override {
+      _swiftPart.setClipsToBounds(std::forward<decltype(clipsToBounds)>(clipsToBounds));
+    }
+    inline bool getUserInteractionEnabled() noexcept override {
+      return _swiftPart.getUserInteractionEnabled();
+    }
+    inline void setUserInteractionEnabled(bool userInteractionEnabled) noexcept override {
+      _swiftPart.setUserInteractionEnabled(std::forward<decltype(userInteractionEnabled)>(userInteractionEnabled));
+    }
+    inline std::optional<std::string> getAccessibilityLabel() noexcept override {
+      auto __result = _swiftPart.getAccessibilityLabel();
+      return __result;
+    }
+    inline void setAccessibilityLabel(const std::optional<std::string>& accessibilityLabel) noexcept override {
+      _swiftPart.setAccessibilityLabel(accessibilityLabel);
     }
 
   public:

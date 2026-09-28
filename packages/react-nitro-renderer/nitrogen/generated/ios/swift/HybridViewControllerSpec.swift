@@ -16,6 +16,7 @@ public protocol HybridViewControllerSpec_protocol: HybridObject {
   func present(other: (any HybridViewControllerSpec), animated: Bool, completion: any Callback<(), Void>) throws -> Void
   func dismiss(animated: Bool, completion: any Callback<(), Void>) throws -> Void
   func removeAllChildren() throws -> Void
+  func addOnLayoutListener(onLayout: any Callback<(), Void>) throws -> ListenerSubscription
   func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: any Callback<(), Void>) throws -> ListenerSubscription
 }
 

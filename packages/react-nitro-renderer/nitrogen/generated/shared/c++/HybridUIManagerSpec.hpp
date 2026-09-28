@@ -17,10 +17,22 @@
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
+// Forward declaration of `HybridImageSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridImageSpec; }
+// Forward declaration of `HybridLinearGradientSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridLinearGradientSpec; }
+// Forward declaration of `HybridMaskedViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridMaskedViewSpec; }
+// Forward declaration of `HybridCollectionViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridCollectionViewSpec; }
 
 #include <memory>
 #include "HybridViewSpec.hpp"
 #include "HybridLabelSpec.hpp"
+#include "HybridImageSpec.hpp"
+#include "HybridLinearGradientSpec.hpp"
+#include "HybridMaskedViewSpec.hpp"
+#include "HybridCollectionViewSpec.hpp"
 
 namespace margelo::nitro::renderer {
 
@@ -55,6 +67,10 @@ namespace margelo::nitro::renderer {
       // Methods
       virtual std::shared_ptr<HybridViewSpec> createView() = 0;
       virtual std::shared_ptr<HybridLabelSpec> createLabel() = 0;
+      virtual std::shared_ptr<HybridImageSpec> createImage() = 0;
+      virtual std::shared_ptr<HybridLinearGradientSpec> createLinearGradient() = 0;
+      virtual std::shared_ptr<HybridMaskedViewSpec> createMaskedView() = 0;
+      virtual std::shared_ptr<HybridCollectionViewSpec> createCollectionView() = 0;
 
     protected:
       // Hybrid Setup

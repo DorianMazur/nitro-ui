@@ -102,6 +102,14 @@ namespace margelo::nitro::renderer {
         std::rethrow_exception(__result.error());
       }
     }
+    inline ListenerSubscription addOnLayoutListener(const Callback<void()>& onLayout) override {
+      auto __result = _swiftPart.addOnLayoutListener(onLayout);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) override {
       auto __result = _swiftPart.addOnKeyPressedListener(key, modifiers, onPress);
       if (__result.hasError()) [[unlikely]] {

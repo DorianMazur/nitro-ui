@@ -13,6 +13,14 @@ public protocol HybridViewSpec_protocol: HybridObject {
   var yogaNodePtr: Double { get }
   var backgroundColor: Double? { get }
   var frame: Frame { get set }
+  var safeAreaInsets: EdgeInsets { get }
+  var borderRadius: Double { get set }
+  var borderWidth: Double { get set }
+  var borderColor: Double { get set }
+  var opacity: Double { get set }
+  var clipsToBounds: Bool { get set }
+  var userInteractionEnabled: Bool { get set }
+  var accessibilityLabel: String? { get set }
 
   // Methods
   func setBackgroundColor(color: Double) throws -> Void

@@ -16,6 +16,10 @@ namespace margelo::nitro::renderer {
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridMethod("createView", &HybridUIManagerSpec::createView);
       prototype.registerHybridMethod("createLabel", &HybridUIManagerSpec::createLabel);
+      prototype.registerHybridMethod("createImage", &HybridUIManagerSpec::createImage);
+      prototype.registerHybridMethod("createLinearGradient", &HybridUIManagerSpec::createLinearGradient);
+      prototype.registerHybridMethod("createMaskedView", &HybridUIManagerSpec::createMaskedView);
+      prototype.registerHybridMethod("createCollectionView", &HybridUIManagerSpec::createCollectionView);
     });
   }
 

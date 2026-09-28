@@ -9,5 +9,6 @@ export interface ViewController extends HybridObject<{ ios: 'swift' }> {
   present(other: ViewController, animated: boolean, completion: () => void): void
   dismiss(animated: boolean, completion: () => void): void
   removeAllChildren(): void
+  addOnLayoutListener(onLayout: () => void): ListenerSubscription
   addOnKeyPressedListener(key: string, modifiers: ModifierKey[], onPress: () => void): ListenerSubscription
 }

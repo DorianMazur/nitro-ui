@@ -15,11 +15,15 @@
 
 // Forward declaration of `Frame` to properly resolve imports.
 namespace margelo::nitro::renderer { struct Frame; }
+// Forward declaration of `EdgeInsets` to properly resolve imports.
+namespace margelo::nitro::renderer { struct EdgeInsets; }
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 
 #include <optional>
 #include "Frame.hpp"
+#include "EdgeInsets.hpp"
+#include <string>
 #include <memory>
 #include "HybridViewSpec.hpp"
 
@@ -54,6 +58,21 @@ namespace margelo::nitro::renderer {
       virtual std::optional<double> getBackgroundColor() = 0;
       virtual Frame getFrame() = 0;
       virtual void setFrame(const Frame& frame) = 0;
+      virtual EdgeInsets getSafeAreaInsets() = 0;
+      virtual double getBorderRadius() = 0;
+      virtual void setBorderRadius(double borderRadius) = 0;
+      virtual double getBorderWidth() = 0;
+      virtual void setBorderWidth(double borderWidth) = 0;
+      virtual double getBorderColor() = 0;
+      virtual void setBorderColor(double borderColor) = 0;
+      virtual double getOpacity() = 0;
+      virtual void setOpacity(double opacity) = 0;
+      virtual bool getClipsToBounds() = 0;
+      virtual void setClipsToBounds(bool clipsToBounds) = 0;
+      virtual bool getUserInteractionEnabled() = 0;
+      virtual void setUserInteractionEnabled(bool userInteractionEnabled) = 0;
+      virtual std::optional<std::string> getAccessibilityLabel() = 0;
+      virtual void setAccessibilityLabel(const std::optional<std::string>& accessibilityLabel) = 0;
 
     public:
       // Methods

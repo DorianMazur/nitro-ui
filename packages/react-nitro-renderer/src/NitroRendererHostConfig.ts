@@ -27,15 +27,67 @@ const reconcilerViewRegistry = viewRegistry as {
   >;
 };
 
-export function createNitroRenderer(rootView: View) {
+export function createNitroRenderer() {
   let currentUpdatePriority = DefaultEventPriority;
 
   const yogaNodeToViewMap = new Map<YGNodeRef, View>();
-  const yogaRootNode = getViewYogaNode(rootView);
-  yogaNodeToViewMap.set(yogaRootNode, rootView);
-  // TODO: i guess the root node can change its dimensions (e.g. iPhone Duo / landscape orientation)
-  yoga.YGNodeStyleSetWidth(yogaRootNode, rootView.frame.width);
-  yoga.YGNodeStyleSetHeight(yogaRootNode, rootView.frame.height);
+  const collectionViews = new Set<View>();
+  const cellRoots = new Set<View>();
+
+  function appendYogaChild(parent: View, child: View) {
+    if (collectionViews.has(parent)) {
+      cellRoots.add(child);
+      return;
+    }
+    const parentNode = getViewYogaNode(parent);
+    const childNode = getViewYogaNode(child);
+    yoga.YGNodeRemoveChild(parentNode, childNode);
+    const count = yoga.YGNodeGetChildCount(parentNode);
+    yoga.YGNodeInsertChild(parentNode, childNode, count);
+  }
+
+  function insertYogaChild(parent: View, child: View, before: View) {
+    if (collectionViews.has(parent)) {
+      cellRoots.add(child);
+      return;
+    }
+    const parentNode = getViewYogaNode(parent);
+    const childNode = getViewYogaNode(child);
+    const beforeNode = getViewYogaNode(before);
+    yoga.YGNodeRemoveChild(parentNode, childNode);
+    const count = yoga.YGNodeGetChildCount(parentNode);
+    for (let index = 0; index < count; index++) {
+      const node = yoga.YGNodeGetChild(parentNode, index);
+      if (node === beforeNode) {
+        yoga.YGNodeInsertChild(parentNode, childNode, index);
+        return;
+      }
+    }
+    throw new Error("The insertion sibling is missing from Yoga");
+  }
+
+  function removeYogaChild(parent: View, child: View) {
+    if (collectionViews.has(parent)) {
+      cellRoots.delete(child);
+      return;
+    }
+    const parentNode = getViewYogaNode(parent);
+    const childNode = getViewYogaNode(child);
+    yoga.YGNodeRemoveChild(parentNode, childNode);
+  }
+
+  function layoutRoot(view: View) {
+    const node = getViewYogaNode(view);
+    const { width, height } = view.frame;
+    yogaNodeToViewMap.set(node, view);
+    yoga.YGNodeStyleSetWidth(node, width);
+    yoga.YGNodeStyleSetHeight(node, height);
+    const dirty = yoga.YGNodeIsDirty(node);
+    if (dirty) {
+      yoga.YGNodeCalculateLayout(node, width, height, yoga.YGDirectionLTR);
+    }
+    applyLayout(node, true);
+  }
 
   const HostConfig: ReactNitroReconcilerHostConfig = {
     // As react is running on the UI thread, we can use mutation mode directly!
@@ -57,6 +109,7 @@ export function createNitroRenderer(rootView: View) {
       const viewInstance = viewFactory(props);
       const yogaNode = getViewYogaNode(viewInstance);
       yogaNodeToViewMap.set(yogaNode, viewInstance);
+      if (type === "CollectionView") { collectionViews.add(viewInstance); }
 
       updatePropsOnView(viewInstance, type, props);
       return viewInstance;
@@ -83,85 +136,53 @@ export function createNitroRenderer(rootView: View) {
       textInstance.text = newText;
     },
 
-    appendInitialChild(parentInstance, child) {
-      parentInstance.appendChild(child);
-      const parentYogaNode = getViewYogaNode(parentInstance);
-      const childYogaNode = getViewYogaNode(child);
-      globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, 0);
-      // inserting at 0 shifts childs to the right, check if this is correct, or if we need to use YGNodeGetChildCount
+    appendInitialChild(parent, child) {
+      parent.appendChild(child);
+      appendYogaChild(parent, child);
     },
-
-    appendChild(parentInstance, child) {
-      parentInstance.appendChild(child);
-      const parentYogaNode = getViewYogaNode(parentInstance);
-      const childYogaNode = getViewYogaNode(child);
-      globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, 0);
+    appendChild(parent, child) {
+      parent.appendChild(child);
+      appendYogaChild(parent, child);
     },
-
     appendChildToContainer(container, child) {
       container.rootView.appendChild(child);
-      const parentYogaNode = getViewYogaNode(container.rootView);
-      const childYogaNode = getViewYogaNode(child);
-      globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, 0);
+      appendYogaChild(container.rootView, child);
     },
-
-    insertBefore(parentInstance, child, beforeChild) {
-      parentInstance.insertBefore(child, beforeChild);
-      const parentYogaNode = getViewYogaNode(parentInstance);
-      const childYogaNode = getViewYogaNode(child);
-      const beforeChildYogaNode = getViewYogaNode(beforeChild);
-      const index = globalThis.yoga.YGNodeGetChildCount(parentYogaNode);
-      for (let i = 0; i < index; i++) {
-        if (
-          globalThis.yoga.YGNodeGetChild(parentYogaNode, i) ===
-          beforeChildYogaNode
-        ) {
-          globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, i);
-          break;
-        }
-      }
+    insertBefore(parent, child, before) {
+      parent.insertBefore(child, before);
+      insertYogaChild(parent, child, before);
     },
-
-    insertInContainerBefore(container, child, beforeChild) {
-      container.rootView.insertBefore(child, beforeChild);
-      const parentYogaNode = getViewYogaNode(container.rootView);
-      const childYogaNode = getViewYogaNode(child);
-      const beforeChildYogaNode = getViewYogaNode(beforeChild);
-      const index = globalThis.yoga.YGNodeGetChildCount(parentYogaNode);
-      for (let i = 0; i < index; i++) {
-        if (
-          globalThis.yoga.YGNodeGetChild(parentYogaNode, i) ===
-          beforeChildYogaNode
-        ) {
-          globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, i);
-          break;
-        }
-      }
+    insertInContainerBefore(container, child, before) {
+      container.rootView.insertBefore(child, before);
+      insertYogaChild(container.rootView, child, before);
     },
-
-    removeChild(parentInstance, child) {
-      parentInstance.removeChild(child);
-      const parentYogaNode = getViewYogaNode(parentInstance);
-      const childYogaNode = getViewYogaNode(child);
-      globalThis.yoga.YGNodeRemoveChild(parentYogaNode, childYogaNode);
+    removeChild(parent, child) {
+      parent.removeChild(child);
+      removeYogaChild(parent, child);
     },
-
     removeChildFromContainer(container, child) {
       container.rootView.removeChild(child);
-      const parentYogaNode = getViewYogaNode(container.rootView);
-      const childYogaNode = getViewYogaNode(child);
-      globalThis.yoga.YGNodeRemoveChild(parentYogaNode, childYogaNode);
+      removeYogaChild(container.rootView, child);
     },
-
     detachDeletedInstance(instance) {
-      // TODO: eagerly "gc", figure out if this is a good idea performance wise
-      instance.dispose();
-      const yogaNode = getViewYogaNode(instance);
-      yogaNodeToViewMap.delete(yogaNode);
+      const node = getViewYogaNode(instance);
+      yogaNodeToViewMap.delete(node);
+      if (collectionViews.has(instance)) {
+        const collection = instance as import('./specs/CollectionView.nitro').CollectionView;
+        collection.onRenderCell = undefined;
+      }
+      collectionViews.delete(instance);
+      cellRoots.delete(instance);
     },
-
     clearContainer(container) {
       container.clear();
+      const node = getViewYogaNode(container.rootView);
+      let count = yoga.YGNodeGetChildCount(node);
+      while (count > 0) {
+        const child = yoga.YGNodeGetChild(node, 0);
+        yoga.YGNodeRemoveChild(node, child);
+        count--;
+      }
     },
 
     finalizeInitialChildren() {
@@ -185,27 +206,11 @@ export function createNitroRenderer(rootView: View) {
       return null;
     },
     resetAfterCommit(container) {
-      // called right after React has performed the tree mutations, but before layout effects
-
-      // Calculate the layout
-      const start = performance.now();
-      const rootView = container.rootView;
-      const rootViewNode = getViewYogaNode(rootView);
-      const { width, height } = container.rootView.frame;
-      globalThis.yoga.YGNodeCalculateLayout(
-        rootViewNode,
-        width,
-        height,
-        yoga.YGDirectionLTR,
-      );
-      // Iterate over all dirty nodes and update the corresponding views with the calculated layout.
-      const end = performance.now();
-      console.log(`Layout calculation took ${end - start} ms`);
-      applyLayout(rootViewNode);
-      console.log(`Layout application took ${performance.now() - end} ms`);
+      layoutRoot(container.rootView);
+      for (const cell of cellRoots) { layoutRoot(cell); }
     },
-    commitUpdate(instance, type, _prevProps, nextProps) {
-      updatePropsOnView(instance, type, nextProps);
+    commitUpdate(instance, type, prevProps, nextProps) {
+      updatePropsOnView(instance, type, nextProps, prevProps);
     },
 
     preparePortalMount() {
@@ -295,7 +300,7 @@ export function createNitroRenderer(rootView: View) {
     //#endregion
   };
 
-  function applyLayout(node: YGNodeRef): void {
+  function applyLayout(node: YGNodeRef, isRoot = false): void {
     const hasNewLayout = yoga.YGNodeGetHasNewLayout(node);
     if (hasNewLayout === false) {
       return;
@@ -310,7 +315,7 @@ export function createNitroRenderer(rootView: View) {
     if (view == null) {
       throw new Error("View not found for yoga node");
     }
-    view.frame = { x, y, width, height };
+    if (isRoot === false) { view.frame = { x, y, width, height }; }
     yoga.YGNodeSetHasNewLayout(node, false);
 
     const childCount = yoga.YGNodeGetChildCount(node);
@@ -323,13 +328,22 @@ export function createNitroRenderer(rootView: View) {
   return createReconciler(HostConfig);
 }
 
-const updatePropsOnView = ((view: View, type: ReconcilerElementType, props: ReconcilerProps) => {
-  const propSetters = reconcilerViewRegistry.propSetters[type]
-  for (const key in props) {
-    const propSetter = propSetters?.[key]
-    const propValue = props[key]
-    if (propSetter != null) {
-      propSetter(view, propValue)
-    }
+function updatePropsOnView(
+  view: View,
+  type: ReconcilerElementType,
+  props: ReconcilerProps,
+  previous: ReconcilerProps = {},
+) {
+  const setters = reconcilerViewRegistry.propSetters[type];
+  for (const key in previous) {
+    if (key in props) { continue; }
+    const setter = setters?.[key];
+    setter?.(view, undefined);
   }
-});
+  for (const key in props) {
+    const value = props[key];
+    if (value === previous[key]) { continue; }
+    const setter = setters?.[key];
+    setter?.(view, value);
+  }
+}

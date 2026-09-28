@@ -155,4 +155,64 @@ open class HybridUIManagerSpec_cxx {
       return bridge.create_Result_std__shared_ptr_HybridLabelSpec__(__exceptionPtr)
     }
   }
+  
+  @inline(__always)
+  public final func createImage() -> bridge.Result_std__shared_ptr_HybridImageSpec__ {
+    do {
+      let __result = try self.__implementation.createImage()
+      let __resultCpp = { () -> bridge.std__shared_ptr_HybridImageSpec_ in
+        let __cxxWrapped = __result.getCxxWrapper()
+        return __cxxWrapped.getCxxPart()
+      }()
+      return bridge.create_Result_std__shared_ptr_HybridImageSpec__(consume __resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_HybridImageSpec__(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func createLinearGradient() -> bridge.Result_std__shared_ptr_HybridLinearGradientSpec__ {
+    do {
+      let __result = try self.__implementation.createLinearGradient()
+      let __resultCpp = { () -> bridge.std__shared_ptr_HybridLinearGradientSpec_ in
+        let __cxxWrapped = __result.getCxxWrapper()
+        return __cxxWrapped.getCxxPart()
+      }()
+      return bridge.create_Result_std__shared_ptr_HybridLinearGradientSpec__(consume __resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_HybridLinearGradientSpec__(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func createMaskedView() -> bridge.Result_std__shared_ptr_HybridMaskedViewSpec__ {
+    do {
+      let __result = try self.__implementation.createMaskedView()
+      let __resultCpp = { () -> bridge.std__shared_ptr_HybridMaskedViewSpec_ in
+        let __cxxWrapped = __result.getCxxWrapper()
+        return __cxxWrapped.getCxxPart()
+      }()
+      return bridge.create_Result_std__shared_ptr_HybridMaskedViewSpec__(consume __resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_HybridMaskedViewSpec__(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func createCollectionView() -> bridge.Result_std__shared_ptr_HybridCollectionViewSpec__ {
+    do {
+      let __result = try self.__implementation.createCollectionView()
+      let __resultCpp = { () -> bridge.std__shared_ptr_HybridCollectionViewSpec_ in
+        let __cxxWrapped = __result.getCxxWrapper()
+        return __cxxWrapped.getCxxPart()
+      }()
+      return bridge.create_Result_std__shared_ptr_HybridCollectionViewSpec__(consume __resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_HybridCollectionViewSpec__(__exceptionPtr)
+    }
+  }
 }

@@ -8,12 +8,28 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `CollectionItem` to properly resolve imports.
+namespace margelo::nitro::renderer { struct CollectionItem; }
+// Forward declaration of `EdgeInsets` to properly resolve imports.
+namespace margelo::nitro::renderer { struct EdgeInsets; }
+// Forward declaration of `EllipsizeMode` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class EllipsizeMode; }
+// Forward declaration of `FontWeight` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class FontWeight; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace margelo::nitro::renderer { struct Frame; }
 // Forward declaration of `HybridApplicationSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridApplicationSpec; }
+// Forward declaration of `HybridCollectionViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridCollectionViewSpec; }
+// Forward declaration of `HybridImageSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridImageSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
+// Forward declaration of `HybridLinearGradientSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridLinearGradientSpec; }
+// Forward declaration of `HybridMaskedViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridMaskedViewSpec; }
 // Forward declaration of `HybridScreenSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScreenSpec; }
 // Forward declaration of `HybridUIManagerSpec` to properly resolve imports.
@@ -26,25 +42,42 @@ namespace margelo::nitro::renderer { class HybridViewSpec; }
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSpec; }
+// Forward declaration of `ImageResizeMode` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class ImageResizeMode; }
+// Forward declaration of `ImageSource` to properly resolve imports.
+namespace margelo::nitro::renderer { struct ImageSource; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace margelo::nitro::renderer { struct ListenerSubscription; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace margelo::nitro::renderer { enum class ModifierKey; }
+// Forward declaration of `Point` to properly resolve imports.
+namespace margelo::nitro::renderer { struct Point; }
 // Forward declaration of `Size` to properly resolve imports.
 namespace margelo::nitro::renderer { struct Size; }
 
 // Include C++ defined types
+#include "CollectionItem.hpp"
+#include "EdgeInsets.hpp"
+#include "EllipsizeMode.hpp"
+#include "FontWeight.hpp"
 #include "Frame.hpp"
 #include "HybridApplicationSpec.hpp"
+#include "HybridCollectionViewSpec.hpp"
+#include "HybridImageSpec.hpp"
 #include "HybridLabelSpec.hpp"
+#include "HybridLinearGradientSpec.hpp"
+#include "HybridMaskedViewSpec.hpp"
 #include "HybridScreenSpec.hpp"
 #include "HybridUIManagerSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
 #include "HybridViewSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
 #include "HybridWindowSpec.hpp"
+#include "ImageResizeMode.hpp"
+#include "ImageSource.hpp"
 #include "ListenerSubscription.hpp"
 #include "ModifierKey.hpp"
+#include "Point.hpp"
 #include "Size.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Callback.hpp>
@@ -67,8 +100,16 @@ namespace margelo::nitro::renderer { struct Size; }
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
+// Forward declaration of `HybridCollectionViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridCollectionViewSpec_cxx; }
+// Forward declaration of `HybridImageSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridImageSpec_cxx; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
+// Forward declaration of `HybridLinearGradientSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridLinearGradientSpec_cxx; }
+// Forward declaration of `HybridMaskedViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridMaskedViewSpec_cxx; }
 // Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
 // Forward declaration of `HybridUIManagerSpec_cxx` to properly resolve imports.
