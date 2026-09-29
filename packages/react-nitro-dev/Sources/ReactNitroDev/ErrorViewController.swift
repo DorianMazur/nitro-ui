@@ -162,14 +162,17 @@ final class ErrorViewController: UIViewController {
   }
 
   func showBuildError(_ message: String, title: String) -> UUID {
-    if buildError?.message == message && buildError?.title == title {
-      buildError?.occurrences += 1
+    let report: ErrorReport
+    if var existing = buildError, existing.message == message && existing.title == title {
+      existing.occurrences += 1
+      report = existing
     } else {
-      buildError = ErrorReport(message: message, title: title)
+      report = ErrorReport(message: message, title: title)
     }
+    buildError = report
     loadViewIfNeeded()
     update()
-    return buildError!.id
+    return report.id
   }
 
   /// Returns whether a build error was shown.
