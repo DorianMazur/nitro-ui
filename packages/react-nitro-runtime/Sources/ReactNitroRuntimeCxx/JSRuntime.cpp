@@ -12,9 +12,11 @@
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
 #include <exception>
 #include <hermes/hermes.h>
+#include <mutex>
 
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
+#include <ReactNitroDevAppleCxx/ReactNitroDevAutolinking.hpp>
 #include <ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 
@@ -44,6 +46,7 @@ JSRuntime::JSRuntime() {
   static std::once_flag registrationFlag;
   std::call_once(registrationFlag, [] {
     margelo::nitro::core::registerHybridObjectConstructors();
+    margelo::nitro::dev::registerHybridObjectConstructors();
     margelo::nitro::networking::registerHybridObjectConstructors();
     margelo::nitro::renderer::registerHybridObjectConstructors();
   });

@@ -7,7 +7,9 @@
 
 import ReactNitroRuntime
 import ReactNitroRenderer
-import Foundation
+#if DEBUG
+import ReactNitroDev
+#endif
 import UIKit
 
 @main
@@ -36,14 +38,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
     }
   }
   #if DEBUG
-  private let devServerURL = URL(string: "http://localhost:8081")!
   private var loadTask: Task<Void, Never>?
   private var loadGeneration = 0
   #endif
   
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     #if DEBUG
-    loadDebugBundle()
+    showDevLauncher()
     #else
     runJS()
     #endif
@@ -58,7 +59,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
     DispatchQueue.main.async {
       self.rootFactory = nil
       #if DEBUG
-      self.loadDebugBundle()
+      self.showDevLauncher()
       #else
       self.runtime = JSRuntime()
       self.runJS()
@@ -67,49 +68,73 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
   }
 
   #if DEBUG
-  private func loadDebugBundle() {
-    loadTask?.cancel()
-    loadGeneration += 1
-    let generation = loadGeneration
-    loadTask = Task { [weak self] in
-      guard let self else { return }
-      do {
-        let client = try await download("client.js", timeout: 8)
-        defer { try? FileManager.default.removeItem(at: client) }
-        let app: URL?
-        do {
-          app = try await download("app.js", timeout: 60)
-        } catch {
-          print("Could not load Debug app bundle:", error)
-          app = nil
-        }
-        defer { if let app { try? FileManager.default.removeItem(at: app) } }
-        guard Task.isCancelled == false, generation == loadGeneration else { return }
-
-        let next = JSRuntime()
-        _ = try next.runJavaScript(fromFileURL: client, sourceURL: devServerURL.appendingPathComponent("client.js"))
-        rootFactory = nil
-        runtime = next
-        if let app {
-          _ = try next.runJavaScript(fromFileURL: app, sourceURL: devServerURL.appendingPathComponent("app.js"))
-        }
-      } catch {
-        guard Task.isCancelled == false, generation == loadGeneration else { return }
-        print("Could not start Debug JavaScript:", error)
-      }
+  private func showDevLauncher() {
+    DevLauncher.show { [weak self] url, useSavedBundle in
+      self?.loadDevBundle(from: url, useSavedBundle: useSavedBundle)
     }
   }
 
-  private func download(_ name: String, timeout: TimeInterval) async throws -> URL {
-    var request = URLRequest(url: devServerURL.appendingPathComponent(name))
-    request.timeoutInterval = timeout
-    let (temporary, response) = try await URLSession.shared.download(for: request)
-    try Task.checkCancellation()
-    guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-    let file = FileManager.default.temporaryDirectory
-      .appendingPathComponent(UUID().uuidString).appendingPathExtension("js")
-    try FileManager.default.moveItem(at: temporary, to: file)
-    return file
+  private func loadDevBundle(from serverURL: String, useSavedBundle: Bool) {
+    loadTask?.cancel()
+    loadGeneration += 1
+    let generation = loadGeneration
+    DevLauncher.hide()
+    loadTask = Task { [weak self] in
+      guard let self else { return }
+      do {
+        let load = try await DevBundleLoader.load(from: serverURL, useSavedBundle: useSavedBundle)
+        guard Task.isCancelled == false, generation == self.loadGeneration else {
+          DevBundleLoader.discard(load)
+          return
+        }
+        guard let base = URL(string: serverURL) else { throw URLError(.badURL) }
+        let next = JSRuntime()
+        let client: URL
+        let fromCache: Bool
+        switch load {
+        case .ready(let file, _, let saved):
+          client = file
+          fromCache = saved
+        case .buildError(let file, _, _):
+          client = file
+          fromCache = false
+        }
+        DevLauncher.prepareSession(serverURL: serverURL, fromCache: fromCache)
+        do {
+          _ = try next.runJavaScript(fromFileURL: client, sourceURL: base.appendingPathComponent("client.js"))
+        } catch {
+          DevBundleLoader.discard(load)
+          print("Could not start Debug client:", error)
+          showDevLauncher()
+          return
+        }
+        rootFactory = nil
+        runtime = next
+        switch load {
+        case .ready(_, let app, _):
+          do {
+            _ = try next.runJavaScript(fromFileURL: app, sourceURL: base.appendingPathComponent("app.js"))
+            DevLauncher.markAppLoaded()
+          } catch {
+            DevBundleLoader.discard(load)
+            print("Could not run Debug app bundle:", error)
+            return
+          }
+          do {
+            try await DevBundleLoader.save(load, from: serverURL)
+          } catch {
+            print("Could not cache Debug bundle:", error)
+          }
+        case .buildError(_, let title, let message):
+          DevBundleLoader.discard(load)
+          print("\(title): \(message)")
+        }
+      } catch {
+        guard Task.isCancelled == false, generation == self.loadGeneration else { return }
+        print("Could not load Debug bundle:", error)
+        showDevLauncher()
+      }
+    }
   }
   #endif
   
