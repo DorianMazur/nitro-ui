@@ -1,6 +1,7 @@
 import Foundation
 import NitroModulesAppleSwift
 
+// Nitro calls these synchronous methods on the runtime's main thread.
 final class HybridDevErrors: @preconcurrency HybridDevErrorsSpec {
   @MainActor func setOnReload(onReload: (any Callback<(), Void>)?) throws {
     #if DEBUG
@@ -13,7 +14,7 @@ final class HybridDevErrors: @preconcurrency HybridDevErrorsSpec {
     guard let url = URL(string: serverURL), url.scheme == "http" || url.scheme == "https", url.host != nil else {
       throw URLError(.badURL)
     }
-    DevErrors.serverURL = url
+    ErrorSheet.shared.serverURL = url
     #endif
   }
 
