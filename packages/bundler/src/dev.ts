@@ -8,11 +8,12 @@ type Client = { id: string; ready: boolean; pendingReload: boolean }
 const entry = process.argv[2]!
 const clients = new Map<string, ServerWebSocket<Client>>()
 let code: string | undefined
+const fullReload: FullReload = { type: 'FullReload' }
+const fullReloadPayload = JSON.stringify(fullReload)
 
 function reload() {
-  const update = JSON.stringify({ type: 'FullReload' } satisfies FullReload)
   for (const socket of clients.values()) {
-    if (socket.data.ready === true) socket.send(update)
+    if (socket.data.ready === true) socket.send(fullReloadPayload)
     else socket.data.pendingReload = true
   }
 }
@@ -22,9 +23,19 @@ const engine = await dev({
   input: entry,
   transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
   preserveEntrySignatures: false,
-  experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
+  experimental: {
+    devMode: {
+      // The app loads our separate dev client before this bundle.
+      implement: '',
+      // That client provides the runtime, so Rolldown must not add another copy.
+      skipCommonRuntimeInjection: true,
+      // The app requests one full bundle and has no lazy-module endpoint.
+      lazy: false,
+    },
+  },
 }, {
   file: 'app.js',
+  // Hermes evaluates this file as one script, with no module loader.
   format: 'iife',
   codeSplitting: false,
 }, {
@@ -39,6 +50,7 @@ const engine = await dev({
     if (result.updates.some(({ update }) => update.type !== 'Noop')) reload()
   },
 })
+// Rolldown's run() starts the engine and returns while watching continues.
 await engine.run()
 const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
@@ -61,6 +73,7 @@ serve<Client>({
       })
     }
     if (url.pathname === '/app.js') {
+      // Generate the latest full bundle if HMR left the last output stale.
       await engine.ensureLatestBuildOutput()
       if (code == null) return new Response('Bundle build failed', { status: 500 })
       return new Response(code, {
@@ -73,13 +86,15 @@ serve<Client>({
     idleTimeout: 0,
     open(socket) {
       clients.set(socket.data.id, socket)
-      socket.send(JSON.stringify({ type: 'Connected', clientId: socket.data.id } satisfies Connected))
+      const connected: Connected = { type: 'Connected', clientId: socket.data.id }
+      const payload = JSON.stringify(connected)
+      socket.send(payload)
     },
     async message(socket, message) {
       if (message === 'ready:app') {
         if (code != null) await engine.notifyPayloadDelivered('app.js')
         socket.data.ready = true
-        if (socket.data.pendingReload === true) socket.send(JSON.stringify({ type: 'FullReload' } satisfies FullReload))
+        if (socket.data.pendingReload === true) socket.send(fullReloadPayload)
         socket.data.pendingReload = false
       } else {
         await engine.notifyPayloadDelivered(message.toString())
