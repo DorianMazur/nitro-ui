@@ -6,6 +6,13 @@ import { startIOSLogs } from './logs'
 
 type Device = { name: string; udid: string; state: string }
 
+function isDevice(value: unknown): value is Device {
+  return value != null && typeof value === 'object' &&
+    'name' in value && typeof value.name === 'string' &&
+    'udid' in value && typeof value.udid === 'string' &&
+    'state' in value && typeof value.state === 'string'
+}
+
 export async function openIOS(entry: string, signal: AbortSignal) {
   async function run(command: string[], env = process.env) {
     const child = spawn(command, { signal, env, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe' })
@@ -21,13 +28,18 @@ export async function openIOS(entry: string, signal: AbortSignal) {
 
   const directory = dirname(dirname(resolve(entry)))
   const projects = (await readdir(directory)).filter((file) => file.endsWith('.xcodeproj'))
-  if (projects.length !== 1) throw new Error('Expected one Xcode project next to src/.')
-  const project = join(directory, projects[0]!)
+  const [projectName] = projects
+  if (projects.length !== 1 || projectName == null) throw new Error('Expected one Xcode project next to src/.')
+  const project = join(directory, projectName)
   const scheme = basename(project, '.xcodeproj')
-  const { devices } = JSON.parse(await run(['xcrun', 'simctl', 'list', 'devices', 'available', '--json'])) as {
-    devices: Record<string, Device[]>
+  const response: unknown = JSON.parse(await run(['xcrun', 'simctl', 'list', 'devices', 'available', '--json']))
+  if (response == null || typeof response !== 'object' || !('devices' in response) ||
+      response.devices == null || typeof response.devices !== 'object' || Array.isArray(response.devices)) {
+    throw new Error('Could not read available iOS simulators.')
   }
-  const iphones = Object.values(devices).flat().filter((device) => device.name.startsWith('iPhone'))
+  const iphones = Object.values(response.devices).flatMap((devices) =>
+    Array.isArray(devices) ? devices.filter(isDevice) : [],
+  ).filter((device) => device.name.startsWith('iPhone'))
   const device = iphones.find((device) => device.state === 'Booted') ?? iphones[0]
   if (device == null) throw new Error('Install an iPhone simulator in Xcode first.')
 
@@ -54,15 +66,15 @@ export async function openIOS(entry: string, signal: AbortSignal) {
       'xcrun', 'simctl', 'launch', '--terminate-running-process',
       `--stdout=${consoleFile}`, `--stderr=${consoleFile}`, device.udid, bundleId,
     ], { ...process.env, SIMCTL_CHILD_NSUnbufferedIO: 'YES' })
+    const developer = (await run(['xcode-select', '-p'])).trim()
+    const deviceHub = resolve(developer, '../Applications/DeviceHub.app')
+    const destination = existsSync(deviceHub)
+      ? [deviceHub, `devices:///manage/select?id=${device.udid}`]
+      : [join(developer, 'Applications/Simulator.app'), '--args', '-CurrentDeviceUDID', device.udid]
+    await run(['open', '-a', ...destination])
+    console.log('iOS app running.')
   } catch (error) {
     stopLogs()
     throw error
   }
-  const developer = (await run(['xcode-select', '-p'])).trim()
-  const deviceHub = resolve(developer, '../Applications/DeviceHub.app')
-  const destination = existsSync(deviceHub)
-    ? [deviceHub, `devices:///manage/select?id=${device.udid}`]
-    : [join(developer, 'Applications/Simulator.app'), '--args', '-CurrentDeviceUDID', device.udid]
-  await run(['open', '-a', ...destination])
-  console.log('iOS app running.')
 }
