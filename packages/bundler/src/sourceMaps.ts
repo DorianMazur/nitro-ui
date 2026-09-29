@@ -10,6 +10,8 @@ type RawMap = Omit<SourceMapPayload, 'file' | 'sourceRoot'> & Partial<Pick<Sourc
 type Location = { file: string; code?: string; line: number; column: number }
 
 const base64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+const maxMaps = 256
+const maxEditorLocations = 512
 
 // Bun skips one-field, sourceless segments when finding an entry.
 function isUnmapped(mappings: string, line: number, column: number) {
@@ -56,15 +58,23 @@ export class SourceMaps {
   }
 
   add(code: string, map: RawMap | string) {
-    const data: RawMap = typeof map === 'string' ? JSON.parse(map) : map
-    const sourceMap = new SourceMap({ ...data, file: data.file ?? '', sourceRoot: data.sourceRoot ?? '' })
-    return `${code}\n//# sourceURL=${this.register(sourceMap)}`
+    const raw = typeof map === 'string' ? map : JSON.stringify(map)
+    const hash = createHash('sha256').update(code).update('\0').update(raw).digest('hex')
+    const url = `nitro:///${hash}.js`
+    if (this.maps.has(url)) {
+      const sourceMap = this.maps.get(url)!
+      this.maps.delete(url)
+      this.maps.set(url, sourceMap)
+    } else {
+      const data: RawMap = typeof map === 'string' ? JSON.parse(map) : map
+      this.register(new SourceMap({ ...data, file: data.file ?? '', sourceRoot: data.sourceRoot ?? '' }), url)
+    }
+    return `${code}\n//# sourceURL=${url}`
   }
 
-  private register(map: SourceMap | Location) {
-    // Keep each version addressable while old functions can still appear in stacks.
-    const url = `nitro:///${randomUUID()}.js`
+  private register(map: SourceMap | Location, url = `nitro:///${randomUUID()}.js`) {
     this.maps.set(url, map)
+    if (this.maps.size > maxMaps) this.maps.delete(this.maps.keys().next().value!)
     return url
   }
 
@@ -102,7 +112,9 @@ export class SourceMaps {
       const file = relative(this.root, original.file)
       const editorFile = `${original.file}:${original.line}:${original.column}`
       const editorLocation = createHash('sha256').update(editorFile).digest('hex')
+      this.editorLocations.delete(editorLocation)
       this.editorLocations.set(editorLocation, editorFile)
+      if (this.editorLocations.size > maxEditorLocations) this.editorLocations.delete(this.editorLocations.keys().next().value!)
       if (original.code != null) locations.push({ file, code: original.code, line: original.line, column: original.column, editorLocation })
       return `${file}:${original.line}:${original.column}`
     })

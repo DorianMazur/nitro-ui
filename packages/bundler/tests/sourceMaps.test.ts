@@ -99,6 +99,19 @@ test('keeps errors without known mappings readable', async () => {
   expect(result.frames[0]?.editorLocation).toBeNull()
 })
 
+test('reuses identical mappings and bounds old versions', async () => {
+  const maps = new SourceMaps('/app')
+  const map = {
+    version: 3, names: [], sources: ['/app/App.ts'], sourcesContent: ['throw new Error()'], mappings: 'AAAA',
+  }
+  const first = maps.add('throw new Error()', map).split('sourceURL=')[1]!
+  expect(maps.add('throw new Error()', map).split('sourceURL=')[1]).toBe(first)
+  for (let i = 0; i < 256; i++) maps.add(`// version ${i}`, map)
+  expect((await maps.symbolicate(`Error\n    at app (${first}:1:1)`)).source).toBeNull()
+  const latest = maps.add('// version 255', map).split('sourceURL=')[1]
+  expect((await maps.symbolicate(`Error\n    at app (${latest}:1:1)`)).source?.fileName).toBe('App.ts')
+})
+
 test('does not map generated code across an unmapped segment', async () => {
   const maps = new SourceMaps('/app')
   const script = maps.add('', {
