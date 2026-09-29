@@ -38,13 +38,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
       self.runtime = JSRuntime()
       // Run JS again so a new root can be registered
       self.runJS()
-      // Re-run the UIWindowScene activation so registerRoot hooks can pick it up
-      for scene in UIApplication.shared.connectedScenes {
-        guard let delegate = scene.delegate as? SceneDelegate else {
-          continue
-        }
-        delegate.mountRoot(in: scene)
-      }
     }
   }
   

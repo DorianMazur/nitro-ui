@@ -30,6 +30,7 @@ public struct RegisterRootCallback {
 
   internal static func prepareForReload() {
     onSceneCreated = nil
+    pendingScenes.removeAll()
   }
 
   public static func registerScene(_ scene: UIWindowScene, onReady: @escaping (Result<UIWindow, Error>) -> Void) {
