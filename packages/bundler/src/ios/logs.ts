@@ -4,8 +4,6 @@ import { dirname } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 
-type LogEntry = { eventMessage?: string; messageType: string; category: string }
-
 let session: AbortController | undefined
 
 /** Replaces the CLI's log session after a successful build. Returns its cleanup function. */
@@ -41,10 +39,14 @@ export async function startIOSLogs(device: string, executable: string, consoleFi
     async function forward() {
       for await (const line of lines) {
         if (line.startsWith('{') === false) continue
-        const { eventMessage, messageType, category } = JSON.parse(line) as LogEntry
-        if (eventMessage == null) continue
-        const source = category === 'JavaScript' ? 'JS' : 'iOS'
-        console.log(`[${source}] ${messageType.toLowerCase()} ${eventMessage}`)
+        let entry: unknown
+        try { entry = JSON.parse(line) } catch { continue }
+        if (entry == null || typeof entry !== 'object' ||
+            !('eventMessage' in entry) || typeof entry.eventMessage !== 'string' ||
+            !('messageType' in entry) || typeof entry.messageType !== 'string' ||
+            !('category' in entry) || typeof entry.category !== 'string') continue
+        const source = entry.category === 'JavaScript' ? 'JS' : 'iOS'
+        console.log(`[${source}] ${entry.messageType.toLowerCase()} ${entry.eventMessage}`)
       }
       if (signal.aborted === false) throw new Error((await errors).trim() || 'iOS log stream stopped.')
     }
