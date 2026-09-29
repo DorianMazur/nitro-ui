@@ -18,6 +18,12 @@
         "implementationClassName": "HybridDevBundles",
         "language": "swift"
       }
+    },
+    "DevErrors": {
+      "ios": {
+        "implementationClassName": "HybridDevErrors",
+        "language": "swift"
+      }
     }
   },
   "ignorePaths": [

@@ -9,6 +9,7 @@
 
 // Include C++ implementation defined types
 #include "HybridDevBundlesSpecSwift.hpp"
+#include "HybridDevErrorsSpecSwift.hpp"
 #include "ReactNitroDev-Swift-Cxx-Umbrella.hpp"
 #include <NitroModulesCxx/NitroDefines.hpp>
 
@@ -55,6 +56,22 @@ namespace margelo::nitro::dev::bridge::swift {
     }
     #endif
     ReactNitroDev::HybridDevBundlesSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+
+  // pragma MARK: std::shared_ptr<HybridDevErrorsSpec>
+  std::shared_ptr<HybridDevErrorsSpec> create_std__shared_ptr_HybridDevErrorsSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroDev::HybridDevErrorsSpec_cxx swiftPart = ReactNitroDev::HybridDevErrorsSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::dev::HybridDevErrorsSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridDevErrorsSpec_(std__shared_ptr_HybridDevErrorsSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::dev::HybridDevErrorsSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::dev::HybridDevErrorsSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridDevErrorsSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroDev::HybridDevErrorsSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
 

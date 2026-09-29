@@ -67,6 +67,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
   }
 
   #if !DEBUG
+
   private func runJS() {
     do {
       let result = try runtime.runJavaScript(fromFile: "main.js")

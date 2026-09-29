@@ -10,13 +10,18 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridDevBundlesSpec` to properly resolve imports.
 namespace margelo::nitro::dev { class HybridDevBundlesSpec; }
+// Forward declaration of `HybridDevErrorsSpec` to properly resolve imports.
+namespace margelo::nitro::dev { class HybridDevErrorsSpec; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridDevBundlesSpec_cxx` to properly resolve imports.
 namespace ReactNitroDev { class HybridDevBundlesSpec_cxx; }
+// Forward declaration of `HybridDevErrorsSpec_cxx` to properly resolve imports.
+namespace ReactNitroDev { class HybridDevErrorsSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridDevBundlesSpec.hpp"
+#include "HybridDevErrorsSpec.hpp"
 #include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Callback.hpp>
@@ -121,5 +126,17 @@ namespace margelo::nitro::dev::bridge::swift {
   inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
     return Result<void>::withError(error);
   }
+
+  // pragma MARK: std::shared_ptr<HybridDevErrorsSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridDevErrorsSpec>`.
+   */
+  using std__shared_ptr_HybridDevErrorsSpec_ = std::shared_ptr<HybridDevErrorsSpec>;
+  std::shared_ptr<HybridDevErrorsSpec> create_std__shared_ptr_HybridDevErrorsSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridDevErrorsSpec_(std__shared_ptr_HybridDevErrorsSpec_ cppType);
+
+  // pragma MARK: std::weak_ptr<HybridDevErrorsSpec>
+  using std__weak_ptr_HybridDevErrorsSpec_ = std::weak_ptr<HybridDevErrorsSpec>;
+  inline std__weak_ptr_HybridDevErrorsSpec_ weakify_std__shared_ptr_HybridDevErrorsSpec_(const std::shared_ptr<HybridDevErrorsSpec>& strong) noexcept { return strong; }
 
 } // namespace margelo::nitro::dev::bridge::swift

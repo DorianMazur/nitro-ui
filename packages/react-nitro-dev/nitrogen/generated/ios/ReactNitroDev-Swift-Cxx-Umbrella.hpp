@@ -10,9 +10,12 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridDevBundlesSpec` to properly resolve imports.
 namespace margelo::nitro::dev { class HybridDevBundlesSpec; }
+// Forward declaration of `HybridDevErrorsSpec` to properly resolve imports.
+namespace margelo::nitro::dev { class HybridDevErrorsSpec; }
 
 // Include C++ defined types
 #include "HybridDevBundlesSpec.hpp"
+#include "HybridDevErrorsSpec.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Callback.hpp>
 #include <exception>
@@ -32,6 +35,8 @@ namespace margelo::nitro::dev { class HybridDevBundlesSpec; }
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridDevBundlesSpec_cxx` to properly resolve imports.
 namespace ReactNitroDev { class HybridDevBundlesSpec_cxx; }
+// Forward declaration of `HybridDevErrorsSpec_cxx` to properly resolve imports.
+namespace ReactNitroDev { class HybridDevErrorsSpec_cxx; }
 
 // Include Swift defined types
 #if __has_include("ReactNitroDev-Swift.h")

@@ -55,7 +55,7 @@ public final class DevSession {
           _ = try next.runJavaScript(fromFileURL: client, sourceURL: base.appendingPathComponent("client.js"))
         } catch {
           DevBundleLoader.discard(load)
-          print("Could not start Debug client:", error)
+          DevErrors.show(error.localizedDescription, title: "Dev Client Error")
           showLauncher(onRuntimeSwap: onRuntimeSwap ?? {})
           return
         }
@@ -72,7 +72,7 @@ public final class DevSession {
             DevLauncher.markAppLoaded()
           } catch {
             DevBundleLoader.discard(load)
-            print("Could not run Debug app bundle:", error)
+            DevErrors.show(error.localizedDescription, title: "Bundle Error")
             return
           }
           do {
@@ -82,11 +82,11 @@ public final class DevSession {
           }
         case .buildError(_, let title, let message):
           DevBundleLoader.discard(load)
-          print("\(title): \(message)")
+          DevLauncher.showBuildError(message, title: title)
         }
       } catch {
         guard Task.isCancelled == false, generation == self.loadGeneration else { return }
-        print("Could not load Debug bundle:", error)
+        DevErrors.show(error.localizedDescription, title: "Dev Server Error")
         showLauncher(onRuntimeSwap: onRuntimeSwap ?? {})
       }
     }

@@ -11,6 +11,7 @@
 #include <type_traits>
 
 #include "HybridDevBundlesSpecSwift.hpp"
+#include "HybridDevErrorsSpecSwift.hpp"
 
 namespace margelo::nitro::dev {
   void registerHybridObjectConstructors() {
@@ -21,6 +22,13 @@ namespace margelo::nitro::dev {
       "DevBundles",
       []() -> std::shared_ptr<HybridObject> {
         std::shared_ptr<HybridDevBundlesSpec> hybridObject = ReactNitroDev::ReactNitroDevAutolinking::createDevBundles();
+        return hybridObject;
+      }
+    );
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "DevErrors",
+      []() -> std::shared_ptr<HybridObject> {
+        std::shared_ptr<HybridDevErrorsSpec> hybridObject = ReactNitroDev::ReactNitroDevAutolinking::createDevErrors();
         return hybridObject;
       }
     );
