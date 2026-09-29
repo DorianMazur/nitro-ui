@@ -39,8 +39,10 @@ final class Application {
 
 Files are resolved relative to `Bundle.main` by default; pass `JSRuntime(bundle: ...)` to load resources from another bundle. Include the JavaScript file in the consuming app's resources. Loading and execution errors are thrown to Swift; successful results are stringified as before.
 
+For a downloaded script, call `runJavaScript(fromFileURL:sourceURL:)` with its local file and original URL. Hermes reads the local file and uses the original URL in error stacks.
+
 For separate preparation and execution, use `try runtime.prepareJavaScript(fromFile:)` and `try runtime.runPreparedJavaScript(preparedJavaScript:)`. Keep memory-mapped source files unchanged while prepared JavaScript is alive.
 
 `ReactNitroRuntimeCxx` owns Hermes, memory-mapped file loading, Nitro installation, and registration of the core and renderer HybridObjects. `ReactNitroRuntime` provides the main-actor Swift API and bundle path resolution. Registration currently lists the core and renderer explicitly; it is not generated automatically.
 
-The app no longer needs a bridging header. Consuming Swift targets still need C++ interoperability enabled (`SWIFT_OBJC_INTEROP_MODE = objcxx` in Xcode or `.interoperabilityMode(.Cxx)` in SwiftPM), as required by [Swift's mixed-language package setup](https://www.swift.org/documentation/cxx-interop/project-build-setup/). Apps using `RegisterRootCallback` in their scene delegate should also link `ReactNitroRenderer`.
+The app no longer needs a bridging header. Consuming Swift targets still need C++ interoperability enabled (`SWIFT_OBJC_INTEROP_MODE = objcxx` in Xcode or `.interoperabilityMode(.Cxx)` in SwiftPM), as required by [Swift's mixed-language package setup](https://www.swift.org/documentation/cxx-interop/project-build-setup/). Apps that implement `RootHostingAppDelegate` must link `ReactNitroRenderer`.

@@ -70,9 +70,13 @@ Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript prepared
 }
 
 Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
+  return runJavaScriptFromFile(filePath, filePath);
+}
+
+Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL) {
   try {
     auto buffer = loadFile(filePath);
-    auto result = _runtime->evaluateJavaScript(buffer, filePath);
+    auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
     _runtime->drainMicrotasks();
     return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
   } catch (...) {

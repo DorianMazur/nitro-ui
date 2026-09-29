@@ -1,17 +1,94 @@
-import { serve } from 'bun'
-import { bundle } from './bundle'
+import { serve, type ServerWebSocket } from 'bun'
+import { dev } from 'rolldown/experimental'
+import { bundleDevClient, inputOptions } from './bundle'
+import type { Connected, FullReload } from './protocol'
 
+type Client = { id: string; ready: boolean; pendingReload: boolean }
 
-serve({
-  port: 8081,
-  async fetch() {
-    const { output } = await bundle(process.argv[2])
+const entry = process.argv[2]!
+const clients = new Map<string, ServerWebSocket<Client>>()
+let code: string | undefined
 
-    return new Response(output[0].code, {
-      headers: {
-        'Content-Type': 'application/javascript',
-        'Cache-Control': 'no-store',
-      },
-    })
+function reload() {
+  const update = JSON.stringify({ type: 'FullReload' } satisfies FullReload)
+  for (const socket of clients.values()) {
+    if (socket.data.ready === true) socket.send(update)
+    else socket.data.pendingReload = true
+  }
+}
+
+const engine = await dev({
+  ...inputOptions,
+  input: entry,
+  transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
+  preserveEntrySignatures: false,
+  experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
+}, {
+  file: 'app.js',
+  format: 'iife',
+  codeSplitting: false,
+}, {
+  watch: { skipWrite: true },
+  onOutput(result) {
+    if (result instanceof Error) return console.error(result)
+    code = result.output[0].code
+    reload()
+  },
+  onHmrUpdates(result) {
+    if (result instanceof Error) return console.error(result)
+    if (result.updates.some(({ update }) => update.type !== 'Noop')) reload()
   },
 })
+await engine.run()
+const clientBundle = await bundleDevClient()
+const clientCode = clientBundle.output[0]?.code
+if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
+
+serve<Client>({
+  port: 8081,
+  async fetch(request, server) {
+    const url = new URL(request.url)
+    if (url.pathname === '/hmr') {
+      const id = crypto.randomUUID()
+      await engine.registerClient(id)
+      if (server.upgrade(request, { data: { id, ready: false, pendingReload: false } })) return
+      await engine.removeClient(id)
+      return new Response('WebSocket upgrade failed', { status: 400 })
+    }
+    if (url.pathname === '/client.js') {
+      return new Response(clientCode, {
+        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
+      })
+    }
+    if (url.pathname === '/app.js') {
+      await engine.ensureLatestBuildOutput()
+      if (code == null) return new Response('Bundle build failed', { status: 500 })
+      return new Response(code, {
+        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
+      })
+    }
+    return new Response('Not found', { status: 404 })
+  },
+  websocket: {
+    idleTimeout: 0,
+    open(socket) {
+      clients.set(socket.data.id, socket)
+      socket.send(JSON.stringify({ type: 'Connected', clientId: socket.data.id } satisfies Connected))
+    },
+    async message(socket, message) {
+      if (message === 'ready:app') {
+        if (code != null) await engine.notifyPayloadDelivered('app.js')
+        socket.data.ready = true
+        if (socket.data.pendingReload === true) socket.send(JSON.stringify({ type: 'FullReload' } satisfies FullReload))
+        socket.data.pendingReload = false
+      } else {
+        await engine.notifyPayloadDelivered(message.toString())
+      }
+    },
+    async close(socket) {
+      clients.delete(socket.data.id)
+      await engine.removeClient(socket.data.id)
+    },
+  },
+})
+console.log('React Nitro dev server listening on http://localhost:8081')

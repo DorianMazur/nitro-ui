@@ -12,7 +12,12 @@ export function bundleApp(entry: string, file: string) {
   return bundle(entry, file, false)
 }
 
-function bundle(entry: string, file: string, development: boolean) {
+// The dev server sends this before the app bundle.
+export function bundleDevClient(file?: string) {
+  return bundle(resolve(import.meta.dir, 'client/index.ts'), file, true)
+}
+
+function bundle(entry: string, file: string | undefined, development: boolean) {
   const app = resolve(entry)
   const virtualEntry = '\0nitro:entry'
 
@@ -34,6 +39,7 @@ function bundle(entry: string, file: string, development: boolean) {
     }],
     // Hermes loads this as one script, without a module loader.
     output: { file, format: 'iife' },
+    write: file !== undefined,
     transform: {
       jsx: { runtime: 'automatic' },
       define: {
