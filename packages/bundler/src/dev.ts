@@ -11,6 +11,10 @@ let code: string | undefined
 const fullReload: FullReload = { type: 'FullReload' }
 const fullReloadPayload = JSON.stringify(fullReload)
 
+function connectedMessage(clientId: string): Connected {
+  return { type: 'Connected', clientId }
+}
+
 function reload() {
   for (const socket of clients.values()) {
     if (socket.data.ready === true) socket.send(fullReloadPayload)
@@ -86,8 +90,8 @@ serve<Client>({
     idleTimeout: 0,
     open(socket) {
       clients.set(socket.data.id, socket)
-      const connected: Connected = { type: 'Connected', clientId: socket.data.id }
-      const payload = JSON.stringify(connected)
+      const message = connectedMessage(socket.data.id)
+      const payload = JSON.stringify(message)
       socket.send(payload)
     },
     async message(socket, message) {
