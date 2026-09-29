@@ -15,7 +15,7 @@ let reloading = false
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const cleanup = new Set<() => void>([
-  installErrors(serverURL),
+  installErrors(errors, serverURL),
   () => errors.setOnReload(undefined),
   () => bundles.hideLauncher(),
 ])
