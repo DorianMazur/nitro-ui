@@ -8,9 +8,11 @@ class HotContext implements Hot {
 
   constructor(readonly id: string) {}
 
-  accept(dependency: string | AcceptCallback = this.id, callback: AcceptCallback = () => {}) {
-    const id = typeof dependency === 'string' ? dependency : this.id
-    const handler = typeof dependency === 'function' ? dependency : callback
+  accept(callback?: AcceptCallback): void
+  accept(dependency: string, callback?: AcceptCallback): void
+  accept(dependencyOrCallback?: string | AcceptCallback, callback?: AcceptCallback): void {
+    const id = typeof dependencyOrCallback === 'string' ? dependencyOrCallback : this.id
+    const handler = typeof dependencyOrCallback === 'function' ? dependencyOrCallback : (callback ?? (() => {}))
     this.callbacks.set(id, [...(this.callbacks.get(id) ?? []), handler])
   }
 
