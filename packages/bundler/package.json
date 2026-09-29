@@ -2,11 +2,19 @@
   "name": "@react-nitro/bundler",
   "private": true,
   "type": "module",
+  "exports": {
+    "./client": {
+      "types": "./src/client/globals.d.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/client"
+  },
   "dependencies": {
-    "rolldown": "1.2.9",
     "react-nitro-networking": "workspace:*",
     "react-nitro-renderer": "workspace:*",
-    "react-nitro-runtime": "workspace:*"
+    "react-nitro-runtime": "workspace:*",
+    "rolldown": "1.2.9"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",

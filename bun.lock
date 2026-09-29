@@ -17,6 +17,7 @@
         "react-nitro-runtime": "workspace:*",
       },
       "devDependencies": {
+        "@react-nitro/bundler": "workspace:*",
         "@types/react": "^19.3.0",
       },
     },

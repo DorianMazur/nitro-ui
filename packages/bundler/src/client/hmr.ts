@@ -1,0 +1,74 @@
+import { DevRuntime } from 'rolldown/experimental/runtime'
+import type { Patch } from '../protocol'
+import type { AcceptCallback, Hot } from './globals'
+
+class HotContext implements Hot {
+  callbacks = new Map<string, AcceptCallback[]>()
+  disposers: (() => void)[] = []
+
+  constructor(readonly id: string) {}
+
+  accept(dependency: string | AcceptCallback = this.id, callback: AcceptCallback = () => {}) {
+    const id = typeof dependency === 'string' ? dependency : this.id
+    const handler = typeof dependency === 'function' ? dependency : callback
+    this.callbacks.set(id, [...(this.callbacks.get(id) ?? []), handler])
+  }
+
+  dispose(callback: () => void) {
+    this.disposers.push(callback)
+  }
+}
+
+declare global {
+  var __rolldown_runtime__: DevRuntime
+}
+
+export function createHMR(clientId: string) {
+  const runtime = new DevRuntime(clientId)
+  const contexts = new Map<string, HotContext>()
+  globalThis.__rolldown_runtime__ = runtime
+  runtime.hooks = {
+    createModuleHotContext(id) {
+      const context = new HotContext(id)
+      contexts.set(id, context)
+      return context
+    },
+    onModuleCacheRemoval(id) {
+      contexts.delete(id)
+    },
+  }
+
+  return function applyUpdate(update: Patch) {
+    const affected = new Set<string>()
+    const callbacks: (() => void)[] = []
+
+    function accept(id: string, importer = id) {
+      const handlers = contexts.get(importer)?.callbacks.get(id)
+      if (handlers == null) return false
+      callbacks.push(() => handlers.forEach((handler) => handler(runtime.loadExports(id))))
+      return true
+    }
+
+    function visit(id: string, ancestors: string[] = []): boolean {
+      if (runtime.isExecuted(id) === false) return true
+      if (ancestors.includes(id) === true) return false
+      if (affected.has(id) === true) return true
+      affected.add(id)
+
+      if (accept(id) === true) return true
+      const importers = runtime.getImporters(id)
+      return importers.length > 0 && importers.every((importer) =>
+        accept(id, importer) || visit(importer, [...ancestors, id]),
+      )
+    }
+
+    if (update.changedIds.every((id) => visit(id)) === false) return false
+    globalThis.eval(update.code)
+    if ([...affected].every((id) => runtime.hasFactory(id)) === false) return false
+    for (const id of affected) contexts.get(id)?.disposers.forEach((dispose) => dispose())
+    for (const id of affected) runtime.removeModuleCache(id)
+    for (const id of affected) runtime.initModule(id)
+    callbacks.forEach((callback) => callback())
+    return true
+  }
+}

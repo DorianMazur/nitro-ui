@@ -1,0 +1,17 @@
+/** Receives the new exports of an accepted module. */
+export type AcceptCallback = (exports: Record<string, unknown>) => void
+
+/** Hot module replacement for one module. */
+export interface Hot {
+  /** Accepts updates to this module, or to a dependency by module ID. */
+  accept(dependency?: string | AcceptCallback, callback?: AcceptCallback): void
+  /** Runs before an update re-runs this module. */
+  dispose(callback: () => void): void
+}
+
+declare global {
+  interface ImportMeta {
+    /** Only set in bundles from the dev server. */
+    hot?: Hot
+  }
+}
