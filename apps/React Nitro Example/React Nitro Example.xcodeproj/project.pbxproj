@@ -145,9 +145,6 @@
 			alwaysOutOfDate = 1;
 			files = (
 			);
-			inputFileListPaths = (
-				"$(SRCROOT)/js-inputs.xcfilelist",
-			);
 			inputPaths = (
 				"$(SRCROOT)/../../packages/bundler/xcode.sh",
 			);

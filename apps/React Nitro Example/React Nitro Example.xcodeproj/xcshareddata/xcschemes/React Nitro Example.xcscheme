@@ -1,15 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme LastUpgradeVersion="2610" version="1.7">
    <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES" buildArchitectures="Automatic">
-      <PreActions>
-         <ExecutionAction ActionType="Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
-            <ActionContent title="Update JavaScript inputs" scriptText="if [ &quot;$CONFIGURATION&quot; != Debug ]; then&#10;  export PATH=&quot;$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH&quot;&#10;  cd &quot;$SRCROOT/../..&quot;&#10;  bun run packages/bundler/src/inputs.ts &quot;apps/React Nitro Example/src/index.tsx&quot; &quot;apps/React Nitro Example/js-inputs.xcfilelist&quot;&#10;fi">
-               <EnvironmentBuildable>
-                  <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="B85AA9E7305B1D50002C8DF6" BuildableName="React Nitro Example.app" BlueprintName="React Nitro Example" ReferencedContainer="container:React Nitro Example.xcodeproj"/>
-               </EnvironmentBuildable>
-            </ActionContent>
-         </ExecutionAction>
-      </PreActions>
       <BuildActionEntries>
          <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="B85AA9E7305B1D50002C8DF6" BuildableName="React Nitro Example.app" BlueprintName="React Nitro Example" ReferencedContainer="container:React Nitro Example.xcodeproj"/>
