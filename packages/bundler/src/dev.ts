@@ -64,7 +64,8 @@ const engine = await dev({
     }
     const recovering = typeof code !== 'string'
     const chunk = result.output[0]
-    code = sourceMaps.add(chunk.code, chunk.map!)
+    if (chunk?.map == null) throw new Error('App bundle has no source map.')
+    code = sourceMaps.add(chunk.code, chunk.map)
     // A failed first build needs a full bundle before HMR can work.
     if (recovering === true) reload()
   },
@@ -79,7 +80,8 @@ const engine = await dev({
       if (socket != null && update.type !== 'Noop') {
         if (update.type === 'Patch') {
           const { sourcemap, sourcemapFilename, ...patch } = update
-          sendUpdate(socket, { ...patch, code: sourceMaps.add(patch.code, sourcemap!) })
+          if (sourcemap == null) throw new Error('HMR patch has no source map.')
+          sendUpdate(socket, { ...patch, code: sourceMaps.add(patch.code, sourcemap) })
         } else sendUpdate(socket, update)
       }
     }
