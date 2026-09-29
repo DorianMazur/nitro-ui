@@ -10,19 +10,21 @@ import ReactNitroRenderer
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
-  
+
   func mountRoot(in scene: UIScene) {
     guard let windowScene = scene as? UIWindowScene else {
       return
     }
 
-    do {
-      let window = try RegisterRootCallback.onSceneCreated(windowScene)
-      window.makeKeyAndVisible()
-      print("Window created! \(window)")
-      self.window = window
-    } catch {
-      print("Failed to create Window via JS `registerRoot(..)` callback! \(error.localizedDescription)")
+    RegisterRootCallback.registerScene(windowScene) { [weak self] result in
+      do {
+        let window = try result.get()
+        self?.window = window
+        window.makeKeyAndVisible()
+        print("Window created! \(window)")
+      } catch {
+        print("Failed to create Window via JS `registerRoot(..)` callback! \(error.localizedDescription)")
+      }
     }
   }
 
@@ -35,6 +37,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // This occurs shortly after the scene enters the background, or when its session is discarded.
     // Release any resources associated with this scene that can be re-created the next time the scene connects.
     // The scene may re-connect later, as its session was not necessarily discarded (see `application:didDiscardSceneSessions` instead).
+    if let windowScene = scene as? UIWindowScene {
+      RegisterRootCallback.unregisterScene(windowScene)
+    }
   }
 
   func sceneDidBecomeActive(_ scene: UIScene) {

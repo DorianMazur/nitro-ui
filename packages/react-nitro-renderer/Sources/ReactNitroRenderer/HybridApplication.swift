@@ -27,6 +27,7 @@ final class HybridApplication: HybridApplicationSpec {
     guard let reloadableRuntime = UIApplication.shared.delegate as? any RuntimeReloadableAppDelegate else {
       throw RuntimeError("Failed to reload Runtime - The main `AppDelegate` does not implement `RuntimeReloadableAppDelegate`!")
     }
+    RegisterRootCallback.prepareForReload()
     reloadableRuntime.reloadRuntime()
   }
 }
