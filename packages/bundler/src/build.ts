@@ -1,3 +1,5 @@
 import { bundleApp } from './bundle'
 
-await bundleApp(process.argv[2]!, process.argv[3]!)
+const [entry, file] = process.argv.slice(2)
+if (!entry || !file) throw new Error('Expected an app entry and output file.')
+await bundleApp(entry, file)

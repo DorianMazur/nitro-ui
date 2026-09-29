@@ -161,28 +161,14 @@ public:
    * Add a listener that will be called when the Promise gets resolved.
    * If the Promise is already resolved, the listener will be immediately called.
    */
-  void addOnResolvedListener(OnResolvedFunc&& onResolved) {
+  void addOnResolvedListener(OnResolvedFunc onResolved) {
     std::unique_lock lock(_mutex);
     if (std::holds_alternative<TResult>(_state)) {
       const TResult& result = std::get<TResult>(_state);
       lock.unlock();
-      // Promise is already resolved! Call the callback immediately
       onResolved(result);
-    } else {
-      // Promise is not yet resolved, put the listener in our queue.
+    } else if (isPending(lock)) {
       _onResolvedListeners.push_back(std::move(onResolved));
-    }
-  }
-  void addOnResolvedListener(const OnResolvedFunc& onResolved) {
-    std::unique_lock lock(_mutex);
-    if (std::holds_alternative<TResult>(_state)) {
-      const TResult& result = std::get<TResult>(_state);
-      lock.unlock();
-      // Promise is already resolved! Call the callback immediately
-      onResolved(result);
-    } else {
-      // Promise is not yet resolved, put the listener in our queue.
-      _onResolvedListeners.push_back(onResolved);
     }
   }
 
@@ -190,28 +176,14 @@ public:
    * Add a listener that will be called when the Promise gets rejected.
    * If the Promise is already rejected, the listener will be immediately called.
    */
-  void addOnRejectedListener(OnRejectedFunc&& onRejected) {
+  void addOnRejectedListener(OnRejectedFunc onRejected) {
     std::unique_lock lock(_mutex);
     if (std::holds_alternative<std::exception_ptr>(_state)) {
       std::exception_ptr error = std::get<std::exception_ptr>(_state);
       lock.unlock();
-      // Promise is already rejected! Call the callback immediately
       onRejected(error);
-    } else {
-      // Promise is not yet rejected, put the listener in our queue.
+    } else if (isPending(lock)) {
       _onRejectedListeners.push_back(std::move(onRejected));
-    }
-  }
-  void addOnRejectedListener(const OnRejectedFunc& onRejected) {
-    std::unique_lock lock(_mutex);
-    if (std::holds_alternative<std::exception_ptr>(_state)) {
-      std::exception_ptr error = std::get<std::exception_ptr>(_state);
-      lock.unlock();
-      // Promise is already rejected! Call the callback immediately
-      onRejected(error);
-    } else {
-      // Promise is not yet rejected, put the listener in our queue.
-      _onRejectedListeners.push_back(onRejected);
     }
   }
 
@@ -326,10 +298,8 @@ public:
   void reject(const std::exception_ptr& exception);
 
 public:
-  void addOnResolvedListener(OnResolvedFunc&& onResolved);
-  void addOnResolvedListener(const OnResolvedFunc& onResolved);
-  void addOnRejectedListener(OnRejectedFunc&& onRejected);
-  void addOnRejectedListener(const OnRejectedFunc& onRejected);
+  void addOnResolvedListener(OnResolvedFunc onResolved);
+  void addOnRejectedListener(OnRejectedFunc onRejected);
 
 public:
   std::future<void> await();

@@ -89,44 +89,23 @@ void Promise<void>::reject(const std::exception_ptr& exception) {
   }
 }
 
-void Promise<void>::addOnResolvedListener(OnResolvedFunc&& onResolved) {
+void Promise<void>::addOnResolvedListener(OnResolvedFunc onResolved) {
   std::unique_lock lock(_mutex);
   if (isResolved(lock)) {
     lock.unlock();
     onResolved();
-  } else {
+  } else if (isPending(lock)) {
     _onResolvedListeners.push_back(std::move(onResolved));
   }
 }
-void Promise<void>::addOnResolvedListener(const OnResolvedFunc& onResolved) {
-  std::unique_lock lock(_mutex);
-  if (isResolved(lock)) {
-    lock.unlock();
-    onResolved();
-  } else {
-    _onResolvedListeners.push_back(onResolved);
-  }
-}
-void Promise<void>::addOnRejectedListener(OnRejectedFunc&& onRejected) {
+void Promise<void>::addOnRejectedListener(OnRejectedFunc onRejected) {
   std::unique_lock lock(_mutex);
   if (isRejected(lock)) {
     std::exception_ptr error = _error;
     lock.unlock();
     onRejected(error);
-  } else {
-    // Promise is not yet rejected, put the listener in our queue.
+  } else if (isPending(lock)) {
     _onRejectedListeners.push_back(std::move(onRejected));
-  }
-}
-void Promise<void>::addOnRejectedListener(const OnRejectedFunc& onRejected) {
-  std::unique_lock lock(_mutex);
-  if (isRejected(lock)) {
-    std::exception_ptr error = _error;
-    lock.unlock();
-    onRejected(error);
-  } else {
-    // Promise is not yet rejected, put the listener in our queue.
-    _onRejectedListeners.push_back(onRejected);
   }
 }
 
