@@ -10,11 +10,13 @@ export const refreshPlugin: Plugin = {
       sourcemap: true,
       jsx: { runtime: 'automatic', development: true, refresh: true },
     })
-    if (errors.length > 0) this.error(errors[0]!)
+    const error = errors[0]
+    if (error != null) this.error(error)
+    if (map == null) throw new Error('React Refresh transform did not return a source map.')
     return {
       code: `const $RefreshReg$ = (type, name) => globalThis.__reactRefresh.register(type, ${JSON.stringify(id)} + ' ' + name);\nconst $RefreshSig$ = globalThis.__reactRefresh.createSignatureFunctionForTransform;\n${code}`,
       // The two refresh declarations precede the mapped transform output.
-      map: { ...map!, mappings: `;;${map!.mappings}` },
+      map: { ...map, mappings: `;;${map.mappings}` },
     }
   },
 }
