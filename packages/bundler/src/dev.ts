@@ -5,15 +5,12 @@ import type { Connected, FullReload } from './protocol'
 
 type Client = { id: string; ready: boolean; pendingReload: boolean }
 
-const entry = process.argv[2]!
+const entry = process.argv[2]
+if (!entry) throw new Error('Expected an app entry.')
 const clients = new Map<string, ServerWebSocket<Client>>()
 let code: string | undefined
 const fullReload: FullReload = { type: 'FullReload' }
 const fullReloadPayload = JSON.stringify(fullReload)
-
-function connectedMessage(clientId: string): Connected {
-  return { type: 'Connected', clientId }
-}
 
 function reload() {
   for (const socket of clients.values()) {
@@ -90,8 +87,8 @@ serve<Client>({
     idleTimeout: 0,
     open(socket) {
       clients.set(socket.data.id, socket)
-      const message = connectedMessage(socket.data.id)
-      const payload = JSON.stringify(message)
+      const connected: Connected = { type: 'Connected', clientId: socket.data.id }
+      const payload = JSON.stringify(connected)
       socket.send(payload)
     },
     async message(socket, message) {
