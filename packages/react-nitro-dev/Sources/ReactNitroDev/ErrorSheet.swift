@@ -6,11 +6,8 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   static let shared = ErrorSheet()
 
   private lazy var content = ErrorViewController { [weak self] in self?.dismiss() }
-  // A build error covers the sheet full screen until an update builds again.
-  private lazy var buildContent = ErrorViewController {}
   private var window: UIWindow?
   private var sheet: UINavigationController?
-  private var buildScreen: UINavigationController?
   private weak var appWindow: UIWindow?
   private var sheetRequested = false
   var serverURL: URL?
@@ -30,13 +27,32 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   func show(_ message: String, title: String) {
     let id = content.append(message, title: title)
     updateNotification()
-    symbolicate(id, message, in: content)
+    symbolicate(id, message)
   }
 
   func showBuildError(_ message: String, title: String) {
-    let id = buildContent.showBuildError(message, title: title)
+    let id = content.showBuildError(message, title: title)
     updateNotification()
-    symbolicateThenPresent(id, message, in: buildContent)
+    updateSheetMode()
+    // Give source mapping a brief chance to finish before opening the sheet.
+    if sheet == nil {
+      symbolicate(id, message) { [weak self] in
+        if self?.content.shownReportID == id { self?.present() }
+      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.present() }
+    } else {
+      symbolicate(id, message)
+    }
+  }
+
+  func hideBuildError() {
+    guard content.hideBuildError() else { return }
+    if sheetRequested, content.isEmpty == false {
+      updateSheetMode()
+      present()
+    } else {
+      dismiss()
+    }
   }
 
   private func open() {
@@ -47,7 +63,7 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
 
   private func updateNotification() {
     let counts = content.notificationCounts
-    guard sheetRequested == false, window == nil, buildContent.isEmpty,
+    guard sheetRequested == false, window == nil, content.hasBuildError == false,
           counts.errors + counts.warnings > 0 else {
       ErrorNotification.shared.hide()
       return
@@ -55,29 +71,8 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     ErrorNotification.shared.show(errors: counts.errors, warnings: counts.warnings) { [weak self] in self?.open() }
   }
 
-  // Wait briefly for a build error's mapped source before opening its full-screen view.
-  private func symbolicateThenPresent(_ id: UUID, _ message: String, in controller: ErrorViewController) {
-    // A screen already showing updates in place; only a new one waits.
-    let onScreen = controller === content ? sheet != nil : buildScreen != nil
-    guard onScreen == false else { return symbolicate(id, message, in: controller) }
-    symbolicate(id, message, in: controller) { [weak self] in
-      // A newer report may have replaced this one; its own request opens the sheet.
-      if controller.shownReportID == id { self?.present() }
-    }
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.present() }
-  }
-
-  func hideBuildError() {
-    guard buildContent.hideBuildError() else { return }
-    guard sheetRequested, content.isEmpty == false else { return dismiss() }
-    guard let buildScreen else { return present() }
-    self.buildScreen = nil
-    buildScreen.presentingViewController?.dismiss(animated: true) { [weak self] in self?.presentDue() }
-  }
-
-  private func symbolicate(_ id: UUID, _ message: String, in controller: ErrorViewController, then done: @escaping () -> Void = {}) {
+  private func symbolicate(_ id: UUID, _ message: String, then done: @escaping () -> Void = {}) {
     guard let serverURL else { return done() }
-    // The request in flight finishes this report.
     guard requests[id] == nil else { return }
     requests[id] = Task { [weak self] in
       defer {
@@ -92,7 +87,7 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200, Task.isCancelled == false else { return }
         let result = try JSONDecoder().decode(ErrorSymbolication.self, from: data)
-        controller.symbolicate(id, result: result)
+        content.symbolicate(id, result: result)
       } catch {
         // The original error stays visible when the dev server is unavailable.
       }
@@ -101,13 +96,9 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
 
   @objc private func present() {
     updateNotification()
-    guard (sheetRequested || buildContent.isEmpty == false), isReloading == false else { return }
+    guard (sheetRequested || content.hasBuildError), isReloading == false else { return }
     if window == nil {
-      guard let scene = DevTools.appWindow?.windowScene ?? UIApplication.shared.connectedScenes
-        .compactMap({ $0 as? UIWindowScene })
-        .first(where: { $0.activationState == .foregroundActive }),
-        scene.activationState == .foregroundActive else { return }
-
+      guard let scene = DevTools.scene, scene.activationState == .foregroundActive else { return }
       appWindow = DevTools.appWindow
       let window = DevWindow(windowScene: scene)
       window.rootViewController = UIViewController()
@@ -116,62 +107,39 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
       window.makeKeyAndVisible()
       window.becomeFirstResponder()
     }
-    presentDue()
+    guard sheet == nil, let root = window?.rootViewController else { return }
+    let sheet = UINavigationController(rootViewController: content)
+    sheet.navigationBar.tintColor = .secondaryLabel
+    sheet.toolbar.tintColor = .secondaryLabel
+    sheet.setToolbarHidden(false, animated: false)
+    sheet.presentationController?.delegate = self
+    self.sheet = sheet
+    updateSheetMode()
+    root.present(sheet, animated: true)
   }
 
-  // Presents the sheet for reports, then the build error on top of it. Each presentation
-  // calls this again when it finishes, because UIKit presents one controller at a time.
-  private func presentDue() {
-    guard let root = window?.rootViewController else { return }
-    if sheetRequested, sheet == nil, content.isEmpty == false, root.presentedViewController == nil {
-      let sheet = navigation(for: content)
-      if let presentation = sheet.sheetPresentationController {
-        presentation.detents = [content.compactDetent, .large()]
-        presentation.selectedDetentIdentifier = content.compactIdentifier
-        presentation.prefersGrabberVisible = true
-        presentation.prefersScrollingExpandsWhenScrolledToEdge = false
-      }
-      sheet.presentationController?.delegate = self
-      self.sheet = sheet
-      root.present(sheet, animated: true) { [weak self] in self?.presentDue() }
-      content.updateExpansion()
-      return
-    }
-    let top: UIViewController = sheet ?? root
-    guard buildScreen == nil, buildContent.isEmpty == false, top.presentedViewController == nil,
-          top.isBeingPresented == false else { return }
-    let buildScreen = navigation(for: buildContent)
-    // Full screen would remove the sheet's view and rebuild it on return, which flashed the code.
-    buildScreen.modalPresentationStyle = .overFullScreen
-    buildScreen.modalPresentationCapturesStatusBarAppearance = true
-    self.buildScreen = buildScreen
-    top.present(buildScreen, animated: true)
-    buildContent.updateExpansion()
-  }
-
-  private func navigation(for controller: ErrorViewController) -> UINavigationController {
-    let navigation = UINavigationController(rootViewController: controller)
-    navigation.navigationBar.tintColor = .secondaryLabel
-    navigation.toolbar.tintColor = .secondaryLabel
-    navigation.setToolbarHidden(false, animated: false)
-    return navigation
+  private func updateSheetMode() {
+    guard let sheet, let presentation = sheet.sheetPresentationController else { return }
+    let building = content.hasBuildError
+    sheet.isModalInPresentation = building
+    presentation.detents = building ? [.large()] : [content.compactDetent, .large()]
+    presentation.selectedDetentIdentifier = building ? .large : content.compactIdentifier
+    presentation.prefersGrabberVisible = building == false
+    presentation.prefersScrollingExpandsWhenScrolledToEdge = false
+    content.updateExpansion()
   }
 
   func hide() {
     requests.values.forEach { $0.cancel() }
     requests.removeAll()
     content.clear()
-    buildContent.clear()
     dismiss()
   }
 
   private func dismiss() {
     sheetRequested = false
-    // Release the controllers so the next presentation can embed them again.
     sheet?.setViewControllers([], animated: false)
-    buildScreen?.setViewControllers([], animated: false)
     sheet = nil
-    buildScreen = nil
     window?.rootViewController?.dismiss(animated: false)
     window?.isHidden = true
     window = nil

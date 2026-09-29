@@ -10,9 +10,7 @@ final class ErrorNotification: NSObject {
   private var onPress: (() -> Void)?
 
   func show(errors: Int, warnings: Int, onPress: @escaping () -> Void) {
-    guard let scene = DevTools.appWindow?.windowScene ?? UIApplication.shared.connectedScenes
-      .compactMap({ $0 as? UIWindowScene })
-      .first(where: { $0.activationState == .foregroundActive }) else { return }
+    guard let scene = DevTools.scene, scene.activationState == .foregroundActive else { return }
 
     if window?.windowScene !== scene { hide() }
     let isNew = window == nil

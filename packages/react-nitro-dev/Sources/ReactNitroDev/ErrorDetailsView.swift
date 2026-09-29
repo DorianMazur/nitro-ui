@@ -3,7 +3,7 @@ import UIKit
 
 final class ErrorDetailsView: UIScrollView {
   private let card = ErrorSourceCard()
-  private let stackSection = ErrorStackView()
+  private lazy var stackSection = ErrorStackView(scrollView: self)
 
   var isExpanded = false {
     didSet {

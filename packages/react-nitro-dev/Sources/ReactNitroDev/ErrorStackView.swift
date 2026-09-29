@@ -2,7 +2,10 @@
 import UIKit
 
 final class ErrorStackView: UIStackView {
-  init() {
+  private weak var scrollView: UIScrollView?
+
+  init(scrollView: UIScrollView) {
+    self.scrollView = scrollView
     super.init(frame: .zero)
     axis = .vertical
     spacing = 8
@@ -75,7 +78,7 @@ final class ErrorStackView: UIStackView {
   }
 
   private func toggleFrameworkRows(_ rows: UIStackView, in container: UIView, height: NSLayoutConstraint, chevron: UIImageView) {
-    guard let scrollView = superview?.superview as? UIScrollView,
+    guard let scrollView,
           container.layer.mask == nil else { return }
     scrollView.layoutIfNeeded()
     let expanded = height.constant == 0

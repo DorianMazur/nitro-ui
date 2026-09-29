@@ -22,6 +22,7 @@ final class ErrorViewController: UIViewController {
   private var isPresenting = false
 
   var isEmpty: Bool { reports.isEmpty && buildError == nil }
+  var hasBuildError: Bool { buildError != nil }
   var notificationCounts: (errors: Int, warnings: Int) {
     let warnings = reports.filter(\.isWarning).count
     return (reports.count - warnings, warnings)
