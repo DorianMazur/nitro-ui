@@ -75,6 +75,7 @@
 				B85AA9E4305B1D50002C8DF6 /* Sources */,
 				B85AA9E5305B1D50002C8DF6 /* Frameworks */,
 				B85AA9E6305B1D50002C8DF6 /* Resources */,
+				D51000023000000000000004 /* Prepare JavaScript */,
 			);
 			buildRules = (
 			);
@@ -137,6 +138,28 @@
 			);
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		D51000023000000000000004 /* Prepare JavaScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			files = (
+			);
+			inputFileListPaths = (
+				"$(SRCROOT)/js-inputs.xcfilelist",
+			);
+			inputPaths = (
+				"$(SRCROOT)/../../packages/bundler/xcode.sh",
+			);
+			name = "Prepare JavaScript";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/main.js",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$SRCROOT/../../packages/bundler/xcode.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B85AA9E4305B1D50002C8DF6 /* Sources */ = {

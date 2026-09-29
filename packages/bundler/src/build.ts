@@ -1,3 +1,3 @@
-import { bundle } from './bundle'
+import { bundleApp } from './bundle'
 
-await bundle(process.argv[2], process.argv[3])
+await bundleApp(process.argv[2]!, process.argv[3]!)
