@@ -1,6 +1,7 @@
 import { serve, type ServerWebSocket } from 'bun'
 import { dev } from 'rolldown/experimental'
 import { bundleDevClient, inputOptions } from './bundle'
+import { refreshPlugin } from './refreshPlugin'
 import type { Connected, Update } from './protocol'
 
 type Client = { id: string; ready: boolean; updates: Update[] }
@@ -25,6 +26,7 @@ function reload() {
 const engine = await dev({
   ...inputOptions,
   input: entry,
+  plugins: [refreshPlugin],
   transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
   preserveEntrySignatures: false,
   experimental: {

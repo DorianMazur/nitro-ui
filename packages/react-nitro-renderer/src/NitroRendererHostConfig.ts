@@ -278,7 +278,12 @@ export function createNitroRenderer(rootView: View) {
     }
   }
 
-  return createReconciler(HostConfig);
+  const renderer = createReconciler(HostConfig);
+  if (__DEV__ === true) {
+    // @ts-expect-error Reconciler 0.34 takes no arguments; its types still target 0.33.
+    renderer.injectIntoDevTools();
+  }
+  return renderer;
 }
 
 function appendChild(parent: View, child: View): void {

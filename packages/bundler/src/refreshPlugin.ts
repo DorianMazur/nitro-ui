@@ -1,0 +1,20 @@
+import type { Plugin } from 'rolldown'
+import { transform } from 'rolldown/utils'
+
+export const refreshPlugin: Plugin = {
+  name: 'nitro-react-refresh',
+  async transform(source, id) {
+    if (id.includes('/node_modules/') === true || /\.[jt]sx?$/.test(id) === false) return
+    // React uses component IDs and hook signatures to decide which state survives.
+    const { code, map, errors } = await transform(id, source, {
+      sourcemap: true,
+      jsx: { runtime: 'automatic', development: true, refresh: true },
+    })
+    if (errors.length > 0) this.error(errors[0]!)
+    return {
+      code: `const $RefreshReg$ = (type, name) => globalThis.__reactRefresh.register(type, ${JSON.stringify(id)} + ' ' + name);\nconst $RefreshSig$ = globalThis.__reactRefresh.createSignatureFunctionForTransform;\n${code}`,
+      // The two refresh declarations precede the mapped transform output.
+      map: { ...map!, mappings: `;;${map!.mappings}` },
+    }
+  },
+}
