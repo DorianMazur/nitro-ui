@@ -42,12 +42,12 @@ export function createHMR(clientId: string) {
 
   return function applyUpdate(update: Patch) {
     const affected = new Set<string>()
-    const callbacks: (() => void)[] = []
+    const accepted: { id: string; handlers: AcceptCallback[] }[] = []
 
     function accept(id: string, importer = id) {
       const handlers = contexts.get(importer)?.callbacks.get(id)
       if (handlers == null) return false
-      callbacks.push(() => handlers.forEach((handler) => handler(runtime.loadExports(id))))
+      accepted.push({ id, handlers })
       return true
     }
 
@@ -66,11 +66,16 @@ export function createHMR(clientId: string) {
 
     if (update.changedIds.every((id) => visit(id)) === false) return false
     globalThis.eval(update.code)
-    if ([...affected].every((id) => runtime.hasFactory(id)) === false) return false
+    for (const id of affected) {
+      if (runtime.hasFactory(id) === false) return false
+    }
     for (const id of affected) contexts.get(id)?.disposers.forEach((dispose) => dispose())
     for (const id of affected) runtime.removeModuleCache(id)
     for (const id of affected) runtime.initModule(id)
-    callbacks.forEach((callback) => callback())
+    for (const { id, handlers } of accepted) {
+      const exports = runtime.loadExports(id)
+      for (const handler of handlers) handler(exports)
+    }
     return true
   }
 }
