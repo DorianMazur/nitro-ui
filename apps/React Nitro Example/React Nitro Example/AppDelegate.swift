@@ -10,33 +10,44 @@ import ReactNitroRenderer
 import UIKit
 
 @main
-class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDelegate {
+final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDelegate, RootHostingAppDelegate {
   private var runtime = JSRuntime()
+  private var rootVersion = 0
+  private var rootFactory: ((UIWindowScene) throws -> UIWindow)?
+
+  var rootRegistration: (version: Int, makeWindow: (UIWindowScene) throws -> UIWindow)? {
+    guard let rootFactory else { return nil }
+    return (rootVersion, rootFactory)
+  }
+
+  func registerRoot(_ makeWindow: @escaping (UIWindowScene) throws -> UIWindow) {
+    rootVersion += 1
+    rootFactory = makeWindow
+    let version = rootVersion
+
+    // The JS callback must run after registerRoot returns to JavaScript.
+    DispatchQueue.main.async {
+      guard self.rootVersion == version else { return }
+      for scene in UIApplication.shared.connectedScenes {
+        guard let windowScene = scene as? UIWindowScene else { continue }
+        (windowScene.delegate as? SceneDelegate)?.mountRoot(in: windowScene)
+      }
+    }
+  }
   
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     runJS()
     return true
   }
 
-  // MARK: UISceneSession Lifecycle
-
   func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-    // Called when a new scene session is being created.
-    // Use this method to select a configuration to create the new scene with.
     return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
-  }
-
-  func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
-    // Called when the user discards a scene session.
-    // If any sessions were discarded while the application was not running, this will be called shortly after application:didFinishLaunchingWithOptions.
-    // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
   }
   
   func reloadRuntime() {
     DispatchQueue.main.async {
-      // Re-create JS Runtime
+      self.rootFactory = nil
       self.runtime = JSRuntime()
-      // Run JS again so a new root can be registered
       self.runJS()
     }
   }
