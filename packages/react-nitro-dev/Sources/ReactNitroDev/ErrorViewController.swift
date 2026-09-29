@@ -30,17 +30,13 @@ final class ErrorViewController: UIViewController {
   var shownReportID: UUID? { isEmpty ? nil : shownReport.id }
 
   var compactIdentifier: UISheetPresentationController.Detent.Identifier {
-    if #available(iOS 16, *) { return .init("source") }
-    return .medium
+    .init("source")
   }
 
   var compactDetent: UISheetPresentationController.Detent {
-    if #available(iOS 16, *) {
-      return .custom(identifier: compactIdentifier) { [weak self] context in
-        min(self?.compactHeight() ?? context.maximumDetentValue, context.maximumDetentValue)
-      }
+    .custom(identifier: compactIdentifier) { [weak self] context in
+      min(self?.compactHeight() ?? context.maximumDetentValue, context.maximumDetentValue)
     }
-    return .medium()
   }
 
   // Measure the bars directly; safe-area insets change during sheet transitions.
@@ -222,7 +218,7 @@ final class ErrorViewController: UIViewController {
       view.layoutIfNeeded()
       navigationController?.navigationBar.layoutIfNeeded()
     }
-    guard #available(iOS 16, *), let sheet = navigationController?.sheetPresentationController else { return }
+    guard let sheet = navigationController?.sheetPresentationController else { return }
     if view.window != nil && navigationController?.transitionCoordinator == nil && oldHeight != preferredContentSize.height {
       sheet.animateChanges { sheet.invalidateDetents() }
     } else {
