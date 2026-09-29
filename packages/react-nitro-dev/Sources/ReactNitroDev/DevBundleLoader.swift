@@ -34,7 +34,10 @@ public enum DevBundleLoader {
         throw error
       }
     } catch {
-      if let saved = SavedBundles.files(from: serverURL) {
+      if Task.isCancelled == false,
+         let urlError = error as? URLError,
+         [.timedOut, .cannotFindHost, .cannotConnectToHost, .networkConnectionLost, .notConnectedToInternet, .dnsLookupFailed].contains(urlError.code),
+         let saved = SavedBundles.files(from: serverURL) {
         return .ready(client: saved.client, app: saved.app, fromCache: true)
       }
       throw error

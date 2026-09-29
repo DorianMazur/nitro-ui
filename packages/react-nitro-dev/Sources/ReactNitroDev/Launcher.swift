@@ -13,9 +13,6 @@ final class Launcher: NSObject {
   private var onClose: (() -> Void)?
   private var shouldRestoreLastServer = true
   private var attemptedURL: String?
-  /// Outlives the runtime, so a restart can use the picked server.
-  var pendingServer: (url: String, useSavedBundle: Bool)?
-  var session: (serverURL: String, fromCache: Bool, appLoaded: Bool)?
 
   private override init() {
     super.init()
@@ -28,18 +25,17 @@ final class Launcher: NSObject {
   func show(onOpen: @escaping (String, Bool) -> Void, onClose: (() -> Void)?) {
     let restoreLastServer = shouldRestoreLastServer
     shouldRestoreLastServer = false
-    if let pendingServer {
-      self.pendingServer = nil
-      onOpen(pendingServer.url, pendingServer.useSavedBundle)
-      // open() hides the launcher before the connection can fail.
+    if let pendingServer = DevSession.shared.pendingServer {
+      DevSession.shared.pendingServer = nil
       attemptedURL = pendingServer.url
+      onOpen(pendingServer.url, pendingServer.useSavedBundle)
       return
     }
     let savedBundles = SavedBundles.list()
     if restoreLastServer,
        let url = UserDefaults.standard.string(forKey: Self.lastServerURLKey) ?? savedBundles.first?.serverURL {
-      onOpen(url, savedBundles.contains(where: { $0.serverURL == url }))
       attemptedURL = url
+      onOpen(url, savedBundles.contains(where: { $0.serverURL == url }))
       return
     }
     self.onOpen = onOpen
@@ -50,7 +46,6 @@ final class Launcher: NSObject {
   func hide() {
     onOpen = nil
     onClose = nil
-    attemptedURL = nil
     guard let window else { return }
     let list = (window.rootViewController as? UINavigationController)?.topViewController as? LauncherViewController
     list?.stopBrowsing()
@@ -61,21 +56,26 @@ final class Launcher: NSObject {
 
   private func close() {
     let onClose = self.onClose
+    attemptedURL = nil
     hide()
     onClose?()
   }
 
   private func select(_ url: String, name: String?, useSavedBundle: Bool) {
-    attemptedURL = nil
+    attemptedURL = url
     UserDefaults.standard.set(url, forKey: Self.lastServerURLKey)
     UserDefaults.standard.set(name, forKey: Self.lastServerNameKey)
     onOpen?(url, useSavedBundle)
   }
 
+  func markAppLoaded() {
+    DevSession.shared.session?.appLoaded = true
+    attemptedURL = nil
+  }
+
   @objc private func present() {
-    guard onOpen != nil, window == nil, let scene = UIApplication.shared.connectedScenes
-      .compactMap({ $0 as? UIWindowScene })
-      .first(where: { $0.activationState == .foregroundActive }) else { return }
+    guard onOpen != nil, window == nil, let scene = DevTools.scene,
+          scene.activationState == .foregroundActive else { return }
 
     let close: (() -> Void)? = onClose == nil ? nil : { [weak self] in self?.close() }
     let reconnect = attemptedURL.flatMap { url in

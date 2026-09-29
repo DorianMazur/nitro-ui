@@ -14,7 +14,9 @@ import UIKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDelegate, RootHostingAppDelegate {
+  #if !DEBUG
   private var runtime = JSRuntime()
+  #endif
   private var rootVersion = 0
   private var rootFactory: ((UIWindowScene) throws -> UIWindow)?
 
@@ -37,14 +39,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
       }
     }
   }
-  #if DEBUG
-  private var loadTask: Task<Void, Never>?
-  private var loadGeneration = 0
-  #endif
-  
+
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     #if DEBUG
-    showDevLauncher()
+    DevLauncher.registerHybridObjects()
+    DevSession.shared.showLauncher { [weak self] in self?.rootFactory = nil }
     #else
     runJS()
     #endif
@@ -59,7 +58,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
     DispatchQueue.main.async {
       self.rootFactory = nil
       #if DEBUG
-      self.showDevLauncher()
+      DevSession.shared.showLauncher { [weak self] in self?.rootFactory = nil }
       #else
       self.runtime = JSRuntime()
       self.runJS()
@@ -67,77 +66,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
     }
   }
 
-  #if DEBUG
-  private func showDevLauncher() {
-    DevLauncher.show { [weak self] url, useSavedBundle in
-      self?.loadDevBundle(from: url, useSavedBundle: useSavedBundle)
-    }
-  }
-
-  private func loadDevBundle(from serverURL: String, useSavedBundle: Bool) {
-    loadTask?.cancel()
-    loadGeneration += 1
-    let generation = loadGeneration
-    DevLauncher.hide()
-    loadTask = Task { [weak self] in
-      guard let self else { return }
-      do {
-        let load = try await DevBundleLoader.load(from: serverURL, useSavedBundle: useSavedBundle)
-        guard Task.isCancelled == false, generation == self.loadGeneration else {
-          DevBundleLoader.discard(load)
-          return
-        }
-        guard let base = URL(string: serverURL) else { throw URLError(.badURL) }
-        let next = JSRuntime()
-        let client: URL
-        let fromCache: Bool
-        switch load {
-        case .ready(let file, _, let saved):
-          client = file
-          fromCache = saved
-        case .buildError(let file, _, _):
-          client = file
-          fromCache = false
-        }
-        DevLauncher.prepareSession(serverURL: serverURL, fromCache: fromCache)
-        do {
-          _ = try next.runJavaScript(fromFileURL: client, sourceURL: base.appendingPathComponent("client.js"))
-        } catch {
-          DevBundleLoader.discard(load)
-          print("Could not start Debug client:", error)
-          showDevLauncher()
-          return
-        }
-        rootFactory = nil
-        runtime = next
-        switch load {
-        case .ready(_, let app, _):
-          do {
-            _ = try next.runJavaScript(fromFileURL: app, sourceURL: base.appendingPathComponent("app.js"))
-            DevLauncher.markAppLoaded()
-          } catch {
-            DevBundleLoader.discard(load)
-            print("Could not run Debug app bundle:", error)
-            return
-          }
-          do {
-            try await DevBundleLoader.save(load, from: serverURL)
-          } catch {
-            print("Could not cache Debug bundle:", error)
-          }
-        case .buildError(_, let title, let message):
-          DevBundleLoader.discard(load)
-          print("\(title): \(message)")
-        }
-      } catch {
-        guard Task.isCancelled == false, generation == self.loadGeneration else { return }
-        print("Could not load Debug bundle:", error)
-        showDevLauncher()
-      }
-    }
-  }
-  #endif
-  
+  #if !DEBUG
   private func runJS() {
     do {
       let result = try runtime.runJavaScript(fromFile: "main.js")
@@ -146,4 +75,5 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
       print("❌ JS threw an error:", error)
     }
   }
+  #endif
 }

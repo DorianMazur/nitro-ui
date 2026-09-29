@@ -13,6 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../nitro-modules"),
+        .package(path: "../react-nitro-runtime"),
     ],
     targets: [
         .target(
@@ -32,6 +33,7 @@ let package = Package(
             dependencies: [
                 "ReactNitroDevAppleCxx",
                 .product(name: "NitroModules", package: "nitro-modules"),
+                .product(name: "ReactNitroRuntime", package: "react-nitro-runtime"),
             ],
             path: ".",
             exclude: [

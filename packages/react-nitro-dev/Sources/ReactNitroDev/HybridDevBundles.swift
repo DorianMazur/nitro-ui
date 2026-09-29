@@ -4,7 +4,7 @@ import NitroModulesAppleSwift
 final class HybridDevBundles: @preconcurrency HybridDevBundlesSpec {
   @MainActor func getServerURL() throws -> String {
     #if DEBUG
-    guard let url = Launcher.shared.session?.serverURL else { throw RuntimeError("No Debug server is selected.") }
+    guard let url = DevSession.shared.session?.serverURL else { throw RuntimeError("No Debug server is selected.") }
     return url
     #else
     throw RuntimeError("Debug bundles are unavailable in Release.")
@@ -13,7 +13,7 @@ final class HybridDevBundles: @preconcurrency HybridDevBundlesSpec {
 
   @MainActor func isSavedBundle() throws -> Bool {
     #if DEBUG
-    return Launcher.shared.session?.fromCache ?? false
+    return DevSession.shared.session?.fromCache ?? false
     #else
     return false
     #endif
@@ -21,7 +21,7 @@ final class HybridDevBundles: @preconcurrency HybridDevBundlesSpec {
 
   @MainActor func hasAppBundle() throws -> Bool {
     #if DEBUG
-    return Launcher.shared.session?.appLoaded ?? false
+    return DevSession.shared.session?.appLoaded ?? false
     #else
     return false
     #endif
@@ -38,7 +38,7 @@ final class HybridDevBundles: @preconcurrency HybridDevBundlesSpec {
 
   @MainActor func openAfterRestart(serverURL: String, useSavedBundle: Bool) throws {
     #if DEBUG
-    Launcher.shared.pendingServer = (serverURL, useSavedBundle)
+    DevSession.shared.pendingServer = (serverURL, useSavedBundle)
     #endif
   }
 

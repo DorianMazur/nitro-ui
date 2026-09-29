@@ -1,4 +1,7 @@
 import UIKit
+#if DEBUG
+import ReactNitroDev
+#endif
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
@@ -20,10 +23,22 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
   func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
     guard let windowScene = scene as? UIWindowScene else { return }
+    #if DEBUG
+    DevLauncher.bind(to: windowScene)
+    #endif
     mountRoot(in: windowScene)
   }
 
+  func sceneDidBecomeActive(_ scene: UIScene) {
+    #if DEBUG
+    if let windowScene = scene as? UIWindowScene { DevLauncher.bind(to: windowScene) }
+    #endif
+  }
+
   func sceneDidDisconnect(_ scene: UIScene) {
+    #if DEBUG
+    if let windowScene = scene as? UIWindowScene { DevLauncher.unbind(from: windowScene) }
+    #endif
     window = nil
     mountedRootVersion = 0
   }

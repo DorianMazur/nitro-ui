@@ -1,6 +1,6 @@
 import Foundation
 
-/// Keeps the latest bundle from each dev server in the caches directory.
+/// Keeps the latest complete pair of scripts from each dev server.
 enum SavedBundles {
   struct Entry {
     let serverURL: String
@@ -10,47 +10,60 @@ enum SavedBundles {
 
   private static let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
     .appendingPathComponent("ReactNitroDev/Bundles", isDirectory: true)
-  private static let clientDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-    .appendingPathComponent("ReactNitroDev/Clients", isDirectory: true)
 
   static func save(client: URL, app: URL, from serverURL: String) throws {
-    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    try FileManager.default.createDirectory(at: clientDirectory, withIntermediateDirectories: true)
-    try Data(contentsOf: client, options: .mappedIfSafe).write(to: clientFile(for: serverURL), options: .atomic)
-    try Data(contentsOf: app, options: .mappedIfSafe).write(to: file(for: serverURL), options: .atomic)
+    let server = directory.appendingPathComponent(key(for: serverURL), isDirectory: true)
+    let version = UUID().uuidString
+    let pair = server.appendingPathComponent(version, isDirectory: true)
+    try FileManager.default.createDirectory(at: pair, withIntermediateDirectories: true)
+    do {
+      try FileManager.default.copyItem(at: client, to: pair.appendingPathComponent("client.js"))
+      try FileManager.default.copyItem(at: app, to: pair.appendingPathComponent("app.js"))
+      // Readers see the old pair until both new files are ready.
+      try Data(version.utf8).write(to: server.appendingPathComponent("current"), options: .atomic)
+    } catch {
+      try? FileManager.default.removeItem(at: pair)
+      throw error
+    }
+    // Keep the prior pair while a runtime may still have its files mapped.
+    let versions = ((try? FileManager.default.contentsOfDirectory(at: server, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
+      .filter { $0.hasDirectoryPath }
+      .sorted { modificationDate($0) > modificationDate($1) }
+    for old in versions.dropFirst(2) {
+      try? FileManager.default.removeItem(at: old)
+    }
   }
 
   static func files(from serverURL: String) -> (client: URL, app: URL)? {
-    let client = clientFile(for: serverURL)
-    let app = file(for: serverURL)
+    let server = directory.appendingPathComponent(key(for: serverURL), isDirectory: true)
+    guard let data = try? Data(contentsOf: server.appendingPathComponent("current")),
+          let version = String(data: data, encoding: .utf8),
+          UUID(uuidString: version) != nil else { return nil }
+    let pair = server.appendingPathComponent(version, isDirectory: true)
+    let client = pair.appendingPathComponent("client.js")
+    let app = pair.appendingPathComponent("app.js")
     guard FileManager.default.fileExists(atPath: client.path),
           FileManager.default.fileExists(atPath: app.path) else { return nil }
     return (client, app)
   }
 
-  /// Returns saved bundles, newest first.
   static func list() -> [Entry] {
-    let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
-    let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys)) ?? []
-    return files.compactMap { file in
-      guard file.pathExtension == "js",
-            let serverURL = file.deletingPathExtension().lastPathComponent.removingPercentEncoding,
-            FileManager.default.fileExists(atPath: clientFile(for: serverURL).path),
-            let values = try? file.resourceValues(forKeys: Set(keys)),
+    let servers = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+    return servers.compactMap { server in
+      guard let serverURL = server.lastPathComponent.removingPercentEncoding,
+            let pair = files(from: serverURL),
+            let values = try? pair.app.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
             let savedAt = values.contentModificationDate else { return nil }
       return Entry(serverURL: serverURL, savedAt: savedAt, size: values.fileSize ?? 0)
     }
     .sorted { $0.savedAt > $1.savedAt }
   }
 
-  // Percent-encode the server URL so the file name can be read back.
-  private static func file(for serverURL: String) -> URL {
-    let name = serverURL.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? serverURL
-    return directory.appendingPathComponent(name).appendingPathExtension("js")
+  private static func key(for serverURL: String) -> String {
+    serverURL.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? serverURL
   }
 
-  private static func clientFile(for serverURL: String) -> URL {
-    let name = serverURL.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? serverURL
-    return clientDirectory.appendingPathComponent(name).appendingPathExtension("js")
+  private static func modificationDate(_ file: URL) -> Date {
+    (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
   }
 }
