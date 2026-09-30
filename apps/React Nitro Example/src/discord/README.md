@@ -5,6 +5,12 @@ server icons, DM/group channels, and the latest message for rows requested by th
 `UICollectionView`. Buttons and navigation remain inert. Presence, activities, unread
 state, server ordering/folders, and live events are outside this REST-only version.
 
+The native launch screen uses the logo and background assets from the supplied
+Discord iOS source (`Modules/Discord/Resources/Images.xcassets`). It centers the logo
+in a 120×120-point area. The app uses the dark appearance to match the home screen.
+The same storyboard stays over the window until React's first commit, then fades
+out over 100 ms. It does not wait for network data or impose an artificial delay.
+
 ## Build and launch
 
 From the repository root:

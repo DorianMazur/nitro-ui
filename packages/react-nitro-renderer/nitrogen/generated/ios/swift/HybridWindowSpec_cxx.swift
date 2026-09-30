@@ -144,4 +144,26 @@ open class HybridWindowSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
+  
+  @inline(__always)
+  public final func showLaunchScreen(storyboardName: std.string) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.showLaunchScreen(storyboardName: String(storyboardName))
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func hideLaunchScreen() -> bridge.Result_void_ {
+    do {
+      try self.__implementation.hideLaunchScreen()
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
 }

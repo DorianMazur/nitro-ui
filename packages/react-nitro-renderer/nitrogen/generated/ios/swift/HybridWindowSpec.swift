@@ -14,6 +14,8 @@ public protocol HybridWindowSpec_protocol: HybridObject {
 
   // Methods
   func makeKeyAndVisible() throws -> Void
+  func showLaunchScreen(storyboardName: String) throws -> Void
+  func hideLaunchScreen() throws -> Void
 }
 
 public extension HybridWindowSpec_protocol {

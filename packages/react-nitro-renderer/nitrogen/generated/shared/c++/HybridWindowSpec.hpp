@@ -18,6 +18,7 @@ namespace margelo::nitro::renderer { class HybridScreenSpec; }
 
 #include <memory>
 #include "HybridScreenSpec.hpp"
+#include <string>
 
 namespace margelo::nitro::renderer {
 
@@ -51,6 +52,8 @@ namespace margelo::nitro::renderer {
     public:
       // Methods
       virtual void makeKeyAndVisible() = 0;
+      virtual void showLaunchScreen(const std::string& storyboardName) = 0;
+      virtual void hideLaunchScreen() = 0;
 
     protected:
       // Hybrid Setup

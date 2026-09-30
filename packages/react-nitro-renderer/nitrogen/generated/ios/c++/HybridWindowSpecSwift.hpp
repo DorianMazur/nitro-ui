@@ -17,6 +17,7 @@ namespace margelo::nitro::renderer { class HybridScreenSpec; }
 
 #include <memory>
 #include "HybridScreenSpec.hpp"
+#include <string>
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
@@ -73,6 +74,18 @@ namespace margelo::nitro::renderer {
     // Methods
     inline void makeKeyAndVisible() override {
       auto __result = _swiftPart.makeKeyAndVisible();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void showLaunchScreen(const std::string& storyboardName) override {
+      auto __result = _swiftPart.showLaunchScreen(storyboardName);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void hideLaunchScreen() override {
+      auto __result = _swiftPart.hideLaunchScreen();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

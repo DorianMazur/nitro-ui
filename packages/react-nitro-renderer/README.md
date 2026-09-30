@@ -48,6 +48,16 @@ it references; importing that header as an isolated Clang module loses those typ
 
 Generate native bindings from the TypeScript specs with `bun run specs`.
 
+## Launch screen
+
+Set `UILaunchStoryboardName` in the app's Info.plist to show its launch storyboard
+while iOS starts the process. After creating a window, call
+`window.showLaunchScreen("LaunchScreen")` before rendering the React root to retain
+the same storyboard as a native overlay. Call `window.hideLaunchScreen()` from the
+app's first layout effect to fade it out over 100 ms once React has committed content.
+Both methods are idempotent; a missing storyboard throws. The overlay follows the
+window's bounds and does not add a minimum startup delay.
+
 ## CollectionView experiment
 
 `CollectionView<T>` uses `UICollectionView` with fixed-size cells. A vertical list takes `itemHeight`; a horizontal list additionally takes `horizontal` and `itemWidth`. Supply `data`, `renderItem`, `keyExtractor`, and optionally `getItemType` for distinct native reuse pools. Insets use `{ top, right, bottom, left }` in points.

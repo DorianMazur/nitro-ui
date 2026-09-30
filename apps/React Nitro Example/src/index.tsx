@@ -11,9 +11,12 @@ Application.registerRoot((scene) => {
   viewController.addOnKeyPressedListener('g', ['command'], () => {
     console.log('CMD + G pressed!')
   })
-  viewController.view.setBackgroundColor(0xffffffff);
+  viewController.view.setBackgroundColor(0x111214ff);
 
-  renderRoot(<App />, viewController);
+  const window = Application.createWindow(scene, viewController);
+  window.showLaunchScreen("LaunchScreen");
+  const onReady = () => { window.hideLaunchScreen(); };
+  renderRoot(<App onReady={onReady} />, viewController);
 
-  return Application.createWindow(scene, viewController);
+  return window;
 });

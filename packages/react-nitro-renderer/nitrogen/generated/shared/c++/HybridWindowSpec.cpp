@@ -16,6 +16,8 @@ namespace margelo::nitro::renderer {
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridGetter("screen", &HybridWindowSpec::getScreen);
       prototype.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpec::makeKeyAndVisible);
+      prototype.registerHybridMethod("showLaunchScreen", &HybridWindowSpec::showLaunchScreen);
+      prototype.registerHybridMethod("hideLaunchScreen", &HybridWindowSpec::hideLaunchScreen);
     });
   }
 
