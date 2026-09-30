@@ -26,12 +26,45 @@ For Swift arrays, include the template converter:
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
 ```
 
-This header includes the generated Swift header and its C++ dependencies because
+Include your module's generated Swift header and its C++ dependencies first;
 the template needs the full `swift::Array<T>` definition and its generic
-constraints. It also includes the Swift string converter, so arrays of Swift
+constraints. The array converter includes the Swift string converter, so arrays of Swift
 strings work directly. Element conversion uses `JSIConverter<T>`, including for
 nested arrays. Like the vector converter, `canConvert` accepts empty arrays and
 checks only the first element of nonempty arrays.
+
+To convert between C++ and Swift values without a JavaScript runtime, use
+`SwiftConverter<T>`, where `T` is the C++ type. Include your module's generated
+Swift header first, then the converter:
+
+```cpp
+#include <NitroModulesAppleCxx/AnyMapUtils.hpp>
+#include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
+#include "NitroModulesAppleSwift-Swift.h"
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
+
+using namespace margelo::nitro;
+using Values = std::vector<std::optional<std::string>>;
+
+Values values = {"hello", std::nullopt};
+SwiftConverter<Values>::SwiftType swiftValues = SwiftConverter<Values>::toSwift(values);
+Values roundTrip = SwiftConverter<Values>::fromSwift(swiftValues);
+```
+
+| C++ type `T` | `SwiftConverter<T>::SwiftType` |
+| --- | --- |
+| `std::string` | `swift::String` |
+| `std::optional<T>` | `swift::Optional<SwiftConverter<T>::SwiftType>` |
+| `std::vector<T>` | `swift::Array<SwiftConverter<T>::SwiftType>` |
+
+Arrays and optionals convert their elements recursively, preserving empty
+containers and nested optional states such as `.some(.none)`. Strings use Swift's
+built-in C++ interop conversions, with a counted UTF-8 fallback for embedded nulls
+that Swift's C-string-based constructor would truncate. Invalid UTF-8 is repaired
+to U+FFFD when converting to Swift. Primitives and imported C++ types pass through unchanged. Specialize
+`SwiftConverter<T>` with a `SwiftType` alias and `fromSwift`/`toSwift` methods for
+custom representations. Imported C++ elements of Swift arrays and optionals need
+the Swift metadata provided by the consuming module's generated header.
 
 Build from this directory with Xcode's Swift 6.4 toolchain:
 
