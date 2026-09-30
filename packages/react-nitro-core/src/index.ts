@@ -2,3 +2,6 @@ export type { AnimationFrameScheduler } from './specs/AnimationFrameScheduler.ni
 export type { Logger } from './specs/Logger.nitro'
 export type { Performance } from './specs/Performance.nitro'
 export type { Timers } from './specs/Timers.nitro'
+export type { Storage } from './specs/Storage.nitro'
+export type { KeyValueStore } from './specs/KeyValueStore.nitro'
+export type { SecureStorage } from './specs/SecureStorage.nitro'

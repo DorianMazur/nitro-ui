@@ -25,7 +25,7 @@ globalThis.clearInterval = (timeoutId) => {
   return timers.clearInterval(timeoutId)
 }
 
-globalThis.fetch = (url) => networking.fetch(url)
+globalThis.fetch = (url, options) => networking.fetch(url, options)
 
 const animationFrameScheduler = NitroModules.createHybridObject<AnimationFrameScheduler>('AnimationFrameScheduler')
 globalThis.requestAnimationFrame = (callback) => {

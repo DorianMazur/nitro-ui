@@ -14,6 +14,8 @@ namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpec; }
+// Forward declaration of `RequestOptions` to properly resolve imports.
+namespace margelo::nitro::networking { struct RequestOptions; }
 // Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 
@@ -21,6 +23,9 @@ namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 #include "HybridResponseSpec.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 #include <string>
+#include "RequestOptions.hpp"
+#include <optional>
+#include <unordered_map>
 #include "HybridWebSocketSpec.hpp"
 
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
@@ -73,8 +78,8 @@ namespace margelo::nitro::networking {
 
   public:
     // Methods
-    inline std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> fetch(const std::string& url) override {
-      auto __result = _swiftPart.fetch(url);
+    inline std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> fetch(const std::string& url, const std::optional<RequestOptions>& options) override {
+      auto __result = _swiftPart.fetch(url, options);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

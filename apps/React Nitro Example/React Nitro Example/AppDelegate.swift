@@ -6,6 +6,7 @@
 //
 
 import ReactNitroRuntime
+import ReactNitroCore
 import UIKit
 
 @main
@@ -14,6 +15,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     do {
+      if let token = ProcessInfo.processInfo.environment["DISCORD_TOKEN"] {
+        let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { throw NSError(domain: "DiscordDemo", code: 1) }
+        try SecureStorage.setString(key: "discord.token", value: trimmed)
+      }
       let result = try runtime.runJavaScript(fromFile: "main.js")
       print("✅ JS returned:", result)
     } catch {
@@ -38,4 +44,3 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
 }
-

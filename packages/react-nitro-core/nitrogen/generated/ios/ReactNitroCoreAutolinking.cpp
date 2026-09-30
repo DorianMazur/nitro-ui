@@ -14,6 +14,8 @@
 #include "HybridPerformanceSpecSwift.hpp"
 #include "HybridTimersSpecSwift.hpp"
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
+#include "HybridStorageSpecSwift.hpp"
+#include "HybridSecureStorageSpecSwift.hpp"
 
 namespace margelo::nitro::core {
   void registerHybridObjectConstructors() {
@@ -45,6 +47,20 @@ namespace margelo::nitro::core {
       "AnimationFrameScheduler",
       []() -> std::shared_ptr<HybridObject> {
         std::shared_ptr<HybridAnimationFrameSchedulerSpec> hybridObject = ReactNitroCore::ReactNitroCoreAutolinking::createAnimationFrameScheduler();
+        return hybridObject;
+      }
+    );
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "Storage",
+      []() -> std::shared_ptr<HybridObject> {
+        std::shared_ptr<HybridStorageSpec> hybridObject = ReactNitroCore::ReactNitroCoreAutolinking::createStorage();
+        return hybridObject;
+      }
+    );
+    HybridObjectRegistry::registerHybridObjectConstructor(
+      "SecureStorage",
+      []() -> std::shared_ptr<HybridObject> {
+        std::shared_ptr<HybridSecureStorageSpec> hybridObject = ReactNitroCore::ReactNitroCoreAutolinking::createSecureStorage();
         return hybridObject;
       }
     );

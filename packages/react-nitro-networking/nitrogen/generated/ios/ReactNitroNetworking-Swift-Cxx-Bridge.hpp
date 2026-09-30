@@ -18,6 +18,8 @@ namespace margelo::nitro::networking { class HybridResponseSpec; }
 namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace margelo::nitro::networking { struct ListenerSubscription; }
+// Forward declaration of `RequestOptions` to properly resolve imports.
+namespace margelo::nitro::networking { struct RequestOptions; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridNetworkingSpec_cxx` to properly resolve imports.
@@ -32,6 +34,7 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include "HybridResponseSpec.hpp"
 #include "HybridWebSocketSpec.hpp"
 #include "ListenerSubscription.hpp"
+#include "RequestOptions.hpp"
 #include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
 #include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
@@ -41,6 +44,7 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include <exception>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -74,6 +78,61 @@ namespace margelo::nitro::networking::bridge::swift {
   }
   inline PromiseHolder<std::shared_ptr<HybridResponseSpec>> wrap_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec___(std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> promise) noexcept {
     return PromiseHolder<std::shared_ptr<HybridResponseSpec>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::unordered_map<std::string, std::string>
+  /**
+   * Specialized version of `std::unordered_map<std::string, std::string>`.
+   */
+  using std__unordered_map_std__string__std__string_ = std::unordered_map<std::string, std::string>;
+  inline std::unordered_map<std::string, std::string> create_std__unordered_map_std__string__std__string_(size_t size) noexcept {
+    std::unordered_map<std::string, std::string> map;
+    map.reserve(size);
+    return map;
+  }
+  inline std::vector<std::string> get_std__unordered_map_std__string__std__string__keys(const std__unordered_map_std__string__std__string_& map) noexcept {
+    std::vector<std::string> keys;
+    keys.reserve(map.size());
+    for (const auto& entry : map) {
+      keys.push_back(entry.first);
+    }
+    return keys;
+  }
+  inline std::string get_std__unordered_map_std__string__std__string__value(const std__unordered_map_std__string__std__string_& map, const std::string& key) noexcept {
+    return map.find(key)->second;
+  }
+  inline void emplace_std__unordered_map_std__string__std__string_(std__unordered_map_std__string__std__string_& map, const std::string& key, const std::string& value) noexcept {
+    map.emplace(key, value);
+  }
+  
+  // pragma MARK: std::optional<std::unordered_map<std::string, std::string>>
+  /**
+   * Specialized version of `std::optional<std::unordered_map<std::string, std::string>>`.
+   */
+  using std__optional_std__unordered_map_std__string__std__string__ = std::optional<std::unordered_map<std::string, std::string>>;
+  inline std::optional<std::unordered_map<std::string, std::string>> create_std__optional_std__unordered_map_std__string__std__string__(const std::unordered_map<std::string, std::string>& value) noexcept {
+    return std::optional<std::unordered_map<std::string, std::string>>(value);
+  }
+  inline bool has_value_std__optional_std__unordered_map_std__string__std__string__(const std::optional<std::unordered_map<std::string, std::string>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::unordered_map<std::string, std::string> get_std__optional_std__unordered_map_std__string__std__string__(const std::optional<std::unordered_map<std::string, std::string>>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<RequestOptions>
+  /**
+   * Specialized version of `std::optional<RequestOptions>`.
+   */
+  using std__optional_RequestOptions_ = std::optional<RequestOptions>;
+  inline std::optional<RequestOptions> create_std__optional_RequestOptions_(const RequestOptions& value) noexcept {
+    return std::optional<RequestOptions>(value);
+  }
+  inline bool has_value_std__optional_RequestOptions_(const std::optional<RequestOptions>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline RequestOptions get_std__optional_RequestOptions_(const std::optional<RequestOptions>& optional) noexcept {
+    return optional.value();
   }
   
   // pragma MARK: std::shared_ptr<HybridWebSocketSpec>
@@ -116,31 +175,6 @@ namespace margelo::nitro::networking::bridge::swift {
   }
   inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<HybridWebSocketSpec>>::withError(error);
-  }
-  
-  // pragma MARK: std::unordered_map<std::string, std::string>
-  /**
-   * Specialized version of `std::unordered_map<std::string, std::string>`.
-   */
-  using std__unordered_map_std__string__std__string_ = std::unordered_map<std::string, std::string>;
-  inline std::unordered_map<std::string, std::string> create_std__unordered_map_std__string__std__string_(size_t size) noexcept {
-    std::unordered_map<std::string, std::string> map;
-    map.reserve(size);
-    return map;
-  }
-  inline std::vector<std::string> get_std__unordered_map_std__string__std__string__keys(const std__unordered_map_std__string__std__string_& map) noexcept {
-    std::vector<std::string> keys;
-    keys.reserve(map.size());
-    for (const auto& entry : map) {
-      keys.push_back(entry.first);
-    }
-    return keys;
-  }
-  inline std::string get_std__unordered_map_std__string__std__string__value(const std__unordered_map_std__string__std__string_& map, const std::string& key) noexcept {
-    return map.find(key)->second;
-  }
-  inline void emplace_std__unordered_map_std__string__std__string_(std__unordered_map_std__string__std__string_& map, const std::string& key, const std::string& value) noexcept {
-    map.emplace(key, value);
   }
   
   // pragma MARK: std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>

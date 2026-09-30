@@ -8,13 +8,15 @@ final class HybridNetworking: HybridNetworkingSpec {
     return HybridWebSocket(session: session, url: try WebSocketURL.parse(url))
   }
   
-  func fetch(url: String) throws -> Promise<any HybridResponseSpec> {
+  func fetch(url: String, options: RequestOptions?) throws -> Promise<any HybridResponseSpec> {
     guard let url = URL(string: url) else {
       throw RuntimeError("Invalid URL: \"\(url)\"")
     }
-    return Promise.async { [session] in
+    var request = URLRequest(url: url)
+    request.allHTTPHeaderFields = options?.headers
+    return Promise.async { [session, request] in
       let delegate = NetworkingTaskDelegate()
-      let (bytes, response) = try await session.bytes(from: url, delegate: delegate)
+      let (bytes, response) = try await session.bytes(for: request, delegate: delegate)
       return HybridResponse(bytes: bytes, response: response, redirected: delegate.redirected)
     }
   }

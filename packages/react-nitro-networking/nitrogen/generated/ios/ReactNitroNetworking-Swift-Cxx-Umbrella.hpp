@@ -16,6 +16,8 @@ namespace margelo::nitro::networking { class HybridResponseSpec; }
 namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace margelo::nitro::networking { struct ListenerSubscription; }
+// Forward declaration of `RequestOptions` to properly resolve imports.
+namespace margelo::nitro::networking { struct RequestOptions; }
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace margelo::nitro::networking { enum class ResponseType; }
 
@@ -24,6 +26,7 @@ namespace margelo::nitro::networking { enum class ResponseType; }
 #include "HybridResponseSpec.hpp"
 #include "HybridWebSocketSpec.hpp"
 #include "ListenerSubscription.hpp"
+#include "RequestOptions.hpp"
 #include "ResponseType.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
@@ -32,6 +35,7 @@ namespace margelo::nitro::networking { enum class ResponseType; }
 #include <exception>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <variant>

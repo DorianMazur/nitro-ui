@@ -36,6 +36,18 @@
         "implementationClassName": "HybridAnimationFrameScheduler",
         "language": "swift"
       }
+    },
+    "Storage": {
+      "ios": {
+        "implementationClassName": "HybridStorage",
+        "language": "swift"
+      }
+    },
+    "SecureStorage": {
+      "ios": {
+        "implementationClassName": "HybridSecureStorage",
+        "language": "swift"
+      }
     }
   },
   "ignorePaths": [

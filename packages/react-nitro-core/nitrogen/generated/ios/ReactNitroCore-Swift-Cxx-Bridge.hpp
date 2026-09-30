@@ -10,27 +10,42 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridAnimationFrameSchedulerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpec; }
+// Forward declaration of `HybridKeyValueStoreSpec` to properly resolve imports.
+namespace margelo::nitro::core { class HybridKeyValueStoreSpec; }
 // Forward declaration of `HybridLoggerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridLoggerSpec; }
 // Forward declaration of `HybridPerformanceSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridPerformanceSpec; }
+// Forward declaration of `HybridSecureStorageSpec` to properly resolve imports.
+namespace margelo::nitro::core { class HybridSecureStorageSpec; }
+// Forward declaration of `HybridStorageSpec` to properly resolve imports.
+namespace margelo::nitro::core { class HybridStorageSpec; }
 // Forward declaration of `HybridTimersSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridTimersSpec; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridAnimationFrameSchedulerSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridAnimationFrameSchedulerSpec_cxx; }
+// Forward declaration of `HybridKeyValueStoreSpec_cxx` to properly resolve imports.
+namespace ReactNitroCore { class HybridKeyValueStoreSpec_cxx; }
 // Forward declaration of `HybridLoggerSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
 // Forward declaration of `HybridPerformanceSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
+// Forward declaration of `HybridSecureStorageSpec_cxx` to properly resolve imports.
+namespace ReactNitroCore { class HybridSecureStorageSpec_cxx; }
+// Forward declaration of `HybridStorageSpec_cxx` to properly resolve imports.
+namespace ReactNitroCore { class HybridStorageSpec_cxx; }
 // Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridAnimationFrameSchedulerSpec.hpp"
+#include "HybridKeyValueStoreSpec.hpp"
 #include "HybridLoggerSpec.hpp"
 #include "HybridPerformanceSpec.hpp"
+#include "HybridSecureStorageSpec.hpp"
+#include "HybridStorageSpec.hpp"
 #include "HybridTimersSpec.hpp"
 #include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
@@ -39,6 +54,8 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include <exception>
 #include <functional>
 #include <memory>
+#include <optional>
+#include <string>
 #include <utility>
 
 /**
@@ -100,6 +117,42 @@ namespace margelo::nitro::core::bridge::swift {
     return Result<void>::withError(error);
   }
   
+  // pragma MARK: std::optional<std::string>
+  /**
+   * Specialized version of `std::optional<std::string>`.
+   */
+  using std__optional_std__string_ = std::optional<std::string>;
+  inline std::optional<std::string> create_std__optional_std__string_(const std::string& value) noexcept {
+    return std::optional<std::string>(value);
+  }
+  inline bool has_value_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::string get_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridKeyValueStoreSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridKeyValueStoreSpec>`.
+   */
+  using std__shared_ptr_HybridKeyValueStoreSpec_ = std::shared_ptr<HybridKeyValueStoreSpec>;
+  std::shared_ptr<HybridKeyValueStoreSpec> create_std__shared_ptr_HybridKeyValueStoreSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridKeyValueStoreSpec_(std__shared_ptr_HybridKeyValueStoreSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridKeyValueStoreSpec>
+  using std__weak_ptr_HybridKeyValueStoreSpec_ = std::weak_ptr<HybridKeyValueStoreSpec>;
+  inline std__weak_ptr_HybridKeyValueStoreSpec_ weakify_std__shared_ptr_HybridKeyValueStoreSpec_(const std::shared_ptr<HybridKeyValueStoreSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<std::optional<std::string>>
+  using Result_std__optional_std__string__ = Result<std::optional<std::string>>;
+  inline Result_std__optional_std__string__ create_Result_std__optional_std__string__(std::optional<std::string> value) noexcept {
+    return Result<std::optional<std::string>>::withValue(std::move(value));
+  }
+  inline Result_std__optional_std__string__ create_Result_std__optional_std__string__(const std::exception_ptr& error) noexcept {
+    return Result<std::optional<std::string>>::withError(error);
+  }
+  
   // pragma MARK: std::shared_ptr<HybridLoggerSpec>
   /**
    * Specialized version of `std::shared_ptr<HybridLoggerSpec>`.
@@ -123,6 +176,39 @@ namespace margelo::nitro::core::bridge::swift {
   // pragma MARK: std::weak_ptr<HybridPerformanceSpec>
   using std__weak_ptr_HybridPerformanceSpec_ = std::weak_ptr<HybridPerformanceSpec>;
   inline std__weak_ptr_HybridPerformanceSpec_ weakify_std__shared_ptr_HybridPerformanceSpec_(const std::shared_ptr<HybridPerformanceSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::shared_ptr<HybridSecureStorageSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridSecureStorageSpec>`.
+   */
+  using std__shared_ptr_HybridSecureStorageSpec_ = std::shared_ptr<HybridSecureStorageSpec>;
+  std::shared_ptr<HybridSecureStorageSpec> create_std__shared_ptr_HybridSecureStorageSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridSecureStorageSpec_(std__shared_ptr_HybridSecureStorageSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridSecureStorageSpec>
+  using std__weak_ptr_HybridSecureStorageSpec_ = std::weak_ptr<HybridSecureStorageSpec>;
+  inline std__weak_ptr_HybridSecureStorageSpec_ weakify_std__shared_ptr_HybridSecureStorageSpec_(const std::shared_ptr<HybridSecureStorageSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::shared_ptr<HybridStorageSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridStorageSpec>`.
+   */
+  using std__shared_ptr_HybridStorageSpec_ = std::shared_ptr<HybridStorageSpec>;
+  std::shared_ptr<HybridStorageSpec> create_std__shared_ptr_HybridStorageSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridStorageSpec_(std__shared_ptr_HybridStorageSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridStorageSpec>
+  using std__weak_ptr_HybridStorageSpec_ = std::weak_ptr<HybridStorageSpec>;
+  inline std__weak_ptr_HybridStorageSpec_ weakify_std__shared_ptr_HybridStorageSpec_(const std::shared_ptr<HybridStorageSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<std::shared_ptr<HybridKeyValueStoreSpec>>
+  using Result_std__shared_ptr_HybridKeyValueStoreSpec__ = Result<std::shared_ptr<HybridKeyValueStoreSpec>>;
+  inline Result_std__shared_ptr_HybridKeyValueStoreSpec__ create_Result_std__shared_ptr_HybridKeyValueStoreSpec__(std::shared_ptr<HybridKeyValueStoreSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridKeyValueStoreSpec>>::withValue(std::move(value));
+  }
+  inline Result_std__shared_ptr_HybridKeyValueStoreSpec__ create_Result_std__shared_ptr_HybridKeyValueStoreSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridKeyValueStoreSpec>>::withError(error);
+  }
   
   // pragma MARK: Callback<void()>
   /**

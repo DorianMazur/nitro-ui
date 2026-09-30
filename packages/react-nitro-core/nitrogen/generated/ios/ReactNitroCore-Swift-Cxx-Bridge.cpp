@@ -9,8 +9,11 @@
 
 // Include C++ implementation defined types
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
+#include "HybridKeyValueStoreSpecSwift.hpp"
 #include "HybridLoggerSpecSwift.hpp"
 #include "HybridPerformanceSpecSwift.hpp"
+#include "HybridSecureStorageSpecSwift.hpp"
+#include "HybridStorageSpecSwift.hpp"
 #include "HybridTimersSpecSwift.hpp"
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 #include <NitroModulesCxx/NitroDefines.hpp>
@@ -47,6 +50,22 @@ namespace margelo::nitro::core::bridge::swift {
     return swiftPart.toUnsafe();
   }
   
+  // pragma MARK: std::shared_ptr<HybridKeyValueStoreSpec>
+  std::shared_ptr<HybridKeyValueStoreSpec> create_std__shared_ptr_HybridKeyValueStoreSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroCore::HybridKeyValueStoreSpec_cxx swiftPart = ReactNitroCore::HybridKeyValueStoreSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::core::HybridKeyValueStoreSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridKeyValueStoreSpec_(std__shared_ptr_HybridKeyValueStoreSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::core::HybridKeyValueStoreSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridKeyValueStoreSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridKeyValueStoreSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroCore::HybridKeyValueStoreSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
   // pragma MARK: std::shared_ptr<HybridLoggerSpec>
   std::shared_ptr<HybridLoggerSpec> create_std__shared_ptr_HybridLoggerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroCore::HybridLoggerSpec_cxx swiftPart = ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -76,6 +95,38 @@ namespace margelo::nitro::core::bridge::swift {
     }
     #endif
     ReactNitroCore::HybridPerformanceSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridSecureStorageSpec>
+  std::shared_ptr<HybridSecureStorageSpec> create_std__shared_ptr_HybridSecureStorageSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroCore::HybridSecureStorageSpec_cxx swiftPart = ReactNitroCore::HybridSecureStorageSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::core::HybridSecureStorageSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridSecureStorageSpec_(std__shared_ptr_HybridSecureStorageSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::core::HybridSecureStorageSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridSecureStorageSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridSecureStorageSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroCore::HybridSecureStorageSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridStorageSpec>
+  std::shared_ptr<HybridStorageSpec> create_std__shared_ptr_HybridStorageSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    ReactNitroCore::HybridStorageSpec_cxx swiftPart = ReactNitroCore::HybridStorageSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::core::HybridStorageSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridStorageSpec_(std__shared_ptr_HybridStorageSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::core::HybridStorageSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridStorageSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridStorageSpec\" is not implemented in Swift!");
+    }
+    #endif
+    ReactNitroCore::HybridStorageSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
   

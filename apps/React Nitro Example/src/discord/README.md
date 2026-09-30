@@ -1,8 +1,11 @@
 # Discord home experiment
 
-A portrait iOS fixture screen built entirely with React Nitro. The supplied Android screenshot guides the proportions, colors, names, activity cards, and floating You Bar. Account photos, custom fonts, avatar decorations, server logos, and the illustrated nameplate are approximated. The bundled avatar artwork is copied from the supplied Discord source (`images/native/avatars`); this is local experiment material.
+A portrait iOS Discord home screen built with React Nitro. It loads the account profile,
+server icons, DM/group channels, and the latest message for rows requested by the native
+`UICollectionView`. Buttons and navigation remain inert. Presence, activities, unread
+state, server ordering/folders, and live events are outside this REST-only version.
 
-The screen has 25 direct messages, 12 server icons plus an add-server tile, and four horizontally scrolling activity cards. All three lists use UIKit `UICollectionView`. Buttons and navigation are intentionally inert; no account or network connection is required.
+## Build and launch
 
 From the repository root:
 
@@ -14,15 +17,63 @@ bun run bundle:example
 open 'apps/React Nitro Example/React Nitro Example.xcodeproj'
 ```
 
-Run the **React Nitro Example** scheme on an iOS 16+ simulator or device. Rebundle after TypeScript changes. The native asset catalog contains all demo images.
+Build the **React Nitro Example** scheme for an iOS 16+ simulator. Use the native **Release**
+configuration when evaluating scrolling; Debug also compiles Hermes without optimization.
+The Xcode configuration does not change the JavaScript bundle's React development mode.
 
-Use the native **Release** build configuration when evaluating scrolling performance. Debug also compiles the Hermes engine without optimization, which adds substantial main-thread cost. The Xcode configuration does not change the JavaScript bundle's React development mode.
+Save the Discord user token as one line in `.discord-token.local` at the repository root.
+The file is gitignored. There is no authentication UI. After installing the app, launch:
 
-Renderer checks:
+```sh
+python3 scripts/run-discord-demo.py
+```
+
+Use `--device <simulator-uuid>` if multiple simulators are booted, or
+`--app '/path/to/React Nitro Example.app'` to install a build before launching.
+The script passes the token through the simulator process environment, never a command
+argument. App startup writes it to Keychain. Later launches can use the app icon or:
+
+```sh
+python3 scripts/run-discord-demo.py --saved-token
+```
+
+To replace an expired token, update the local file and run the script without `--saved-token`.
+Credentials are not bundled into JavaScript or written to MMKV.
+
+## Data flow
+
+Startup synchronously restores the last successful metadata snapshot from MMKV before
+React renders, then refreshes it through these GET endpoints:
+
+- `/users/@me`
+- `/users/@me/guilds?limit=200` (with pagination when necessary)
+- `/users/@me/channels`
+
+A requested DM row gets `/channels/{id}/messages?limit=1` only if its cached preview does
+not match `last_message_id`. The reusable cell pool bounds active rows; queued rows that
+are reassigned before their request starts are skipped. Requests run serially and respect
+Discord's rate-limit headers and `retry_after`. A rejected token stops queued requests.
+The demo does not send messages or mark channels read.
+
+MMKV stores only the fields displayed by this screen and one normalized preview per
+visited channel. Metadata and previews have separate keys. Avatars and icons load directly
+from Discord's CDN through the native image view. Each row subscribes to its own preview;
+message arrivals do not replace the list's data array. Both lists share the app's React tree
+and context, with UIKit placing the bounded pool of native cell views.
+
+The MMKV namespace is a SHA-256 hash of a credential-specific identifier, so changing the
+token starts with a separate cache. Offline refresh retains saved data and shows an error.
+Cache format validation discards invalid entries. Relaunch to retry a failed refresh;
+there is no background polling or Gateway connection.
+
+## Checks
 
 ```sh
 bun run typecheck
-bun test packages/react-nitro-renderer/test
+bun test 'apps/React Nitro Example/test' packages/react-nitro-renderer/test
 ```
 
-Scroll the DM list to **The beginning** and back, scroll the server rail to its plus tile, and swipe the activity cards horizontally. The header and You Bar stay fixed. Rows consume a React context provided above the collections.
+Tests cover cache restoration, revalidation, preview deduplication, recycled-row request
+skipping, per-row notifications, rate limits, authorization failures, and the shared-tree
+collection renderer. For a native smoke test, load the account, relaunch with `--saved-token`,
+and scroll both lists. The header and profile bar stay fixed.

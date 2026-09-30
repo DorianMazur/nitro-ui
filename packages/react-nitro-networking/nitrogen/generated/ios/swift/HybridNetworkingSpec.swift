@@ -13,7 +13,7 @@ public protocol HybridNetworkingSpec_protocol: HybridObject {
   
 
   // Methods
-  func fetch(url: String) throws -> Promise<(any HybridResponseSpec)>
+  func fetch(url: String, options: RequestOptions?) throws -> Promise<(any HybridResponseSpec)>
   func createWebSocket(url: String) throws -> (any HybridWebSocketSpec)
 }
 

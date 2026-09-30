@@ -13,6 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../nitro-modules"),
+        .package(url: "https://github.com/Tencent/MMKV.git", exact: "2.4.2"),
     ],
     targets: [
         .target(
@@ -33,6 +34,7 @@ let package = Package(
             name: "ReactNitroCore",
             dependencies: [
                 "ReactNitroCoreAppleCxx",
+                .product(name: "MMKV", package: "MMKV"),
                 .product(name: "NitroModules", package: "nitro-modules"),
             ],
             path: ".",

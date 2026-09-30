@@ -44,4 +44,20 @@ public final class ReactNitroCoreAutolinking {
       return __cxxWrapped.getCxxPart()
     }()
   }
+  
+  public static func createStorage() -> bridge.std__shared_ptr_HybridStorageSpec_ {
+    let hybridObject = HybridStorage()
+    return { () -> bridge.std__shared_ptr_HybridStorageSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
+  
+  public static func createSecureStorage() -> bridge.std__shared_ptr_HybridSecureStorageSpec_ {
+    let hybridObject = HybridSecureStorage()
+    return { () -> bridge.std__shared_ptr_HybridSecureStorageSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
 }

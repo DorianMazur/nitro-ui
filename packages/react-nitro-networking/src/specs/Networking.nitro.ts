@@ -2,12 +2,16 @@ import type { HybridObject } from 'nitro-modules'
 import type { Response } from './Response.nitro'
 import type { WebSocket } from './WebSocket.nitro'
 
+export interface RequestOptions {
+  headers?: Record<string, string>
+}
+
 /**
  * Provides native networking operations.
  * @see {@link Networking.fetch}
  */
 export interface Networking extends HybridObject<{ ios: 'swift' }> {
-  fetch(url: string): Promise<Response>
+  fetch(url: string, options?: RequestOptions): Promise<Response>
 
   /**
    * Creates a {@linkcode WebSocket} and starts connecting to an absolute `ws://` or `wss://` URL.

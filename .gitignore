@@ -2,6 +2,9 @@
 #
 .DS_Store
 
+# Local Discord demo credential
+/.discord-token.local
+
 **/.xcode.env.local
 
 # XDE

@@ -1,5 +1,23 @@
 # React Nitro Networking
 
+## HTTP
+
+`Networking.fetch(url, { headers })` performs a GET using `URLSession`. React Nitro's
+global `fetch` exposes the same API. Header values are forwarded as supplied:
+
+```ts
+const response = await fetch('https://example.com/api/items', {
+  headers: { Authorization: token, Accept: 'application/json' },
+})
+if (response.ok === false) throw new Error(`Request failed (${response.status})`)
+const text = await response.text()
+const items: unknown = JSON.parse(text)
+```
+
+Response header names are lowercase. `text()` returns UTF-8 text; `json()` currently
+returns validated JSON text rather than a parsed JavaScript object. Request methods,
+bodies, and cancellation are not exposed yet.
+
 ## WebSockets
 
 `Networking.createWebSocket(url)` starts connecting immediately. Each socket supports text and
