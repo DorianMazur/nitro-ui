@@ -27,6 +27,7 @@ class HybridLabel: HybridLabelSpec, View {
       return YGSize(width: resultWidth, height: resultHeight)
     })
     super.init()
+    updateText()
   }
 
   var text: String? { didSet { updateText() } }
@@ -43,15 +44,18 @@ class HybridLabel: HybridLabelSpec, View {
   var ellipsizeMode: EllipsizeMode = .tail { didSet { updateText() } }
 
   private func updateText() {
-    let weight: UIFont.Weight
+    let fontName: String
     switch fontWeight {
-    case .regular: weight = .regular
-    case .medium: weight = .medium
-    case .semibold: weight = .semibold
-    case .bold: weight = .bold
+    case .regular: fontName = "ggsans-Normal"
+    case .medium: fontName = "ggsans-Medium"
+    case .semibold: fontName = "ggsans-Semibold"
+    case .bold: fontName = "ggsans-Bold"
     default: preconditionFailure("Unsupported font weight")
     }
-    view.font = UIFont.systemFont(ofSize: fontSize, weight: weight)
+    guard let font = UIFont(name: fontName, size: fontSize) else {
+      preconditionFailure("Required font \(fontName) is missing. Bundle its TTF file and register it in UIAppFonts.")
+    }
+    view.font = font
     let rgba = UInt32(color)
     let textColor = UIColor(rgba: rgba)
     view.textColor = textColor
@@ -62,7 +66,7 @@ class HybridLabel: HybridLabelSpec, View {
       paragraph.maximumLineHeight = lineHeight
     }
     let attributes: [NSAttributedString.Key: Any] = [
-      .font: view.font as Any,
+      .font: font,
       .foregroundColor: textColor,
       .paragraphStyle: paragraph,
     ]

@@ -48,6 +48,14 @@ it references; importing that header as an isolated Clang module loses those typ
 
 Generate native bindings from the TypeScript specs with `bun run specs`.
 
+## Text fonts
+
+For the Discord experiment, `Text` uses gg sans globally. `fontWeight` selects
+`ggsans-Normal`, `ggsans-Medium`, `ggsans-Semibold`, or `ggsans-Bold`;
+`fontSize` and `lineHeight` retain their existing behavior. The host app must bundle
+the four corresponding TTFs and register them in `UIAppFonts`, as the example does.
+A missing font fails explicitly. Font changes invalidate Yoga's text measurement.
+
 ## Launch screen
 
 Set `UILaunchStoryboardName` in the app's Info.plist to show its launch storyboard

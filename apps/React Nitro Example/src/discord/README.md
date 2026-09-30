@@ -11,6 +11,11 @@ in a 120×120-point area. The app uses the dark appearance to match the home scr
 The same storyboard stays over the window until React's first commit, then fades
 out over 100 ms. It does not wait for network data or impose an artificial delay.
 
+All native text uses the supplied gg sans TTFs, bundled under `React Nitro Example/Fonts`
+and registered through `UIAppFonts`. For this experiment, `HybridLabel` maps the existing
+regular, medium, semibold, and bold weights directly to gg sans at the requested size.
+A missing font fails explicitly. Italics and extra-bold are not currently exposed.
+
 ## Build and launch
 
 From the repository root:
