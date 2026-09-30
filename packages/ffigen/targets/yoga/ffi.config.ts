@@ -31,6 +31,7 @@ export default {
     'YGNodeStyleSetPositionType',
     'YGNodeStyleSetPosition',
     'YGNodeStyleSetPadding',
+    'YGNodeStyleSetBorder',
     'YGNodeStyleSetGap',
     'YGNodeStyleSetMargin',
     'YGNodeStyleSetMarginAuto',

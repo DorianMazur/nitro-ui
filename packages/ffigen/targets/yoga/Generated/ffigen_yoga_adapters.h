@@ -15,6 +15,10 @@ static inline void  ffigen_yoga_YGNodeStyleSetPadding(YGNodeRef _node, int32_t _
   YGNodeStyleSetPadding((YGNodeRef)_node, (YGEdge)_edge, (float)_padding);
 }
 
+static inline void  ffigen_yoga_YGNodeStyleSetBorder(YGNodeRef _node, int32_t _edge, float _border) {
+  YGNodeStyleSetBorder((YGNodeRef)_node, (YGEdge)_edge, (float)_border);
+}
+
 static inline void  ffigen_yoga_YGNodeStyleSetGap(YGNodeRef _node, int32_t _gutter, float _gapLength) {
   YGNodeStyleSetGap((YGNodeRef)_node, (YGGutter)_gutter, (float)_gapLength);
 }

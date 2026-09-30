@@ -34,6 +34,7 @@ export interface API {
   YGNodeStyleSetPositionType(_node: YGNodeRef, _positionType: YGPositionType): void;
   YGNodeStyleSetPosition(_node: YGNodeRef, _edge: YGEdge, _position: number): void;
   YGNodeStyleSetPadding(_node: YGNodeRef, _edge: YGEdge, _padding: number): void;
+  YGNodeStyleSetBorder(_node: YGNodeRef, _edge: YGEdge, _border: number): void;
   YGNodeStyleSetGap(_node: YGNodeRef, _gutter: YGGutter, _gapLength: number): void;
   YGNodeStyleSetMargin(_node: YGNodeRef, _edge: YGEdge, _margin: number): void;
   YGNodeStyleSetMarginAuto(_node: YGNodeRef, _edge: YGEdge): void;

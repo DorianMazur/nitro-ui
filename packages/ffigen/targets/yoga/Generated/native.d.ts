@@ -21,6 +21,7 @@ declare global {
     YGNodeStyleSetPositionType: (_node: c_ptr, _positionType: number) => void;
     YGNodeStyleSetPosition: (_node: c_ptr, _edge: number, _position: number) => void;
     YGNodeStyleSetPadding: (_node: c_ptr, _edge: number, _padding: number) => void;
+    YGNodeStyleSetBorder: (_node: c_ptr, _edge: number, _border: number) => void;
     YGNodeStyleSetGap: (_node: c_ptr, _gutter: number, _gapLength: number) => void;
     YGNodeStyleSetMargin: (_node: c_ptr, _edge: number, _margin: number) => void;
     YGNodeStyleSetMarginAuto: (_node: c_ptr, _edge: number) => void;

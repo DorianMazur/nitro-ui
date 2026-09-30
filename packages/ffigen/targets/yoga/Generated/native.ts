@@ -149,80 +149,79 @@
 
   const native_18 = $SHBuiltin.extern_c(
     { include: "ffigen_yoga_adapters.h" },
-    function ffigen_yoga_YGNodeStyleSetGap(_node: c_ptr, _gutter: c_i32, _gapLength: c_float): void { throw 0; },
+    function ffigen_yoga_YGNodeStyleSetBorder(_node: c_ptr, _edge: c_i32, _border: c_float): void { throw 0; },
   );
-  function call_18(_node: c_ptr, _gutter: number, _gapLength: number): void {
-    native_18(_node, _gutter, _gapLength);
+  function call_18(_node: c_ptr, _edge: number, _border: number): void {
+    native_18(_node, _edge, _border);
   }
 
   const native_19 = $SHBuiltin.extern_c(
     { include: "ffigen_yoga_adapters.h" },
-    function ffigen_yoga_YGNodeStyleSetMargin(_node: c_ptr, _edge: c_i32, _margin: c_float): void { throw 0; },
+    function ffigen_yoga_YGNodeStyleSetGap(_node: c_ptr, _gutter: c_i32, _gapLength: c_float): void { throw 0; },
   );
-  function call_19(_node: c_ptr, _edge: number, _margin: number): void {
-    native_19(_node, _edge, _margin);
+  function call_19(_node: c_ptr, _gutter: number, _gapLength: number): void {
+    native_19(_node, _gutter, _gapLength);
   }
 
   const native_20 = $SHBuiltin.extern_c(
     { include: "ffigen_yoga_adapters.h" },
-    function ffigen_yoga_YGNodeStyleSetMarginAuto(_node: c_ptr, _edge: c_i32): void { throw 0; },
+    function ffigen_yoga_YGNodeStyleSetMargin(_node: c_ptr, _edge: c_i32, _margin: c_float): void { throw 0; },
   );
-  function call_20(_node: c_ptr, _edge: number): void {
-    native_20(_node, _edge);
+  function call_20(_node: c_ptr, _edge: number, _margin: number): void {
+    native_20(_node, _edge, _margin);
   }
 
   const native_21 = $SHBuiltin.extern_c(
     { include: "ffigen_yoga_adapters.h" },
-    function ffigen_yoga_YGNodeStyleSetJustifyContent(_node: c_ptr, _justifyContent: c_i32): void { throw 0; },
+    function ffigen_yoga_YGNodeStyleSetMarginAuto(_node: c_ptr, _edge: c_i32): void { throw 0; },
   );
-  function call_21(_node: c_ptr, _justifyContent: number): void {
-    native_21(_node, _justifyContent);
+  function call_21(_node: c_ptr, _edge: number): void {
+    native_21(_node, _edge);
   }
 
   const native_22 = $SHBuiltin.extern_c(
     { include: "ffigen_yoga_adapters.h" },
-    function ffigen_yoga_YGNodeStyleSetAlignItems(_node: c_ptr, _alignItems: c_i32): void { throw 0; },
+    function ffigen_yoga_YGNodeStyleSetJustifyContent(_node: c_ptr, _justifyContent: c_i32): void { throw 0; },
   );
-  function call_22(_node: c_ptr, _alignItems: number): void {
-    native_22(_node, _alignItems);
+  function call_22(_node: c_ptr, _justifyContent: number): void {
+    native_22(_node, _justifyContent);
   }
 
   const native_23 = $SHBuiltin.extern_c(
     { include: "ffigen_yoga_adapters.h" },
-    function ffigen_yoga_YGNodeStyleSetAlignSelf(_node: c_ptr, _alignSelf: c_i32): void { throw 0; },
+    function ffigen_yoga_YGNodeStyleSetAlignItems(_node: c_ptr, _alignItems: c_i32): void { throw 0; },
   );
-  function call_23(_node: c_ptr, _alignSelf: number): void {
-    native_23(_node, _alignSelf);
+  function call_23(_node: c_ptr, _alignItems: number): void {
+    native_23(_node, _alignItems);
   }
 
   const native_24 = $SHBuiltin.extern_c(
     { include: "ffigen_yoga_adapters.h" },
-    function ffigen_yoga_YGNodeStyleSetFlexDirection(_node: c_ptr, _flexDirection: c_i32): void { throw 0; },
+    function ffigen_yoga_YGNodeStyleSetAlignSelf(_node: c_ptr, _alignSelf: c_i32): void { throw 0; },
   );
-  function call_24(_node: c_ptr, _flexDirection: number): void {
-    native_24(_node, _flexDirection);
+  function call_24(_node: c_ptr, _alignSelf: number): void {
+    native_24(_node, _alignSelf);
   }
 
   const native_25 = $SHBuiltin.extern_c(
     { include: "ffigen_yoga_adapters.h" },
-    function ffigen_yoga_YGNodeCalculateLayout(_node: c_ptr, _availableWidth: c_float, _availableHeight: c_float, _ownerDirection: c_i32): void { throw 0; },
+    function ffigen_yoga_YGNodeStyleSetFlexDirection(_node: c_ptr, _flexDirection: c_i32): void { throw 0; },
   );
-  function call_25(_node: c_ptr, _availableWidth: number, _availableHeight: number, _ownerDirection: number): void {
-    native_25(_node, _availableWidth, _availableHeight, _ownerDirection);
+  function call_25(_node: c_ptr, _flexDirection: number): void {
+    native_25(_node, _flexDirection);
   }
 
   const native_26 = $SHBuiltin.extern_c(
-    { include: "yoga/Yoga.h" },
-    function YGNodeIsDirty(_node: c_ptr): c_bool { throw 0; },
+    { include: "ffigen_yoga_adapters.h" },
+    function ffigen_yoga_YGNodeCalculateLayout(_node: c_ptr, _availableWidth: c_float, _availableHeight: c_float, _ownerDirection: c_i32): void { throw 0; },
   );
-  function call_26(_node: c_ptr): boolean {
-    const result = native_26(_node);
-    return result !== 0;
+  function call_26(_node: c_ptr, _availableWidth: number, _availableHeight: number, _ownerDirection: number): void {
+    native_26(_node, _availableWidth, _availableHeight, _ownerDirection);
   }
 
   const native_27 = $SHBuiltin.extern_c(
     { include: "yoga/Yoga.h" },
-    function YGNodeGetHasNewLayout(_node: c_ptr): c_bool { throw 0; },
+    function YGNodeIsDirty(_node: c_ptr): c_bool { throw 0; },
   );
   function call_27(_node: c_ptr): boolean {
     const result = native_27(_node);
@@ -231,24 +230,25 @@
 
   const native_28 = $SHBuiltin.extern_c(
     { include: "yoga/Yoga.h" },
-    function YGNodeSetHasNewLayout(_node: c_ptr, _hasNewLayout: c_bool): void { throw 0; },
+    function YGNodeGetHasNewLayout(_node: c_ptr): c_bool { throw 0; },
   );
-  function call_28(_node: c_ptr, _hasNewLayout: boolean): void {
-    const nativeArg1 = _hasNewLayout ? 1 : 0;
-    native_28(_node, nativeArg1);
+  function call_28(_node: c_ptr): boolean {
+    const result = native_28(_node);
+    return result !== 0;
   }
 
   const native_29 = $SHBuiltin.extern_c(
     { include: "yoga/Yoga.h" },
-    function YGNodeLayoutGetWidth(_node: c_ptr): c_float { throw 0; },
+    function YGNodeSetHasNewLayout(_node: c_ptr, _hasNewLayout: c_bool): void { throw 0; },
   );
-  function call_29(_node: c_ptr): number {
-    return native_29(_node);
+  function call_29(_node: c_ptr, _hasNewLayout: boolean): void {
+    const nativeArg1 = _hasNewLayout ? 1 : 0;
+    native_29(_node, nativeArg1);
   }
 
   const native_30 = $SHBuiltin.extern_c(
     { include: "yoga/Yoga.h" },
-    function YGNodeLayoutGetHeight(_node: c_ptr): c_float { throw 0; },
+    function YGNodeLayoutGetWidth(_node: c_ptr): c_float { throw 0; },
   );
   function call_30(_node: c_ptr): number {
     return native_30(_node);
@@ -256,7 +256,7 @@
 
   const native_31 = $SHBuiltin.extern_c(
     { include: "yoga/Yoga.h" },
-    function YGNodeLayoutGetLeft(_node: c_ptr): c_float { throw 0; },
+    function YGNodeLayoutGetHeight(_node: c_ptr): c_float { throw 0; },
   );
   function call_31(_node: c_ptr): number {
     return native_31(_node);
@@ -264,7 +264,7 @@
 
   const native_32 = $SHBuiltin.extern_c(
     { include: "yoga/Yoga.h" },
-    function YGNodeLayoutGetTop(_node: c_ptr): c_float { throw 0; },
+    function YGNodeLayoutGetLeft(_node: c_ptr): c_float { throw 0; },
   );
   function call_32(_node: c_ptr): number {
     return native_32(_node);
@@ -272,21 +272,29 @@
 
   const native_33 = $SHBuiltin.extern_c(
     { include: "yoga/Yoga.h" },
-    function YGNodeSetIsReferenceBaseline(_node: c_ptr, _isReferenceBaseline: c_bool): void { throw 0; },
+    function YGNodeLayoutGetTop(_node: c_ptr): c_float { throw 0; },
   );
-  function call_33(_node: c_ptr, _isReferenceBaseline: boolean): void {
-    const nativeArg1 = _isReferenceBaseline ? 1 : 0;
-    native_33(_node, nativeArg1);
+  function call_33(_node: c_ptr): number {
+    return native_33(_node);
   }
 
   const native_34 = $SHBuiltin.extern_c(
     { include: "yoga/Yoga.h" },
+    function YGNodeSetIsReferenceBaseline(_node: c_ptr, _isReferenceBaseline: c_bool): void { throw 0; },
+  );
+  function call_34(_node: c_ptr, _isReferenceBaseline: boolean): void {
+    const nativeArg1 = _isReferenceBaseline ? 1 : 0;
+    native_34(_node, nativeArg1);
+  }
+
+  const native_35 = $SHBuiltin.extern_c(
+    { include: "yoga/Yoga.h" },
     function YGNodeIsReferenceBaseline(_node: c_ptr): c_bool { throw 0; },
   );
-  function call_34(_node: c_ptr): boolean {
-    const result = native_34(_node);
+  function call_35(_node: c_ptr): boolean {
+    const result = native_35(_node);
     return result !== 0;
   }
 
-  globalThis.yoga = { YGNodeNew: call_0, YGNodeFreeRecursive: call_1, YGNodeInsertChild: call_2, YGNodeGetChildCount: call_3, YGNodeRemoveChild: call_4, YGNodeGetChild: call_5, YGNodeStyleSetWidth: call_6, YGNodeStyleSetHeight: call_7, YGNodeStyleSetFlex: call_8, YGNodeStyleSetFlexGrow: call_9, YGNodeStyleSetFlexShrink: call_10, YGNodeStyleSetMinWidth: call_11, YGNodeStyleSetMinHeight: call_12, YGNodeStyleSetMaxWidth: call_13, YGNodeStyleSetMaxHeight: call_14, YGNodeStyleSetPositionType: call_15, YGNodeStyleSetPosition: call_16, YGNodeStyleSetPadding: call_17, YGNodeStyleSetGap: call_18, YGNodeStyleSetMargin: call_19, YGNodeStyleSetMarginAuto: call_20, YGNodeStyleSetJustifyContent: call_21, YGNodeStyleSetAlignItems: call_22, YGNodeStyleSetAlignSelf: call_23, YGNodeStyleSetFlexDirection: call_24, YGNodeCalculateLayout: call_25, YGNodeIsDirty: call_26, YGNodeGetHasNewLayout: call_27, YGNodeSetHasNewLayout: call_28, YGNodeLayoutGetWidth: call_29, YGNodeLayoutGetHeight: call_30, YGNodeLayoutGetLeft: call_31, YGNodeLayoutGetTop: call_32, YGNodeSetIsReferenceBaseline: call_33, YGNodeIsReferenceBaseline: call_34, YGPositionTypeStatic: 0, YGPositionTypeRelative: 1, YGPositionTypeAbsolute: 2, YGEdgeLeft: 0, YGEdgeTop: 1, YGEdgeRight: 2, YGEdgeBottom: 3, YGEdgeStart: 4, YGEdgeEnd: 5, YGEdgeHorizontal: 6, YGEdgeVertical: 7, YGEdgeAll: 8, YGGutterColumn: 0, YGGutterRow: 1, YGGutterAll: 2, YGJustifyAuto: 0, YGJustifyFlexStart: 1, YGJustifyCenter: 2, YGJustifyFlexEnd: 3, YGJustifySpaceBetween: 4, YGJustifySpaceAround: 5, YGJustifySpaceEvenly: 6, YGJustifyStretch: 7, YGJustifyStart: 8, YGJustifyEnd: 9, YGAlignAuto: 0, YGAlignFlexStart: 1, YGAlignCenter: 2, YGAlignFlexEnd: 3, YGAlignStretch: 4, YGAlignBaseline: 5, YGAlignSpaceBetween: 6, YGAlignSpaceAround: 7, YGAlignSpaceEvenly: 8, YGAlignStart: 9, YGAlignEnd: 10, YGFlexDirectionColumn: 0, YGFlexDirectionColumnReverse: 1, YGFlexDirectionRow: 2, YGFlexDirectionRowReverse: 3, YGDirectionInherit: 0, YGDirectionLTR: 1, YGDirectionRTL: 2 };
+  globalThis.yoga = { YGNodeNew: call_0, YGNodeFreeRecursive: call_1, YGNodeInsertChild: call_2, YGNodeGetChildCount: call_3, YGNodeRemoveChild: call_4, YGNodeGetChild: call_5, YGNodeStyleSetWidth: call_6, YGNodeStyleSetHeight: call_7, YGNodeStyleSetFlex: call_8, YGNodeStyleSetFlexGrow: call_9, YGNodeStyleSetFlexShrink: call_10, YGNodeStyleSetMinWidth: call_11, YGNodeStyleSetMinHeight: call_12, YGNodeStyleSetMaxWidth: call_13, YGNodeStyleSetMaxHeight: call_14, YGNodeStyleSetPositionType: call_15, YGNodeStyleSetPosition: call_16, YGNodeStyleSetPadding: call_17, YGNodeStyleSetBorder: call_18, YGNodeStyleSetGap: call_19, YGNodeStyleSetMargin: call_20, YGNodeStyleSetMarginAuto: call_21, YGNodeStyleSetJustifyContent: call_22, YGNodeStyleSetAlignItems: call_23, YGNodeStyleSetAlignSelf: call_24, YGNodeStyleSetFlexDirection: call_25, YGNodeCalculateLayout: call_26, YGNodeIsDirty: call_27, YGNodeGetHasNewLayout: call_28, YGNodeSetHasNewLayout: call_29, YGNodeLayoutGetWidth: call_30, YGNodeLayoutGetHeight: call_31, YGNodeLayoutGetLeft: call_32, YGNodeLayoutGetTop: call_33, YGNodeSetIsReferenceBaseline: call_34, YGNodeIsReferenceBaseline: call_35, YGPositionTypeStatic: 0, YGPositionTypeRelative: 1, YGPositionTypeAbsolute: 2, YGEdgeLeft: 0, YGEdgeTop: 1, YGEdgeRight: 2, YGEdgeBottom: 3, YGEdgeStart: 4, YGEdgeEnd: 5, YGEdgeHorizontal: 6, YGEdgeVertical: 7, YGEdgeAll: 8, YGGutterColumn: 0, YGGutterRow: 1, YGGutterAll: 2, YGJustifyAuto: 0, YGJustifyFlexStart: 1, YGJustifyCenter: 2, YGJustifyFlexEnd: 3, YGJustifySpaceBetween: 4, YGJustifySpaceAround: 5, YGJustifySpaceEvenly: 6, YGJustifyStretch: 7, YGJustifyStart: 8, YGJustifyEnd: 9, YGAlignAuto: 0, YGAlignFlexStart: 1, YGAlignCenter: 2, YGAlignFlexEnd: 3, YGAlignStretch: 4, YGAlignBaseline: 5, YGAlignSpaceBetween: 6, YGAlignSpaceAround: 7, YGAlignSpaceEvenly: 8, YGAlignStart: 9, YGAlignEnd: 10, YGFlexDirectionColumn: 0, YGFlexDirectionColumnReverse: 1, YGFlexDirectionRow: 2, YGFlexDirectionRowReverse: 3, YGDirectionInherit: 0, YGDirectionLTR: 1, YGDirectionRTL: 2 };
 })();

@@ -10,6 +10,7 @@ class FakeView {
   children: FakeView[] = [];
   text?: string;
   backgroundColor = 0;
+  borderWidth = 0;
   onRenderCell?: (id: number, index: number, view: FakeView) => void;
   constructor(readonly kind: string) {
     nodes.set(this.yogaNodePtr, { children: [], style: {} });
@@ -124,6 +125,30 @@ test("removing style and layout props resets recycled host views", () => {
   const style = nodes.get(view.yogaNodePtr)!.style;
   expect(style.YGNodeStyleSetPadding).toEqual(["YGEdgeAll", 0]);
   expect(style.YGNodeStyleSetPositionType).toEqual(["YGPositionTypeRelative"]);
+  app.render(null);
+});
+
+test("border updates and removal keep UIKit and Yoga in sync", () => {
+  const app = mount();
+  app.render(<View style={{ borderWidth: 2 }}><View layout={{ width: 23, height: 23 }} /></View>);
+  const view = app.root.children[0];
+  const style = nodes.get(view.yogaNodePtr)!.style;
+  expect(view.borderWidth).toBe(2);
+  expect(style.YGNodeStyleSetBorder).toEqual(["YGEdgeAll", 2]);
+
+  app.render(<View style={{ borderWidth: 4 }}><View layout={{ width: 23, height: 23 }} /></View>);
+  expect(app.root.children[0]).toBe(view);
+  expect(view.borderWidth).toBe(4);
+  expect(style.YGNodeStyleSetBorder).toEqual(["YGEdgeAll", 4]);
+
+  app.render(<View style={{ backgroundColor: 0xff0000ff }} />);
+  expect(view.borderWidth).toBe(0);
+  expect(style.YGNodeStyleSetBorder).toEqual(["YGEdgeAll", 0]);
+
+  app.render(<View style={{ borderWidth: 2 }} />);
+  app.render(<View />);
+  expect(view.borderWidth).toBe(0);
+  expect(style.YGNodeStyleSetBorder).toEqual(["YGEdgeAll", 0]);
   app.render(null);
 });
 

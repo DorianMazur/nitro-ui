@@ -23,9 +23,12 @@ export type ViewProps = PropsWithChildren<{
 }>;
 
 export function applyViewStyle(view: NativeView, style: ViewStyle = {}) {
+  const node = getViewYogaNode(view);
+  const borderWidth = style.borderWidth ?? 0;
+  yoga.YGNodeStyleSetBorder(node, yoga.YGEdgeAll, borderWidth);
   view.setBackgroundColor(style.backgroundColor ?? 0);
   view.borderRadius = style.borderRadius ?? 0;
-  view.borderWidth = style.borderWidth ?? 0;
+  view.borderWidth = borderWidth;
   view.borderColor = style.borderColor ?? 0;
   view.clipsToBounds = style.overflow === "hidden";
   view.opacity = style.opacity ?? 1;

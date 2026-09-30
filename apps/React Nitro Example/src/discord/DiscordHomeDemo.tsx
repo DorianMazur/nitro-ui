@@ -49,11 +49,14 @@ function ChannelAvatar({ channel }: { channel: DiscordChannel }) {
   const firstURI = avatarURL(first);
   if (second == null) { return <Avatar uri={firstURI} name={name} />; }
   const secondURI = avatarURL(second);
+  const avatarSize = 23;
+  const borderWidth = 2;
+  const borderRadius = avatarSize / 2 + borderWidth;
   return (
     <View layout={{ width: 34, height: 34, flexShrink: 0 }}>
-      <Avatar uri={firstURI} name={first.username} size={23} />
-      <View layout={{ position: "absolute", right: 0, bottom: 0 }} style={{ borderWidth: 2, borderColor: colors.panel, borderRadius: 14 }}>
-        <Avatar uri={secondURI} name={second.username} size={23} />
+      <Avatar uri={firstURI} name={first.username} size={avatarSize} />
+      <View layout={{ position: "absolute", right: 0, bottom: 0 }} style={{ borderWidth, borderColor: colors.panel, borderRadius }}>
+        <Avatar uri={secondURI} name={second.username} size={avatarSize} />
       </View>
     </View>
   );
