@@ -128,46 +128,42 @@ open class HybridLoggerSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func debug(message: std.string) -> bridge.Result_void_ {
+  public final func debug(message: String) -> bridge.Result_void_ {
     do {
-      try self.__implementation.debug(message: String(message))
-      return bridge.create_Result_void_()
+      try self.__implementation.debug(message: message)
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func info(message: std.string) -> bridge.Result_void_ {
+  public final func info(message: String) -> bridge.Result_void_ {
     do {
-      try self.__implementation.info(message: String(message))
-      return bridge.create_Result_void_()
+      try self.__implementation.info(message: message)
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func warn(message: std.string) -> bridge.Result_void_ {
+  public final func warn(message: String) -> bridge.Result_void_ {
     do {
-      try self.__implementation.warn(message: String(message))
-      return bridge.create_Result_void_()
+      try self.__implementation.warn(message: message)
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func error(message: std.string) -> bridge.Result_void_ {
+  public final func error(message: String) -> bridge.Result_void_ {
     do {
-      try self.__implementation.error(message: String(message))
-      return bridge.create_Result_void_()
+      try self.__implementation.error(message: message)
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }

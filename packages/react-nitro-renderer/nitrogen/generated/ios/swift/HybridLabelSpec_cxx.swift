@@ -127,27 +127,14 @@ open class HybridLabelSpec_cxx : HybridViewSpec_cxx {
   }
 
   // Properties
-  public final var text: bridge.std__optional_std__string_ {
+  public final var text: String? {
     @inline(__always)
     get {
-      return { () -> bridge.std__optional_std__string_ in
-        if let __unwrappedValue = self.__implementation.text {
-          return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
-        } else {
-          return .init()
-        }
-      }()
+      return self.__implementation.text
     }
     @inline(__always)
     set {
-      self.__implementation.text = { () -> String? in
-        if bridge.has_value_std__optional_std__string_(newValue) {
-          let __unwrapped = bridge.get_std__optional_std__string_(newValue)
-          return String(__unwrapped)
-        } else {
-          return nil
-        }
-      }()
+      self.__implementation.text = newValue
     }
   }
 

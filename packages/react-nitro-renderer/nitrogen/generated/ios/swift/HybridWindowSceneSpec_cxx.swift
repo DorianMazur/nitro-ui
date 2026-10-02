@@ -124,19 +124,10 @@ open class HybridWindowSceneSpec_cxx {
   }
 
   // Properties
-  public final var windows: bridge.std__vector_std__shared_ptr_HybridWindowSpec__ {
+  public final var windows: [(any HybridWindowSpec)] {
     @inline(__always)
     get {
-      return { () -> bridge.std__vector_std__shared_ptr_HybridWindowSpec__ in
-        var __vector = bridge.create_std__vector_std__shared_ptr_HybridWindowSpec__(self.__implementation.windows.count)
-        for __item in self.__implementation.windows {
-          __vector.push_back({ () -> bridge.std__shared_ptr_HybridWindowSpec_ in
-            let __cxxWrapped = __item.getCxxWrapper()
-            return __cxxWrapped.getCxxPart()
-          }())
-        }
-        return __vector
-      }()
+      return self.__implementation.windows
     }
   }
 

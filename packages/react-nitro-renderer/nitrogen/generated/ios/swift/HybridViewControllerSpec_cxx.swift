@@ -124,40 +124,31 @@ open class HybridViewControllerSpec_cxx {
   }
 
   // Properties
-  public final var view: bridge.std__shared_ptr_HybridViewSpec_ {
+  public final var view: (any HybridViewSpec) {
     @inline(__always)
     get {
-      return { () -> bridge.std__shared_ptr_HybridViewSpec_ in
-        let __cxxWrapped = self.__implementation.view.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
+      return self.__implementation.view
     }
   }
 
   // Methods
   @inline(__always)
-  public final func present(other: bridge.std__shared_ptr_HybridViewControllerSpec_, animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void_ {
+  public final func present(other: (any HybridViewControllerSpec), animated: Bool, completion: any Callback<(), Void>) -> bridge.Result_void_ {
     do {
-      try self.__implementation.present(other: { () -> any HybridViewControllerSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewControllerSpec_(other)
-        let __instance = HybridViewControllerSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridViewControllerSpec()
-      }(), animated: animated, completion: completion)
-      return bridge.create_Result_void_()
+      try self.__implementation.present(other: other, animated: animated, completion: completion)
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func dismiss(animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void_ {
+  public final func dismiss(animated: Bool, completion: any Callback<(), Void>) -> bridge.Result_void_ {
     do {
       try self.__implementation.dismiss(animated: animated, completion: completion)
-      return bridge.create_Result_void_()
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
@@ -165,22 +156,20 @@ open class HybridViewControllerSpec_cxx {
   public final func removeAllChildren() -> bridge.Result_void_ {
     do {
       try self.__implementation.removeAllChildren()
-      return bridge.create_Result_void_()
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func addOnKeyPressedListener(key: std.string, modifiers: bridge.std__vector_ModifierKey_, onPress: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: any Callback<(), Void>) -> bridge.Result_ListenerSubscription_ {
     do {
-      let __result = try self.__implementation.addOnKeyPressedListener(key: String(key), modifiers: modifiers.map({ __item in __item }), onPress: onPress)
-      let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
+      let __result = try self.__implementation.addOnKeyPressedListener(key: key, modifiers: modifiers, onPress: onPress)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }

@@ -124,13 +124,10 @@ open class HybridWindowSpec_cxx {
   }
 
   // Properties
-  public final var screen: bridge.std__shared_ptr_HybridScreenSpec_ {
+  public final var screen: (any HybridScreenSpec) {
     @inline(__always)
     get {
-      return { () -> bridge.std__shared_ptr_HybridScreenSpec_ in
-        let __cxxWrapped = self.__implementation.screen.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
+      return self.__implementation.screen
     }
   }
 
@@ -139,10 +136,9 @@ open class HybridWindowSpec_cxx {
   public final func makeKeyAndVisible() -> bridge.Result_void_ {
     do {
       try self.__implementation.makeKeyAndVisible()
-      return bridge.create_Result_void_()
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }

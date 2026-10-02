@@ -128,26 +128,13 @@ open class HybridWebSocketSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func send(data: bridge.std__variant_ArrayBuffer__std__string_) -> bridge.Result_Promise_void__ {
+  public final func send(data: Variant_ArrayBuffer_String) -> bridge.Result_Promise_void__ {
     do {
-      let __result = try self.__implementation.send(data: { () -> Variant_ArrayBuffer_String in
-        let __variant = data
-        switch __variant.index() {
-          case 0:
-            let __actual = __variant.get_0()
-            return .first(__actual)
-          case 1:
-            let __actual = __variant.get_1()
-            return .second(String(__actual))
-          default:
-            fatalError("Variant can never have index \(__variant.index())!")
-        }
-      }())
-      let __resultCpp = __result.toCpp()
-      return bridge.create_Result_Promise_void__(consume __resultCpp)
+      let __result = try self.__implementation.send(data: data)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Promise_void__(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
@@ -155,58 +142,53 @@ open class HybridWebSocketSpec_cxx {
   public final func close() -> bridge.Result_void_ {
     do {
       try self.__implementation.close()
-      return bridge.create_Result_void_()
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func addOnOpenedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnOpenedListener(listener: any Callback<(), Void>) -> bridge.Result_ListenerSubscription_ {
     do {
       let __result = try self.__implementation.addOnOpenedListener(listener: listener)
-      let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func addOnMessageReceivedListener(listener: bridge.Callback_void_std__variant_ArrayBuffer__std__string_) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnMessageReceivedListener(listener: any Callback<(/* data */ Variant_ArrayBuffer_String), Void>) -> bridge.Result_ListenerSubscription_ {
     do {
       let __result = try self.__implementation.addOnMessageReceivedListener(listener: listener)
-      let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func addOnClosedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnClosedListener(listener: any Callback<(), Void>) -> bridge.Result_ListenerSubscription_ {
     do {
       let __result = try self.__implementation.addOnClosedListener(listener: listener)
-      let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func addOnErrorListener(listener: bridge.Callback_void_std__exception_ptr) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnErrorListener(listener: any Callback<(/* error */ Error), Void>) -> bridge.Result_ListenerSubscription_ {
     do {
       let __result = try self.__implementation.addOnErrorListener(listener: listener)
-      let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }

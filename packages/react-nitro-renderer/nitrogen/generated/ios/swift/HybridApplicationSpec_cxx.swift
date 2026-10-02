@@ -131,48 +131,31 @@ open class HybridApplicationSpec_cxx {
   public final func createViewController() -> bridge.Result_std__shared_ptr_HybridViewControllerSpec__ {
     do {
       let __result = try self.__implementation.createViewController()
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridViewControllerSpec_ in
-        let __cxxWrapped = __result.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
-      return bridge.create_Result_std__shared_ptr_HybridViewControllerSpec__(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridViewControllerSpec__(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func createWindow(scene: bridge.std__shared_ptr_HybridWindowSceneSpec_, viewController: bridge.std__shared_ptr_HybridViewControllerSpec_) -> bridge.Result_std__shared_ptr_HybridWindowSpec__ {
+  public final func createWindow(scene: (any HybridWindowSceneSpec), viewController: (any HybridViewControllerSpec)) -> bridge.Result_std__shared_ptr_HybridWindowSpec__ {
     do {
-      let __result = try self.__implementation.createWindow(scene: { () -> any HybridWindowSceneSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)
-        let __instance = HybridWindowSceneSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridWindowSceneSpec()
-      }(), viewController: { () -> any HybridViewControllerSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewControllerSpec_(viewController)
-        let __instance = HybridViewControllerSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridViewControllerSpec()
-      }())
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridWindowSpec_ in
-        let __cxxWrapped = __result.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
-      return bridge.create_Result_std__shared_ptr_HybridWindowSpec__(consume __resultCpp)
+      let __result = try self.__implementation.createWindow(scene: scene, viewController: viewController)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridWindowSpec__(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func registerRoot(onSceneCreated: bridge.Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.Result_void_ {
+  public final func registerRoot(onSceneCreated: any Callback<(/* scene */ (any HybridWindowSceneSpec)), (any HybridWindowSpec)>) -> bridge.Result_void_ {
     do {
       try self.__implementation.registerRoot(onSceneCreated: onSceneCreated)
-      return bridge.create_Result_void_()
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
@@ -180,10 +163,9 @@ open class HybridApplicationSpec_cxx {
   public final func reloadRuntime() -> bridge.Result_void_ {
     do {
       try self.__implementation.reloadRuntime()
-      return bridge.create_Result_void_()
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }

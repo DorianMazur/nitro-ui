@@ -124,16 +124,10 @@ open class HybridResponseSpec_cxx {
   }
 
   // Properties
-  public final var headers: bridge.std__unordered_map_std__string__std__string_ {
+  public final var headers: Dictionary<String, String> {
     @inline(__always)
     get {
-      return { () -> bridge.std__unordered_map_std__string__std__string_ in
-        var __map = bridge.create_std__unordered_map_std__string__std__string_(self.__implementation.headers.count)
-        for (__k, __v) in self.__implementation.headers {
-          bridge.emplace_std__unordered_map_std__string__std__string_(&__map, std.string(__k), std.string(__v))
-        }
-        return __map
-      }()
+      return self.__implementation.headers
     }
   }
   
@@ -151,17 +145,17 @@ open class HybridResponseSpec_cxx {
     }
   }
   
-  public final var statusText: std.string {
+  public final var statusText: String {
     @inline(__always)
     get {
-      return std.string(self.__implementation.statusText)
+      return self.__implementation.statusText
     }
   }
   
-  public final var url: std.string {
+  public final var url: String {
     @inline(__always)
     get {
-      return std.string(self.__implementation.url)
+      return self.__implementation.url
     }
   }
   
@@ -172,10 +166,10 @@ open class HybridResponseSpec_cxx {
     }
   }
   
-  public final var type: Int32 {
+  public final var type: ResponseType {
     @inline(__always)
     get {
-      return self.__implementation.type.rawValue
+      return self.__implementation.type
     }
   }
   
@@ -191,11 +185,10 @@ open class HybridResponseSpec_cxx {
   public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer__ {
     do {
       let __result = try self.__implementation.arrayBuffer()
-      let __resultCpp = __result.toCpp()
-      return bridge.create_Result_Promise_ArrayBuffer__(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Promise_ArrayBuffer__(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
@@ -203,11 +196,10 @@ open class HybridResponseSpec_cxx {
   public final func json() -> bridge.Result_Promise_std__string__ {
     do {
       let __result = try self.__implementation.json()
-      let __resultCpp = __result.toCpp()
-      return bridge.create_Result_Promise_std__string__(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Promise_std__string__(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
@@ -215,11 +207,10 @@ open class HybridResponseSpec_cxx {
   public final func text() -> bridge.Result_Promise_std__string__ {
     do {
       let __result = try self.__implementation.text()
-      let __resultCpp = __result.toCpp()
-      return bridge.create_Result_Promise_std__string__(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Promise_std__string__(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }

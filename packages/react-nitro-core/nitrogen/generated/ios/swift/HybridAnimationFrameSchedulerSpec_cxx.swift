@@ -128,14 +128,13 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func requestAnimationFrame(callback: bridge.Callback_void_double) -> bridge.Result_double_ {
+  public final func requestAnimationFrame(callback: any Callback<(/* timestamp */ Double), Void>) -> bridge.Result_double_ {
     do {
       let __result = try self.__implementation.requestAnimationFrame(callback: callback)
-      let __resultCpp = __result
-      return bridge.create_Result_double_(__resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(__result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_double_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
@@ -143,10 +142,9 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
   public final func cancelAnimationFrame(id: Double) -> bridge.Result_void_ {
     do {
       try self.__implementation.cancelAnimationFrame(id: id)
-      return bridge.create_Result_void_()
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }

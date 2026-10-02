@@ -2,12 +2,14 @@ import { ArrayType } from "../types/ArrayType.js";
 import { getTypeAs } from "../types/getTypeAs.js";
 import { OptionalType } from "../types/OptionalType.js";
 import { RecordType } from "../types/RecordType.js";
+import { ResultWrappingType } from "../types/ResultWrappingType.js";
 import type { Type } from "../types/Type.js";
 import { SwiftAnyJSONType } from "./types/SwiftAnyJSONType.js";
 import { SwiftArrayType } from "./types/SwiftArrayType.js";
 import { SwiftNullType } from "./types/SwiftNullType.js";
 import { SwiftOptionalType } from "./types/SwiftOptionalType.js";
 import { SwiftRecordType } from "./types/SwiftRecordType.js";
+import { SwiftResultWrappingType } from "./types/SwiftResultWrappingType.js";
 import { SwiftStringType } from "./types/SwiftStringType.js";
 
 
@@ -48,6 +50,10 @@ export function wrapSwiftType(type: Type): Type {
       return new SwiftAnyJSONType()
     case "null":
       return new SwiftNullType()
+    case "result-wrapper":
+      const resultType = getTypeAs(type, ResultWrappingType)
+      const resultingType = wrapSwiftType(resultType.result)
+      return new SwiftResultWrappingType(resultingType)
     case "custom-type":
       throw new Error(`"custom-type" is not yet supported in Swift!`)
     case "enum":
@@ -57,7 +63,6 @@ export function wrapSwiftType(type: Type): Type {
     case "struct":
     case "tuple":
     case "variant":
-    case "result-wrapper":
     case "date":
       // TODO: Not yet implemented/bridged to Swift
       return type

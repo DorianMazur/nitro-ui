@@ -128,29 +128,24 @@ open class HybridNetworkingSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func fetch(url: std.string) -> bridge.Result_Promise_std__shared_ptr_HybridResponseSpec___ {
+  public final func fetch(url: String) -> bridge.Result_Promise_std__shared_ptr_HybridResponseSpec___ {
     do {
-      let __result = try self.__implementation.fetch(url: String(url))
-      let __resultCpp = __result.toCpp()
-      return bridge.create_Result_Promise_std__shared_ptr_HybridResponseSpec___(consume __resultCpp)
+      let __result = try self.__implementation.fetch(url: url)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Promise_std__shared_ptr_HybridResponseSpec___(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func createWebSocket(url: std.string) -> bridge.Result_std__shared_ptr_HybridWebSocketSpec__ {
+  public final func createWebSocket(url: String) -> bridge.Result_std__shared_ptr_HybridWebSocketSpec__ {
     do {
-      let __result = try self.__implementation.createWebSocket(url: String(url))
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridWebSocketSpec_ in
-        let __cxxWrapped = __result.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
-      return bridge.create_Result_std__shared_ptr_HybridWebSocketSpec__(consume __resultCpp)
+      let __result = try self.__implementation.createWebSocket(url: url)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridWebSocketSpec__(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }

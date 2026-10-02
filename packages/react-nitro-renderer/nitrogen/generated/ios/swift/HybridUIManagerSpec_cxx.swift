@@ -131,14 +131,10 @@ open class HybridUIManagerSpec_cxx {
   public final func createView() -> bridge.Result_std__shared_ptr_HybridViewSpec__ {
     do {
       let __result = try self.__implementation.createView()
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridViewSpec_ in
-        let __cxxWrapped = __result.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
-      return bridge.create_Result_std__shared_ptr_HybridViewSpec__(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridViewSpec__(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
@@ -146,14 +142,10 @@ open class HybridUIManagerSpec_cxx {
   public final func createLabel() -> bridge.Result_std__shared_ptr_HybridLabelSpec__ {
     do {
       let __result = try self.__implementation.createLabel()
-      let __resultCpp = { () -> bridge.std__shared_ptr_HybridLabelSpec_ in
-        let __cxxWrapped = __result.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
-      return bridge.create_Result_std__shared_ptr_HybridLabelSpec__(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_HybridLabelSpec__(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }

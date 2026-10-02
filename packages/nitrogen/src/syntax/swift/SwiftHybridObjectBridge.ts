@@ -17,6 +17,7 @@ import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrella
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { addKnownType } from '../createType.js'
 import { ResultWrappingType } from '../types/ResultWrappingType.js'
+import { wrapSwiftType } from './wrapSwiftType.js'
 
 /**
  * Creates a Swift class that bridges Swift over to C++.
@@ -502,22 +503,17 @@ ${cppBaseMethodsImplementation}
 }
 
 function getPropertyForwardImplementation(property: Property): string {
-  const bridgedType = new SwiftCxxBridgedType(property.type)
-  const convertToCpp = bridgedType.parseFromSwiftToCpp(
-    `self.__implementation.${property.name}`,
-    'swift'
-  )
-  const convertFromCpp = bridgedType.parseFromCppToSwift('newValue', 'swift')
+  const swiftType = wrapSwiftType(property.type)
   const getter = `
 @inline(__always)
 get {
-  return ${indent(convertToCpp, '  ')}
+  return self.__implementation.${property.name}
 }
   `.trim()
   const setter = `
 @inline(__always)
 set {
-  self.__implementation.${property.name} = ${indent(convertFromCpp, '  ')}
+  self.__implementation.${property.name} = newValue
 }
   `.trim()
 
@@ -527,7 +523,7 @@ set {
   }
 
   const code = `
-public final var ${property.name}: ${bridgedType.getTypeCode('swift')} {
+public final var ${property.name}: ${swiftType.getCode('swift')} {
   ${indent(body.join('\n'), '  ')}
 }
   `
@@ -538,49 +534,40 @@ function getMethodForwardImplementation(method: Method): string {
   // wrapped return in a std::expected
   const resultType = new ResultWrappingType(method.returnType)
   addKnownType(`expected_${resultType.getCode('c++')}`, resultType, 'swift')
-  const bridgedResultType = new SwiftCxxBridgedType(resultType, true)
-  const resultBridge = bridgedResultType.getRequiredBridge()
-  if (resultBridge == null)
-    throw new Error(
-      `Result type (${bridgedResultType.getTypeCode('c++')}) does not have a bridge!`
-    )
-  const bridgedErrorType = new SwiftCxxBridgedType(resultType.error, true)
+  const swiftResultType = wrapSwiftType(resultType)
 
-  const returnType = new SwiftCxxBridgedType(method.returnType, true)
   const params = method.parameters.map((p) => {
-    const bridgedType = new SwiftCxxBridgedType(p.type)
-    return `${p.name}: ${bridgedType.getTypeCode('swift')}`
+    const swiftType = wrapSwiftType(p.type)
+    return `${p.name}: ${swiftType.getCode('swift')}`
   })
   const passParams = method.parameters.map((p) => {
-    const bridgedType = new SwiftCxxBridgedType(p.type)
-    return `${p.name}: ${bridgedType.parseFromCppToSwift(p.name, 'swift')}`
+    return `${p.name}: ${p.name}`
   })
   let body: string
-  if (returnType.hasType) {
+  if (method.returnType.kind !== "void") {
     // Transfer owning C++ values into Result without copying their payload.
     const resultValue = method.returnType.canBePassedByReference
-      ? 'consume __resultCpp'
-      : '__resultCpp'
+      ? 'consume __result'
+      : '__result'
     body = `
 let __result = try self.__implementation.${method.name}(${passParams.join(', ')})
-let __resultCpp = ${returnType.parseFromSwiftToCpp('__result', 'swift')}
-return bridge.${resultBridge.funcName}(${resultValue})
+// TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(${resultValue})
+return .withError(RuntimeError("Not yet implemented!").toCpp())
 `.trim()
   } else {
     body = `
 try self.__implementation.${method.name}(${passParams.join(', ')})
-return bridge.${resultBridge.funcName}()
+return .withValue()
 `.trim()
   }
 
   return `
 @inline(__always)
-public final func ${method.name}(${params.join(', ')}) -> ${bridgedResultType.getTypeCode('swift')} {
+public final func ${method.name}(${params.join(', ')}) -> bridge.${swiftResultType.getCode('swift')} {
   do {
     ${indent(body, '    ')}
   } catch (let __error) {
-    let __exceptionPtr = ${indent(bridgedErrorType.parseFromSwiftToCpp('__error', 'swift'), '    ')}
-    return bridge.${resultBridge.funcName}(__exceptionPtr)
+    return .withError(__error.toCpp())
   }
 }
   `.trim()

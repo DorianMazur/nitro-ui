@@ -131,16 +131,10 @@ open class HybridViewSpec_cxx {
     }
   }
   
-  public final var backgroundColor: bridge.std__optional_double_ {
+  public final var backgroundColor: Double? {
     @inline(__always)
     get {
-      return { () -> bridge.std__optional_double_ in
-        if let __unwrappedValue = self.__implementation.backgroundColor {
-          return bridge.create_std__optional_double_(__unwrappedValue)
-        } else {
-          return .init()
-        }
-      }()
+      return self.__implementation.backgroundColor
     }
   }
 
@@ -149,11 +143,10 @@ open class HybridViewSpec_cxx {
   public final func getFrame() -> bridge.Result_Frame_ {
     do {
       let __result = try self.__implementation.getFrame()
-      let __resultCpp = __result
-      return bridge.create_Result_Frame_(consume __resultCpp)
+      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
+      return .withError(RuntimeError("Not yet implemented!").toCpp())
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Frame_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
@@ -161,10 +154,9 @@ open class HybridViewSpec_cxx {
   public final func setFrame(frame: Frame) -> bridge.Result_void_ {
     do {
       try self.__implementation.setFrame(frame: frame)
-      return bridge.create_Result_void_()
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
@@ -172,59 +164,39 @@ open class HybridViewSpec_cxx {
   public final func setBackgroundColor(color: Double) -> bridge.Result_void_ {
     do {
       try self.__implementation.setBackgroundColor(color: color)
-      return bridge.create_Result_void_()
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func appendChild(child: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
+  public final func appendChild(child: (any HybridViewSpec)) -> bridge.Result_void_ {
     do {
-      try self.__implementation.appendChild(child: { () -> any HybridViewSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewSpec_(child)
-        let __instance = HybridViewSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridViewSpec()
-      }())
-      return bridge.create_Result_void_()
+      try self.__implementation.appendChild(child: child)
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func insertBefore(child: bridge.std__shared_ptr_HybridViewSpec_, beforeChild: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
+  public final func insertBefore(child: (any HybridViewSpec), beforeChild: (any HybridViewSpec)) -> bridge.Result_void_ {
     do {
-      try self.__implementation.insertBefore(child: { () -> any HybridViewSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewSpec_(child)
-        let __instance = HybridViewSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridViewSpec()
-      }(), beforeChild: { () -> any HybridViewSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewSpec_(beforeChild)
-        let __instance = HybridViewSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridViewSpec()
-      }())
-      return bridge.create_Result_void_()
+      try self.__implementation.insertBefore(child: child, beforeChild: beforeChild)
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
   
   @inline(__always)
-  public final func removeChild(child: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
+  public final func removeChild(child: (any HybridViewSpec)) -> bridge.Result_void_ {
     do {
-      try self.__implementation.removeChild(child: { () -> any HybridViewSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridViewSpec_(child)
-        let __instance = HybridViewSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridViewSpec()
-      }())
-      return bridge.create_Result_void_()
+      try self.__implementation.removeChild(child: child)
+      return .withValue()
     } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return .withError(__error.toCpp())
     }
   }
 }
