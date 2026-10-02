@@ -17,8 +17,8 @@ namespace margelo::nitro {
   }
 
   jsi::Value JSIConverter<ReactNitroNetworking::HybridNetworkingSpec_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::HybridNetworkingSpec_cxx& value) {
-    ReactNitroNetworking::HybridNetworkingSpec_cxx wrapper = value;
-    return JSIConverter<std::shared_ptr<margelo::nitro::networking::HybridNetworkingSpec>>::toJSI(runtime, wrapper.getCxxPart());
+    auto hybridSpec = ReactNitroNetworking::HybridNetworkingSpec_cxx::getCxxPart(value);
+    return JSIConverter<std::shared_ptr<margelo::nitro::networking::HybridNetworkingSpec>>::toJSI(runtime, hybridSpec);
   }
 
   bool JSIConverter<ReactNitroNetworking::HybridNetworkingSpec_cxx>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {

@@ -80,6 +80,12 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
   }
 
 
+  // A static borrowing accessor lets C++ pass a const reference without copying it.
+  @_spi(NitroCxx)
+  public static func getCxxPart(_ value: borrowing HybridAnimationFrameSchedulerSpec_cxx) -> bridge.std__shared_ptr_HybridAnimationFrameSchedulerSpec_ {
+    return value.getCxxPart()
+  }
+
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.

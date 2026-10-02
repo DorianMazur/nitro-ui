@@ -17,8 +17,8 @@ namespace margelo::nitro {
   }
 
   jsi::Value JSIConverter<ReactNitroRenderer::HybridScreenSpec_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::HybridScreenSpec_cxx& value) {
-    ReactNitroRenderer::HybridScreenSpec_cxx wrapper = value;
-    return JSIConverter<std::shared_ptr<margelo::nitro::renderer::HybridScreenSpec>>::toJSI(runtime, wrapper.getCxxPart());
+    auto hybridSpec = ReactNitroRenderer::HybridScreenSpec_cxx::getCxxPart(value);
+    return JSIConverter<std::shared_ptr<margelo::nitro::renderer::HybridScreenSpec>>::toJSI(runtime, hybridSpec);
   }
 
   bool JSIConverter<ReactNitroRenderer::HybridScreenSpec_cxx>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {

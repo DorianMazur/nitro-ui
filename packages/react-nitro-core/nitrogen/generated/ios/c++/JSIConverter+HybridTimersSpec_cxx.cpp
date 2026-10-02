@@ -17,8 +17,8 @@ namespace margelo::nitro {
   }
 
   jsi::Value JSIConverter<ReactNitroCore::HybridTimersSpec_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroCore::HybridTimersSpec_cxx& value) {
-    ReactNitroCore::HybridTimersSpec_cxx wrapper = value;
-    return JSIConverter<std::shared_ptr<margelo::nitro::core::HybridTimersSpec>>::toJSI(runtime, wrapper.getCxxPart());
+    auto hybridSpec = ReactNitroCore::HybridTimersSpec_cxx::getCxxPart(value);
+    return JSIConverter<std::shared_ptr<margelo::nitro::core::HybridTimersSpec>>::toJSI(runtime, hybridSpec);
   }
 
   bool JSIConverter<ReactNitroCore::HybridTimersSpec_cxx>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {

@@ -28,10 +28,9 @@ export function createSwiftHybridObjectConverter(
 auto hybridSpec = ${converter}::fromJSI(runtime, value);
 return ${cpp}::fromUnsafe(${bridge}(hybridSpec));
 `.trim()
-  // Swift exports class methods as non-const; copy the reference wrapper to call them.
   const toJSI = `
-${cpp} wrapper = value;
-return ${converter}::toJSI(runtime, wrapper.getCxxPart());
+auto hybridSpec = ${cpp}::getCxxPart(value);
+return ${converter}::toJSI(runtime, hybridSpec);
 `.trim()
   return createSwiftJSIConverter({
     name: type.name,

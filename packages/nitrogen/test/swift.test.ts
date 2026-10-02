@@ -180,6 +180,15 @@ test('importable signatures call C++ directly without generated adapters', () =>
 test('hybrid object results transfer a retained pointer and consume it once', () => {
   const swift = file('HybridInteropSpec_cxx.swift')
   const source = file('HybridInteropSpecSwift.cpp')
+  const converter = file('JSIConverter+HybridInteropSpec_cxx.cpp')
+  expect(swift).toContain(
+    'public static func getCxxPart(_ value: borrowing HybridInteropSpec_cxx)'
+  )
+  expect(converter).toContain(
+    'auto hybridSpec = InteropTest::HybridInteropSpec_cxx::getCxxPart(value);'
+  )
+  expect(converter).not.toContain('wrapper = value')
+  expect(converter).not.toContain('copy = value')
   expect(swift).toContain(
     'func echoObject(value: HybridInteropSpec_cxx) -> bridge.Result_void_'
   )
