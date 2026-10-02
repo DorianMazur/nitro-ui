@@ -14,15 +14,19 @@ export class SwiftRecordType extends RecordType implements SwiftType {
   override readonly valueType: SwiftType
 
   constructor(readonly type: RecordType) {
-    super(wrapSwiftType(type.keyType), wrapSwiftType(type.valueType))
-    this.keyType = wrapSwiftType(type.keyType)
-    this.valueType = wrapSwiftType(type.valueType)
+    const key = wrapSwiftType(type.keyType)
+    const value = wrapSwiftType(type.valueType)
+    super(key, value)
+    this.keyType = key
+    this.valueType = value
   }
 
   get name(): string {
     return `Record_${escapeCppName(this.keyType.getCode('c++'))}_${escapeCppName(this.valueType.getCode('c++'))}`
   }
-  get needsSwiftConversion(): boolean { return true }
+  get needsSwiftConversion(): boolean {
+    return true
+  }
 
   override getExtraFiles(): SourceFile[] {
     return [
@@ -32,12 +36,20 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     ]
   }
 
-  fromSwift(value: string): string { return `${this.name}(${value})` }
-  toSwift(value: string): string { return `${value}.dictionary` }
+  fromSwift(value: string): string {
+    return `${this.name}(${value})`
+  }
+  toSwift(value: string): string {
+    return `${value}.dictionary`
+  }
 
   readonly canImportFromCpp = false
-  get moduleName(): string { return NitroConfig.current.getIosModuleName() }
-  get forwardDeclaration(): string { return getForwardDeclaration('class', this.name, this.moduleName) }
+  get moduleName(): string {
+    return NitroConfig.current.getIosModuleName()
+  }
+  get forwardDeclaration(): string {
+    return getForwardDeclaration('class', this.name, this.moduleName)
+  }
 
   override getCode(language: Language): string {
     switch (language) {
@@ -55,7 +67,9 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     if (language === 'c++') {
       imports.push({
         name: `JSIConverter+${this.name}.hpp`,
-        language, space: 'user', forwardDeclaration: this.forwardDeclaration,
+        language,
+        space: 'user',
+        forwardDeclaration: this.forwardDeclaration,
       })
     }
     return imports

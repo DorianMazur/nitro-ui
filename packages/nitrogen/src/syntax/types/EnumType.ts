@@ -35,7 +35,8 @@ export class EnumType implements Type {
       this.declarationFile = enumName.declarationFile
       return
     }
-    if (declaration == null) throw new Error(`Missing declaration for enum ${enumName}`)
+    if (declaration == null)
+      throw new Error(`Missing declaration for enum ${enumName}`)
     this.enumName = enumName
     if (declaration instanceof EnumDeclaration) {
       // It's a JS enum { ... }

@@ -9,32 +9,66 @@ import CxxStdlib
 import ReactNitroRendererAppleCxx
 
 
+/**
+ * A class implementation that bridges HybridViewSpec over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
 @_expose(Cxx)
 open class HybridViewSpec_cxx {
+  /**
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
+   * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
   public typealias bridge = margelo.nitro.renderer.bridge.swift
 
-  /** Holds the Swift implementation of this Hybrid Object. */
+  /**
+   * Holds an instance of the `HybridViewSpec` Swift protocol.
+   */
   private let __implementation: any HybridViewSpec
 
-  /** Caches the C++ wrapper without keeping it alive. */
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
   private var __cxxPart: bridge.std__weak_ptr_HybridViewSpec_ = .init()
 
+  /**
+   * Create a new `HybridViewSpec_cxx` that wraps the given `HybridViewSpec`.
+   */
   public init(_ implementation: any HybridViewSpec) {
     self.__implementation = implementation
 
   }
 
+  /**
+   * Get the actual `HybridViewSpec` instance this class wraps.
+   */
+  @inline(__always)
   public func getHybridViewSpec() -> any HybridViewSpec {
     return __implementation
   }
 
-  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
   public func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
+
+  /**
+   * Casts an unsafe pointer to a `HybridViewSpec_cxx`.
+   * The pointer has to be a retained opaque `Unmanaged<HybridViewSpec_cxx>`.
+   * This removes one strong reference from the object!
+   */
   public class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridViewSpec_cxx {
     return Unmanaged<HybridViewSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a `std::shared_ptr<HybridViewSpec>`.
+   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridViewSpec_ {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
@@ -47,27 +81,34 @@ open class HybridViewSpec_cxx {
 
 
   /**
-   * Get the memory size of the Swift class and its allocations so the JS VM
-   * can account for it when garbage collecting this Hybrid Object.
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
-  /** Compares the Swift implementations for reference equality. */
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
   @inline(__always)
   public func equals(other: HybridViewSpec_cxx) -> Bool {
     return __implementation === other.__implementation
   }
 
-  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
   @inline(__always)
   public func dispose() {
     __implementation.dispose()
   }
 
-  /** Call toString() on the Swift class. */
+  /**
+   * Call toString() on the Swift class.
+   */
   @inline(__always)
   public func toString() -> String {
     return __implementation.toString()
@@ -75,72 +116,65 @@ open class HybridViewSpec_cxx {
 
   // Properties
 
-  public final func getYogaNodePtr(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getYogaNodePtr() -> Double {
     let value = __implementation.yogaNodePtr
-    __outResult.assumingMemoryBound(to: Double.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func getBackgroundColor(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getBackgroundColor() -> (Double)? {
     let value = __implementation.backgroundColor
-    __outResult.assumingMemoryBound(to: (Double)?.self).initialize(to: value)
-    return .init()
+    return value
   }
 
   // Methods
 
-  public final func getFrame(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getFrame(__error: inout std.exception_ptr) -> (Frame)? {
     do {
       let value = try __implementation.getFrame()
-      __outResult.assumingMemoryBound(to: Frame.self).initialize(to: value)
-      return .init()
+      return value
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
+      return nil
     }
   }
 
-  public final func setFrame(frame: Frame) -> std.exception_ptr {
+  public final func setFrame(frame: Frame, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.setFrame(frame: frame)
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 
-  public final func setBackgroundColor(color: Double) -> std.exception_ptr {
+  public final func setBackgroundColor(color: Double, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.setBackgroundColor(color: color)
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 
-  public final func appendChild(child: HybridViewSpec_cxx) -> std.exception_ptr {
+  public final func appendChild(child: HybridViewSpec_cxx, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.appendChild(child: child.getHybridViewSpec())
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 
-  public final func insertBefore(child: HybridViewSpec_cxx, beforeChild: HybridViewSpec_cxx) -> std.exception_ptr {
+  public final func insertBefore(child: HybridViewSpec_cxx, beforeChild: HybridViewSpec_cxx, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.insertBefore(child: child.getHybridViewSpec(), beforeChild: beforeChild.getHybridViewSpec())
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 
-  public final func removeChild(child: HybridViewSpec_cxx) -> std.exception_ptr {
+  public final func removeChild(child: HybridViewSpec_cxx, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.removeChild(child: child.getHybridViewSpec())
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 }

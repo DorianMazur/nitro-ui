@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "JSIConverter+HybridApplicationSpec_cxx.hpp"
+#include "../bridge/JSIConverter+HybridApplicationSpec_cxx.hpp"
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 

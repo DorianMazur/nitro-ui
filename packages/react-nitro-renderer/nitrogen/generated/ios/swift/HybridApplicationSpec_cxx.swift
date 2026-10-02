@@ -9,32 +9,66 @@ import CxxStdlib
 import ReactNitroRendererAppleCxx
 
 
+/**
+ * A class implementation that bridges HybridApplicationSpec over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
 @_expose(Cxx)
 open class HybridApplicationSpec_cxx {
+  /**
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
+   * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
   public typealias bridge = margelo.nitro.renderer.bridge.swift
 
-  /** Holds the Swift implementation of this Hybrid Object. */
+  /**
+   * Holds an instance of the `HybridApplicationSpec` Swift protocol.
+   */
   private let __implementation: any HybridApplicationSpec
 
-  /** Caches the C++ wrapper without keeping it alive. */
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
   private var __cxxPart: bridge.std__weak_ptr_HybridApplicationSpec_ = .init()
 
+  /**
+   * Create a new `HybridApplicationSpec_cxx` that wraps the given `HybridApplicationSpec`.
+   */
   public init(_ implementation: any HybridApplicationSpec) {
     self.__implementation = implementation
 
   }
 
+  /**
+   * Get the actual `HybridApplicationSpec` instance this class wraps.
+   */
+  @inline(__always)
   public func getHybridApplicationSpec() -> any HybridApplicationSpec {
     return __implementation
   }
 
-  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
   public func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
+
+  /**
+   * Casts an unsafe pointer to a `HybridApplicationSpec_cxx`.
+   * The pointer has to be a retained opaque `Unmanaged<HybridApplicationSpec_cxx>`.
+   * This removes one strong reference from the object!
+   */
   public class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridApplicationSpec_cxx {
     return Unmanaged<HybridApplicationSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a `std::shared_ptr<HybridApplicationSpec>`.
+   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridApplicationSpec_ {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
@@ -47,27 +81,34 @@ open class HybridApplicationSpec_cxx {
 
 
   /**
-   * Get the memory size of the Swift class and its allocations so the JS VM
-   * can account for it when garbage collecting this Hybrid Object.
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
-  /** Compares the Swift implementations for reference equality. */
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
   @inline(__always)
   public func equals(other: HybridApplicationSpec_cxx) -> Bool {
     return __implementation === other.__implementation
   }
 
-  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
   @inline(__always)
   public func dispose() {
     __implementation.dispose()
   }
 
-  /** Call toString() on the Swift class. */
+  /**
+   * Call toString() on the Swift class.
+   */
   @inline(__always)
   public func toString() -> String {
     return __implementation.toString()
@@ -77,41 +118,39 @@ open class HybridApplicationSpec_cxx {
 
   // Methods
 
-  public final func createViewController(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func createViewController(__error: inout std.exception_ptr) -> (HybridViewControllerSpec_cxx)? {
     do {
       let value = try __implementation.createViewController()
-      __outResult.assumingMemoryBound(to: HybridViewControllerSpec_cxx.self).initialize(to: value.getCxxWrapper())
-      return .init()
+      return value.getCxxWrapper()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
+      return nil
     }
   }
 
-  public final func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx, __error: inout std.exception_ptr) -> (HybridWindowSpec_cxx)? {
     do {
       let value = try __implementation.createWindow(scene: scene.getHybridWindowSceneSpec(), viewController: viewController.getHybridViewControllerSpec())
-      __outResult.assumingMemoryBound(to: HybridWindowSpec_cxx.self).initialize(to: value.getCxxWrapper())
-      return .init()
+      return value.getCxxWrapper()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
+      return nil
     }
   }
 
-  public final func registerRoot(onSceneCreated: margelo.nitro.renderer.bridge.swift.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> std.exception_ptr {
+  public final func registerRoot(onSceneCreated: margelo.nitro.renderer.bridge.swift.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.registerRoot(onSceneCreated: onSceneCreated)
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 
-  public final func reloadRuntime() -> std.exception_ptr {
+  public final func reloadRuntime(__error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.reloadRuntime()
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 }

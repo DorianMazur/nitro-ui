@@ -14,8 +14,12 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     this.itemType = inner
   }
 
-  get canImportFromCpp(): boolean { return false }
-  get needsSwiftConversion(): boolean { return this.itemType.needsSwiftConversion }
+  get canImportFromCpp(): boolean {
+    return false
+  }
+  get needsSwiftConversion(): boolean {
+    return this.itemType.needsSwiftConversion
+  }
 
   override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
@@ -28,7 +32,9 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     }
   }
 
-  override getExtraFiles(): SourceFile[] { return this.itemType.getExtraFiles() }
+  override getExtraFiles(): SourceFile[] {
+    return this.itemType.getExtraFiles()
+  }
 
   fromSwift(value: string): string {
     if (this.needsSwiftConversion) {

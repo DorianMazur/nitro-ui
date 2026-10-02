@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "JSIConverter+HybridWebSocketSpec_cxx.hpp"
+#include "../bridge/JSIConverter+HybridWebSocketSpec_cxx.hpp"
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
 

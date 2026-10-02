@@ -17,7 +17,9 @@ function withSwiftPointers(
   return code
 }
 
-export function createSwiftCallbackBridge(type: SwiftCallbackType): SourceFile[] {
+export function createSwiftCallbackBridge(
+  type: SwiftCallbackType
+): SourceFile[] {
   const name = type.specializationName
   const namespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
   const args = type.type.parameters.map((p) => p.getCode('swift'))
@@ -26,7 +28,8 @@ export function createSwiftCallbackBridge(type: SwiftCallbackType): SourceFile[]
   const cppResult = type.returnType.getCode('c++')
   const isVoid = type.returnType.kind === 'void'
   const needsResultPointer = !type.returnType.canImportFromCpp
-  const needsAdapter = needsResultPointer || type.parameters.some((p) => !p.canImportFromCpp)
+  const needsAdapter =
+    needsResultPointer || type.parameters.some((p) => !p.canImportFromCpp)
   const values = type.parameters.map((p, i) => {
     let value = `arguments.${i}`
     if (args.length === 1) value = 'arguments'
@@ -41,7 +44,9 @@ export function createSwiftCallbackBridge(type: SwiftCallbackType): SourceFile[]
   }
 
   function callAdapter(body: (parameters: string[]) => string): string {
-    const borrowed = values.filter((_, i) => !type.parameters[i]!.canImportFromCpp)
+    const borrowed = values.filter(
+      (_, i) => !type.parameters[i]!.canImportFromCpp
+    )
     return withSwiftPointers(borrowed, (pointers) => {
       let index = 0
       const parameters = values.map((value, i) => {
@@ -62,7 +67,9 @@ export function createSwiftCallbackBridge(type: SwiftCallbackType): SourceFile[]
     async = `return __callAsync(${values.join(', ')})`
     forget = `__callAndForget(${values.join(', ')})`
     const parameters = type.parameters.map((_, i) => `arg${i}`)
-    const argumentsSwift = type.parameters.map((p, i) => p.toSwift(parameters[i]!))
+    const argumentsSwift = type.parameters.map((p, i) =>
+      p.toSwift(parameters[i]!)
+    )
     const invoke = `closure(${argumentsSwift.join(', ')})`
     let body = type.returnType.fromSwift(invoke)
     if (!isVoid) body = `return ${body}`
@@ -79,35 +86,58 @@ export function createSwiftCallbackBridge(type: SwiftCallbackType): SourceFile[]
       if (p.canImportFromCpp) return cppArgs[i]!
       return `const void* NON_NULL arg${i}`
     })
-    const cppValues = type.parameters.map((p, i) => {
-      if (p.canImportFromCpp) return `arg${i}`
-      return `copySwiftValue<${p.getCode('c++')}>(arg${i})`
-    }).join(', ')
+    const cppValues = type.parameters
+      .map((p, i) => {
+        if (p.canImportFromCpp) return `arg${i}`
+        return `NitroModulesAppleSwift::copySwiftValue<${p.getCode('c++')}>(arg${i})`
+      })
+      .join(', ')
     const params = [`const ${name}& callback`, ...adapterArgs]
     if (needsResultPointer) {
-      addHelper(`void callSync_${name}(${[...params, 'void* NON_NULL result'].join(', ')})`,
-        `initializeSwiftValue(result, callback.callSync(${cppValues}));`)
-      sync = callAdapter((parameters) => `return withUnsafeTemporaryAllocation(of: ${transport}.self, capacity: 1) { result in
+      addHelper(
+        `void callSync_${name}(${[...params, 'void* NON_NULL result'].join(', ')})`,
+        `NitroModulesAppleSwift::initializeSwiftValue(result, callback.callSync(${cppValues}));`
+      )
+      sync = callAdapter(
+        (
+          parameters
+        ) => `return withUnsafeTemporaryAllocation(of: ${transport}.self, capacity: 1) { result in
   bridge.callSync_${name}(${[...parameters, 'result.baseAddress!'].join(', ')})
   let value = result.baseAddress!.move()
   return ${type.returnType.toSwift('value')}
-}`)
+}`
+      )
     } else {
-      addHelper(`${cppResult} callSync_${name}(${params.join(', ')})`, `return callback.callSync(${cppValues});`)
+      addHelper(
+        `${cppResult} callSync_${name}(${params.join(', ')})`,
+        `return callback.callSync(${cppValues});`
+      )
       sync = callAdapter((parameters) => {
         const call = `bridge.callSync_${name}(${parameters.join(', ')})`
         return `return ${type.returnType.toSwift(call)}`
       })
     }
-    addHelper(`Promise<${cppResult}> callAsync_${name}(${params.join(', ')})`, `return callback.callAsync(${cppValues});`)
-    addHelper(`void callAndForget_${name}(${params.join(', ')})`, `callback.callAndForget(${cppValues});`)
-    async = callAdapter((parameters) => `return bridge.callAsync_${name}(${parameters.join(', ')})`)
-    forget = callAdapter((parameters) => `bridge.callAndForget_${name}(${parameters.join(', ')})`)
+    addHelper(
+      `Promise<${cppResult}> callAsync_${name}(${params.join(', ')})`,
+      `return callback.callAsync(${cppValues});`
+    )
+    addHelper(
+      `void callAndForget_${name}(${params.join(', ')})`,
+      `callback.callAndForget(${cppValues});`
+    )
+    async = callAdapter(
+      (parameters) =>
+        `return bridge.callAsync_${name}(${parameters.join(', ')})`
+    )
+    forget = callAdapter(
+      (parameters) => `bridge.callAndForget_${name}(${parameters.join(', ')})`
+    )
 
     const closureParameters: string[] = []
     const closureCppArgs: string[] = []
     const closureSwiftArgs: string[] = []
     const closureNames: string[] = []
+    const borrowedArgs: number[] = []
     let closureResult = cppResult
     if (needsResultPointer) {
       closureResult = 'void'
@@ -123,23 +153,41 @@ export function createSwiftCallbackBridge(type: SwiftCallbackType): SourceFile[]
         closureCppArgs.push(`arg${i}`)
         closureSwiftArgs.push(parameter.toSwift(`arg${i}`))
       } else {
-        closureCppArgs.push(`::swift::_impl::getOpaquePointer(arg${i})`)
+        borrowedArgs.push(i)
+        closureCppArgs.push(`pointer${i}`)
         // Swift drops nullability from std::function template parameters.
-        closureSwiftArgs.push(parameter.toSwift(`arg${i}!.load(as: ${parameter.getCode('swift')}.self)`))
+        closureSwiftArgs.push(
+          parameter.toSwift(
+            `arg${i}!.load(as: ${parameter.getCode('swift')}.self)`
+          )
+        )
       }
     }
     const invoke = `closure(${closureCppArgs.join(', ')})`
-    let factoryBody = `return ${invoke};`
-    if (needsResultPointer) {
-      factoryBody = `return withSwiftResult<${cppResult}>([&](void* result) -> std::exception_ptr {
-  ${invoke};
-  return nullptr;
+    let factoryBody = `${invoke};`
+    if (!isVoid && !needsResultPointer)
+      factoryBody = `result.emplace(${invoke});`
+    for (const i of borrowedArgs.toReversed()) {
+      factoryBody = `NitroModulesAppleSwift::withSwiftValue(arg${i}, [&](const void* pointer${i}) {
+  ${indent(factoryBody, '  ')}
 });`
     }
-    const closureType = `std::function<${closureResult}(${closureParameters.join(', ')})>`
-    addHelper(`${name} create_${name}(${closureType} closure)`, `return ${name}::make([closure = std::move(closure)](${cppArgs.join(', ')}) -> ${cppResult} {
+    if (needsResultPointer) {
+      factoryBody = `return NitroModulesAppleSwift::makeSwiftValue<${cppResult}>([&](void* result) {
   ${indent(factoryBody, '  ')}
-});`)
+});`
+    } else if (!isVoid) {
+      factoryBody = `std::optional<${cppResult}> result;
+${factoryBody}
+return std::move(result).value();`
+    }
+    const closureType = `std::function<${closureResult}(${closureParameters.join(', ')})>`
+    addHelper(
+      `${name} create_${name}(${closureType} closure)`,
+      `return ${name}::make([closure = std::move(closure)](${cppArgs.join(', ')}) -> ${cppResult} {
+  ${indent(factoryBody, '  ')}
+});`
+    )
     const swiftCall = `closure(${closureSwiftArgs.join(', ')})`
     let closureBody = type.returnType.fromSwift(swiftCall)
     if (needsResultPointer) {
@@ -196,7 +244,18 @@ extension Callback<(${args.join(', ')}), ${result}> {
 }
 `
   return [
-    { name: `${name}.swift`, content: code, language: 'swift', platform: 'ios', subdirectory: [] },
-    ...createSwiftInteropFiles(name, type.getRequiredImports('c++'), declarations, implementations),
+    {
+      name: `${name}.swift`,
+      content: code,
+      language: 'swift',
+      platform: 'ios',
+      subdirectory: [],
+    },
+    ...createSwiftInteropFiles(
+      name,
+      type.getRequiredImports('c++'),
+      declarations,
+      implementations
+    ),
   ]
 }

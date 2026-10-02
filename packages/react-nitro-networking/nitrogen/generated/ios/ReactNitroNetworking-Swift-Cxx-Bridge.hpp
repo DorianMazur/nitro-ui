@@ -28,41 +28,41 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
 namespace ReactNitroNetworking { class ResponseType; }
-namespace ReactNitroNetworking { class Variant_ArrayBuffer_String; }
+namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 namespace ReactNitroNetworking { class ListenerSubscription; }
 
-#include "c++/JSIConverter+HybridResponseSpec_cxx.hpp"
-#include "c++/Promise_ReactNitroNetworking__HybridResponseSpec_cxx.hpp"
-#include "c++/JSIConverter+HybridWebSocketSpec_cxx.hpp"
-#include "c++/JSIConverter+HybridNetworkingSpec_cxx.hpp"
-#include "c++/JSIConverter+Record_swift__String_swift__String.hpp"
-#include "c++/JSIConverter+ResponseType.hpp"
-#include "c++/Promise_ArrayBuffer.hpp"
-#include "c++/Promise_swift__String.hpp"
-#include "c++/Promise_void.hpp"
-#include "c++/JSIConverter+Variant_ArrayBuffer_String.hpp"
-#include "c++/Callback_void.hpp"
-#include "c++/JSIConverter+ListenerSubscription.hpp"
-#include "c++/Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String.hpp"
-#include "c++/Callback_void_std__exception_ptr.hpp"
+#include "bridge/JSIConverter+HybridResponseSpec_cxx.hpp"
+#include "bridge/Promise_ReactNitroNetworking__HybridResponseSpec_cxx.hpp"
+#include "bridge/JSIConverter+HybridWebSocketSpec_cxx.hpp"
+#include "bridge/JSIConverter+HybridNetworkingSpec_cxx.hpp"
+#include "bridge/JSIConverter+Record_swift__String_swift__String.hpp"
+#include "bridge/JSIConverter+ResponseType.hpp"
+#include "bridge/Promise_ArrayBuffer.hpp"
+#include "bridge/Promise_swift__String.hpp"
+#include "bridge/Promise_void.hpp"
+#include "bridge/JSIConverter+Variant_ArrayBuffer_String.hpp"
+#include "bridge/Callback_void.hpp"
+#include "bridge/JSIConverter+ListenerSubscription.hpp"
+#include "bridge/Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx.hpp"
+#include "bridge/Callback_void_std__exception_ptr.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroNetworking-Swift.h.
 namespace margelo::nitro::networking::bridge::swift {
-using ::swift::String;
-using std__shared_ptr_HybridResponseSpec_ = std::shared_ptr<HybridResponseSpec>;
-using std__weak_ptr_HybridResponseSpec_ = std::weak_ptr<HybridResponseSpec>;
-inline std__weak_ptr_HybridResponseSpec_ weakify_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value) { return value; }
-std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value);
-using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
-using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
-inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) { return value; }
-std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value);
-using std__shared_ptr_HybridNetworkingSpec_ = std::shared_ptr<HybridNetworkingSpec>;
-using std__weak_ptr_HybridNetworkingSpec_ = std::weak_ptr<HybridNetworkingSpec>;
-inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value) { return value; }
-std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value);
-}
+  using ::swift::String;
+  using std__shared_ptr_HybridResponseSpec_ = std::shared_ptr<HybridResponseSpec>;
+  using std__weak_ptr_HybridResponseSpec_ = std::weak_ptr<HybridResponseSpec>;
+  inline std__weak_ptr_HybridResponseSpec_ weakify_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value) { return value; }
+  std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value);
+  using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
+  using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
+  inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) { return value; }
+  std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value);
+  using std__shared_ptr_HybridNetworkingSpec_ = std::shared_ptr<HybridNetworkingSpec>;
+  using std__weak_ptr_HybridNetworkingSpec_ = std::weak_ptr<HybridNetworkingSpec>;
+  inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value) { return value; }
+  std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value);
+} // namespace margelo::nitro::networking::bridge::swift

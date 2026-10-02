@@ -19,9 +19,13 @@ export function createSwiftCxxBridge(): SourceFile[] {
   const namespace = NitroConfig.current.getSwiftBridgeNamespace('c++')
   const module = NitroConfig.current.getIosModuleName()
   const types = getAllKnownTypes('swift')
-  const headers = types.flatMap((t) => wrapSwiftType(t).getExtraFiles())
+  const headers = types
+    .flatMap((t) => wrapSwiftType(t).getExtraFiles())
     .filter((f) => f.platform === 'ios' && f.name.endsWith('.hpp'))
-    .map((f) => `#include "c++/${f.name}"`)
+    .map(
+      (f) =>
+        `#include "${[f.directory ?? f.language, ...f.subdirectory, f.name].join('/')}"`
+    )
     .filter(isNotDuplicate)
   const declarations: string[] = []
   const implementations: string[] = []
@@ -37,14 +41,16 @@ export function createSwiftCxxBridge(): SourceFile[] {
 
   function functionBody(signature: string, body: string) {
     declarations.push(`${signature};`)
-    implementations.push(
-      `${signature} {\n  ${indent(body, '  ')}\n}`
-    )
+    implementations.push(`${signature} {\n  ${indent(body, '  ')}\n}`)
   }
 
   for (const original of types) {
     const type = wrapSwiftType(original)
-    if (['hybrid-object', 'struct', 'enum', 'record', 'variant'].includes(type.kind)) {
+    if (
+      ['hybrid-object', 'struct', 'enum', 'record', 'variant'].includes(
+        type.kind
+      )
+    ) {
       const cpp = type.getCode('c++')
       const parts = cpp.split('::')
       forward.push(
@@ -124,9 +130,9 @@ ${headers.join('\n')}
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ${module}-Swift.h.
 namespace ${namespace} {
-using ::swift::String;
-${declarations.join('\n')}
-}
+  using ::swift::String;
+  ${indent(declarations.join('\n'), '  ')}
+} // namespace ${namespace}
 `,
     },
     {
@@ -140,8 +146,8 @@ ${createFileMetadataString(`${name}.cpp`)}
 ${implementationIncludes.filter(isNotDuplicate).join('\n')}
 
 namespace ${namespace} {
-${implementations.join('\n\n')}
-}
+  ${indent(implementations.join('\n\n'), '  ')}
+} // namespace ${namespace}
 `,
     },
   ]

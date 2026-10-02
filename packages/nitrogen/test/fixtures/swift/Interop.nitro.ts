@@ -26,12 +26,17 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   promiseBuffer(): Promise<ArrayBuffer>
   voidCallback(value: () => void): void
   nullCallback(value: () => null): void
+  jsonCallback(value: (json: AnyJSON) => void): void
   numberCallback(value: (x: number) => number): void
   bufferCallback(value: (buffer: ArrayBuffer) => ArrayBuffer): void
   nestedCallback(value: (callback: () => void) => void): void
   promise(value: string): Promise<string>
   callback(value: (input: string) => string): (input: string) => string
+  countCallback(value: (input: string) => number): void
+  stringCallback(value: () => string): void
+  mixedCallback(value: (a: string, b: number, c: string) => string): void
   unsupportedVariant(value: string | number): string | number
+  bufferVariant(value: ArrayBuffer | string): ArrayBuffer | string
   unsupportedCallback(value: (input: string | number) => void): void
   otherUnsupportedCallback(value: (input: boolean | string) => void): void
 }

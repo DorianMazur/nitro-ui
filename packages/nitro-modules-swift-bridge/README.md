@@ -16,6 +16,7 @@ inspect Swift strings also need the generated Swift header, after its C++ types:
 
 ```cpp
 #include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
+#include <NitroModulesAppleCxx/SwiftValueCallbacks.hpp>
 #include "NitroModulesAppleSwift-Swift.h"
 ```
 
@@ -38,6 +39,7 @@ Swift header first, then the converter:
 
 ```cpp
 #include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
+#include <NitroModulesAppleCxx/SwiftValueCallbacks.hpp>
 #include "NitroModulesAppleSwift-Swift.h"
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 

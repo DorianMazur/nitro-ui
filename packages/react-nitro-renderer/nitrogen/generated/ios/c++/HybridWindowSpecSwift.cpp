@@ -4,40 +4,47 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
+
 #include "HybridWindowSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::renderer {
-std::string HybridWindowSpecSwift::toString() {
-  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
-}
 
-// Properties
+  std::string HybridWindowSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+  }
 
-std::shared_ptr<HybridScreenSpec> HybridWindowSpecSwift::getScreen() {
-  throw std::runtime_error("Window.getScreen: direct C++ to Swift conversion is not yet implemented");
-}
+  // Properties
 
-ReactNitroRenderer::HybridScreenSpec_cxx HybridWindowSpecSwift::getScreen_Swift() {
-  return withSwiftResult<ReactNitroRenderer::HybridScreenSpec_cxx>([&](void* result) { return _swiftPart.getScreen(result); });
-}
+  std::shared_ptr<HybridScreenSpec> HybridWindowSpecSwift::getScreen() {
+    throw std::runtime_error("Window.getScreen: direct C++ to Swift conversion is not yet implemented");
+  }
 
-// Methods
+  ReactNitroRenderer::HybridScreenSpec_cxx HybridWindowSpecSwift::getScreen_Swift() {
+    return _swiftPart.getScreen();
+  }
 
-void HybridWindowSpecSwift::makeKeyAndVisible() {
-  throw std::runtime_error("Window.makeKeyAndVisible: direct C++ to Swift conversion is not yet implemented");
-}
+  // Methods
 
-void HybridWindowSpecSwift::makeKeyAndVisible_Swift() {
-  return withSwiftResult<void>([&](void* result) { return _swiftPart.makeKeyAndVisible(); });
-}
+  void HybridWindowSpecSwift::makeKeyAndVisible() {
+    throw std::runtime_error("Window.makeKeyAndVisible: direct C++ to Swift conversion is not yet implemented");
+  }
 
-void HybridWindowSpecSwift::loadHybridMethods() {
+  void HybridWindowSpecSwift::makeKeyAndVisible_Swift() {
+    std::exception_ptr error;
+    _swiftPart.makeKeyAndVisible(error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+  }
 
-  HybridWindowSpec::loadHybridMethods();
-  registerHybrids(this, [](Prototype& prototype) {
-    prototype.registerHybridGetter("screen", &HybridWindowSpecSwift::getScreen_Swift);
-    prototype.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpecSwift::makeKeyAndVisible_Swift);
-  });
-}
-}
+  void HybridWindowSpecSwift::loadHybridMethods() {
+
+    HybridWindowSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridGetter("screen", &HybridWindowSpecSwift::getScreen_Swift);
+      prototype.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpecSwift::makeKeyAndVisible_Swift);
+    });
+  }
+
+} // namespace margelo::nitro::renderer

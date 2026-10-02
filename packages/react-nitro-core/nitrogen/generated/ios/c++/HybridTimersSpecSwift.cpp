@@ -4,58 +4,79 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
+
 #include "HybridTimersSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::core {
-std::string HybridTimersSpecSwift::toString() {
-  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
-}
 
-// Properties
+  std::string HybridTimersSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+  }
 
-// Methods
+  // Properties
 
-double HybridTimersSpecSwift::setTimeout(const Callback<void()>& callback, double ms) {
-  throw std::runtime_error("Timers.setTimeout: direct C++ to Swift conversion is not yet implemented");
-}
+  // Methods
 
-double HybridTimersSpecSwift::setTimeout_Swift(const Callback<void()>& callback, double ms) {
-  return withSwiftResult<double>([&](void* result) { return _swiftPart.setTimeout(callback, ms, result); });
-}
+  double HybridTimersSpecSwift::setTimeout(const Callback<void()>& callback, double ms) {
+    throw std::runtime_error("Timers.setTimeout: direct C++ to Swift conversion is not yet implemented");
+  }
 
-void HybridTimersSpecSwift::clearTimeout(double id) {
-  throw std::runtime_error("Timers.clearTimeout: direct C++ to Swift conversion is not yet implemented");
-}
+  double HybridTimersSpecSwift::setTimeout_Swift(const Callback<void()>& callback, double ms) {
+    std::exception_ptr error;
+    auto result = _swiftPart.setTimeout(callback, ms, error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+    return result.get();
+  }
 
-void HybridTimersSpecSwift::clearTimeout_Swift(double id) {
-  return withSwiftResult<void>([&](void* result) { return _swiftPart.clearTimeout(id); });
-}
+  void HybridTimersSpecSwift::clearTimeout(double id) {
+    throw std::runtime_error("Timers.clearTimeout: direct C++ to Swift conversion is not yet implemented");
+  }
 
-double HybridTimersSpecSwift::setInterval(const Callback<void()>& callback, double ms) {
-  throw std::runtime_error("Timers.setInterval: direct C++ to Swift conversion is not yet implemented");
-}
+  void HybridTimersSpecSwift::clearTimeout_Swift(double id) {
+    std::exception_ptr error;
+    _swiftPart.clearTimeout(id, error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+  }
 
-double HybridTimersSpecSwift::setInterval_Swift(const Callback<void()>& callback, double ms) {
-  return withSwiftResult<double>([&](void* result) { return _swiftPart.setInterval(callback, ms, result); });
-}
+  double HybridTimersSpecSwift::setInterval(const Callback<void()>& callback, double ms) {
+    throw std::runtime_error("Timers.setInterval: direct C++ to Swift conversion is not yet implemented");
+  }
 
-void HybridTimersSpecSwift::clearInterval(double id) {
-  throw std::runtime_error("Timers.clearInterval: direct C++ to Swift conversion is not yet implemented");
-}
+  double HybridTimersSpecSwift::setInterval_Swift(const Callback<void()>& callback, double ms) {
+    std::exception_ptr error;
+    auto result = _swiftPart.setInterval(callback, ms, error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+    return result.get();
+  }
 
-void HybridTimersSpecSwift::clearInterval_Swift(double id) {
-  return withSwiftResult<void>([&](void* result) { return _swiftPart.clearInterval(id); });
-}
+  void HybridTimersSpecSwift::clearInterval(double id) {
+    throw std::runtime_error("Timers.clearInterval: direct C++ to Swift conversion is not yet implemented");
+  }
 
-void HybridTimersSpecSwift::loadHybridMethods() {
+  void HybridTimersSpecSwift::clearInterval_Swift(double id) {
+    std::exception_ptr error;
+    _swiftPart.clearInterval(id, error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+  }
 
-  HybridTimersSpec::loadHybridMethods();
-  registerHybrids(this, [](Prototype& prototype) {
-    prototype.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
-    prototype.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
-    prototype.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);
-    prototype.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval_Swift);
-  });
-}
-}
+  void HybridTimersSpecSwift::loadHybridMethods() {
+
+    HybridTimersSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
+      prototype.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
+      prototype.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);
+      prototype.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval_Swift);
+    });
+  }
+
+} // namespace margelo::nitro::core

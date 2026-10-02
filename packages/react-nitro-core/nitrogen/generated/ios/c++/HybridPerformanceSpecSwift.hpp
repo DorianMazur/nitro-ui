@@ -4,34 +4,64 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
+
 #pragma once
+
 #include "HybridPerformanceSpec.hpp"
 
+
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::core {
-class HybridPerformanceSpecSwift: public virtual HybridPerformanceSpec {
-public:
-  explicit HybridPerformanceSpecSwift(const ReactNitroCore::HybridPerformanceSpec_cxx& swiftPart): HybridObject(HybridPerformanceSpec::TAG), _swiftPart(swiftPart) {}
-  ReactNitroCore::HybridPerformanceSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
-  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
-  bool equals(const std::shared_ptr<HybridObject>& other) override {
-    auto value = std::dynamic_pointer_cast<HybridPerformanceSpecSwift>(other);
-    return value && _swiftPart.equals(value->_swiftPart);
-  }
-  void dispose() override { _swiftPart.dispose(); }
-  std::string toString() override;
 
-  // Properties
-  double getTimeOrigin() override;
-  double getTimeOrigin_Swift();
-  // Methods
-  double now() override;
-  double now_Swift();
+  /**
+   * The C++ part of HybridPerformanceSpec_cxx.swift.
+   *
+   * HybridPerformanceSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   *
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridPerformanceSpec directly to simplify this structure.
+   */
+  class HybridPerformanceSpecSwift: public virtual HybridPerformanceSpec {
+  public:
+    // Constructor from a Swift instance
+    explicit HybridPerformanceSpecSwift(const ReactNitroCore::HybridPerformanceSpec_cxx& swiftPart):
+      HybridObject(HybridPerformanceSpec::TAG),
+      _swiftPart(swiftPart) { }
 
-protected:
-  void loadHybridMethods() override;
-private:
-  ReactNitroCore::HybridPerformanceSpec_cxx _swiftPart;
-};
-}
+  public:
+    // Get the Swift part
+    ReactNitroCore::HybridPerformanceSpec_cxx& getSwiftPart() noexcept {
+      return _swiftPart;
+    }
+
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
+      return _swiftPart.getMemorySize();
+    }
+    bool equals(const std::shared_ptr<HybridObject>& other) override {
+      auto value = std::dynamic_pointer_cast<HybridPerformanceSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
+    }
+    void dispose() override {
+      _swiftPart.dispose();
+    }
+    std::string toString() override;
+
+    // Properties
+    double getTimeOrigin() override;
+    double getTimeOrigin_Swift();
+    // Methods
+    double now() override;
+    double now_Swift();
+
+  protected:
+    void loadHybridMethods() override;
+
+  private:
+    ReactNitroCore::HybridPerformanceSpec_cxx _swiftPart;
+  };
+
+} // namespace margelo::nitro::core

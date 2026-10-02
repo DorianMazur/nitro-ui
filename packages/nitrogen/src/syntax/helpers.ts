@@ -161,7 +161,7 @@ export function getRelativeDirectory(file: SourceFile): string {
     'nitrogen',
     'generated',
     file.platform,
-    file.language,
+    file.directory ?? file.language,
     ...file.subdirectory,
     file.name
   )

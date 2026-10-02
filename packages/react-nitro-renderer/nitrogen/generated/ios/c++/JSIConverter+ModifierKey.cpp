@@ -5,13 +5,16 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "JSIConverter+ModifierKey.hpp"
+#include "../bridge/JSIConverter+ModifierKey.hpp"
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 
 namespace margelo::nitro {
 
   ReactNitroRenderer::ModifierKey JSIConverter<ReactNitroRenderer::ModifierKey>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
+    if (!JSIConverter<margelo::nitro::renderer::ModifierKey>::canConvert(runtime, value)) {
+      throw std::invalid_argument("Invalid value for ModifierKey");
+    }
     return ReactNitroRenderer::ModifierKey::fromRawValue(static_cast<int32_t>(JSIConverter<margelo::nitro::renderer::ModifierKey>::fromJSI(runtime, value)));
   }
 

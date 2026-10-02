@@ -287,7 +287,7 @@ export function createType(
     } else if (type.isTuple()) {
       const itemTypes = type
         .getTupleElements()
-        .map((t) => createType(language, t, t.isNullable()))
+        .map((t) => createType(language, t, isOptionalType(t)))
       return new TupleType(itemTypes)
     } else if (type.getCallSignatures().length > 0) {
       // It's a callback!
@@ -301,8 +301,8 @@ export function createType(
       const parameters = callSignature.getParameters().map((p) => {
         const declaration = p.getValueDeclarationOrThrow()
         const parameterType = p.getTypeAtLocation(declaration)
-        const isNullable = parameterType.isNullable() || p.isOptional()
-        return createNamedType(language, p.getName(), parameterType, isNullable)
+        const isOptional = isOptionalType(parameterType) || p.isOptional()
+        return createNamedType(language, p.getName(), parameterType, isOptional)
       })
       return new CallbackType(returnType, parameters)
     } else if (isPromise(type)) {

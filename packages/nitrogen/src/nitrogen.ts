@@ -165,7 +165,7 @@ export async function runNitrogen({
             const basePath = path.join(
               outputDirectory,
               file.platform,
-              file.language
+              file.directory ?? file.language
             )
             const actualPath = await writeFile(basePath, file)
             filesAfter.push(actualPath)

@@ -4,76 +4,108 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
+
 #include "HybridWebSocketSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::networking {
-std::string HybridWebSocketSpecSwift::toString() {
-  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
-}
 
-// Properties
+  std::string HybridWebSocketSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+  }
 
-// Methods
+  // Properties
 
-Promise<void> HybridWebSocketSpecSwift::send(const std::variant<ArrayBuffer, std::string>& data) {
-  throw std::runtime_error("WebSocket.send: direct C++ to Swift conversion is not yet implemented");
-}
+  // Methods
 
-Promise<void> HybridWebSocketSpecSwift::send_Swift(const ReactNitroNetworking::Variant_ArrayBuffer_String& data) {
-  return withSwiftResult<Promise<void>>([&](void* result) { return _swiftPart.send(data, result); });
-}
+  Promise<void> HybridWebSocketSpecSwift::send(const std::variant<ArrayBuffer, std::string>& data) {
+    throw std::runtime_error("WebSocket.send: direct C++ to Swift conversion is not yet implemented");
+  }
 
-void HybridWebSocketSpecSwift::close() {
-  throw std::runtime_error("WebSocket.close: direct C++ to Swift conversion is not yet implemented");
-}
+  Promise<void> HybridWebSocketSpecSwift::send_Swift(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& data) {
+    std::exception_ptr error;
+    auto result = _swiftPart.send(data, error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+    return result.get();
+  }
 
-void HybridWebSocketSpecSwift::close_Swift() {
-  return withSwiftResult<void>([&](void* result) { return _swiftPart.close(); });
-}
+  void HybridWebSocketSpecSwift::close() {
+    throw std::runtime_error("WebSocket.close: direct C++ to Swift conversion is not yet implemented");
+  }
 
-ListenerSubscription HybridWebSocketSpecSwift::addOnOpenedListener(const Callback<void()>& listener) {
-  throw std::runtime_error("WebSocket.addOnOpenedListener: direct C++ to Swift conversion is not yet implemented");
-}
+  void HybridWebSocketSpecSwift::close_Swift() {
+    std::exception_ptr error;
+    _swiftPart.close(error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+  }
 
-ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnOpenedListener_Swift(const Callback<void()>& listener) {
-  return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* result) { return _swiftPart.addOnOpenedListener(listener, result); });
-}
+  ListenerSubscription HybridWebSocketSpecSwift::addOnOpenedListener(const Callback<void()>& listener) {
+    throw std::runtime_error("WebSocket.addOnOpenedListener: direct C++ to Swift conversion is not yet implemented");
+  }
 
-ListenerSubscription HybridWebSocketSpecSwift::addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) {
-  throw std::runtime_error("WebSocket.addOnMessageReceivedListener: direct C++ to Swift conversion is not yet implemented");
-}
+  ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnOpenedListener_Swift(const Callback<void()>& listener) {
+    std::exception_ptr error;
+    auto result = _swiftPart.addOnOpenedListener(listener, error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+    return result.get();
+  }
 
-ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift(const Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String&)>& listener) {
-  return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* result) { return _swiftPart.addOnMessageReceivedListener(listener, result); });
-}
+  ListenerSubscription HybridWebSocketSpecSwift::addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) {
+    throw std::runtime_error("WebSocket.addOnMessageReceivedListener: direct C++ to Swift conversion is not yet implemented");
+  }
 
-ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener(const Callback<void()>& listener) {
-  throw std::runtime_error("WebSocket.addOnClosedListener: direct C++ to Swift conversion is not yet implemented");
-}
+  ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift(const Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>& listener) {
+    std::exception_ptr error;
+    auto result = _swiftPart.addOnMessageReceivedListener(listener, error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+    return result.get();
+  }
 
-ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener_Swift(const Callback<void()>& listener) {
-  return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* result) { return _swiftPart.addOnClosedListener(listener, result); });
-}
+  ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener(const Callback<void()>& listener) {
+    throw std::runtime_error("WebSocket.addOnClosedListener: direct C++ to Swift conversion is not yet implemented");
+  }
 
-ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) {
-  throw std::runtime_error("WebSocket.addOnErrorListener: direct C++ to Swift conversion is not yet implemented");
-}
+  ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener_Swift(const Callback<void()>& listener) {
+    std::exception_ptr error;
+    auto result = _swiftPart.addOnClosedListener(listener, error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+    return result.get();
+  }
 
-ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener) {
-  return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* result) { return _swiftPart.addOnErrorListener(listener, result); });
-}
+  ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) {
+    throw std::runtime_error("WebSocket.addOnErrorListener: direct C++ to Swift conversion is not yet implemented");
+  }
 
-void HybridWebSocketSpecSwift::loadHybridMethods() {
+  ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener) {
+    std::exception_ptr error;
+    auto result = _swiftPart.addOnErrorListener(listener, error);
+    if (error) [[unlikely]] {
+      std::rethrow_exception(error);
+    }
+    return result.get();
+  }
 
-  HybridWebSocketSpec::loadHybridMethods();
-  registerHybrids(this, [](Prototype& prototype) {
-    prototype.registerHybridMethod("send", &HybridWebSocketSpecSwift::send_Swift);
-    prototype.registerHybridMethod("close", &HybridWebSocketSpecSwift::close_Swift);
-    prototype.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpecSwift::addOnOpenedListener_Swift);
-    prototype.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift);
-    prototype.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpecSwift::addOnClosedListener_Swift);
-    prototype.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpecSwift::addOnErrorListener_Swift);
-  });
-}
-}
+  void HybridWebSocketSpecSwift::loadHybridMethods() {
+
+    HybridWebSocketSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("send", &HybridWebSocketSpecSwift::send_Swift);
+      prototype.registerHybridMethod("close", &HybridWebSocketSpecSwift::close_Swift);
+      prototype.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpecSwift::addOnOpenedListener_Swift);
+      prototype.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift);
+      prototype.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpecSwift::addOnClosedListener_Swift);
+      prototype.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpecSwift::addOnErrorListener_Swift);
+    });
+  }
+
+} // namespace margelo::nitro::networking

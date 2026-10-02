@@ -4,49 +4,52 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
+
 #include "HybridScreenSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::renderer {
-std::string HybridScreenSpecSwift::toString() {
-  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
-}
 
-// Properties
+  std::string HybridScreenSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+  }
 
-Size HybridScreenSpecSwift::getSize() {
-  throw std::runtime_error("Screen.getSize: direct C++ to Swift conversion is not yet implemented");
-}
+  // Properties
 
-ReactNitroRenderer::Size HybridScreenSpecSwift::getSize_Swift() {
-  return withSwiftResult<ReactNitroRenderer::Size>([&](void* result) { return _swiftPart.getSize(result); });
-}
+  Size HybridScreenSpecSwift::getSize() {
+    throw std::runtime_error("Screen.getSize: direct C++ to Swift conversion is not yet implemented");
+  }
 
-double HybridScreenSpecSwift::getDisplayScale() {
-  throw std::runtime_error("Screen.getDisplayScale: direct C++ to Swift conversion is not yet implemented");
-}
+  ReactNitroRenderer::Size HybridScreenSpecSwift::getSize_Swift() {
+    return _swiftPart.getSize();
+  }
 
-double HybridScreenSpecSwift::getDisplayScale_Swift() {
-  return withSwiftResult<double>([&](void* result) { return _swiftPart.getDisplayScale(result); });
-}
+  double HybridScreenSpecSwift::getDisplayScale() {
+    throw std::runtime_error("Screen.getDisplayScale: direct C++ to Swift conversion is not yet implemented");
+  }
 
-double HybridScreenSpecSwift::getBrightness() {
-  throw std::runtime_error("Screen.getBrightness: direct C++ to Swift conversion is not yet implemented");
-}
+  double HybridScreenSpecSwift::getDisplayScale_Swift() {
+    return _swiftPart.getDisplayScale();
+  }
 
-double HybridScreenSpecSwift::getBrightness_Swift() {
-  return withSwiftResult<double>([&](void* result) { return _swiftPart.getBrightness(result); });
-}
+  double HybridScreenSpecSwift::getBrightness() {
+    throw std::runtime_error("Screen.getBrightness: direct C++ to Swift conversion is not yet implemented");
+  }
 
-// Methods
+  double HybridScreenSpecSwift::getBrightness_Swift() {
+    return _swiftPart.getBrightness();
+  }
 
-void HybridScreenSpecSwift::loadHybridMethods() {
+  // Methods
 
-  HybridScreenSpec::loadHybridMethods();
-  registerHybrids(this, [](Prototype& prototype) {
-    prototype.registerHybridGetter("size", &HybridScreenSpecSwift::getSize_Swift);
-    prototype.registerHybridGetter("displayScale", &HybridScreenSpecSwift::getDisplayScale_Swift);
-    prototype.registerHybridGetter("brightness", &HybridScreenSpecSwift::getBrightness_Swift);
-  });
-}
-}
+  void HybridScreenSpecSwift::loadHybridMethods() {
+
+    HybridScreenSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridGetter("size", &HybridScreenSpecSwift::getSize_Swift);
+      prototype.registerHybridGetter("displayScale", &HybridScreenSpecSwift::getDisplayScale_Swift);
+      prototype.registerHybridGetter("brightness", &HybridScreenSpecSwift::getBrightness_Swift);
+    });
+  }
+
+} // namespace margelo::nitro::renderer

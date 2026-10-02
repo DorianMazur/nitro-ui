@@ -9,32 +9,66 @@ import CxxStdlib
 import ReactNitroRendererAppleCxx
 
 
+/**
+ * A class implementation that bridges HybridLabelSpec over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
 @_expose(Cxx)
 open class HybridLabelSpec_cxx: HybridViewSpec_cxx {
+  /**
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
+   * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
   public typealias bridge = margelo.nitro.renderer.bridge.swift
 
-  /** Holds the Swift implementation of this Hybrid Object. */
+  /**
+   * Holds an instance of the `HybridLabelSpec` Swift protocol.
+   */
   private let __implementation: any HybridLabelSpec
 
-  /** Caches the C++ wrapper without keeping it alive. */
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
   private var __cxxPart: bridge.std__weak_ptr_HybridLabelSpec_ = .init()
 
+  /**
+   * Create a new `HybridLabelSpec_cxx` that wraps the given `HybridLabelSpec`.
+   */
   public init(_ implementation: any HybridLabelSpec) {
     self.__implementation = implementation
     super.init(implementation)
   }
 
+  /**
+   * Get the actual `HybridLabelSpec` instance this class wraps.
+   */
+  @inline(__always)
   public func getHybridLabelSpec() -> any HybridLabelSpec {
     return __implementation
   }
 
-  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
   public override func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
+
+  /**
+   * Casts an unsafe pointer to a `HybridLabelSpec_cxx`.
+   * The pointer has to be a retained opaque `Unmanaged<HybridLabelSpec_cxx>`.
+   * This removes one strong reference from the object!
+   */
   public override class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridLabelSpec_cxx {
     return Unmanaged<HybridLabelSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a `std::shared_ptr<HybridLabelSpec>`.
+   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridLabelSpec_ {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
@@ -50,27 +84,34 @@ open class HybridLabelSpec_cxx: HybridViewSpec_cxx {
   }
 
   /**
-   * Get the memory size of the Swift class and its allocations so the JS VM
-   * can account for it when garbage collecting this Hybrid Object.
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
   public override var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
-  /** Compares the Swift implementations for reference equality. */
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
   @inline(__always)
   public func equals(other: HybridLabelSpec_cxx) -> Bool {
     return __implementation === other.__implementation
   }
 
-  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
   @inline(__always)
   public override func dispose() {
     __implementation.dispose()
   }
 
-  /** Call toString() on the Swift class. */
+  /**
+   * Call toString() on the Swift class.
+   */
   @inline(__always)
   public override func toString() -> String {
     return __implementation.toString()
@@ -78,15 +119,13 @@ open class HybridLabelSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
-  public final func getText(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getText() -> (String)? {
     let value = __implementation.text
-    __outResult.assumingMemoryBound(to: (String)?.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func setText(text: (String)?) -> std.exception_ptr {
+  public final func setText(text: (String)?) -> Void {
     __implementation.text = text
-    return .init()
   }
 
   // Methods

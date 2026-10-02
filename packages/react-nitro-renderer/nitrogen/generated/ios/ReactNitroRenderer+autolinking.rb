@@ -37,7 +37,8 @@ def add_nitrogen_files(spec)
     # Generated specs
     "nitrogen/generated/shared/**/*.{h,hpp}",
     # Swift to C++ bridging helpers
-    "nitrogen/generated/ios/ReactNitroRenderer-Swift-Cxx-Bridge.hpp"
+    "nitrogen/generated/ios/ReactNitroRenderer-Swift-Cxx-Bridge.hpp",
+    "nitrogen/generated/ios/bridge/**/*.{h,hpp}"
   ]
 
   current_private_header_files = Array(spec.attributes_hash['private_header_files'])

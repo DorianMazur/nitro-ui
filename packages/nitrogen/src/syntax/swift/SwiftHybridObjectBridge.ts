@@ -1,6 +1,5 @@
 import { indent } from '../../utils.js'
 import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
-import { getReferencedTypes } from '../getReferencedTypes.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
@@ -31,7 +30,7 @@ export function createSwiftHybridObjectCxxBridge(
   function add(
     method: Method,
     call: string,
-    registration: string,
+    registration: 'Method' | 'Getter' | 'Setter',
     throwing: boolean
   ) {
     const result = wrapSwiftType(method.returnType)
@@ -48,60 +47,73 @@ export function createSwiftHybridObjectCxxBridge(
         `throw std::runtime_error("${spec.name}.${method.name}: direct C++ to Swift conversion is not yet implemented");`
       )
     )
-    const opaqueParameters = method.parameters.map((p) =>
-      getReferencedTypes(p.type).some((t) => t.kind === 'any-json')
-    )
-    const argumentsCpp = method.parameters.map((p, i) =>
-      opaqueParameters[i]
-        ? `::swift::_impl::getOpaquePointer(${p.type.escapedName})`
-        : p.type.escapedName
-    )
-    if (method.returnType.kind !== 'void') argumentsCpp.push('result')
+    const isVoid = method.returnType.kind === 'void'
+    const argumentsCpp = method.parameters.map((p) => p.type.escapedName)
+    if (throwing) argumentsCpp.push('__error')
     const invoke = `_swiftPart.${method.name}(${argumentsCpp.join(', ')})`
+    let cppBody: string
+    if (throwing) {
+      const invokeStatement = isVoid ? `${invoke};` : `auto __result = ${invoke};`
+      cppBody = `std::exception_ptr __error;
+${invokeStatement}
+if (__error) [[unlikely]] {
+  std::rethrow_exception(__error);
+}`
+      if (!isVoid) cppBody += '\nreturn __result.get();'
+    } else {
+      cppBody = `return ${invoke};`
+    }
     implementations.push(
       specialized.getCode(
         'c++',
         { classDefinitionName: name.HybridTSpecSwift },
-        `return withSwiftResult<${result.getCode('c++')}>([&](void* result) { return ${invoke}; });`
+        cppBody
       )
     )
     registrations.push(
       `prototype.registerHybrid${registration}("${registration === 'Method' ? method.name : call}", &${name.HybridTSpecSwift}::${specialized.name});`
     )
 
-    const paramsSwift = parameters.map((p, i) =>
-      opaqueParameters[i]
-        ? `${p.type.escapedName}: UnsafeRawPointer`
-        : p.getCode('swift')
-    )
-    if (method.returnType.kind !== 'void')
-      paramsSwift.push('__outResult: UnsafeMutableRawPointer')
-    const valueSwift = (p: Parameter, i: number) =>
-      opaqueParameters[i]
-        ? `${p.type.escapedName}.load(as: ${wrapSwiftType(p.type).getCode('swift')}.self)`
-        : p.type.escapedName
+    const paramsSwift = parameters.map((p) => p.getCode('swift'))
+    if (throwing) paramsSwift.push('__error: inout std.exception_ptr')
     const pass = method.parameters
       .map(
-        (p, i) =>
-          `${p.name}: ${wrapSwiftType(p.type).toSwift(valueSwift(p, i))}`
+        (p) => `${p.name}: ${wrapSwiftType(p.type).toSwift(p.type.escapedName)}`
       )
       .join(', ')
-    const expression =
-      registration === 'Method'
-        ? `${throwing ? 'try ' : ''}__implementation.${method.name}(${pass})`
-        : registration === 'Getter'
-          ? `__implementation.${call}`
-          : `__implementation.${call} = ${wrapSwiftType(method.parameters[0]!.type).toSwift(valueSwift(method.parameters[0]!, 0))}`
-    let body =
-      method.returnType.kind === 'void'
-        ? expression
-        : `let value = ${expression}
-__outResult.assumingMemoryBound(to: ${result.getCode('swift')}.self).initialize(to: ${result.fromSwift('value')})`
-    body += '\nreturn .init()'
-    if (throwing)
-      body = `do {\n  ${indent(body, '  ')}\n} catch {\n  return error.toCpp()\n}`
+    let expression: string
+    switch (registration) {
+      case 'Method': {
+        let prefix = ''
+        if (throwing) prefix = 'try '
+        expression = `${prefix}__implementation.${method.name}(${pass})`
+        break
+      }
+      case 'Getter':
+        expression = `__implementation.${call}`
+        break
+      case 'Setter': {
+        const parameter = method.parameters[0]!
+        const value = wrapSwiftType(parameter.type).toSwift(
+          parameter.type.escapedName
+        )
+        expression = `__implementation.${call} = ${value}`
+        break
+      }
+    }
+    let body = expression
+    let swiftReturnType = result.getCode('swift')
+    if (!isVoid) {
+      body = `let value = ${expression}\nreturn ${result.fromSwift('value')}`
+      if (throwing) swiftReturnType = `(${swiftReturnType})?`
+    }
+    if (throwing) {
+      let onError = '__error = error.toCpp()'
+      if (!isVoid) onError += '\nreturn nil'
+      body = `do {\n  ${indent(body, '  ')}\n} catch {\n  ${indent(onError, '  ')}\n}`
+    }
     swift.push(
-      `public final func ${method.name}(${paramsSwift.join(', ')}) -> std.exception_ptr {\n  ${indent(body, '  ')}\n}`
+      `public final func ${method.name}(${paramsSwift.join(', ')}) -> ${swiftReturnType} {\n  ${indent(body, '  ')}\n}`
     )
   }
   declarations.push('// Properties')
@@ -136,32 +148,66 @@ import CxxStdlib
 import ${module}AppleCxx
 ${imports.join('\n')}
 
+/**
+ * A class implementation that bridges ${name.HybridTSpec} over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
 @_expose(Cxx)
 open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}` : ''} {
+  /**
+   * The Swift <> C++ bridge's namespace (\`${spec.config.getSwiftBridgeNamespace('c++')}\`)
+   * from \`${module}-Swift-Cxx-Bridge.hpp\`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
   public typealias bridge = ${spec.config.getSwiftBridgeNamespace('swift')}
 
-  /** Holds the Swift implementation of this Hybrid Object. */
+  /**
+   * Holds an instance of the \`${name.HybridTSpec}\` Swift protocol.
+   */
   private let __implementation: any ${name.HybridTSpec}
 
-  /** Caches the C++ wrapper without keeping it alive. */
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
   private var __cxxPart: bridge.${bridge.weak} = .init()
 
+  /**
+   * Create a new \`${name.HybridTSpecCxx}\` that wraps the given \`${name.HybridTSpec}\`.
+   */
   public init(_ implementation: any ${name.HybridTSpec}) {
     self.__implementation = implementation
     ${hasBase ? 'super.init(implementation)' : ''}
   }
 
+  /**
+   * Get the actual \`${name.HybridTSpec}\` instance this class wraps.
+   */
+  @inline(__always)
   public func get${name.HybridTSpec}() -> any ${name.HybridTSpec} {
     return __implementation
   }
 
-  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
   public ${hasBase ? 'override ' : ''}func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
+
+  /**
+   * Casts an unsafe pointer to a \`${name.HybridTSpecCxx}\`.
+   * The pointer has to be a retained opaque \`Unmanaged<${name.HybridTSpecCxx}>\`.
+   * This removes one strong reference from the object!
+   */
   public ${hasBase ? 'override ' : ''}class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> ${name.HybridTSpecCxx} {
     return Unmanaged<${name.HybridTSpecCxx}>.fromOpaque(pointer).takeRetainedValue()
   }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a \`${new HybridObjectType(spec).getCode('c++')}\`.
+   */
   public func getCxxPart() -> bridge.${bridge.strong} {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
@@ -174,27 +220,34 @@ open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}
   ${indent(baseOverrides.join('\n'), '  ')}
 
   /**
-   * Get the memory size of the Swift class and its allocations so the JS VM
-   * can account for it when garbage collecting this Hybrid Object.
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
   public ${hasBase ? 'override ' : ''}var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
-  /** Compares the Swift implementations for reference equality. */
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
   @inline(__always)
   public func equals(other: ${name.HybridTSpecCxx}) -> Bool {
     return __implementation === other.__implementation
   }
 
-  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
   @inline(__always)
   public ${hasBase ? 'override ' : ''}func dispose() {
     __implementation.dispose()
   }
 
-  /** Call toString() on the Swift class. */
+  /**
+   * Call toString() on the Swift class.
+   */
   @inline(__always)
   public ${hasBase ? 'override ' : ''}func toString() -> String {
     return __implementation.toString()
@@ -212,42 +265,68 @@ open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}
     ...bases.map((b) => `${b.name.HybridTSpecSwift}(swiftPart)`),
     '_swiftPart(swiftPart)',
   ]
-  const cppHeader = `
-${createFileMetadataString(`${name.HybridTSpecSwift}.hpp`)}
-#pragma once
-#include "${name.HybridTSpec}.hpp"
-${bases.map((b) => `#include "${b.name.HybridTSpecSwift}.hpp"`).join('\n')}
-#include "${getUmbrellaHeaderName()}"
-
-namespace ${namespace} {
+  const cppClass = `
+/**
+ * The C++ part of ${name.HybridTSpecCxx}.swift.
+ *
+ * ${name.HybridTSpecSwift} accesses the concrete Swift wrapper and registers
+ * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+ *
+ * Once Swift can inherit from C++ classes, the Swift implementation could
+ * inherit ${name.HybridTSpec} directly to simplify this structure.
+ */
 class ${name.HybridTSpecSwift}: ${cppBases.join(', ')} {
 public:
-  explicit ${name.HybridTSpecSwift}(const ${module}::${name.HybridTSpecCxx}& swiftPart): ${ctors.join(', ')} {}
-  ${module}::${name.HybridTSpecCxx}& getSwiftPart() noexcept { return _swiftPart; }
-  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
+  // Constructor from a Swift instance
+  explicit ${name.HybridTSpecSwift}(const ${module}::${name.HybridTSpecCxx}& swiftPart):
+    ${indent(ctors.join(',\n'), '    ')} { }
+
+public:
+  // Get the Swift part
+  ${module}::${name.HybridTSpecCxx}& getSwiftPart() noexcept {
+    return _swiftPart;
+  }
+
+  // HybridObject overrides
+  size_t getExternalMemorySize() noexcept override {
+    return _swiftPart.getMemorySize();
+  }
   bool equals(const std::shared_ptr<HybridObject>& other) override {
     auto value = std::dynamic_pointer_cast<${name.HybridTSpecSwift}>(other);
     return value && _swiftPart.equals(value->_swiftPart);
   }
-  void dispose() override { _swiftPart.dispose(); }
+  void dispose() override {
+    _swiftPart.dispose();
+  }
   std::string toString() override;
 
   ${indent(declarations.join('\n'), '  ')}
 
 protected:
   void loadHybridMethods() override;
+
 private:
   ${module}::${name.HybridTSpecCxx} _swiftPart;
 };
-}
-`
-  const cppCode = `
-${createFileMetadataString(`${name.HybridTSpecSwift}.cpp`)}
-#include "${name.HybridTSpecSwift}.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+`.trim()
+  const cppHeader = `
+${createFileMetadataString(`${name.HybridTSpecSwift}.hpp`)}
+
+#pragma once
+
+#include "${name.HybridTSpec}.hpp"
+${bases.map((b) => `#include "${b.name.HybridTSpecSwift}.hpp"`).join('\n')}
+
+// This implementation header is consumed only by C++ translation units.
+#include "${getUmbrellaHeaderName()}"
 
 namespace ${namespace} {
-std::string ${name.HybridTSpecSwift}::toString() {
+
+  ${indent(cppClass, '  ')}
+
+} // namespace ${namespace}
+`
+  const cppImplementation = `std::string ${name.HybridTSpecSwift}::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
@@ -259,8 +338,18 @@ void ${name.HybridTSpecSwift}::loadHybridMethods() {
   registerHybrids(this, [](Prototype& prototype) {
     ${indent(registrations.join('\n'), '    ')}
   });
-}
-}
+}`
+  const cppCode = `
+${createFileMetadataString(`${name.HybridTSpecSwift}.cpp`)}
+
+#include "${name.HybridTSpecSwift}.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+
+namespace ${namespace} {
+
+  ${indent(cppImplementation, '  ')}
+
+} // namespace ${namespace}
 `
   return [
     {

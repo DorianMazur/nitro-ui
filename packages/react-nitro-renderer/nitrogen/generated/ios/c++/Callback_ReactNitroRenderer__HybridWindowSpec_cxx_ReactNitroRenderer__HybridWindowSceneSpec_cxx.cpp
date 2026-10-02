@@ -11,22 +11,23 @@
 
 namespace margelo::nitro::renderer::bridge::swift {
   void callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL arg0, void* NON_NULL result) {
-    initializeSwiftValue(result, callback.callSync(copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0)));
+    NitroModulesAppleSwift::initializeSwiftValue(result, callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0)));
   }
 
   Promise<ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL arg0) {
-    return callback.callAsync(copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
+    return callback.callAsync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
   }
 
   void callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL arg0) {
-    callback.callAndForget(copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
+    callback.callAndForget(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
   }
 
   Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<void(void* NON_NULL, const void* NON_NULL arg0)> closure) {
     return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx::make([closure = std::move(closure)](const ReactNitroRenderer::HybridWindowSceneSpec_cxx& arg0) -> ReactNitroRenderer::HybridWindowSpec_cxx {
-      return withSwiftResult<ReactNitroRenderer::HybridWindowSpec_cxx>([&](void* result) -> std::exception_ptr {
-        closure(result, ::swift::_impl::getOpaquePointer(arg0));
-        return nullptr;
+      return NitroModulesAppleSwift::makeSwiftValue<ReactNitroRenderer::HybridWindowSpec_cxx>([&](void* result) {
+        NitroModulesAppleSwift::withSwiftValue(arg0, [&](const void* pointer0) {
+          closure(result, pointer0);
+        });
       });
     });
   }

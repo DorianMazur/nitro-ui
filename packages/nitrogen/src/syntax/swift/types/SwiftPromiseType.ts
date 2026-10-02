@@ -16,11 +16,17 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     this.resultingType = result
   }
 
-  override get specializationName(): string { return `Promise_${escapeCppName(this.resultingType.getCode('c++'))}` }
+  override get specializationName(): string {
+    return `Promise_${escapeCppName(this.resultingType.getCode('c++'))}`
+  }
   readonly canImportFromCpp = true
-  toSwift(value: string): string { return value }
+  toSwift(value: string): string {
+    return value
+  }
 
-  get needsSwiftConversion(): boolean { return true }
+  get needsSwiftConversion(): boolean {
+    return true
+  }
 
   override getCode(language: Language): string {
     switch (language) {
@@ -34,7 +40,12 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   }
 
   override getExtraFiles(): SourceFile[] {
-    return [...this.resultingType.getExtraFiles(), ...createSwiftPromiseBridge(this)]
+    return [
+      ...this.resultingType.getExtraFiles(),
+      ...createSwiftPromiseBridge(this),
+    ]
   }
-  fromSwift(value: string): string { return `${value}.toCpp()` }
+  fromSwift(value: string): string {
+    return `${value}.toCpp()`
+  }
 }

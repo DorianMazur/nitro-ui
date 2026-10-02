@@ -69,7 +69,7 @@ export function unsafeFastJoin(...segments: string[]): string {
 function getFullPath(file: SourceFile): string {
   return unsafeFastJoin(
     file.platform,
-    file.language,
+    file.directory ?? file.language,
     ...file.subdirectory,
     file.name
   )

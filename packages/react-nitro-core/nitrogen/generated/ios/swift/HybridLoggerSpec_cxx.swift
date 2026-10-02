@@ -9,32 +9,66 @@ import CxxStdlib
 import ReactNitroCoreAppleCxx
 
 
+/**
+ * A class implementation that bridges HybridLoggerSpec over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
 @_expose(Cxx)
 open class HybridLoggerSpec_cxx {
+  /**
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::core::bridge::swift`)
+   * from `ReactNitroCore-Swift-Cxx-Bridge.hpp`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
   public typealias bridge = margelo.nitro.core.bridge.swift
 
-  /** Holds the Swift implementation of this Hybrid Object. */
+  /**
+   * Holds an instance of the `HybridLoggerSpec` Swift protocol.
+   */
   private let __implementation: any HybridLoggerSpec
 
-  /** Caches the C++ wrapper without keeping it alive. */
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
   private var __cxxPart: bridge.std__weak_ptr_HybridLoggerSpec_ = .init()
 
+  /**
+   * Create a new `HybridLoggerSpec_cxx` that wraps the given `HybridLoggerSpec`.
+   */
   public init(_ implementation: any HybridLoggerSpec) {
     self.__implementation = implementation
 
   }
 
+  /**
+   * Get the actual `HybridLoggerSpec` instance this class wraps.
+   */
+  @inline(__always)
   public func getHybridLoggerSpec() -> any HybridLoggerSpec {
     return __implementation
   }
 
-  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
   public func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
+
+  /**
+   * Casts an unsafe pointer to a `HybridLoggerSpec_cxx`.
+   * The pointer has to be a retained opaque `Unmanaged<HybridLoggerSpec_cxx>`.
+   * This removes one strong reference from the object!
+   */
   public class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridLoggerSpec_cxx {
     return Unmanaged<HybridLoggerSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a `std::shared_ptr<HybridLoggerSpec>`.
+   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridLoggerSpec_ {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
@@ -47,27 +81,34 @@ open class HybridLoggerSpec_cxx {
 
 
   /**
-   * Get the memory size of the Swift class and its allocations so the JS VM
-   * can account for it when garbage collecting this Hybrid Object.
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
-  /** Compares the Swift implementations for reference equality. */
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
   @inline(__always)
   public func equals(other: HybridLoggerSpec_cxx) -> Bool {
     return __implementation === other.__implementation
   }
 
-  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
   @inline(__always)
   public func dispose() {
     __implementation.dispose()
   }
 
-  /** Call toString() on the Swift class. */
+  /**
+   * Call toString() on the Swift class.
+   */
   @inline(__always)
   public func toString() -> String {
     return __implementation.toString()
@@ -77,39 +118,35 @@ open class HybridLoggerSpec_cxx {
 
   // Methods
 
-  public final func debug(message: String) -> std.exception_ptr {
+  public final func debug(message: String, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.debug(message: message)
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 
-  public final func info(message: String) -> std.exception_ptr {
+  public final func info(message: String, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.info(message: message)
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 
-  public final func warn(message: String) -> std.exception_ptr {
+  public final func warn(message: String, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.warn(message: message)
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 
-  public final func error(message: String) -> std.exception_ptr {
+  public final func error(message: String, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.error(message: message)
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 }

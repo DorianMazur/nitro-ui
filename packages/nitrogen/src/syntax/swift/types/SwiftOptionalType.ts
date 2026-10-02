@@ -14,8 +14,12 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
     this.wrappingType = inner
   }
 
-  get canImportFromCpp(): boolean { return false }
-  get needsSwiftConversion(): boolean { return this.wrappingType.needsSwiftConversion }
+  get canImportFromCpp(): boolean {
+    return false
+  }
+  get needsSwiftConversion(): boolean {
+    return this.wrappingType.needsSwiftConversion
+  }
 
   override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
@@ -28,7 +32,9 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
     }
   }
 
-  override getExtraFiles(): SourceFile[] { return this.wrappingType.getExtraFiles() }
+  override getExtraFiles(): SourceFile[] {
+    return this.wrappingType.getExtraFiles()
+  }
 
   fromSwift(value: string): string {
     if (this.needsSwiftConversion) {

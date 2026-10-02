@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "JSIConverter+HybridTimersSpec_cxx.hpp"
+#include "../bridge/JSIConverter+HybridTimersSpec_cxx.hpp"
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 
 

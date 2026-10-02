@@ -9,9 +9,13 @@ import type { SourceImport } from '../../SourceFile.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftStructType extends StructType implements SwiftType {
-  constructor(readonly type: StructType) { super(type.structName, type.properties) }
+  constructor(readonly type: StructType) {
+    super(type.structName, type.properties)
+  }
 
-  get name(): string { return this.type.structName }
+  get name(): string {
+    return this.type.structName
+  }
   override getExtraFiles(): SourceFile[] {
     return [
       ...this.type.properties.flatMap((p) => wrapSwiftType(p).getExtraFiles()),
@@ -21,10 +25,18 @@ export class SwiftStructType extends StructType implements SwiftType {
 
   readonly canImportFromCpp = false
   readonly needsSwiftConversion = false
-  fromSwift(value: string): string { return value }
-  toSwift(value: string): string { return value }
-  get moduleName(): string { return NitroConfig.current.getIosModuleName() }
-  get forwardDeclaration(): string { return getForwardDeclaration('class', this.name, this.moduleName) }
+  fromSwift(value: string): string {
+    return value
+  }
+  toSwift(value: string): string {
+    return value
+  }
+  get moduleName(): string {
+    return NitroConfig.current.getIosModuleName()
+  }
+  get forwardDeclaration(): string {
+    return getForwardDeclaration('class', this.name, this.moduleName)
+  }
 
   override getCode(language: Language): string {
     switch (language) {
@@ -42,7 +54,9 @@ export class SwiftStructType extends StructType implements SwiftType {
     if (language === 'c++') {
       imports.push({
         name: `JSIConverter+${this.name}.hpp`,
-        language, space: 'user', forwardDeclaration: this.forwardDeclaration,
+        language,
+        space: 'user',
+        forwardDeclaration: this.forwardDeclaration,
       })
     }
     return imports

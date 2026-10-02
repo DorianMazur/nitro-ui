@@ -15,10 +15,12 @@ template void Promise<swift::String>::addOnRejectedListener(Promise<swift::Strin
 
 namespace margelo::nitro::networking::bridge::swift {
   void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value) {
-    SwiftPromise<swift::String>::resolve(promise, value);
+    promise.resolve(NitroModulesAppleSwift::copySwiftValue<swift::String>(value));
   }
 
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener) {
-    SwiftPromise<swift::String>::listen(promise, std::move(listener));
+    promise.addOnResolvedListener([listener = std::move(listener)](const swift::String& value) {
+      NitroModulesAppleSwift::withSwiftValue(value, listener);
+    });
   }
 } // namespace margelo::nitro::networking::bridge::swift

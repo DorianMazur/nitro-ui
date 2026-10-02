@@ -36,8 +36,12 @@ export function createSwiftPromiseBridge(type: SwiftPromiseType): SourceFile[] {
       `void ${promise}::reject(std::exception_ptr&&) const`,
       `void ${promise}::addOnRejectedListener(${promise}::OnRejectedFunc) const`,
     ]
-    externDeclarations.push(`namespace margelo::nitro {\n${methods.map((m) => `extern template ${m};`).join('\n')}\n}`)
-    instantiations.push(`namespace margelo::nitro {\n${methods.map((m) => `template ${m};`).join('\n')}\n}`)
+    externDeclarations.push(
+      `namespace margelo::nitro {\n${methods.map((m) => `extern template ${m};`).join('\n')}\n}`
+    )
+    instantiations.push(
+      `namespace margelo::nitro {\n${methods.map((m) => `template ${m};`).join('\n')}\n}`
+    )
   }
   let resolveBody: string
   let listenerBody: string
@@ -58,8 +62,14 @@ export function createSwiftPromiseBridge(type: SwiftPromiseType): SourceFile[] {
     const listenerSignature = `void listen_${swiftClassName}(const ${swiftClassName}& promise, std::function<void(const void* NON_NULL)> listener)`
     declarations.push(`${resolveSignature};`, `${listenerSignature};`)
     implementations.push(
-      `${resolveSignature} {\n  SwiftPromise<${result.getCode('c++')}>::resolve(promise, value);\n}`,
-      `${listenerSignature} {\n  SwiftPromise<${result.getCode('c++')}>::listen(promise, std::move(listener));\n}`,
+      `${resolveSignature} {
+  promise.resolve(NitroModulesAppleSwift::copySwiftValue<${result.getCode('c++')}>(value));
+}`,
+      `${listenerSignature} {
+  promise.addOnResolvedListener([listener = std::move(listener)](const ${result.getCode('c++')}& value) {
+    NitroModulesAppleSwift::withSwiftValue(value, listener);
+  });
+}`
     )
   }
 
@@ -186,11 +196,21 @@ extension Promise<${resultingType}> {
 }
   `.trim()
 
-  return [{
-    content: code,
-    language: 'swift',
-    name: `${swiftClassName}.swift`,
-    platform: 'ios',
-    subdirectory: [],
-  }, ...createSwiftInteropFiles(swiftClassName, type.getRequiredImports('c++'), declarations, implementations, externDeclarations, instantiations)]
+  return [
+    {
+      content: code,
+      language: 'swift',
+      name: `${swiftClassName}.swift`,
+      platform: 'ios',
+      subdirectory: [],
+    },
+    ...createSwiftInteropFiles(
+      swiftClassName,
+      type.getRequiredImports('c++'),
+      declarations,
+      implementations,
+      externDeclarations,
+      instantiations
+    ),
+  ]
 }

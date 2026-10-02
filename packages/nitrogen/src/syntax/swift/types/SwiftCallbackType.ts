@@ -2,7 +2,10 @@ import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { escapeCppName } from '../../helpers.js'
 import type { SourceFile } from '../../SourceFile.js'
-import { CallbackType, type GetCallbackCodeOptions } from '../../types/CallbackType.js'
+import {
+  CallbackType,
+  type GetCallbackCodeOptions,
+} from '../../types/CallbackType.js'
 import { PromiseType } from '../../types/PromiseType.js'
 import { createSwiftCallbackBridge } from '../SwiftCallback.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
@@ -17,7 +20,9 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
 
   constructor(readonly type: CallbackType) {
     const result = wrapSwiftType(type.returnType)
-    const parameters = type.parameters.map((p) => new SwiftNamedType(p.name, wrapSwiftType(p)))
+    const parameters = type.parameters.map(
+      (p) => new SwiftNamedType(p.name, wrapSwiftType(p))
+    )
     super(result, parameters)
     this.returnType = result
     this.parameters = parameters
@@ -25,14 +30,26 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   }
 
   override get specializationName(): string {
-    return 'Callback_' + [this.returnType, ...this.parameters].map((t) => escapeCppName(t.getCode('c++'))).join('_')
+    return (
+      'Callback_' +
+      [this.returnType, ...this.parameters]
+        .map((t) => escapeCppName(t.getCode('c++')))
+        .join('_')
+    )
   }
   readonly canImportFromCpp = true
-  toSwift(value: string): string { return value }
+  toSwift(value: string): string {
+    return value
+  }
 
-  get needsSwiftConversion(): boolean { return true }
+  get needsSwiftConversion(): boolean {
+    return true
+  }
 
-  override getCode(language: Language, options?: GetCallbackCodeOptions): string {
+  override getCode(
+    language: Language,
+    options?: GetCallbackCodeOptions
+  ): string {
     switch (language) {
       case 'c++': {
         const parameters = this.parameters.map((p) => {
@@ -56,5 +73,7 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
       ...createSwiftCallbackBridge(this),
     ]
   }
-  fromSwift(value: string): string { return `${value}.toCpp()` }
+  fromSwift(value: string): string {
+    return `${value}.toCpp()`
+  }
 }

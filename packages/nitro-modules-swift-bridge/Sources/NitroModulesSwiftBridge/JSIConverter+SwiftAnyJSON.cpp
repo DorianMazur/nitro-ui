@@ -6,6 +6,7 @@
 //
 
 #include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
+#include <NitroModulesAppleCxx/SwiftValueCallbacks.hpp>
 #include <NitroModulesCxx/CommonGlobals.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftAnyJSON.hpp>
 

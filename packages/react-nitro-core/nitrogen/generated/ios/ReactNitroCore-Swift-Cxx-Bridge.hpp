@@ -22,36 +22,36 @@ namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
 namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 
-#include "c++/Promise_void.hpp"
-#include "c++/Callback_void_double.hpp"
-#include "c++/JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
-#include "c++/JSIConverter+HybridLoggerSpec_cxx.hpp"
-#include "c++/JSIConverter+HybridPerformanceSpec_cxx.hpp"
-#include "c++/Callback_void.hpp"
-#include "c++/JSIConverter+HybridTimersSpec_cxx.hpp"
+#include "bridge/Promise_void.hpp"
+#include "bridge/Callback_void_double.hpp"
+#include "bridge/JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
+#include "bridge/JSIConverter+HybridLoggerSpec_cxx.hpp"
+#include "bridge/JSIConverter+HybridPerformanceSpec_cxx.hpp"
+#include "bridge/Callback_void.hpp"
+#include "bridge/JSIConverter+HybridTimersSpec_cxx.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroCore-Swift.h.
 namespace margelo::nitro::core::bridge::swift {
-using ::swift::String;
-using std__shared_ptr_HybridAnimationFrameSchedulerSpec_ = std::shared_ptr<HybridAnimationFrameSchedulerSpec>;
-using std__weak_ptr_HybridAnimationFrameSchedulerSpec_ = std::weak_ptr<HybridAnimationFrameSchedulerSpec>;
-inline std__weak_ptr_HybridAnimationFrameSchedulerSpec_ weakify_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value) { return value; }
-std__shared_ptr_HybridAnimationFrameSchedulerSpec_ create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value);
-using std__shared_ptr_HybridLoggerSpec_ = std::shared_ptr<HybridLoggerSpec>;
-using std__weak_ptr_HybridLoggerSpec_ = std::weak_ptr<HybridLoggerSpec>;
-inline std__weak_ptr_HybridLoggerSpec_ weakify_std__shared_ptr_HybridLoggerSpec_(const std__shared_ptr_HybridLoggerSpec_& value) { return value; }
-std__shared_ptr_HybridLoggerSpec_ create_std__shared_ptr_HybridLoggerSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridLoggerSpec_(const std__shared_ptr_HybridLoggerSpec_& value);
-using std__shared_ptr_HybridPerformanceSpec_ = std::shared_ptr<HybridPerformanceSpec>;
-using std__weak_ptr_HybridPerformanceSpec_ = std::weak_ptr<HybridPerformanceSpec>;
-inline std__weak_ptr_HybridPerformanceSpec_ weakify_std__shared_ptr_HybridPerformanceSpec_(const std__shared_ptr_HybridPerformanceSpec_& value) { return value; }
-std__shared_ptr_HybridPerformanceSpec_ create_std__shared_ptr_HybridPerformanceSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridPerformanceSpec_(const std__shared_ptr_HybridPerformanceSpec_& value);
-using std__shared_ptr_HybridTimersSpec_ = std::shared_ptr<HybridTimersSpec>;
-using std__weak_ptr_HybridTimersSpec_ = std::weak_ptr<HybridTimersSpec>;
-inline std__weak_ptr_HybridTimersSpec_ weakify_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value) { return value; }
-std__shared_ptr_HybridTimersSpec_ create_std__shared_ptr_HybridTimersSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value);
-}
+  using ::swift::String;
+  using std__shared_ptr_HybridAnimationFrameSchedulerSpec_ = std::shared_ptr<HybridAnimationFrameSchedulerSpec>;
+  using std__weak_ptr_HybridAnimationFrameSchedulerSpec_ = std::weak_ptr<HybridAnimationFrameSchedulerSpec>;
+  inline std__weak_ptr_HybridAnimationFrameSchedulerSpec_ weakify_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value) { return value; }
+  std__shared_ptr_HybridAnimationFrameSchedulerSpec_ create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value);
+  using std__shared_ptr_HybridLoggerSpec_ = std::shared_ptr<HybridLoggerSpec>;
+  using std__weak_ptr_HybridLoggerSpec_ = std::weak_ptr<HybridLoggerSpec>;
+  inline std__weak_ptr_HybridLoggerSpec_ weakify_std__shared_ptr_HybridLoggerSpec_(const std__shared_ptr_HybridLoggerSpec_& value) { return value; }
+  std__shared_ptr_HybridLoggerSpec_ create_std__shared_ptr_HybridLoggerSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridLoggerSpec_(const std__shared_ptr_HybridLoggerSpec_& value);
+  using std__shared_ptr_HybridPerformanceSpec_ = std::shared_ptr<HybridPerformanceSpec>;
+  using std__weak_ptr_HybridPerformanceSpec_ = std::weak_ptr<HybridPerformanceSpec>;
+  inline std__weak_ptr_HybridPerformanceSpec_ weakify_std__shared_ptr_HybridPerformanceSpec_(const std__shared_ptr_HybridPerformanceSpec_& value) { return value; }
+  std__shared_ptr_HybridPerformanceSpec_ create_std__shared_ptr_HybridPerformanceSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridPerformanceSpec_(const std__shared_ptr_HybridPerformanceSpec_& value);
+  using std__shared_ptr_HybridTimersSpec_ = std::shared_ptr<HybridTimersSpec>;
+  using std__weak_ptr_HybridTimersSpec_ = std::weak_ptr<HybridTimersSpec>;
+  inline std__weak_ptr_HybridTimersSpec_ weakify_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value) { return value; }
+  std__shared_ptr_HybridTimersSpec_ create_std__shared_ptr_HybridTimersSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value);
+} // namespace margelo::nitro::core::bridge::swift

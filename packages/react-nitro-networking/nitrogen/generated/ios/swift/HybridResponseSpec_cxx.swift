@@ -9,32 +9,66 @@ import CxxStdlib
 import ReactNitroNetworkingAppleCxx
 import NitroModulesAppleSwift
 
+/**
+ * A class implementation that bridges HybridResponseSpec over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
 @_expose(Cxx)
 open class HybridResponseSpec_cxx {
+  /**
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::bridge::swift`)
+   * from `ReactNitroNetworking-Swift-Cxx-Bridge.hpp`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
   public typealias bridge = margelo.nitro.networking.bridge.swift
 
-  /** Holds the Swift implementation of this Hybrid Object. */
+  /**
+   * Holds an instance of the `HybridResponseSpec` Swift protocol.
+   */
   private let __implementation: any HybridResponseSpec
 
-  /** Caches the C++ wrapper without keeping it alive. */
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
   private var __cxxPart: bridge.std__weak_ptr_HybridResponseSpec_ = .init()
 
+  /**
+   * Create a new `HybridResponseSpec_cxx` that wraps the given `HybridResponseSpec`.
+   */
   public init(_ implementation: any HybridResponseSpec) {
     self.__implementation = implementation
 
   }
 
+  /**
+   * Get the actual `HybridResponseSpec` instance this class wraps.
+   */
+  @inline(__always)
   public func getHybridResponseSpec() -> any HybridResponseSpec {
     return __implementation
   }
 
-  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
   public func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
+
+  /**
+   * Casts an unsafe pointer to a `HybridResponseSpec_cxx`.
+   * The pointer has to be a retained opaque `Unmanaged<HybridResponseSpec_cxx>`.
+   * This removes one strong reference from the object!
+   */
   public class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridResponseSpec_cxx {
     return Unmanaged<HybridResponseSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a `std::shared_ptr<HybridResponseSpec>`.
+   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridResponseSpec_ {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
@@ -47,27 +81,34 @@ open class HybridResponseSpec_cxx {
 
 
   /**
-   * Get the memory size of the Swift class and its allocations so the JS VM
-   * can account for it when garbage collecting this Hybrid Object.
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
-  /** Compares the Swift implementations for reference equality. */
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
   @inline(__always)
   public func equals(other: HybridResponseSpec_cxx) -> Bool {
     return __implementation === other.__implementation
   }
 
-  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
   @inline(__always)
   public func dispose() {
     __implementation.dispose()
   }
 
-  /** Call toString() on the Swift class. */
+  /**
+   * Call toString() on the Swift class.
+   */
   @inline(__always)
   public func toString() -> String {
     return __implementation.toString()
@@ -75,83 +116,75 @@ open class HybridResponseSpec_cxx {
 
   // Properties
 
-  public final func getHeaders(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getHeaders() -> Record_swift__String_swift__String {
     let value = __implementation.headers
-    __outResult.assumingMemoryBound(to: Record_swift__String_swift__String.self).initialize(to: Record_swift__String_swift__String(value))
-    return .init()
+    return Record_swift__String_swift__String(value)
   }
 
-  public final func getStatus(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getStatus() -> Double {
     let value = __implementation.status
-    __outResult.assumingMemoryBound(to: Double.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func getOk(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getOk() -> Bool {
     let value = __implementation.ok
-    __outResult.assumingMemoryBound(to: Bool.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func getStatusText(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getStatusText() -> String {
     let value = __implementation.statusText
-    __outResult.assumingMemoryBound(to: String.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func getUrl(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getUrl() -> String {
     let value = __implementation.url
-    __outResult.assumingMemoryBound(to: String.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func getRedirected(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getRedirected() -> Bool {
     let value = __implementation.redirected
-    __outResult.assumingMemoryBound(to: Bool.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func getType(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getType() -> ResponseType {
     let value = __implementation.type
-    __outResult.assumingMemoryBound(to: ResponseType.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func getBodyUsed(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getBodyUsed() -> Bool {
     let value = __implementation.bodyUsed
-    __outResult.assumingMemoryBound(to: Bool.self).initialize(to: value)
-    return .init()
+    return value
   }
 
   // Methods
 
-  public final func arrayBuffer(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func arrayBuffer(__error: inout std.exception_ptr) -> (margelo.nitro.networking.bridge.swift.Promise_ArrayBuffer)? {
     do {
       let value = try __implementation.arrayBuffer()
-      __outResult.assumingMemoryBound(to: margelo.nitro.networking.bridge.swift.Promise_ArrayBuffer.self).initialize(to: value.toCpp())
-      return .init()
+      return value.toCpp()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
+      return nil
     }
   }
 
-  public final func json(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func json(__error: inout std.exception_ptr) -> (margelo.nitro.networking.bridge.swift.Promise_swift__String)? {
     do {
       let value = try __implementation.json()
-      __outResult.assumingMemoryBound(to: margelo.nitro.networking.bridge.swift.Promise_swift__String.self).initialize(to: value.toCpp())
-      return .init()
+      return value.toCpp()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
+      return nil
     }
   }
 
-  public final func text(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func text(__error: inout std.exception_ptr) -> (margelo.nitro.networking.bridge.swift.Promise_swift__String)? {
     do {
       let value = try __implementation.text()
-      __outResult.assumingMemoryBound(to: margelo.nitro.networking.bridge.swift.Promise_swift__String.self).initialize(to: value.toCpp())
-      return .init()
+      return value.toCpp()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
+      return nil
     }
   }
 }

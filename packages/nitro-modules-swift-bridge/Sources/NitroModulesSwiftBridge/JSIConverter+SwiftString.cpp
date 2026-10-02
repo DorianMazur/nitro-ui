@@ -9,6 +9,7 @@
 
 // TODO: Remove AnyMapUtils import once we migrated it over to this package for direct Swift bindings
 #include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
+#include <NitroModulesAppleCxx/SwiftValueCallbacks.hpp>
 
 // The generated header references SharedAnyMap, declared above.
 #include "NitroModulesAppleSwift-Swift.h"

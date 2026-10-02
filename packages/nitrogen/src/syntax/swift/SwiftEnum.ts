@@ -7,7 +7,9 @@ import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 
 export function createSwiftEnumBridge(type: SwiftEnumType): SourceFile[] {
   const enumType = type.type
-  const cases = enumType.enumMembers.map((m) => `case \`${toLowerCamelCase(m.name)}\` = ${m.value}`)
+  const cases = enumType.enumMembers.map(
+    (m) => `case \`${toLowerCamelCase(m.name)}\` = ${m.value}`
+  )
   const initializeCases = enumType.enumMembers.map((m) =>
     `
 case "${m.stringValue}":
@@ -72,10 +74,18 @@ public extension ${enumType.enumName} {
 
   const cpp = type.getCode('c++')
   const originalCpp = enumType.getCode('c++', { fullyQualified: true })
-  return [swiftFile, ...createSwiftJSIConverter({
-    name: type.name, cppType: cpp, forwardDeclaration: type.forwardDeclaration,
-    fromJSI: `return ${cpp}::fromRawValue(static_cast<int32_t>(JSIConverter<${originalCpp}>::fromJSI(runtime, value)));`,
-    toJSI: `return JSIConverter<${originalCpp}>::toJSI(runtime, static_cast<${originalCpp}>(value.getRawValue()));`,
-    canConvert: `return JSIConverter<${originalCpp}>::canConvert(runtime, value);`,
-  })]
+  return [
+    swiftFile,
+    ...createSwiftJSIConverter({
+      name: type.name,
+      cppType: cpp,
+      forwardDeclaration: type.forwardDeclaration,
+      fromJSI: `if (!JSIConverter<${originalCpp}>::canConvert(runtime, value)) {
+  throw std::invalid_argument("Invalid value for ${enumType.enumName}");
+}
+return ${cpp}::fromRawValue(static_cast<int32_t>(JSIConverter<${originalCpp}>::fromJSI(runtime, value)));`,
+      toJSI: `return JSIConverter<${originalCpp}>::toJSI(runtime, static_cast<${originalCpp}>(value.getRawValue()));`,
+      canConvert: `return JSIConverter<${originalCpp}>::canConvert(runtime, value);`,
+    }),
+  ]
 }

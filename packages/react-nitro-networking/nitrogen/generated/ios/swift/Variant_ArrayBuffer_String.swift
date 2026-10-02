@@ -8,10 +8,9 @@
 import NitroModulesAppleSwift
 
 /**
- * An Swift enum with associated values representing a Variant/Union type.
+ * A Swift enum with associated values representing a Variant/Union type.
  * JS type: `array-buffer | string`
  */
-@_expose(Cxx)
 @frozen
 public enum Variant_ArrayBuffer_String {
   case first(ArrayBuffer)
@@ -27,5 +26,16 @@ public extension Variant_ArrayBuffer_String {
   }
   func isType<T>(_ type: T.Type = T.self) -> Bool {
     return self.asType(type) != nil
+  }
+}
+
+// Swift's C++ header cannot export enum cases containing imported C++ values yet.
+// Keep the payload private to Swift until Variant JSI conversion is implemented.
+@_expose(Cxx)
+public struct Variant_ArrayBuffer_String_cxx {
+  let value: Variant_ArrayBuffer_String
+
+  init(_ value: Variant_ArrayBuffer_String) {
+    self.value = value
   }
 }

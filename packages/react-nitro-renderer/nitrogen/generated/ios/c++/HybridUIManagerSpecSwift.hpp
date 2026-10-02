@@ -4,34 +4,64 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
+
 #pragma once
+
 #include "HybridUIManagerSpec.hpp"
 
+
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
-class HybridUIManagerSpecSwift: public virtual HybridUIManagerSpec {
-public:
-  explicit HybridUIManagerSpecSwift(const ReactNitroRenderer::HybridUIManagerSpec_cxx& swiftPart): HybridObject(HybridUIManagerSpec::TAG), _swiftPart(swiftPart) {}
-  ReactNitroRenderer::HybridUIManagerSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
-  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
-  bool equals(const std::shared_ptr<HybridObject>& other) override {
-    auto value = std::dynamic_pointer_cast<HybridUIManagerSpecSwift>(other);
-    return value && _swiftPart.equals(value->_swiftPart);
-  }
-  void dispose() override { _swiftPart.dispose(); }
-  std::string toString() override;
 
-  // Properties
-  // Methods
-  std::shared_ptr<HybridViewSpec> createView() override;
-  ReactNitroRenderer::HybridViewSpec_cxx createView_Swift();
-  std::shared_ptr<HybridLabelSpec> createLabel() override;
-  ReactNitroRenderer::HybridLabelSpec_cxx createLabel_Swift();
+  /**
+   * The C++ part of HybridUIManagerSpec_cxx.swift.
+   *
+   * HybridUIManagerSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   *
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridUIManagerSpec directly to simplify this structure.
+   */
+  class HybridUIManagerSpecSwift: public virtual HybridUIManagerSpec {
+  public:
+    // Constructor from a Swift instance
+    explicit HybridUIManagerSpecSwift(const ReactNitroRenderer::HybridUIManagerSpec_cxx& swiftPart):
+      HybridObject(HybridUIManagerSpec::TAG),
+      _swiftPart(swiftPart) { }
 
-protected:
-  void loadHybridMethods() override;
-private:
-  ReactNitroRenderer::HybridUIManagerSpec_cxx _swiftPart;
-};
-}
+  public:
+    // Get the Swift part
+    ReactNitroRenderer::HybridUIManagerSpec_cxx& getSwiftPart() noexcept {
+      return _swiftPart;
+    }
+
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
+      return _swiftPart.getMemorySize();
+    }
+    bool equals(const std::shared_ptr<HybridObject>& other) override {
+      auto value = std::dynamic_pointer_cast<HybridUIManagerSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
+    }
+    void dispose() override {
+      _swiftPart.dispose();
+    }
+    std::string toString() override;
+
+    // Properties
+    // Methods
+    std::shared_ptr<HybridViewSpec> createView() override;
+    ReactNitroRenderer::HybridViewSpec_cxx createView_Swift();
+    std::shared_ptr<HybridLabelSpec> createLabel() override;
+    ReactNitroRenderer::HybridLabelSpec_cxx createLabel_Swift();
+
+  protected:
+    void loadHybridMethods() override;
+
+  private:
+    ReactNitroRenderer::HybridUIManagerSpec_cxx _swiftPart;
+  };
+
+} // namespace margelo::nitro::renderer

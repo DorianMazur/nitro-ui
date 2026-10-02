@@ -4,31 +4,34 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
+
 #include "HybridWindowSceneSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::renderer {
-std::string HybridWindowSceneSpecSwift::toString() {
-  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
-}
 
-// Properties
+  std::string HybridWindowSceneSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+  }
 
-std::vector<std::shared_ptr<HybridWindowSpec>> HybridWindowSceneSpecSwift::getWindows() {
-  throw std::runtime_error("WindowScene.getWindows: direct C++ to Swift conversion is not yet implemented");
-}
+  // Properties
 
-swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx> HybridWindowSceneSpecSwift::getWindows_Swift() {
-  return withSwiftResult<swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx>>([&](void* result) { return _swiftPart.getWindows(result); });
-}
+  std::vector<std::shared_ptr<HybridWindowSpec>> HybridWindowSceneSpecSwift::getWindows() {
+    throw std::runtime_error("WindowScene.getWindows: direct C++ to Swift conversion is not yet implemented");
+  }
 
-// Methods
+  swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx> HybridWindowSceneSpecSwift::getWindows_Swift() {
+    return _swiftPart.getWindows();
+  }
 
-void HybridWindowSceneSpecSwift::loadHybridMethods() {
+  // Methods
 
-  HybridWindowSceneSpec::loadHybridMethods();
-  registerHybrids(this, [](Prototype& prototype) {
-    prototype.registerHybridGetter("windows", &HybridWindowSceneSpecSwift::getWindows_Swift);
-  });
-}
-}
+  void HybridWindowSceneSpecSwift::loadHybridMethods() {
+
+    HybridWindowSceneSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridGetter("windows", &HybridWindowSceneSpecSwift::getWindows_Swift);
+    });
+  }
+
+} // namespace margelo::nitro::renderer

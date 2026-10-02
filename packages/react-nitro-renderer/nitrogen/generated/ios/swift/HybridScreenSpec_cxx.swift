@@ -9,32 +9,66 @@ import CxxStdlib
 import ReactNitroRendererAppleCxx
 
 
+/**
+ * A class implementation that bridges HybridScreenSpec over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
 @_expose(Cxx)
 open class HybridScreenSpec_cxx {
+  /**
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
+   * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
   public typealias bridge = margelo.nitro.renderer.bridge.swift
 
-  /** Holds the Swift implementation of this Hybrid Object. */
+  /**
+   * Holds an instance of the `HybridScreenSpec` Swift protocol.
+   */
   private let __implementation: any HybridScreenSpec
 
-  /** Caches the C++ wrapper without keeping it alive. */
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
   private var __cxxPart: bridge.std__weak_ptr_HybridScreenSpec_ = .init()
 
+  /**
+   * Create a new `HybridScreenSpec_cxx` that wraps the given `HybridScreenSpec`.
+   */
   public init(_ implementation: any HybridScreenSpec) {
     self.__implementation = implementation
 
   }
 
+  /**
+   * Get the actual `HybridScreenSpec` instance this class wraps.
+   */
+  @inline(__always)
   public func getHybridScreenSpec() -> any HybridScreenSpec {
     return __implementation
   }
 
-  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
   public func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
+
+  /**
+   * Casts an unsafe pointer to a `HybridScreenSpec_cxx`.
+   * The pointer has to be a retained opaque `Unmanaged<HybridScreenSpec_cxx>`.
+   * This removes one strong reference from the object!
+   */
   public class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridScreenSpec_cxx {
     return Unmanaged<HybridScreenSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a `std::shared_ptr<HybridScreenSpec>`.
+   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridScreenSpec_ {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
@@ -47,27 +81,34 @@ open class HybridScreenSpec_cxx {
 
 
   /**
-   * Get the memory size of the Swift class and its allocations so the JS VM
-   * can account for it when garbage collecting this Hybrid Object.
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
-  /** Compares the Swift implementations for reference equality. */
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
   @inline(__always)
   public func equals(other: HybridScreenSpec_cxx) -> Bool {
     return __implementation === other.__implementation
   }
 
-  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
   @inline(__always)
   public func dispose() {
     __implementation.dispose()
   }
 
-  /** Call toString() on the Swift class. */
+  /**
+   * Call toString() on the Swift class.
+   */
   @inline(__always)
   public func toString() -> String {
     return __implementation.toString()
@@ -75,22 +116,19 @@ open class HybridScreenSpec_cxx {
 
   // Properties
 
-  public final func getSize(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getSize() -> Size {
     let value = __implementation.size
-    __outResult.assumingMemoryBound(to: Size.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func getDisplayScale(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getDisplayScale() -> Double {
     let value = __implementation.displayScale
-    __outResult.assumingMemoryBound(to: Double.self).initialize(to: value)
-    return .init()
+    return value
   }
 
-  public final func getBrightness(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getBrightness() -> Double {
     let value = __implementation.brightness
-    __outResult.assumingMemoryBound(to: Double.self).initialize(to: value)
-    return .init()
+    return value
   }
 
   // Methods

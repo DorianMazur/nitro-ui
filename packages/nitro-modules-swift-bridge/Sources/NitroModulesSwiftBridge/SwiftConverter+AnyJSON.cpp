@@ -4,6 +4,7 @@
 //
 
 #include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
+#include <NitroModulesAppleCxx/SwiftValueCallbacks.hpp>
 
 #include "NitroModulesAppleSwift-Swift.h"
 

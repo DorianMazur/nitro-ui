@@ -6,7 +6,9 @@ import type { SwiftStructType } from './types/SwiftStructType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 
-export function createSwiftStructBridge(swiftType: SwiftStructType): SourceFile[] {
+export function createSwiftStructBridge(
+  swiftType: SwiftStructType
+): SourceFile[] {
   const type = swiftType.type
   const fields = type.properties.map(
     (p) => `public var ${p.escapedName}: ${p.getCode('swift')}`
@@ -61,14 +63,17 @@ public struct ${type.structName} {
   }
 
   const cpp = swiftType.getCode('c++')
-  const cppParams = type.properties.map((p) =>
-    `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::fromJSI(runtime, object.getProperty(runtime, "${p.name}"))`
+  const cppParams = type.properties.map(
+    (p) =>
+      `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::fromJSI(runtime, object.getProperty(runtime, "${p.name}"))`
   )
-  const fieldsToJSI = type.properties.map((p) =>
-    `object.setProperty(runtime, "${p.name}", JSIConverter<${wrapSwiftType(p).getCode('c++')}>::toJSI(runtime, value.get_${p.escapedName}()));`
+  const fieldsToJSI = type.properties.map(
+    (p) =>
+      `object.setProperty(runtime, "${p.name}", JSIConverter<${wrapSwiftType(p).getCode('c++')}>::toJSI(runtime, value.get_${p.escapedName}()));`
   )
-  const checks = type.properties.map((p) =>
-    `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::canConvert(runtime, object.getProperty(runtime, "${p.name}"))`
+  const checks = type.properties.map(
+    (p) =>
+      `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::canConvert(runtime, object.getProperty(runtime, "${p.name}"))`
   )
   const fromJSI = `auto object = value.asObject(runtime);\nreturn ${cpp}::fromInterop(${cppParams.join(', ')});`
   const toJSI = `jsi::Object object(runtime);\n${fieldsToJSI.join('\n')}\nreturn object;`
@@ -76,8 +81,15 @@ public struct ${type.structName} {
 auto object = value.getObject(runtime);
 if (!isPlainObject(runtime, object)) return false;
 return ${checks.join(' && ')};`
-  return [swiftFile, ...createSwiftJSIConverter({
-    name: swiftType.name, cppType: cpp, forwardDeclaration: swiftType.forwardDeclaration,
-    fromJSI, toJSI, canConvert,
-  })]
+  return [
+    swiftFile,
+    ...createSwiftJSIConverter({
+      name: swiftType.name,
+      cppType: cpp,
+      forwardDeclaration: swiftType.forwardDeclaration,
+      fromJSI,
+      toJSI,
+      canConvert,
+    }),
+  ]
 }

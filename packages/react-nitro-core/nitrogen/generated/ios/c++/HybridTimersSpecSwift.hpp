@@ -4,38 +4,68 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
+
 #pragma once
+
 #include "HybridTimersSpec.hpp"
 
+
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::core {
-class HybridTimersSpecSwift: public virtual HybridTimersSpec {
-public:
-  explicit HybridTimersSpecSwift(const ReactNitroCore::HybridTimersSpec_cxx& swiftPart): HybridObject(HybridTimersSpec::TAG), _swiftPart(swiftPart) {}
-  ReactNitroCore::HybridTimersSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
-  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
-  bool equals(const std::shared_ptr<HybridObject>& other) override {
-    auto value = std::dynamic_pointer_cast<HybridTimersSpecSwift>(other);
-    return value && _swiftPart.equals(value->_swiftPart);
-  }
-  void dispose() override { _swiftPart.dispose(); }
-  std::string toString() override;
 
-  // Properties
-  // Methods
-  double setTimeout(const Callback<void()>& callback, double ms) override;
-  double setTimeout_Swift(const Callback<void()>& callback, double ms);
-  void clearTimeout(double id) override;
-  void clearTimeout_Swift(double id);
-  double setInterval(const Callback<void()>& callback, double ms) override;
-  double setInterval_Swift(const Callback<void()>& callback, double ms);
-  void clearInterval(double id) override;
-  void clearInterval_Swift(double id);
+  /**
+   * The C++ part of HybridTimersSpec_cxx.swift.
+   *
+   * HybridTimersSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   *
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridTimersSpec directly to simplify this structure.
+   */
+  class HybridTimersSpecSwift: public virtual HybridTimersSpec {
+  public:
+    // Constructor from a Swift instance
+    explicit HybridTimersSpecSwift(const ReactNitroCore::HybridTimersSpec_cxx& swiftPart):
+      HybridObject(HybridTimersSpec::TAG),
+      _swiftPart(swiftPart) { }
 
-protected:
-  void loadHybridMethods() override;
-private:
-  ReactNitroCore::HybridTimersSpec_cxx _swiftPart;
-};
-}
+  public:
+    // Get the Swift part
+    ReactNitroCore::HybridTimersSpec_cxx& getSwiftPart() noexcept {
+      return _swiftPart;
+    }
+
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
+      return _swiftPart.getMemorySize();
+    }
+    bool equals(const std::shared_ptr<HybridObject>& other) override {
+      auto value = std::dynamic_pointer_cast<HybridTimersSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
+    }
+    void dispose() override {
+      _swiftPart.dispose();
+    }
+    std::string toString() override;
+
+    // Properties
+    // Methods
+    double setTimeout(const Callback<void()>& callback, double ms) override;
+    double setTimeout_Swift(const Callback<void()>& callback, double ms);
+    void clearTimeout(double id) override;
+    void clearTimeout_Swift(double id);
+    double setInterval(const Callback<void()>& callback, double ms) override;
+    double setInterval_Swift(const Callback<void()>& callback, double ms);
+    void clearInterval(double id) override;
+    void clearInterval_Swift(double id);
+
+  protected:
+    void loadHybridMethods() override;
+
+  private:
+    ReactNitroCore::HybridTimersSpec_cxx _swiftPart;
+  };
+
+} // namespace margelo::nitro::core

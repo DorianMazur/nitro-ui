@@ -9,32 +9,66 @@ import CxxStdlib
 import ReactNitroCoreAppleCxx
 
 
+/**
+ * A class implementation that bridges HybridTimersSpec over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
 @_expose(Cxx)
 open class HybridTimersSpec_cxx {
+  /**
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::core::bridge::swift`)
+   * from `ReactNitroCore-Swift-Cxx-Bridge.hpp`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
   public typealias bridge = margelo.nitro.core.bridge.swift
 
-  /** Holds the Swift implementation of this Hybrid Object. */
+  /**
+   * Holds an instance of the `HybridTimersSpec` Swift protocol.
+   */
   private let __implementation: any HybridTimersSpec
 
-  /** Caches the C++ wrapper without keeping it alive. */
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
   private var __cxxPart: bridge.std__weak_ptr_HybridTimersSpec_ = .init()
 
+  /**
+   * Create a new `HybridTimersSpec_cxx` that wraps the given `HybridTimersSpec`.
+   */
   public init(_ implementation: any HybridTimersSpec) {
     self.__implementation = implementation
 
   }
 
+  /**
+   * Get the actual `HybridTimersSpec` instance this class wraps.
+   */
+  @inline(__always)
   public func getHybridTimersSpec() -> any HybridTimersSpec {
     return __implementation
   }
 
-  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
   public func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
+
+  /**
+   * Casts an unsafe pointer to a `HybridTimersSpec_cxx`.
+   * The pointer has to be a retained opaque `Unmanaged<HybridTimersSpec_cxx>`.
+   * This removes one strong reference from the object!
+   */
   public class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridTimersSpec_cxx {
     return Unmanaged<HybridTimersSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a `std::shared_ptr<HybridTimersSpec>`.
+   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridTimersSpec_ {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
@@ -47,27 +81,34 @@ open class HybridTimersSpec_cxx {
 
 
   /**
-   * Get the memory size of the Swift class and its allocations so the JS VM
-   * can account for it when garbage collecting this Hybrid Object.
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
-  /** Compares the Swift implementations for reference equality. */
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
   @inline(__always)
   public func equals(other: HybridTimersSpec_cxx) -> Bool {
     return __implementation === other.__implementation
   }
 
-  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
   @inline(__always)
   public func dispose() {
     __implementation.dispose()
   }
 
-  /** Call toString() on the Swift class. */
+  /**
+   * Call toString() on the Swift class.
+   */
   @inline(__always)
   public func toString() -> String {
     return __implementation.toString()
@@ -77,41 +118,39 @@ open class HybridTimersSpec_cxx {
 
   // Methods
 
-  public final func setTimeout(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func setTimeout(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double, __error: inout std.exception_ptr) -> (Double)? {
     do {
       let value = try __implementation.setTimeout(callback: callback, ms: ms)
-      __outResult.assumingMemoryBound(to: Double.self).initialize(to: value)
-      return .init()
+      return value
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
+      return nil
     }
   }
 
-  public final func clearTimeout(id: Double) -> std.exception_ptr {
+  public final func clearTimeout(id: Double, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.clearTimeout(id: id)
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 
-  public final func setInterval(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func setInterval(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double, __error: inout std.exception_ptr) -> (Double)? {
     do {
       let value = try __implementation.setInterval(callback: callback, ms: ms)
-      __outResult.assumingMemoryBound(to: Double.self).initialize(to: value)
-      return .init()
+      return value
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
+      return nil
     }
   }
 
-  public final func clearInterval(id: Double) -> std.exception_ptr {
+  public final func clearInterval(id: Double, __error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.clearInterval(id: id)
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 }

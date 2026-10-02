@@ -10,8 +10,14 @@ export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
   const key = type.keyType
   const value = type.valueType
   const dictionary = type.type.getCode('swift')
-  const imports = type.type.getRequiredImports('swift').map((i) => `import ${i.name}`)
-  imports.push('import NitroModulesAppleSwift', 'import CxxStdlib', `import ${NitroConfig.current.getIosModuleName()}AppleCxx`)
+  const imports = type.type
+    .getRequiredImports('swift')
+    .map((i) => `import ${i.name}`)
+  imports.push(
+    'import NitroModulesAppleSwift',
+    'import CxxStdlib',
+    `import ${NitroConfig.current.getIosModuleName()}AppleCxx`
+  )
   const enumerateBody = `guard let entry = iterator.next() else {
   return false
 }
@@ -19,7 +25,10 @@ key = ${key.fromSwift('entry.key')}
 value = ${value.fromSwift('entry.value')}
 return true`
   const swiftFile: SourceFile = {
-    name: `${name}.swift`, language: 'swift', platform: 'ios', subdirectory: [],
+    name: `${name}.swift`,
+    language: 'swift',
+    platform: 'ios',
+    subdirectory: [],
     content: `
 ${createFileMetadataString(`${name}.swift`)}
 
@@ -60,11 +69,18 @@ public struct ${name} {
 `,
   }
   const converter = `SwiftDictionaryJSIConverter<${type.getCode('c++')}, ${key.getCode('c++')}, ${value.getCode('c++')}>`
-  return [swiftFile, ...createSwiftJSIConverter({
-    name, cppType: type.getCode('c++'), forwardDeclaration: type.forwardDeclaration,
-    includes: ['#include <NitroModulesSwiftBridge/JSIConverter+SwiftDictionary.hpp>'],
-    fromJSI: `return ${converter}::fromJSI(runtime, value);`,
-    toJSI: `return ${converter}::toJSI(runtime, value);`,
-    canConvert: `return ${converter}::canConvert(runtime, value);`,
-  })]
+  return [
+    swiftFile,
+    ...createSwiftJSIConverter({
+      name,
+      cppType: type.getCode('c++'),
+      forwardDeclaration: type.forwardDeclaration,
+      includes: [
+        '#include <NitroModulesSwiftBridge/JSIConverter+SwiftDictionary.hpp>',
+      ],
+      fromJSI: `return ${converter}::fromJSI(runtime, value);`,
+      toJSI: `return ${converter}::toJSI(runtime, value);`,
+      canConvert: `return ${converter}::canConvert(runtime, value);`,
+    }),
+  ]
 }

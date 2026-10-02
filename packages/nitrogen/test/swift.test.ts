@@ -71,15 +71,17 @@ test('JS registrations select Swift signatures while C++ overrides fail explicit
   expect(source).toContain(
     'direct C++ to Swift conversion is not yet implemented'
   )
-  expect(source).toContain('withSwiftResult<swift::String>')
+  expect(source).toContain('std::exception_ptr __error;')
+  expect(source).toContain('return __result.get();')
 })
 
 test('Swift values keep native storage and throwing results have scoped ownership', () => {
   const swift = file('HybridInteropSpec_cxx.swift')
   expect(swift).toContain('value: String')
   expect(swift).toContain('values: [String]')
-  expect(swift).toContain('initialize(to: value)')
-  expect(swift).toContain('return error.toCpp()')
+  expect(swift).toContain('__error: inout std.exception_ptr')
+  expect(swift).toContain('__error = error.toCpp()')
+  expect(swift).not.toContain('__outResult')
   expect(swift).not.toContain('Result_')
   expect(file('HybridInteropSpec.swift')).toContain('echoJSON(value: AnyJSON)')
   expect(file('Payload.swift')).toContain('public var name: String')
@@ -87,51 +89,87 @@ test('Swift values keep native storage and throwing results have scoped ownershi
   expect(converters).toContain(
     'SwiftDictionaryJSIConverter<InteropTest::Record_swift__String_double, swift::String, double>'
   )
-  expect(file('JSIConverter+Payload.cpp')).toContain('JSIConverter<swift::String>::fromJSI')
+  expect(file('JSIConverter+Payload.cpp')).toContain(
+    'JSIConverter<swift::String>::fromJSI'
+  )
   expect(file('HybridInteropSpec.swift')).toContain('echoNull(value: NullType)')
   expect(file('HybridInteropSpec_cxx.swift')).toContain('value: NullType')
-  expect(file('Record_swift__String_double.swift')).toContain('next(key: inout String, value: inout Double) -> Bool')
+  expect(file('Record_swift__String_double.swift')).toContain(
+    'next(key: inout String, value: inout Double) -> Bool'
+  )
 })
 
 test('importable signatures call C++ directly without generated adapters', () => {
-  for (const name of ['Promise_void', 'Promise_double', 'Promise_ArrayBuffer']) {
+  for (const name of [
+    'Promise_void',
+    'Promise_double',
+    'Promise_ArrayBuffer',
+  ]) {
     const swift = file(`${name}.swift`)
     expect(swift).toContain(`${name}.__pending()`)
     expect(swift).toContain('reject(consuming: error.toCpp())')
     expect(swift).toContain('addOnRejectedListener(.init')
-    expect([...generated.keys()].some((path) => path.endsWith(`/${name}.cpp`))).toBe(false)
+    expect(
+      [...generated.keys()].some((path) => path.endsWith(`/${name}.cpp`))
+    ).toBe(false)
   }
-  for (const name of ['Callback_void', 'Callback_double_double', 'Callback_ArrayBuffer_ArrayBuffer', 'Callback_void_Callback_void___']) {
+  for (const name of [
+    'Callback_void',
+    'Callback_double_double',
+    'Callback_ArrayBuffer_ArrayBuffer',
+    'Callback_void_Callback_void___',
+  ]) {
     const swift = file(`${name}.swift`)
     expect(swift).toContain('__callSync(')
     expect(swift).toContain('__callAsync(')
     expect(swift).toContain('__callAndForget(')
     expect(swift).toContain('Self.make(.init')
-    expect([...generated.keys()].some((path) => path.endsWith(`/${name}.cpp`))).toBe(false)
+    expect(
+      [...generated.keys()].some((path) => path.endsWith(`/${name}.cpp`))
+    ).toBe(false)
   }
   for (const content of generated.values()) {
-    expect(content).not.toMatch(/create_Promise_|reject_Promise_|listenError_Promise_/)
+    expect(content).not.toMatch(
+      /create_Promise_|reject_Promise_|listenError_Promise_/
+    )
   }
 })
 
 test('Swift-native payloads use non-null adapters and original Promise methods', () => {
-  expect(file('Promise_swift__String.hpp')).toContain('extern template Promise<swift::String> Promise<swift::String>::pending();')
-  expect(file('Promise_swift__String.swift')).toContain('Promise_swift__String.__pending()')
+  expect(file('Promise_swift__String.hpp')).toContain(
+    'extern template Promise<swift::String> Promise<swift::String>::pending();'
+  )
+  expect(file('Promise_swift__String.swift')).toContain(
+    'Promise_swift__String.__pending()'
+  )
   const name = 'Callback_swift__String_swift__String'
-  expect(file(`${name}.hpp`)).toContain('const void* NON_NULL arg0, void* NON_NULL result')
-  expect(file(`${name}.cpp`).match(/create_Callback_swift__String_swift__String\(/g)).toHaveLength(1)
+  expect(file(`${name}.hpp`)).toContain(
+    'const void* NON_NULL arg0, void* NON_NULL result'
+  )
+  expect(
+    file(`${name}.cpp`).match(/create_Callback_swift__String_swift__String\(/g)
+  ).toHaveLength(1)
   expect(file(`${name}.swift`)).toContain('result.baseAddress!.move()')
 })
 
 test('types own native enums and variant converters without tagged placeholders', () => {
   expect(file('Status.swift')).toContain('public enum Status: Int32, Sendable')
   expect(file('Status.swift')).not.toContain('Enum_Status')
-  expect(file('JSIConverter+Status.cpp')).toContain('JSIConverter<InteropTest::Status>')
-  expect(file('JSIConverter+Variant_String_Double.cpp')).toContain('Variant JSI conversion is not yet implemented')
+  expect(file('JSIConverter+Status.cpp')).toContain(
+    'JSIConverter<InteropTest::Status>'
+  )
+  expect(file('JSIConverter+Variant_String_Double.cpp')).toContain(
+    'Variant JSI conversion is not yet implemented'
+  )
   expect(file('HybridInteropSpec_cxx.swift')).toContain('// Properties')
   expect(file('HybridInteropSpec_cxx.swift')).toContain('// Methods')
   for (const content of generated.values()) {
-    expect(content).not.toMatch(/UnsupportedSwiftType|SwiftNull|SwiftCxxBridgedType|SwiftCxxTypeHelper/)
+    expect(content).not.toMatch(
+      /UnsupportedSwiftType|SwiftNull|SwiftCxxBridgedType|SwiftCxxTypeHelper/
+    )
+    expect(content).not.toMatch(
+      /SwiftInterop\.hpp|swift::_impl|ValueWitnessTable/
+    )
   }
 })
 
@@ -148,7 +186,13 @@ test('SwiftType metadata preserves concrete Nitrogen types', () => {
   expect(array.fromSwift('value')).toBe('value')
   const promise = wrapSwiftType(new PromiseType(new NumberType()))
   expect(promise).toBeInstanceOf(PromiseType)
-  const callback = wrapSwiftType(new CallbackType(new NumberType(), [new NamedWrappingType('value', new NumberType())]))
+  const callback = wrapSwiftType(
+    new CallbackType(new NumberType(), [
+      new NamedWrappingType('value', new NumberType()),
+    ])
+  )
   expect(callback).toBeInstanceOf(CallbackType)
-  expect(() => wrapSwiftType(new TupleType([new StringType(), new NumberType()]))).toThrow('Swift interop for tuple is not yet implemented')
+  expect(() =>
+    wrapSwiftType(new TupleType([new StringType(), new NumberType()]))
+  ).toThrow('Swift interop for tuple is not yet implemented')
 })

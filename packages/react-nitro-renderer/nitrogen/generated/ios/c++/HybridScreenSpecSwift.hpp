@@ -4,36 +4,66 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
+
 #pragma once
+
 #include "HybridScreenSpec.hpp"
 
+
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
-class HybridScreenSpecSwift: public virtual HybridScreenSpec {
-public:
-  explicit HybridScreenSpecSwift(const ReactNitroRenderer::HybridScreenSpec_cxx& swiftPart): HybridObject(HybridScreenSpec::TAG), _swiftPart(swiftPart) {}
-  ReactNitroRenderer::HybridScreenSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
-  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
-  bool equals(const std::shared_ptr<HybridObject>& other) override {
-    auto value = std::dynamic_pointer_cast<HybridScreenSpecSwift>(other);
-    return value && _swiftPart.equals(value->_swiftPart);
-  }
-  void dispose() override { _swiftPart.dispose(); }
-  std::string toString() override;
 
-  // Properties
-  Size getSize() override;
-  ReactNitroRenderer::Size getSize_Swift();
-  double getDisplayScale() override;
-  double getDisplayScale_Swift();
-  double getBrightness() override;
-  double getBrightness_Swift();
-  // Methods
+  /**
+   * The C++ part of HybridScreenSpec_cxx.swift.
+   *
+   * HybridScreenSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   *
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridScreenSpec directly to simplify this structure.
+   */
+  class HybridScreenSpecSwift: public virtual HybridScreenSpec {
+  public:
+    // Constructor from a Swift instance
+    explicit HybridScreenSpecSwift(const ReactNitroRenderer::HybridScreenSpec_cxx& swiftPart):
+      HybridObject(HybridScreenSpec::TAG),
+      _swiftPart(swiftPart) { }
 
-protected:
-  void loadHybridMethods() override;
-private:
-  ReactNitroRenderer::HybridScreenSpec_cxx _swiftPart;
-};
-}
+  public:
+    // Get the Swift part
+    ReactNitroRenderer::HybridScreenSpec_cxx& getSwiftPart() noexcept {
+      return _swiftPart;
+    }
+
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
+      return _swiftPart.getMemorySize();
+    }
+    bool equals(const std::shared_ptr<HybridObject>& other) override {
+      auto value = std::dynamic_pointer_cast<HybridScreenSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
+    }
+    void dispose() override {
+      _swiftPart.dispose();
+    }
+    std::string toString() override;
+
+    // Properties
+    Size getSize() override;
+    ReactNitroRenderer::Size getSize_Swift();
+    double getDisplayScale() override;
+    double getDisplayScale_Swift();
+    double getBrightness() override;
+    double getBrightness_Swift();
+    // Methods
+
+  protected:
+    void loadHybridMethods() override;
+
+  private:
+    ReactNitroRenderer::HybridScreenSpec_cxx _swiftPart;
+  };
+
+} // namespace margelo::nitro::renderer

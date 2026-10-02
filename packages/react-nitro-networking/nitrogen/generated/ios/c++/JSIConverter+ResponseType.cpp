@@ -5,13 +5,16 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "JSIConverter+ResponseType.hpp"
+#include "../bridge/JSIConverter+ResponseType.hpp"
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
 
 namespace margelo::nitro {
 
   ReactNitroNetworking::ResponseType JSIConverter<ReactNitroNetworking::ResponseType>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
+    if (!JSIConverter<margelo::nitro::networking::ResponseType>::canConvert(runtime, value)) {
+      throw std::invalid_argument("Invalid value for ResponseType");
+    }
     return ReactNitroNetworking::ResponseType::fromRawValue(static_cast<int32_t>(JSIConverter<margelo::nitro::networking::ResponseType>::fromJSI(runtime, value)));
   }
 

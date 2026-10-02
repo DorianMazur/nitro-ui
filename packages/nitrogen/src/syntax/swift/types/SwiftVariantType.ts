@@ -9,9 +9,13 @@ import type { SourceImport } from '../../SourceFile.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftVariantType extends VariantType implements SwiftType {
-  constructor(readonly type: VariantType) { super(type.variants, type.aliasName) }
+  constructor(readonly type: VariantType) {
+    super(type.variants, type.aliasName)
+  }
 
-  get name(): string { return this.type.getAliasName('swift') }
+  get name(): string {
+    return this.type.getAliasName('swift')
+  }
   override getExtraFiles(): SourceFile[] {
     return [
       ...this.type.variants.flatMap((v) => wrapSwiftType(v).getExtraFiles()),
@@ -20,18 +24,26 @@ export class SwiftVariantType extends VariantType implements SwiftType {
   }
 
   readonly canImportFromCpp = false
-  readonly needsSwiftConversion = false
-  fromSwift(value: string): string { return value }
-  toSwift(value: string): string { return value }
-  get moduleName(): string { return NitroConfig.current.getIosModuleName() }
-  get forwardDeclaration(): string { return getForwardDeclaration('class', this.name, this.moduleName) }
+  readonly needsSwiftConversion = true
+  fromSwift(value: string): string {
+    return `${this.name}_cxx(${value})`
+  }
+  toSwift(value: string): string {
+    return `${value}.value`
+  }
+  get moduleName(): string {
+    return NitroConfig.current.getIosModuleName()
+  }
+  get forwardDeclaration(): string {
+    return getForwardDeclaration('class', `${this.name}_cxx`, this.moduleName)
+  }
 
   override getCode(language: Language): string {
     switch (language) {
       case 'c++':
-        return `${this.moduleName}::${this.name}`
+        return `${this.moduleName}::${this.name}_cxx`
       case 'swift':
-        return this.name
+        return `${this.name}_cxx`
       default:
         return super.getCode(language)
     }
@@ -42,7 +54,9 @@ export class SwiftVariantType extends VariantType implements SwiftType {
     if (language === 'c++') {
       imports.push({
         name: `JSIConverter+${this.name}.hpp`,
-        language, space: 'user', forwardDeclaration: this.forwardDeclaration,
+        language,
+        space: 'user',
+        forwardDeclaration: this.forwardDeclaration,
       })
     }
     return imports

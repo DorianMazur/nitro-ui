@@ -32,10 +32,9 @@ ${createFileMetadataString(`${typename}.swift`)}
 ${extraImports.join('\n')}
 
 /**
- * An Swift enum with associated values representing a Variant/Union type.
+ * A Swift enum with associated values representing a Variant/Union type.
  * JS type: \`${jsSignature}\`
  */
-@_expose(Cxx)
 @frozen
 public enum ${typename} {
   ${indent(cases, '  ')}
@@ -51,6 +50,17 @@ public extension ${typename} {
     return self.asType(type) != nil
   }
 }
+
+// Swift's C++ header cannot export enum cases containing imported C++ values yet.
+// Keep the payload private to Swift until Variant JSI conversion is implemented.
+@_expose(Cxx)
+public struct ${typename}_cxx {
+  let value: ${typename}
+
+  init(_ value: ${typename}) {
+    self.value = value
+  }
+}
   `.trim()
 
   const swiftFile: SourceFile = {
@@ -61,9 +71,17 @@ public extension ${typename} {
     subdirectory: [],
   }
 
-  const failure = 'throw std::runtime_error("Variant JSI conversion is not yet implemented");'
-  return [swiftFile, ...createSwiftJSIConverter({
-    name: type.name, cppType: type.getCode('c++'), forwardDeclaration: type.forwardDeclaration,
-    fromJSI: failure, toJSI: failure, canConvert: failure,
-  })]
+  const failure =
+    'throw std::runtime_error("Variant JSI conversion is not yet implemented");'
+  return [
+    swiftFile,
+    ...createSwiftJSIConverter({
+      name: type.name,
+      cppType: type.getCode('c++'),
+      forwardDeclaration: type.forwardDeclaration,
+      fromJSI: failure,
+      toJSI: failure,
+      canConvert: failure,
+    }),
+  ]
 }

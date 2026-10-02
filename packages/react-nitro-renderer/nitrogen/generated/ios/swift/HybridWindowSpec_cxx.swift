@@ -9,32 +9,66 @@ import CxxStdlib
 import ReactNitroRendererAppleCxx
 
 
+/**
+ * A class implementation that bridges HybridWindowSpec over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
 @_expose(Cxx)
 open class HybridWindowSpec_cxx {
+  /**
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
+   * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
   public typealias bridge = margelo.nitro.renderer.bridge.swift
 
-  /** Holds the Swift implementation of this Hybrid Object. */
+  /**
+   * Holds an instance of the `HybridWindowSpec` Swift protocol.
+   */
   private let __implementation: any HybridWindowSpec
 
-  /** Caches the C++ wrapper without keeping it alive. */
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
   private var __cxxPart: bridge.std__weak_ptr_HybridWindowSpec_ = .init()
 
+  /**
+   * Create a new `HybridWindowSpec_cxx` that wraps the given `HybridWindowSpec`.
+   */
   public init(_ implementation: any HybridWindowSpec) {
     self.__implementation = implementation
 
   }
 
+  /**
+   * Get the actual `HybridWindowSpec` instance this class wraps.
+   */
+  @inline(__always)
   public func getHybridWindowSpec() -> any HybridWindowSpec {
     return __implementation
   }
 
-  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
   public func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
+
+  /**
+   * Casts an unsafe pointer to a `HybridWindowSpec_cxx`.
+   * The pointer has to be a retained opaque `Unmanaged<HybridWindowSpec_cxx>`.
+   * This removes one strong reference from the object!
+   */
   public class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridWindowSpec_cxx {
     return Unmanaged<HybridWindowSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a `std::shared_ptr<HybridWindowSpec>`.
+   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridWindowSpec_ {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
@@ -47,27 +81,34 @@ open class HybridWindowSpec_cxx {
 
 
   /**
-   * Get the memory size of the Swift class and its allocations so the JS VM
-   * can account for it when garbage collecting this Hybrid Object.
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
-  /** Compares the Swift implementations for reference equality. */
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
   @inline(__always)
   public func equals(other: HybridWindowSpec_cxx) -> Bool {
     return __implementation === other.__implementation
   }
 
-  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
   @inline(__always)
   public func dispose() {
     __implementation.dispose()
   }
 
-  /** Call toString() on the Swift class. */
+  /**
+   * Call toString() on the Swift class.
+   */
   @inline(__always)
   public func toString() -> String {
     return __implementation.toString()
@@ -75,20 +116,18 @@ open class HybridWindowSpec_cxx {
 
   // Properties
 
-  public final func getScreen(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+  public final func getScreen() -> HybridScreenSpec_cxx {
     let value = __implementation.screen
-    __outResult.assumingMemoryBound(to: HybridScreenSpec_cxx.self).initialize(to: value.getCxxWrapper())
-    return .init()
+    return value.getCxxWrapper()
   }
 
   // Methods
 
-  public final func makeKeyAndVisible() -> std.exception_ptr {
+  public final func makeKeyAndVisible(__error: inout std.exception_ptr) -> Void {
     do {
       try __implementation.makeKeyAndVisible()
-      return .init()
     } catch {
-      return error.toCpp()
+      __error = error.toCpp()
     }
   }
 }

@@ -10,33 +10,33 @@
 #include "HybridNetworkingSpecSwift.hpp"
 
 namespace margelo::nitro::networking::bridge::swift {
-std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer) {
-  return std::make_shared<margelo::nitro::networking::HybridResponseSpecSwift>(ReactNitroNetworking::HybridResponseSpec_cxx::fromUnsafe(pointer));
-}
+  std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::networking::HybridResponseSpecSwift>(ReactNitroNetworking::HybridResponseSpec_cxx::fromUnsafe(pointer));
+  }
 
-void* NON_NULL get_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value) {
-  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridResponseSpecSwift>(value);
-  if (!wrapper) throw std::runtime_error("HybridResponseSpec is not implemented in Swift");
-  return wrapper->getSwiftPart().toUnsafe();
-}
+  void* NON_NULL get_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridResponseSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridResponseSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
 
-std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer) {
-  return std::make_shared<margelo::nitro::networking::HybridWebSocketSpecSwift>(ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(pointer));
-}
+  std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::networking::HybridWebSocketSpecSwift>(ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(pointer));
+  }
 
-void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) {
-  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridWebSocketSpecSwift>(value);
-  if (!wrapper) throw std::runtime_error("HybridWebSocketSpec is not implemented in Swift");
-  return wrapper->getSwiftPart().toUnsafe();
-}
+  void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridWebSocketSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridWebSocketSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
 
-std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer) {
-  return std::make_shared<margelo::nitro::networking::HybridNetworkingSpecSwift>(ReactNitroNetworking::HybridNetworkingSpec_cxx::fromUnsafe(pointer));
-}
+  std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::networking::HybridNetworkingSpecSwift>(ReactNitroNetworking::HybridNetworkingSpec_cxx::fromUnsafe(pointer));
+  }
 
-void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value) {
-  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridNetworkingSpecSwift>(value);
-  if (!wrapper) throw std::runtime_error("HybridNetworkingSpec is not implemented in Swift");
-  return wrapper->getSwiftPart().toUnsafe();
-}
-}
+  void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridNetworkingSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridNetworkingSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+} // namespace margelo::nitro::networking::bridge::swift

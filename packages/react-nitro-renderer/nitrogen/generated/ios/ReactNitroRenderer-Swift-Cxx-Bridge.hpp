@@ -40,66 +40,66 @@ namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
 namespace ReactNitroRenderer { class ListenerSubscription; }
 namespace ReactNitroRenderer { class ModifierKey; }
 
-#include "c++/JSIConverter+HybridViewControllerSpec_cxx.hpp"
-#include "c++/JSIConverter+HybridWindowSpec_cxx.hpp"
-#include "c++/JSIConverter+HybridWindowSceneSpec_cxx.hpp"
-#include "c++/Promise_ReactNitroRenderer__HybridWindowSpec_cxx.hpp"
-#include "c++/Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx.hpp"
-#include "c++/JSIConverter+HybridApplicationSpec_cxx.hpp"
-#include "c++/JSIConverter+Frame.hpp"
-#include "c++/JSIConverter+HybridViewSpec_cxx.hpp"
-#include "c++/JSIConverter+HybridLabelSpec_cxx.hpp"
-#include "c++/JSIConverter+Size.hpp"
-#include "c++/JSIConverter+HybridScreenSpec_cxx.hpp"
-#include "c++/JSIConverter+HybridUIManagerSpec_cxx.hpp"
-#include "c++/Promise_void.hpp"
-#include "c++/Callback_void.hpp"
-#include "c++/JSIConverter+ListenerSubscription.hpp"
-#include "c++/JSIConverter+ModifierKey.hpp"
+#include "bridge/JSIConverter+HybridViewControllerSpec_cxx.hpp"
+#include "bridge/JSIConverter+HybridWindowSpec_cxx.hpp"
+#include "bridge/JSIConverter+HybridWindowSceneSpec_cxx.hpp"
+#include "bridge/Promise_ReactNitroRenderer__HybridWindowSpec_cxx.hpp"
+#include "bridge/Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx.hpp"
+#include "bridge/JSIConverter+HybridApplicationSpec_cxx.hpp"
+#include "bridge/JSIConverter+Frame.hpp"
+#include "bridge/JSIConverter+HybridViewSpec_cxx.hpp"
+#include "bridge/JSIConverter+HybridLabelSpec_cxx.hpp"
+#include "bridge/JSIConverter+Size.hpp"
+#include "bridge/JSIConverter+HybridScreenSpec_cxx.hpp"
+#include "bridge/JSIConverter+HybridUIManagerSpec_cxx.hpp"
+#include "bridge/Promise_void.hpp"
+#include "bridge/Callback_void.hpp"
+#include "bridge/JSIConverter+ListenerSubscription.hpp"
+#include "bridge/JSIConverter+ModifierKey.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroRenderer-Swift.h.
 namespace margelo::nitro::renderer::bridge::swift {
-using ::swift::String;
-using std__shared_ptr_HybridViewControllerSpec_ = std::shared_ptr<HybridViewControllerSpec>;
-using std__weak_ptr_HybridViewControllerSpec_ = std::weak_ptr<HybridViewControllerSpec>;
-inline std__weak_ptr_HybridViewControllerSpec_ weakify_std__shared_ptr_HybridViewControllerSpec_(const std__shared_ptr_HybridViewControllerSpec_& value) { return value; }
-std__shared_ptr_HybridViewControllerSpec_ create_std__shared_ptr_HybridViewControllerSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridViewControllerSpec_(const std__shared_ptr_HybridViewControllerSpec_& value);
-using std__shared_ptr_HybridWindowSpec_ = std::shared_ptr<HybridWindowSpec>;
-using std__weak_ptr_HybridWindowSpec_ = std::weak_ptr<HybridWindowSpec>;
-inline std__weak_ptr_HybridWindowSpec_ weakify_std__shared_ptr_HybridWindowSpec_(const std__shared_ptr_HybridWindowSpec_& value) { return value; }
-std__shared_ptr_HybridWindowSpec_ create_std__shared_ptr_HybridWindowSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridWindowSpec_(const std__shared_ptr_HybridWindowSpec_& value);
-using std__shared_ptr_HybridWindowSceneSpec_ = std::shared_ptr<HybridWindowSceneSpec>;
-using std__weak_ptr_HybridWindowSceneSpec_ = std::weak_ptr<HybridWindowSceneSpec>;
-inline std__weak_ptr_HybridWindowSceneSpec_ weakify_std__shared_ptr_HybridWindowSceneSpec_(const std__shared_ptr_HybridWindowSceneSpec_& value) { return value; }
-std__shared_ptr_HybridWindowSceneSpec_ create_std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridWindowSceneSpec_(const std__shared_ptr_HybridWindowSceneSpec_& value);
-using std__shared_ptr_HybridApplicationSpec_ = std::shared_ptr<HybridApplicationSpec>;
-using std__weak_ptr_HybridApplicationSpec_ = std::weak_ptr<HybridApplicationSpec>;
-inline std__weak_ptr_HybridApplicationSpec_ weakify_std__shared_ptr_HybridApplicationSpec_(const std__shared_ptr_HybridApplicationSpec_& value) { return value; }
-std__shared_ptr_HybridApplicationSpec_ create_std__shared_ptr_HybridApplicationSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridApplicationSpec_(const std__shared_ptr_HybridApplicationSpec_& value);
-using std__shared_ptr_HybridViewSpec_ = std::shared_ptr<HybridViewSpec>;
-using std__weak_ptr_HybridViewSpec_ = std::weak_ptr<HybridViewSpec>;
-inline std__weak_ptr_HybridViewSpec_ weakify_std__shared_ptr_HybridViewSpec_(const std__shared_ptr_HybridViewSpec_& value) { return value; }
-std__shared_ptr_HybridViewSpec_ create_std__shared_ptr_HybridViewSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridViewSpec_(const std__shared_ptr_HybridViewSpec_& value);
-using std__shared_ptr_HybridLabelSpec_ = std::shared_ptr<HybridLabelSpec>;
-using std__weak_ptr_HybridLabelSpec_ = std::weak_ptr<HybridLabelSpec>;
-inline std__weak_ptr_HybridLabelSpec_ weakify_std__shared_ptr_HybridLabelSpec_(const std__shared_ptr_HybridLabelSpec_& value) { return value; }
-std__shared_ptr_HybridLabelSpec_ create_std__shared_ptr_HybridLabelSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridLabelSpec_(const std__shared_ptr_HybridLabelSpec_& value);
-inline std::shared_ptr<HybridViewSpec> upcast_Label_to_View(const std__shared_ptr_HybridLabelSpec_& value) { return value; }
-using std__shared_ptr_HybridScreenSpec_ = std::shared_ptr<HybridScreenSpec>;
-using std__weak_ptr_HybridScreenSpec_ = std::weak_ptr<HybridScreenSpec>;
-inline std__weak_ptr_HybridScreenSpec_ weakify_std__shared_ptr_HybridScreenSpec_(const std__shared_ptr_HybridScreenSpec_& value) { return value; }
-std__shared_ptr_HybridScreenSpec_ create_std__shared_ptr_HybridScreenSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridScreenSpec_(const std__shared_ptr_HybridScreenSpec_& value);
-using std__shared_ptr_HybridUIManagerSpec_ = std::shared_ptr<HybridUIManagerSpec>;
-using std__weak_ptr_HybridUIManagerSpec_ = std::weak_ptr<HybridUIManagerSpec>;
-inline std__weak_ptr_HybridUIManagerSpec_ weakify_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value) { return value; }
-std__shared_ptr_HybridUIManagerSpec_ create_std__shared_ptr_HybridUIManagerSpec_(void* NON_NULL pointer);
-void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value);
-}
+  using ::swift::String;
+  using std__shared_ptr_HybridViewControllerSpec_ = std::shared_ptr<HybridViewControllerSpec>;
+  using std__weak_ptr_HybridViewControllerSpec_ = std::weak_ptr<HybridViewControllerSpec>;
+  inline std__weak_ptr_HybridViewControllerSpec_ weakify_std__shared_ptr_HybridViewControllerSpec_(const std__shared_ptr_HybridViewControllerSpec_& value) { return value; }
+  std__shared_ptr_HybridViewControllerSpec_ create_std__shared_ptr_HybridViewControllerSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridViewControllerSpec_(const std__shared_ptr_HybridViewControllerSpec_& value);
+  using std__shared_ptr_HybridWindowSpec_ = std::shared_ptr<HybridWindowSpec>;
+  using std__weak_ptr_HybridWindowSpec_ = std::weak_ptr<HybridWindowSpec>;
+  inline std__weak_ptr_HybridWindowSpec_ weakify_std__shared_ptr_HybridWindowSpec_(const std__shared_ptr_HybridWindowSpec_& value) { return value; }
+  std__shared_ptr_HybridWindowSpec_ create_std__shared_ptr_HybridWindowSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridWindowSpec_(const std__shared_ptr_HybridWindowSpec_& value);
+  using std__shared_ptr_HybridWindowSceneSpec_ = std::shared_ptr<HybridWindowSceneSpec>;
+  using std__weak_ptr_HybridWindowSceneSpec_ = std::weak_ptr<HybridWindowSceneSpec>;
+  inline std__weak_ptr_HybridWindowSceneSpec_ weakify_std__shared_ptr_HybridWindowSceneSpec_(const std__shared_ptr_HybridWindowSceneSpec_& value) { return value; }
+  std__shared_ptr_HybridWindowSceneSpec_ create_std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridWindowSceneSpec_(const std__shared_ptr_HybridWindowSceneSpec_& value);
+  using std__shared_ptr_HybridApplicationSpec_ = std::shared_ptr<HybridApplicationSpec>;
+  using std__weak_ptr_HybridApplicationSpec_ = std::weak_ptr<HybridApplicationSpec>;
+  inline std__weak_ptr_HybridApplicationSpec_ weakify_std__shared_ptr_HybridApplicationSpec_(const std__shared_ptr_HybridApplicationSpec_& value) { return value; }
+  std__shared_ptr_HybridApplicationSpec_ create_std__shared_ptr_HybridApplicationSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridApplicationSpec_(const std__shared_ptr_HybridApplicationSpec_& value);
+  using std__shared_ptr_HybridViewSpec_ = std::shared_ptr<HybridViewSpec>;
+  using std__weak_ptr_HybridViewSpec_ = std::weak_ptr<HybridViewSpec>;
+  inline std__weak_ptr_HybridViewSpec_ weakify_std__shared_ptr_HybridViewSpec_(const std__shared_ptr_HybridViewSpec_& value) { return value; }
+  std__shared_ptr_HybridViewSpec_ create_std__shared_ptr_HybridViewSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridViewSpec_(const std__shared_ptr_HybridViewSpec_& value);
+  using std__shared_ptr_HybridLabelSpec_ = std::shared_ptr<HybridLabelSpec>;
+  using std__weak_ptr_HybridLabelSpec_ = std::weak_ptr<HybridLabelSpec>;
+  inline std__weak_ptr_HybridLabelSpec_ weakify_std__shared_ptr_HybridLabelSpec_(const std__shared_ptr_HybridLabelSpec_& value) { return value; }
+  std__shared_ptr_HybridLabelSpec_ create_std__shared_ptr_HybridLabelSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridLabelSpec_(const std__shared_ptr_HybridLabelSpec_& value);
+  inline std::shared_ptr<HybridViewSpec> upcast_Label_to_View(const std__shared_ptr_HybridLabelSpec_& value) { return value; }
+  using std__shared_ptr_HybridScreenSpec_ = std::shared_ptr<HybridScreenSpec>;
+  using std__weak_ptr_HybridScreenSpec_ = std::weak_ptr<HybridScreenSpec>;
+  inline std__weak_ptr_HybridScreenSpec_ weakify_std__shared_ptr_HybridScreenSpec_(const std__shared_ptr_HybridScreenSpec_& value) { return value; }
+  std__shared_ptr_HybridScreenSpec_ create_std__shared_ptr_HybridScreenSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridScreenSpec_(const std__shared_ptr_HybridScreenSpec_& value);
+  using std__shared_ptr_HybridUIManagerSpec_ = std::shared_ptr<HybridUIManagerSpec>;
+  using std__weak_ptr_HybridUIManagerSpec_ = std::weak_ptr<HybridUIManagerSpec>;
+  inline std__weak_ptr_HybridUIManagerSpec_ weakify_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value) { return value; }
+  std__shared_ptr_HybridUIManagerSpec_ create_std__shared_ptr_HybridUIManagerSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value);
+} // namespace margelo::nitro::renderer::bridge::swift

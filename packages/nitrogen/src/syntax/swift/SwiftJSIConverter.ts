@@ -19,7 +19,11 @@ export function createSwiftJSIConverter(converter: Converter): SourceFile[] {
   const { cppType, forwardDeclaration, fromJSI, toJSI, canConvert } = converter
   return [
     {
-      name: `${name}.hpp`, language: 'c++', platform: 'ios', subdirectory: [],
+      name: `${name}.hpp`,
+      language: 'c++',
+      platform: 'ios',
+      subdirectory: [],
+      directory: 'bridge',
       content: `
 ${createFileMetadataString(`${name}.hpp`)}
 
@@ -42,11 +46,14 @@ namespace margelo::nitro {
 `,
     },
     {
-      name: `${name}.cpp`, language: 'c++', platform: 'ios', subdirectory: [],
+      name: `${name}.cpp`,
+      language: 'c++',
+      platform: 'ios',
+      subdirectory: [],
       content: `
 ${createFileMetadataString(`${name}.cpp`)}
 
-#include "${name}.hpp"
+#include "../bridge/${name}.hpp"
 #include "${getUmbrellaHeaderName()}"
 ${(converter.includes ?? []).join('\n')}
 

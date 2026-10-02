@@ -5,7 +5,9 @@ import type { SwiftType } from './SwiftType.js'
 export class SwiftErrorType extends ErrorType implements SwiftType {
   readonly canImportFromCpp = true
 
-  get needsSwiftConversion(): boolean { return true }
+  get needsSwiftConversion(): boolean {
+    return true
+  }
 
   override getCode(language: Language): string {
     switch (language) {
@@ -16,6 +18,10 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
     }
   }
 
-  fromSwift(value: string): string { return `${value}.toCpp()` }
-  toSwift(value: string): string { return `RuntimeError.from(cppError: ${value})` }
+  fromSwift(value: string): string {
+    return `${value}.toCpp()`
+  }
+  toSwift(value: string): string {
+    return `RuntimeError.from(cppError: ${value})`
+  }
 }
