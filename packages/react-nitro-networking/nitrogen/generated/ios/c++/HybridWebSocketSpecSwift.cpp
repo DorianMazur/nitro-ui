@@ -14,7 +14,7 @@ namespace margelo::nitro::networking {
 
 // Methods
 Promise<void> HybridWebSocketSpecSwift::send(const std::variant<ArrayBuffer, std::string>& data) {
-  auto __result = _swiftPart.send(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_(data));
+  auto __result = _swiftPart.send(data);
   if (__result.hasError()) [[unlikely]] {
     std::rethrow_exception(__result.error());
   }

@@ -14,35 +14,23 @@ import ReactNitroCoreAppleCxx
 public final class ReactNitroCoreAutolinking {
   public typealias bridge = margelo.nitro.core.bridge.swift
 
-  public static func createLogger() -> bridge.std__shared_ptr_HybridLoggerSpec_ {
+  public static func createLogger() -> (any HybridLoggerSpec) {
     let hybridObject = HybridLogger()
-    return { () -> bridge.std__shared_ptr_HybridLoggerSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject
   }
   
-  public static func createPerformance() -> bridge.std__shared_ptr_HybridPerformanceSpec_ {
+  public static func createPerformance() -> (any HybridPerformanceSpec) {
     let hybridObject = HybridPerformance()
-    return { () -> bridge.std__shared_ptr_HybridPerformanceSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject
   }
   
-  public static func createTimers() -> bridge.std__shared_ptr_HybridTimersSpec_ {
+  public static func createTimers() -> (any HybridTimersSpec) {
     let hybridObject = HybridTimers()
-    return { () -> bridge.std__shared_ptr_HybridTimersSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject
   }
   
-  public static func createAnimationFrameScheduler() -> bridge.std__shared_ptr_HybridAnimationFrameSchedulerSpec_ {
+  public static func createAnimationFrameScheduler() -> (any HybridAnimationFrameSchedulerSpec) {
     let hybridObject = HybridAnimationFrameScheduler()
-    return { () -> bridge.std__shared_ptr_HybridAnimationFrameSchedulerSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject
   }
 }

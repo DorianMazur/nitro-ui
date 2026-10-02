@@ -15,54 +15,21 @@ extension Callback_void_std__variant_ArrayBuffer__std__string_: Callback<(Varian
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (Variant_ArrayBuffer_String)) -> Void {
-    bridge.callSync_Callback_void_std__variant_ArrayBuffer__std__string_(self, { () -> bridge.std__variant_ArrayBuffer__std__string_ in
-      switch arguments {
-        case .first(let __value):
-          return bridge.create_std__variant_ArrayBuffer__std__string_(__value)
-        case .second(let __value):
-          return bridge.create_std__variant_ArrayBuffer__std__string_(std.string(__value))
-      }
-    }())
+    bridge.callSync_Callback_void_std__variant_ArrayBuffer__std__string_(self, arguments)
   }
 
   public func callAndForget(_ arguments: (Variant_ArrayBuffer_String)) {
-    bridge.callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(self, { () -> bridge.std__variant_ArrayBuffer__std__string_ in
-      switch arguments {
-        case .first(let __value):
-          return bridge.create_std__variant_ArrayBuffer__std__string_(__value)
-        case .second(let __value):
-          return bridge.create_std__variant_ArrayBuffer__std__string_(std.string(__value))
-      }
-    }())
+    bridge.callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(self, arguments)
   }
 
   public func callAsync(_ arguments: (Variant_ArrayBuffer_String)) -> some Promise<Void> {
-    let __result = bridge.callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(self, { () -> bridge.std__variant_ArrayBuffer__std__string_ in
-      switch arguments {
-        case .first(let __value):
-          return bridge.create_std__variant_ArrayBuffer__std__string_(__value)
-        case .second(let __value):
-          return bridge.create_std__variant_ArrayBuffer__std__string_(std.string(__value))
-      }
-    }())
+    let __result = bridge.callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(self, arguments)
     return __result
   }
 
   public init(_ closure: @escaping (Variant_ArrayBuffer_String) -> Void) {
-    self = bridge.create_Callback_void_std__variant_ArrayBuffer__std__string_(.init({ [closure = consume closure] (data: bridge.std__variant_ArrayBuffer__std__string_) -> Void in
-      return closure({ () -> Variant_ArrayBuffer_String in
-        let __variant = data
-        switch __variant.index() {
-          case 0:
-            let __actual = __variant.get_0()
-            return .first(__actual)
-          case 1:
-            let __actual = __variant.get_1()
-            return .second(String(__actual))
-          default:
-            fatalError("Variant can never have index \(__variant.index())!")
-        }
-      }())
+    self = bridge.create_Callback_void_std__variant_ArrayBuffer__std__string_(.init({ [closure = consume closure] (data: Variant_ArrayBuffer_String) -> Void in
+      return closure(data)
     }))
   }
 }
@@ -74,20 +41,8 @@ extension Callback<(Variant_ArrayBuffer_String), Void> {
     if let self = self as? Callback_void_std__variant_ArrayBuffer__std__string_ {
       return self
     } else {
-      return bridge.create_Callback_void_std__variant_ArrayBuffer__std__string_(.init({ (data: bridge.std__variant_ArrayBuffer__std__string_) -> Void in
-        return self.callSync({ () -> Variant_ArrayBuffer_String in
-          let __variant = data
-          switch __variant.index() {
-            case 0:
-              let __actual = __variant.get_0()
-              return .first(__actual)
-            case 1:
-              let __actual = __variant.get_1()
-              return .second(String(__actual))
-            default:
-              fatalError("Variant can never have index \(__variant.index())!")
-          }
-        }())
+      return bridge.create_Callback_void_std__variant_ArrayBuffer__std__string_(.init({ (data: Variant_ArrayBuffer_String) -> Void in
+        return self.callSync(data)
       }))
     }
   }

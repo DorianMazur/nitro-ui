@@ -1,13 +1,9 @@
 import { escapeCppName, toReferenceType } from '../helpers.js'
 import type { SourceImport } from '../SourceFile.js'
 import { VariantType } from '../types/VariantType.js'
-import { ArrayType } from '../types/ArrayType.js'
 import { CallbackType } from '../types/CallbackType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
-import { OptionalType } from '../types/OptionalType.js'
-import { RecordType } from '../types/RecordType.js'
 import type { Type } from '../types/Type.js'
-import { TupleType } from '../types/TupleType.js'
 import { escapeComments, indent } from '../../utils.js'
 import { PromiseType } from '../types/PromiseType.js'
 import { SwiftCxxBridgedType } from './SwiftCxxBridgedType.js'
@@ -39,18 +35,10 @@ export function createSwiftCxxHelpers(type: Type): SwiftCxxHelper | undefined {
   switch (type.kind) {
     case 'hybrid-object':
       return createCxxHybridObjectSwiftHelper(getTypeAs(type, HybridObjectType))
-    case 'optional':
-      return createCxxOptionalSwiftHelper(getTypeAs(type, OptionalType))
-    case 'array':
-      return createCxxVectorSwiftHelper(getTypeAs(type, ArrayType))
-    case 'record':
-      return createCxxUnorderedMapSwiftHelper(getTypeAs(type, RecordType))
     case 'callback':
       return createCxxCallbackSwiftHelper(getTypeAs(type, CallbackType))
     case 'variant':
       return createCxxVariantSwiftHelper(getTypeAs(type, VariantType))
-    case 'tuple':
-      return createCxxTupleSwiftHelper(getTypeAs(type, TupleType))
     case 'promise':
       return createCxxPromiseSwiftHelper(getTypeAs(type, PromiseType))
     case 'result-wrapper':
@@ -224,138 +212,6 @@ inline ${specializationName} ${funcName}(const ${parameterType}& strong) noexcep
 }
 
 /**
- * Creates a C++ `create_optional<T>(value)` function that can be called from Swift.
- */
-function createCxxOptionalSwiftHelper(type: OptionalType): SwiftCxxHelper {
-  const actualType = type.getCode('c++')
-  const wrappedBridge = new SwiftCxxBridgedType(type.wrappingType, true)
-  const name = escapeCppName(actualType)
-  // TODO: Remove has_ and get_ wrappers once https://github.com/swiftlang/swift/issues/83801 is fixed.
-  // TODO: Remove create_ wrapper once https://github.com/swiftlang/swift/issues/75834 is fixed.
-  return {
-    cxxType: actualType,
-    funcName: `create_${name}`,
-    specializationName: name,
-    cxxHeader: {
-      code: `
-/**
- * Specialized version of \`${escapeComments(actualType)}\`.
- */
-using ${name} = ${actualType};
-inline ${actualType} create_${name}(const ${wrappedBridge.getTypeCode('c++')}& value) noexcept {
-  return ${actualType}(${indent(wrappedBridge.parseFromSwiftToCpp('value', 'c++'), '    ')});
-}
-inline bool has_value_${name}(const ${actualType}& optional) noexcept {
-  return optional.has_value();
-}
-inline ${wrappedBridge.getTypeCode('c++')} get_${name}(const ${actualType}& optional) noexcept {
-  return optional.value();
-}
-    `.trim(),
-      requiredIncludes: [
-        {
-          name: 'optional',
-          space: 'system',
-          language: 'c++',
-        },
-        ...wrappedBridge.getRequiredImports('c++'),
-      ],
-    },
-    dependencies: [],
-  }
-}
-
-/**
- * Creates a C++ `create_vector_T<T>(size)` function that can be called from Swift.
- */
-function createCxxVectorSwiftHelper(type: ArrayType): SwiftCxxHelper {
-  const actualType = type.getCode('c++')
-  const bridgedType = new SwiftCxxBridgedType(type)
-  const name = escapeCppName(actualType)
-  const funcName = `create_${name}`
-  const code = `
-/**
- * Specialized version of \`${escapeComments(actualType)}\`.
- */
-using ${name} = ${actualType};
-inline ${actualType} create_${name}(size_t size) noexcept {
-  ${actualType} vector;
-  vector.reserve(size);
-  return vector;
-}`.trim()
-
-  return {
-    cxxType: actualType,
-    funcName: funcName,
-    specializationName: name,
-    cxxHeader: {
-      code: code,
-      requiredIncludes: [
-        {
-          name: 'vector',
-          space: 'system',
-          language: 'c++',
-        },
-        ...bridgedType.getRequiredImports('c++'),
-      ],
-    },
-    dependencies: [],
-  }
-}
-
-/**
- * Creates a C++ `makeUnorderedMap<T>(size)` function that can be called from Swift.
- */
-function createCxxUnorderedMapSwiftHelper(type: RecordType): SwiftCxxHelper {
-  const actualType = type.getCode('c++')
-  const bridgedType = new SwiftCxxBridgedType(type)
-  const name = escapeCppName(actualType)
-  const keyType = type.keyType.getCode('c++')
-  const valueType = type.valueType.getCode('c++')
-  return {
-    cxxType: actualType,
-    funcName: `create_${name}`,
-    specializationName: name,
-    cxxHeader: {
-      code: `
-/**
- * Specialized version of \`${escapeComments(actualType)}\`.
- */
-using ${name} = ${actualType};
-inline ${actualType} create_${name}(size_t size) noexcept {
-  ${actualType} map;
-  map.reserve(size);
-  return map;
-}
-inline std::vector<${keyType}> get_${name}_keys(const ${name}& map) noexcept {
-  std::vector<${keyType}> keys;
-  keys.reserve(map.size());
-  for (const auto& entry : map) {
-    keys.push_back(entry.first);
-  }
-  return keys;
-}
-inline ${valueType} get_${name}_value(const ${name}& map, const ${keyType}& key) noexcept {
-  return map.find(key)->second;
-}
-inline void emplace_${name}(${name}& map, const ${keyType}& key, const ${valueType}& value) noexcept {
-  map.emplace(key, value);
-}
-      `.trim(),
-      requiredIncludes: [
-        {
-          name: 'unordered_map',
-          space: 'system',
-          language: 'c++',
-        },
-        ...bridgedType.getRequiredImports('c++'),
-      ],
-    },
-    dependencies: [],
-  }
-}
-
-/**
  * Creates a C++ `Callback_XXXXX` specialization that can be used from Swift.
  */
 function createCxxCallbackSwiftHelper(type: CallbackType): SwiftCxxHelper {
@@ -498,47 +354,6 @@ ${createFunctions.join('\n')}
       requiredIncludes: [
         {
           name: 'variant',
-          space: 'system',
-          language: 'c++',
-        },
-        ...bridgedType.getRequiredImports('c++'),
-      ],
-    },
-    dependencies: [],
-  }
-}
-
-/**
- * Creates a C++ `create_tuple_A_B_C<A, B, C>(A, B, C)` function that can be called from Swift.
- */
-function createCxxTupleSwiftHelper(type: TupleType): SwiftCxxHelper {
-  const actualType = type.getCode('c++')
-  const bridgedType = new SwiftCxxBridgedType(type)
-  const name = escapeCppName(actualType)
-  const typesSignature = type.itemTypes
-    .map((t, i) => {
-      const code = t.getCode('c++')
-      return `${t.canBePassedByReference ? toReferenceType(code) : code} arg${i}`
-    })
-    .join(', ')
-  const typesForward = type.itemTypes.map((_t, i) => `arg${i}`).join(', ')
-  return {
-    cxxType: actualType,
-    funcName: `create_${name}`,
-    specializationName: name,
-    cxxHeader: {
-      code: `
-/**
- * Specialized version of \`${escapeComments(actualType)}\`.
- */
-using ${name} = ${actualType};
-inline ${actualType} create_${name}(${typesSignature}) noexcept {
-  return ${actualType} { ${typesForward} };
-}
-     `.trim(),
-      requiredIncludes: [
-        {
-          name: 'tuple',
           space: 'system',
           language: 'c++',
         },

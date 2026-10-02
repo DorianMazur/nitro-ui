@@ -33,7 +33,7 @@ bool HybridResponseSpecSwift::getRedirected() noexcept {
 }
 ResponseType HybridResponseSpecSwift::getType() noexcept {
   auto __result = _swiftPart.getType();
-  return static_cast<ResponseType>(__result);
+  return __result;
 }
 bool HybridResponseSpecSwift::getBodyUsed() noexcept {
   return _swiftPart.getBodyUsed();

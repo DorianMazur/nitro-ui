@@ -16,27 +16,20 @@ extension Promise_std__shared_ptr_HybridWindowSpec_: Promise<(any HybridWindowSp
   private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func resolve(result: (any HybridWindowSpec)) {
-    self.resolve(consuming: { () -> bridge.std__shared_ptr_HybridWindowSpec_ in
-      let __cxxWrapped = result.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }())
+    self.resolve(consuming: result)
   }
   public func reject(error: any Error) {
-    self.reject(consuming: error.toCpp())
+    self.reject(consuming: error)
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridWindowSpec)) -> Void) {
     self.addOnResolvedListener(.init { result in
-      listener({ () -> any HybridWindowSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSpec_(result)
-        let __instance = HybridWindowSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridWindowSpec()
-      }())
+      listener(result)
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     self.addOnRejectedListener(.init { exceptionPtr in
-      listener(RuntimeError.from(cppError: exceptionPtr))
+      listener(exceptionPtr)
     })
   }
 }

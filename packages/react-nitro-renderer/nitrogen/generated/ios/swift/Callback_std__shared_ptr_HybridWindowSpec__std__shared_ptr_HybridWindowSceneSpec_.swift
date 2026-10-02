@@ -15,43 +15,23 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
   private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func callSync(_ arguments: ((any HybridWindowSceneSpec))) -> (any HybridWindowSpec) {
-    let __result = bridge.callSync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
-      let __cxxWrapped = arguments.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }())
-    return { () -> any HybridWindowSpec in
-      let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSpec_(__result)
-      let __instance = HybridWindowSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-      return __instance.getHybridWindowSpec()
-    }()
+    let __result = bridge.callSync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, arguments)
+    return __result
   }
 
   public func callAndForget(_ arguments: ((any HybridWindowSceneSpec))) {
-    bridge.callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
-      let __cxxWrapped = arguments.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }())
+    bridge.callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, arguments)
   }
 
   public func callAsync(_ arguments: ((any HybridWindowSceneSpec))) -> some Promise<(any HybridWindowSpec)> {
-    let __result = bridge.callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
-      let __cxxWrapped = arguments.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }())
+    let __result = bridge.callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, arguments)
     return __result
   }
 
   public init(_ closure: @escaping ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)) {
-    self = bridge.create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(.init({ [closure = consume closure] (scene: bridge.std__shared_ptr_HybridWindowSceneSpec_) -> bridge.std__shared_ptr_HybridWindowSpec_ in
-      let __result = closure({ () -> any HybridWindowSceneSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)
-        let __instance = HybridWindowSceneSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridWindowSceneSpec()
-      }())
-      return { () -> bridge.std__shared_ptr_HybridWindowSpec_ in
-        let __cxxWrapped = __result.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
+    self = bridge.create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(.init({ [closure = consume closure] (scene: (any HybridWindowSceneSpec)) -> (any HybridWindowSpec) in
+      let __result = closure(scene)
+      return __result
     }))
   }
 }
@@ -63,16 +43,9 @@ extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
     if let self = self as? Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ {
       return self
     } else {
-      return bridge.create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(.init({ (scene: bridge.std__shared_ptr_HybridWindowSceneSpec_) -> bridge.std__shared_ptr_HybridWindowSpec_ in
-        let __result = self.callSync({ () -> any HybridWindowSceneSpec in
-          let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)
-          let __instance = HybridWindowSceneSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-          return __instance.getHybridWindowSceneSpec()
-        }())
-        return { () -> bridge.std__shared_ptr_HybridWindowSpec_ in
-          let __cxxWrapped = __result.getCxxWrapper()
-          return __cxxWrapped.getCxxPart()
-        }()
+      return bridge.create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(.init({ (scene: (any HybridWindowSceneSpec)) -> (any HybridWindowSpec) in
+        let __result = self.callSync(scene)
+        return __result
       }))
     }
   }

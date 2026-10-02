@@ -79,17 +79,17 @@ namespace margelo::nitro::networking::bridge::swift {
   }
   
   // pragma MARK: Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>
-  Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_)> closure) {
+  Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(std::variant<ArrayBuffer, std::string>)> closure) {
     return Callback_void_std__variant_ArrayBuffer__std__string_::make(std::move(closure));
   }
-  void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
-    callback.callSync(data.variant);
+  void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, std::variant<ArrayBuffer, std::string> data) {
+    callback.callSync(data);
   }
-  Promise<void> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
-    return callback.callAsync(data.variant);
+  Promise<void> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, std::variant<ArrayBuffer, std::string> data) {
+    return callback.callAsync(data);
   }
-  void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
-    callback.callAndForget(data.variant);
+  void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, std::variant<ArrayBuffer, std::string> data) {
+    callback.callAndForget(data);
   }
   
   // pragma MARK: Callback<void(const std::exception_ptr& /* error */)>

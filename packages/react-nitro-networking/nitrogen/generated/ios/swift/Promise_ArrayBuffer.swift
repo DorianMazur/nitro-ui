@@ -19,7 +19,7 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
     self.resolve(consuming: result)
   }
   public func reject(error: any Error) {
-    self.reject(consuming: error.toCpp())
+    self.reject(consuming: error)
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable (ArrayBuffer) -> Void) {
@@ -29,7 +29,7 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     self.addOnRejectedListener(.init { exceptionPtr in
-      listener(RuntimeError.from(cppError: exceptionPtr))
+      listener(exceptionPtr)
     })
   }
 }

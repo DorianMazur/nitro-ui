@@ -38,7 +38,6 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include <functional>
 #include <memory>
 #include <string>
-#include <unordered_map>
 #include <utility>
 #include <variant>
 
@@ -108,42 +107,17 @@ namespace margelo::nitro::networking::bridge::swift {
     return Result<std::shared_ptr<HybridWebSocketSpec>>::withError(error);
   }
   
-  // pragma MARK: std::unordered_map<std::string, std::string>
-  /**
-   * Specialized version of `std::unordered_map<std::string, std::string>`.
-   */
-  using std__unordered_map_std__string__std__string_ = std::unordered_map<std::string, std::string>;
-  inline std::unordered_map<std::string, std::string> create_std__unordered_map_std__string__std__string_(size_t size) noexcept {
-    std::unordered_map<std::string, std::string> map;
-    map.reserve(size);
-    return map;
-  }
-  inline std::vector<std::string> get_std__unordered_map_std__string__std__string__keys(const std__unordered_map_std__string__std__string_& map) noexcept {
-    std::vector<std::string> keys;
-    keys.reserve(map.size());
-    for (const auto& entry : map) {
-      keys.push_back(entry.first);
-    }
-    return keys;
-  }
-  inline std::string get_std__unordered_map_std__string__std__string__value(const std__unordered_map_std__string__std__string_& map, const std::string& key) noexcept {
-    return map.find(key)->second;
-  }
-  inline void emplace_std__unordered_map_std__string__std__string_(std__unordered_map_std__string__std__string_& map, const std::string& key, const std::string& value) noexcept {
-    map.emplace(key, value);
-  }
-  
   // pragma MARK: Promise<ArrayBuffer>
   /**
    * Specialized version of `Promise<ArrayBuffer>`.
    */
   using Promise_ArrayBuffer = Promise<ArrayBuffer>;
   
-  // pragma MARK: Promise<std::string>
+  // pragma MARK: Promise<swift::String>
   /**
-   * Specialized version of `Promise<std::string>`.
+   * Specialized version of `Promise<swift::String>`.
    */
-  using Promise_std__string = Promise<std::string>;
+  using Promise_swift__String = Promise<swift::String>;
   
   // pragma MARK: Result<Promise<ArrayBuffer>>
   using Result_Promise_ArrayBuffer__ = Result<Promise<ArrayBuffer>>;
@@ -154,13 +128,13 @@ namespace margelo::nitro::networking::bridge::swift {
     return Result<Promise<ArrayBuffer>>::withError(error);
   }
   
-  // pragma MARK: Result<Promise<std::string>>
-  using Result_Promise_std__string__ = Result<Promise<std::string>>;
-  inline Result_Promise_std__string__ create_Result_Promise_std__string__(Promise<std::string> value) noexcept {
-    return Result<Promise<std::string>>::withValue(std::move(value));
+  // pragma MARK: Result<Promise<swift::String>>
+  using Result_Promise_swift__String__ = Result<Promise<swift::String>>;
+  inline Result_Promise_swift__String__ create_Result_Promise_swift__String__(Promise<swift::String> value) noexcept {
+    return Result<Promise<swift::String>>::withValue(std::move(value));
   }
-  inline Result_Promise_std__string__ create_Result_Promise_std__string__(const std::exception_ptr& error) noexcept {
-    return Result<Promise<std::string>>::withError(error);
+  inline Result_Promise_swift__String__ create_Result_Promise_swift__String__(const std::exception_ptr& error) noexcept {
+    return Result<Promise<swift::String>>::withError(error);
   }
   
   // pragma MARK: Promise<void>
@@ -215,10 +189,10 @@ namespace margelo::nitro::networking::bridge::swift {
    */
   using Callback_void_std__variant_ArrayBuffer__std__string_ = Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>;
   
-  Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_)> closure);
-  void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
-  Promise<void> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
-  void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
+  Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(std::variant<ArrayBuffer, std::string>)> closure);
+  void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, std::variant<ArrayBuffer, std::string> data);
+  Promise<void> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, std::variant<ArrayBuffer, std::string> data);
+  void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, std::variant<ArrayBuffer, std::string> data);
   
   // pragma MARK: Callback<void(const std::exception_ptr& /* error */)>
   /**

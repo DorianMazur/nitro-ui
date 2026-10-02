@@ -16,27 +16,20 @@ extension Promise_std__shared_ptr_HybridResponseSpec_: Promise<(any HybridRespon
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func resolve(result: (any HybridResponseSpec)) {
-    self.resolve(consuming: { () -> bridge.std__shared_ptr_HybridResponseSpec_ in
-      let __cxxWrapped = result.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }())
+    self.resolve(consuming: result)
   }
   public func reject(error: any Error) {
-    self.reject(consuming: error.toCpp())
+    self.reject(consuming: error)
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridResponseSpec)) -> Void) {
     self.addOnResolvedListener(.init { result in
-      listener({ () -> any HybridResponseSpec in
-        let __unsafePointer = bridge.get_std__shared_ptr_HybridResponseSpec_(result)
-        let __instance = HybridResponseSpec_cxx.fromUnsafe(pointer: __unsafePointer)
-        return __instance.getHybridResponseSpec()
-      }())
+      listener(result)
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     self.addOnRejectedListener(.init { exceptionPtr in
-      listener(RuntimeError.from(cppError: exceptionPtr))
+      listener(exceptionPtr)
     })
   }
 }

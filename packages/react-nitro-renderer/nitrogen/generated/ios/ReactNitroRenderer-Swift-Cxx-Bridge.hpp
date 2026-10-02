@@ -28,8 +28,6 @@ namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 namespace margelo::nitro::renderer { class HybridWindowSpec; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace margelo::nitro::renderer { struct ListenerSubscription; }
-// Forward declaration of `ModifierKey` to properly resolve imports.
-namespace margelo::nitro::renderer { enum class ModifierKey; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
@@ -60,17 +58,13 @@ namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 #include "HybridWindowSceneSpec.hpp"
 #include "HybridWindowSpec.hpp"
 #include "ListenerSubscription.hpp"
-#include "ModifierKey.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Callback.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
-#include <optional>
-#include <string>
 #include <utility>
-#include <vector>
 
 /**
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
@@ -170,36 +164,6 @@ namespace margelo::nitro::renderer::bridge::swift {
     return Result<void>::withError(error);
   }
   
-  // pragma MARK: std::optional<std::string>
-  /**
-   * Specialized version of `std::optional<std::string>`.
-   */
-  using std__optional_std__string_ = std::optional<std::string>;
-  inline std::optional<std::string> create_std__optional_std__string_(const std::string& value) noexcept {
-    return std::optional<std::string>(value);
-  }
-  inline bool has_value_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline std::string get_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
-    return optional.value();
-  }
-  
-  // pragma MARK: std::optional<double>
-  /**
-   * Specialized version of `std::optional<double>`.
-   */
-  using std__optional_double_ = std::optional<double>;
-  inline std::optional<double> create_std__optional_double_(const double& value) noexcept {
-    return std::optional<double>(value);
-  }
-  inline bool has_value_std__optional_double_(const std::optional<double>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline double get_std__optional_double_(const std::optional<double>& optional) noexcept {
-    return optional.value();
-  }
-  
   // pragma MARK: std::shared_ptr<HybridViewSpec>
   /**
    * Specialized version of `std::shared_ptr<HybridViewSpec>`.
@@ -295,17 +259,6 @@ namespace margelo::nitro::renderer::bridge::swift {
    */
   using Promise_void = Promise<void>;
   
-  // pragma MARK: std::vector<ModifierKey>
-  /**
-   * Specialized version of `std::vector<ModifierKey>`.
-   */
-  using std__vector_ModifierKey_ = std::vector<ModifierKey>;
-  inline std::vector<ModifierKey> create_std__vector_ModifierKey_(size_t size) noexcept {
-    std::vector<ModifierKey> vector;
-    vector.reserve(size);
-    return vector;
-  }
-  
   // pragma MARK: Result<ListenerSubscription>
   using Result_ListenerSubscription_ = Result<ListenerSubscription>;
   inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(ListenerSubscription value) noexcept {
@@ -313,17 +266,6 @@ namespace margelo::nitro::renderer::bridge::swift {
   }
   inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const std::exception_ptr& error) noexcept {
     return Result<ListenerSubscription>::withError(error);
-  }
-  
-  // pragma MARK: std::vector<std::shared_ptr<HybridWindowSpec>>
-  /**
-   * Specialized version of `std::vector<std::shared_ptr<HybridWindowSpec>>`.
-   */
-  using std__vector_std__shared_ptr_HybridWindowSpec__ = std::vector<std::shared_ptr<HybridWindowSpec>>;
-  inline std::vector<std::shared_ptr<HybridWindowSpec>> create_std__vector_std__shared_ptr_HybridWindowSpec__(size_t size) noexcept {
-    std::vector<std::shared_ptr<HybridWindowSpec>> vector;
-    vector.reserve(size);
-    return vector;
   }
 
 } // namespace margelo::nitro::renderer::bridge::swift
