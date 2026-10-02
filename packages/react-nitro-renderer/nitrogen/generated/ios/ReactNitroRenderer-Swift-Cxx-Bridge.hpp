@@ -40,6 +40,7 @@ namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
 namespace ReactNitroRenderer { class ListenerSubscription; }
 namespace ReactNitroRenderer { class ModifierKey; }
 
+#include "bridge/HybridApplicationSpec_cxxResults.hpp"
 #include "bridge/JSIConverter+HybridViewControllerSpec_cxx.hpp"
 #include "bridge/JSIConverter+HybridWindowSpec_cxx.hpp"
 #include "bridge/JSIConverter+HybridWindowSceneSpec_cxx.hpp"
@@ -49,13 +50,17 @@ namespace ReactNitroRenderer { class ModifierKey; }
 #include "bridge/JSIConverter+HybridLabelSpec_cxx.hpp"
 #include "bridge/JSIConverter+Size.hpp"
 #include "bridge/JSIConverter+HybridScreenSpec_cxx.hpp"
+#include "bridge/HybridUIManagerSpec_cxxResults.hpp"
 #include "bridge/JSIConverter+HybridViewSpec_cxx.hpp"
 #include "bridge/JSIConverter+HybridUIManagerSpec_cxx.hpp"
+#include "bridge/HybridViewSpec_cxxResults.hpp"
 #include "bridge/JSIConverter+Frame.hpp"
+#include "bridge/HybridViewControllerSpec_cxxResults.hpp"
 #include "bridge/Promise_void.hpp"
 #include "bridge/Callback_void.hpp"
 #include "bridge/JSIConverter+ListenerSubscription.hpp"
 #include "bridge/JSIConverter+ModifierKey.hpp"
+#include "bridge/HybridWindowSpec_cxxResults.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroRenderer-Swift.h.

@@ -127,11 +127,12 @@ open class HybridTimersSpec_cxx {
     }
   }
 
-  public final func clearTimeout(id: Double, __error: inout std.exception_ptr) -> Void {
+  public final func clearTimeout(id: Double) -> bridge.Result_void {
     do {
       try __implementation.clearTimeout(id: id)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
@@ -144,11 +145,12 @@ open class HybridTimersSpec_cxx {
     }
   }
 
-  public final func clearInterval(id: Double, __error: inout std.exception_ptr) -> Void {
+  public final func clearInterval(id: Double) -> bridge.Result_void {
     do {
       try __implementation.clearInterval(id: id)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

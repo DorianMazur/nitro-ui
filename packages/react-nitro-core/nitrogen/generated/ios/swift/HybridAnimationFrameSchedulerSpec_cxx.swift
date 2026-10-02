@@ -127,11 +127,12 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
     }
   }
 
-  public final func cancelAnimationFrame(id: Double, __error: inout std.exception_ptr) -> Void {
+  public final func cancelAnimationFrame(id: Double) -> bridge.Result_void {
     do {
       try __implementation.cancelAnimationFrame(id: id)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

@@ -123,37 +123,40 @@ open class HybridViewControllerSpec_cxx {
 
   // Methods
 
-  public final func present(other: HybridViewControllerSpec_cxx, animated: Bool, completion: margelo.nitro.renderer.bridge.swift.Callback_void, __error: inout std.exception_ptr) -> Void {
+  public final func present(other: HybridViewControllerSpec_cxx, animated: Bool, completion: margelo.nitro.renderer.bridge.swift.Callback_void) -> bridge.Result_void {
     do {
       try __implementation.present(other: other.getHybridViewControllerSpec(), animated: animated, completion: completion)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func dismiss(animated: Bool, completion: margelo.nitro.renderer.bridge.swift.Callback_void, __error: inout std.exception_ptr) -> Void {
+  public final func dismiss(animated: Bool, completion: margelo.nitro.renderer.bridge.swift.Callback_void) -> bridge.Result_void {
     do {
       try __implementation.dismiss(animated: animated, completion: completion)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func removeAllChildren(__error: inout std.exception_ptr) -> Void {
+  public final func removeAllChildren() -> bridge.Result_void {
     do {
       try __implementation.removeAllChildren()
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: margelo.nitro.renderer.bridge.swift.Callback_void, __error: inout std.exception_ptr) -> (ListenerSubscription)? {
+  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: margelo.nitro.renderer.bridge.swift.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnKeyPressedListener(key: key, modifiers: modifiers, onPress: onPress)
-      return value
+      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

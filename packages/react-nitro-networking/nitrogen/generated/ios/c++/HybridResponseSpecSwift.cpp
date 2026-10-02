@@ -7,6 +7,7 @@
 
 #include "HybridResponseSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::networking {
@@ -88,13 +89,9 @@ namespace margelo::nitro::networking {
   }
 
   Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer_Swift() {
-    std::exception_ptr __error;
     auto __result = _swiftPart.arrayBuffer();
     if (__result.hasError()) [[unlikely]] {
-      __error = __result.error();
-    }
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+      std::rethrow_exception(__result.error());
     }
     return std::move(__result.value());
   }
@@ -104,13 +101,9 @@ namespace margelo::nitro::networking {
   }
 
   Promise<swift::String> HybridResponseSpecSwift::json_Swift() {
-    std::exception_ptr __error;
     auto __result = _swiftPart.json();
     if (__result.hasError()) [[unlikely]] {
-      __error = __result.error();
-    }
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+      std::rethrow_exception(__result.error());
     }
     return std::move(__result.value());
   }
@@ -120,13 +113,9 @@ namespace margelo::nitro::networking {
   }
 
   Promise<swift::String> HybridResponseSpecSwift::text_Swift() {
-    std::exception_ptr __error;
     auto __result = _swiftPart.text();
     if (__result.hasError()) [[unlikely]] {
-      __error = __result.error();
-    }
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+      std::rethrow_exception(__result.error());
     }
     return std::move(__result.value());
   }

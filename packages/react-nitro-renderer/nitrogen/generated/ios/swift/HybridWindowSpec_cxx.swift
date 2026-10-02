@@ -123,11 +123,12 @@ open class HybridWindowSpec_cxx {
 
   // Methods
 
-  public final func makeKeyAndVisible(__error: inout std.exception_ptr) -> Void {
+  public final func makeKeyAndVisible() -> bridge.Result_void {
     do {
       try __implementation.makeKeyAndVisible()
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

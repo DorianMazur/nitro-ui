@@ -118,39 +118,39 @@ open class HybridApplicationSpec_cxx {
 
   // Methods
 
-  public final func createViewController(__error: inout std.exception_ptr) -> (HybridViewControllerSpec_cxx)? {
+  public final func createViewController() -> bridge.Result_void_ {
     do {
       let value = try __implementation.createViewController()
-      return value.getCxxWrapper()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 
-  public final func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx, __error: inout std.exception_ptr) -> (HybridWindowSpec_cxx)? {
+  public final func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
     do {
       let value = try __implementation.createWindow(scene: scene.getHybridWindowSceneSpec(), viewController: viewController.getHybridViewControllerSpec())
-      return value.getCxxWrapper()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 
-  public final func registerRoot(onSceneCreated: margelo.nitro.renderer.bridge.swift.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx, __error: inout std.exception_ptr) -> Void {
+  public final func registerRoot(onSceneCreated: margelo.nitro.renderer.bridge.swift.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.registerRoot(onSceneCreated: onSceneCreated)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func reloadRuntime(__error: inout std.exception_ptr) -> Void {
+  public final func reloadRuntime() -> bridge.Result_void {
     do {
       try __implementation.reloadRuntime()
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

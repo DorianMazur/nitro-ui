@@ -71,69 +71,75 @@ export function createSwiftHybridObjectCxxBridge(
       )
     )
     const isVoid = method.returnType.kind === 'void'
-    const opaqueResult = needsOpaqueSignature(method.returnType)
     const opaqueParameters = method.parameters.map((p) =>
       needsOpaqueSignature(p.type)
     )
-    // Imported C++ values use the existing C++ Result<T>. Swift Optional<C++ T>
-    // currently emits references to missing C++ template metadata accessors.
-    const usesCppResult = throwing && !isVoid && result.canImportFromCpp
-    const resultAlias = `Result_${escapeCppName(result.getCode('c++'))}`
-    if (usesCppResult) {
-      resultAliases.push(
-        `using ${resultAlias} = Result<${result.getCode('c++')}>;`
-      )
-      resultImports.push(...result.getRequiredImports('c++'))
+    // A class reference can cross the result boundary as an owned opaque pointer.
+    const returnsRetainedObject = throwing && result.kind === 'hybrid-object'
+    // Swift cannot import Result<T> while a Swift-native T is incomplete.
+    // Return Result<void> alongside its value buffer; Core constructs Result<T>.
+    const needsResultPointer =
+      needsOpaqueSignature(method.returnType) ||
+      (throwing && !result.canImportFromCpp && !returnsRetainedObject)
+    const wrapsResult =
+      throwing || needsResultPointer || opaqueParameters.some(Boolean)
+    let resultPayload = result.getCode('c++')
+    if (returnsRetainedObject) {
+      resultPayload = 'void*'
+    } else if (needsResultPointer) {
+      resultPayload = 'void'
+    }
+    const resultAlias = `Result_${escapeCppName(resultPayload)}`
+    if (wrapsResult) {
+      resultAliases.push(`using ${resultAlias} = Result<${resultPayload}>;`)
+      if (!needsResultPointer && !returnsRetainedObject) {
+        resultImports.push(...result.getRequiredImports('c++'))
+      }
     }
     const argumentsCpp = method.parameters.map((p, i) =>
       opaqueParameters[i] ? `__arg${i}` : p.type.escapedName
     )
-    if (opaqueResult) {
-      argumentsCpp.push('__outResult')
-    } else if (throwing && !usesCppResult) {
-      argumentsCpp.push('__error')
-    }
-    const invoke = `_swiftPart.${method.name}(${argumentsCpp.join(', ')})`
-    let cppCall: string
-    let cppValue = '__result'
-    if (usesCppResult) {
-      cppCall = `auto __result = ${invoke};
-if (__result.hasError()) [[unlikely]] {
-  __error = __result.error();
-}`
-      cppValue = 'std::move(__result.value())'
-    } else if (opaqueResult) {
-      cppCall = `auto __result = NitroModulesAppleSwift::tryMakeSwiftValue<${result.getCode('c++')}>([&](void* __outResult) {
-  __error = ${invoke};
-  return !__error;
-});`
-      cppValue = '__result.get()'
-    } else {
-      cppCall = isVoid ? `${invoke};` : `auto __result = ${invoke};`
-      if (throwing && !isVoid) cppValue = '__result.get()'
+    if (needsResultPointer) argumentsCpp.push('__outResult')
+    let invoke = `_swiftPart.${method.name}(${argumentsCpp.join(', ')})`
+    if (needsResultPointer) {
+      invoke = `withSwiftResult<${result.getCode('c++')}>([&](void* __outResult) {
+  return ${invoke};
+})`
     }
     let cppBody: string
+    let resultAccess = '__result.'
     if (opaqueParameters.some(Boolean)) {
-      let borrowedCall = cppCall
-      if (!isVoid)
-        borrowedCall += `\nif (!__error) __value.emplace(${cppValue});`
-      // Do not unwind C++ exceptions through Swift's borrowed pointer scope.
-      borrowedCall = `try {\n  ${indent(borrowedCall, '  ')}\n} catch (...) {\n  __error = std::current_exception();\n}`
+      let cppResult = `Result<${result.getCode('c++')}>`
+      if (returnsRetainedObject) cppResult = 'Result<void*>'
+      let borrowedCall = `__result.emplace(${invoke});`
       for (let i = method.parameters.length - 1; i >= 0; i--) {
         if (opaqueParameters[i]) {
-          borrowedCall = `NitroModulesAppleSwift::withSwiftValue(${method.parameters[i]!.type.escapedName}, [&](const void* __arg${i}) {\n  ${indent(borrowedCall, '  ')}\n});`
+          // Do not unwind C++ exceptions through Swift's borrowed pointer scopes.
+          borrowedCall = `NitroModulesAppleSwift::withSwiftValue(${method.parameters[i]!.type.escapedName}, [&](const void* __arg${i}) {
+  try {
+    ${indent(borrowedCall, '    ')}
+  } catch (...) {
+    __result.emplace(${cppResult}::withError(std::current_exception()));
+  }
+});`
         }
       }
-      cppBody = 'std::exception_ptr __error;\n'
-      if (!isVoid)
-        cppBody += `std::optional<${result.getCode('c++')}> __value;\n`
-      cppBody += `${borrowedCall}\nif (__error) std::rethrow_exception(__error);`
-      if (!isVoid) cppBody += '\nreturn std::move(__value).value();'
-    } else if (throwing || opaqueResult) {
-      cppBody = `std::exception_ptr __error;\n${cppCall}\nif (__error) [[unlikely]] {\n  std::rethrow_exception(__error);\n}`
-      if (!isVoid) cppBody += `\nreturn ${cppValue};`
+      cppBody = `std::optional<${cppResult}> __result;\n${borrowedCall}`
+      resultAccess = '__result->'
+    } else if (wrapsResult) {
+      cppBody = `auto __result = ${invoke};`
     } else {
       cppBody = `return ${invoke};`
+    }
+    if (wrapsResult) {
+      cppBody += `\nif (${resultAccess}hasError()) [[unlikely]] {
+  std::rethrow_exception(${resultAccess}error());
+}`
+      if (returnsRetainedObject) {
+        cppBody += `\nreturn ${result.getCode('c++')}::fromUnsafe(${resultAccess}value());`
+      } else if (!isVoid) {
+        cppBody += `\nreturn std::move(${resultAccess}value());`
+      }
     }
     implementations.push(
       specialized.getCode(
@@ -151,10 +157,8 @@ if (__result.hasError()) [[unlikely]] {
         ? `${p.type.escapedName}: UnsafeRawPointer`
         : p.getCode('swift')
     )
-    if (opaqueResult) {
+    if (needsResultPointer) {
       paramsSwift.push('__outResult: UnsafeMutableRawPointer')
-    } else if (throwing && !usesCppResult) {
-      paramsSwift.push('__error: inout std.exception_ptr')
     }
     const swiftValue = (parameter: Parameter, index: number) => {
       const type = wrapSwiftType(parameter.type)
@@ -186,30 +190,26 @@ if (__result.hasError()) [[unlikely]] {
     }
     let body = expression
     let swiftReturnType = result.getCode('swift')
-    if (opaqueResult) {
-      body = `let value = ${expression}
-__outResult.assumingMemoryBound(to: ${result.getCode('swift')}.self).initialize(to: ${result.fromSwift('value')})
-return .init()`
-      swiftReturnType = 'std.exception_ptr'
-    } else if (!isVoid) {
-      let returnValue = result.fromSwift('value')
-      if (usesCppResult) {
-        returnValue = `bridge.${resultAlias}.withValue(${returnValue})`
-        swiftReturnType = `bridge.${resultAlias}`
-      } else if (throwing) {
-        swiftReturnType = `(${swiftReturnType})?`
+    if (!isVoid) {
+      let value = result.fromSwift('value')
+      if (returnsRetainedObject) value += '.toUnsafe()'
+      body = `let value = ${expression}`
+      if (needsResultPointer) {
+        body += `\n__outResult.assumingMemoryBound(to: ${result.getCode('swift')}.self).initialize(to: ${value})`
+      } else if (wrapsResult) {
+        body += `\nreturn bridge.${resultAlias}.withValue(${value})`
+      } else {
+        body += `\nreturn ${value}`
       }
-      body = `let value = ${expression}\nreturn ${returnValue}`
+    }
+    if (wrapsResult) {
+      swiftReturnType = `bridge.${resultAlias}`
+      if (isVoid || needsResultPointer) {
+        body += `\nreturn bridge.${resultAlias}.withValue()`
+      }
     }
     if (throwing) {
-      let onError = '__error = error.toCpp()'
-      if (opaqueResult) {
-        onError = 'return error.toCpp()'
-      } else if (usesCppResult) {
-        onError = `return bridge.${resultAlias}.withError(error.toCpp())`
-      } else if (!isVoid) {
-        onError += '\nreturn nil'
-      }
+      const onError = `return bridge.${resultAlias}.withError(error.toCpp())`
       body = `do {\n  ${indent(body, '  ')}\n} catch {\n  ${indent(onError, '  ')}\n}`
     }
     swift.push(
@@ -444,6 +444,7 @@ ${createFileMetadataString(`${name.HybridTSpecSwift}.cpp`)}
 
 #include "${name.HybridTSpecSwift}.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace ${namespace} {

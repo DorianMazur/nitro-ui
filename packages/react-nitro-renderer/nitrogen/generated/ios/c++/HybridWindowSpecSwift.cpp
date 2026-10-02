@@ -7,6 +7,7 @@
 
 #include "HybridWindowSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -32,10 +33,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridWindowSpecSwift::makeKeyAndVisible_Swift() {
-    std::exception_ptr __error;
-    _swiftPart.makeKeyAndVisible(__error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.makeKeyAndVisible();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 

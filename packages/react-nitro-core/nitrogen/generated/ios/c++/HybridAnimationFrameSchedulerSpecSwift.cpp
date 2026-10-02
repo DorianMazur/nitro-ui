@@ -7,6 +7,7 @@
 
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::core {
@@ -24,13 +25,9 @@ namespace margelo::nitro::core {
   }
 
   double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift(const Callback<void(double)>& callback) {
-    std::exception_ptr __error;
     auto __result = _swiftPart.requestAnimationFrame(callback);
     if (__result.hasError()) [[unlikely]] {
-      __error = __result.error();
-    }
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+      std::rethrow_exception(__result.error());
     }
     return std::move(__result.value());
   }
@@ -40,10 +37,9 @@ namespace margelo::nitro::core {
   }
 
   void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift(double id) {
-    std::exception_ptr __error;
-    _swiftPart.cancelAnimationFrame(id, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.cancelAnimationFrame(id);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 

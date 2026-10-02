@@ -20,4 +20,5 @@ namespace swift { class String; }
 namespace margelo::nitro::networking::bridge::swift {
   using ::swift::String;
   using Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ = Result<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>;
+  using Result_void_ = Result<void*>;
 } // namespace margelo::nitro::networking::bridge::swift

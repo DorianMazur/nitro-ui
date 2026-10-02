@@ -7,6 +7,7 @@
 
 #include "HybridViewSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -40,12 +41,13 @@ namespace margelo::nitro::renderer {
   }
 
   ReactNitroRenderer::Frame HybridViewSpecSwift::getFrame_Swift() {
-    std::exception_ptr __error;
-    auto __result = _swiftPart.getFrame(__error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = withSwiftResult<ReactNitroRenderer::Frame>([&](void* __outResult) {
+      return _swiftPart.getFrame(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
-    return __result.get();
+    return std::move(__result.value());
   }
 
   void HybridViewSpecSwift::setFrame(const Frame& frame) {
@@ -53,10 +55,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::setFrame_Swift(const ReactNitroRenderer::Frame& frame) {
-    std::exception_ptr __error;
-    _swiftPart.setFrame(frame, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.setFrame(frame);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -65,10 +66,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::setBackgroundColor_Swift(double color) {
-    std::exception_ptr __error;
-    _swiftPart.setBackgroundColor(color, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.setBackgroundColor(color);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -77,10 +77,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::appendChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child) {
-    std::exception_ptr __error;
-    _swiftPart.appendChild(child, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.appendChild(child);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -89,10 +88,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::insertBefore_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child, const ReactNitroRenderer::HybridViewSpec_cxx& beforeChild) {
-    std::exception_ptr __error;
-    _swiftPart.insertBefore(child, beforeChild, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.insertBefore(child, beforeChild);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -101,10 +99,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child) {
-    std::exception_ptr __error;
-    _swiftPart.removeChild(child, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.removeChild(child);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 

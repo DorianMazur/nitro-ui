@@ -26,6 +26,7 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include "bridge/Promise_void.hpp"
 #include "bridge/Callback_void_double.hpp"
 #include "bridge/JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
+#include "bridge/HybridLoggerSpec_cxxResults.hpp"
 #include "bridge/JSIConverter+HybridLoggerSpec_cxx.hpp"
 #include "bridge/HybridPerformanceSpec_cxxResults.hpp"
 #include "bridge/JSIConverter+HybridPerformanceSpec_cxx.hpp"

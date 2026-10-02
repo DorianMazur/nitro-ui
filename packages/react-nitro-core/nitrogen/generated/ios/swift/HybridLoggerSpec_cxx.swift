@@ -118,35 +118,39 @@ open class HybridLoggerSpec_cxx {
 
   // Methods
 
-  public final func debug(message: String, __error: inout std.exception_ptr) -> Void {
+  public final func debug(message: String) -> bridge.Result_void {
     do {
       try __implementation.debug(message: message)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func info(message: String, __error: inout std.exception_ptr) -> Void {
+  public final func info(message: String) -> bridge.Result_void {
     do {
       try __implementation.info(message: message)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func warn(message: String, __error: inout std.exception_ptr) -> Void {
+  public final func warn(message: String) -> bridge.Result_void {
     do {
       try __implementation.warn(message: message)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func error(message: String, __error: inout std.exception_ptr) -> Void {
+  public final func error(message: String) -> bridge.Result_void {
     do {
       try __implementation.error(message: message)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

@@ -20,6 +20,7 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   echoNull(value: null): null
   echoBuffer(value: ArrayBuffer): ArrayBuffer
   echoObject(value: Interop): Interop
+  objectFromJSON(value: AnyJSON): Interop
   echoPayload(value: Payload): Payload
   promiseVoid(): Promise<void>
   promiseNumber(): Promise<number>

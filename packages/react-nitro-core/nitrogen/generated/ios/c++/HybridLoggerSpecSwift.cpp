@@ -7,6 +7,7 @@
 
 #include "HybridLoggerSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::core {
@@ -24,10 +25,9 @@ namespace margelo::nitro::core {
   }
 
   void HybridLoggerSpecSwift::debug_Swift(const swift::String& message) {
-    std::exception_ptr __error;
-    _swiftPart.debug(message, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.debug(message);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -36,10 +36,9 @@ namespace margelo::nitro::core {
   }
 
   void HybridLoggerSpecSwift::info_Swift(const swift::String& message) {
-    std::exception_ptr __error;
-    _swiftPart.info(message, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.info(message);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -48,10 +47,9 @@ namespace margelo::nitro::core {
   }
 
   void HybridLoggerSpecSwift::warn_Swift(const swift::String& message) {
-    std::exception_ptr __error;
-    _swiftPart.warn(message, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.warn(message);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -60,10 +58,9 @@ namespace margelo::nitro::core {
   }
 
   void HybridLoggerSpecSwift::error_Swift(const swift::String& message) {
-    std::exception_ptr __error;
-    _swiftPart.error(message, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.error(message);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 

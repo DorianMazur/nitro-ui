@@ -127,13 +127,12 @@ open class HybridNetworkingSpec_cxx {
     }
   }
 
-  public final func createWebSocket(url: String, __error: inout std.exception_ptr) -> (HybridWebSocketSpec_cxx)? {
+  public final func createWebSocket(url: String) -> bridge.Result_void_ {
     do {
       let value = try __implementation.createWebSocket(url: url)
-      return value.getCxxWrapper()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 }

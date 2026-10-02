@@ -7,6 +7,7 @@
 
 #include "HybridViewControllerSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -32,10 +33,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::present_Swift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {
-    std::exception_ptr __error;
-    _swiftPart.present(other, animated, completion, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.present(other, animated, completion);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -44,10 +44,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::dismiss_Swift(bool animated, const Callback<void()>& completion) {
-    std::exception_ptr __error;
-    _swiftPart.dismiss(animated, completion, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.dismiss(animated, completion);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -56,10 +55,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::removeAllChildren_Swift() {
-    std::exception_ptr __error;
-    _swiftPart.removeAllChildren(__error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.removeAllChildren();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
   }
 
@@ -68,12 +66,13 @@ namespace margelo::nitro::renderer {
   }
 
   ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {
-    std::exception_ptr __error;
-    auto __result = _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = withSwiftResult<ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
+      return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
-    return __result.get();
+    return std::move(__result.value());
   }
 
   void HybridViewControllerSpecSwift::loadHybridMethods() {

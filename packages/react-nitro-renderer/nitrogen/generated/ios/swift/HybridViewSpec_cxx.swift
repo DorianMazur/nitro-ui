@@ -128,53 +128,58 @@ open class HybridViewSpec_cxx {
 
   // Methods
 
-  public final func getFrame(__error: inout std.exception_ptr) -> (Frame)? {
+  public final func getFrame(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getFrame()
-      return value
+      __outResult.assumingMemoryBound(to: Frame.self).initialize(to: value)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func setFrame(frame: Frame, __error: inout std.exception_ptr) -> Void {
+  public final func setFrame(frame: Frame) -> bridge.Result_void {
     do {
       try __implementation.setFrame(frame: frame)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func setBackgroundColor(color: Double, __error: inout std.exception_ptr) -> Void {
+  public final func setBackgroundColor(color: Double) -> bridge.Result_void {
     do {
       try __implementation.setBackgroundColor(color: color)
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func appendChild(child: HybridViewSpec_cxx, __error: inout std.exception_ptr) -> Void {
+  public final func appendChild(child: HybridViewSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.appendChild(child: child.getHybridViewSpec())
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func insertBefore(child: HybridViewSpec_cxx, beforeChild: HybridViewSpec_cxx, __error: inout std.exception_ptr) -> Void {
+  public final func insertBefore(child: HybridViewSpec_cxx, beforeChild: HybridViewSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.insertBefore(child: child.getHybridViewSpec(), beforeChild: beforeChild.getHybridViewSpec())
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func removeChild(child: HybridViewSpec_cxx, __error: inout std.exception_ptr) -> Void {
+  public final func removeChild(child: HybridViewSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.removeChild(child: child.getHybridViewSpec())
+      return bridge.Result_void.withValue()
     } catch {
-      __error = error.toCpp()
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

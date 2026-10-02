@@ -71,24 +71,32 @@ test('JS registrations select Swift signatures while C++ overrides fail explicit
   expect(source).toContain(
     'direct C++ to Swift conversion is not yet implemented'
   )
-  expect(source).toContain('std::exception_ptr __error;')
-  expect(source).toContain('return __result.get();')
+  expect(source).toContain('std::rethrow_exception(__result.error());')
+  expect(source).toContain('return std::move(__result.value());')
 })
 
 test('Swift values keep native storage and throwing results have scoped ownership', () => {
   const swift = file('HybridInteropSpec_cxx.swift')
   expect(swift).toContain('value: String')
   expect(swift).toContain('values: [String]')
-  expect(swift).toContain('__error: inout std.exception_ptr')
-  expect(swift).toContain('__error = error.toCpp()')
+  expect(swift).not.toContain('inout std.exception_ptr')
+  expect(swift).not.toContain('-> std.exception_ptr')
+  expect(swift).toContain('return bridge.Result_void.withError(error.toCpp())')
   expect(swift).toContain(
-    'func echo(value: String, __error: inout std.exception_ptr) -> (String)?'
+    'func echo(value: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void'
   )
   expect(swift).toContain(
-    'func echoJSON(value: UnsafeRawPointer, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr'
+    'func echoJSON(value: UnsafeRawPointer, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void'
+  )
+  expect(swift).toContain(
+    'func voidCallback(value: margelo.nitro.interoptest.bridge.swift.Callback_void) -> bridge.Result_void'
+  )
+  expect(swift).toContain('return bridge.Result_void.withValue()')
+  expect(file('HybridInteropSpecSwift.cpp')).toContain(
+    'withSwiftResult<swift::String>'
   )
   expect(file('HybridInteropSpecSwift.cpp')).toContain(
-    'NitroModulesAppleSwift::tryMakeSwiftValue<NitroModulesAppleSwift::AnyJSON>'
+    'withSwiftResult<NitroModulesAppleSwift::AnyJSON>'
   )
   expect(swift).toContain('Result_Promise_swift__String_.withValue')
   expect(file('HybridInteropSpec.swift')).toContain('echoJSON(value: AnyJSON)')
@@ -141,6 +149,34 @@ test('importable signatures call C++ directly without generated adapters', () =>
       /create_Promise_|reject_Promise_|listenError_Promise_/
     )
   }
+})
+
+test('hybrid object results transfer a retained pointer and consume it once', () => {
+  const swift = file('HybridInteropSpec_cxx.swift')
+  const source = file('HybridInteropSpecSwift.cpp')
+  expect(swift).toContain(
+    'func echoObject(value: HybridInteropSpec_cxx) -> bridge.Result_void_'
+  )
+  expect(swift).toContain(
+    'return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())'
+  )
+  expect(swift).toContain('return bridge.Result_void_.withError(error.toCpp())')
+  expect(swift).toContain('Unmanaged.passRetained(self).toOpaque()')
+  expect(swift).toContain('.fromOpaque(pointer).takeRetainedValue()')
+  expect(source).toContain(
+    'return InteropTest::HybridInteropSpec_cxx::fromUnsafe(__result.value());'
+  )
+  expect(source).not.toContain('withSwiftResult<InteropTest::HybridInteropSpec_cxx>')
+  expect(file('HybridInteropSpec_cxxResults.hpp')).toContain(
+    'using Result_void_ = Result<void*>;'
+  )
+  expect(swift).toContain(
+    'func objectFromJSON(value: UnsafeRawPointer) -> bridge.Result_void_'
+  )
+  expect(source).toContain('std::optional<Result<void*>> __result;')
+  expect(source).toContain(
+    'return InteropTest::HybridInteropSpec_cxx::fromUnsafe(__result->value());'
+  )
 })
 
 test('Swift-native payloads use non-null adapters and original Promise methods', () => {

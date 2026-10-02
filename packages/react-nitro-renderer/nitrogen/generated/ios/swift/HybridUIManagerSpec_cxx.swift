@@ -118,23 +118,21 @@ open class HybridUIManagerSpec_cxx {
 
   // Methods
 
-  public final func createView(__error: inout std.exception_ptr) -> (HybridViewSpec_cxx)? {
+  public final func createView() -> bridge.Result_void_ {
     do {
       let value = try __implementation.createView()
-      return value.getCxxWrapper()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 
-  public final func createLabel(__error: inout std.exception_ptr) -> (HybridLabelSpec_cxx)? {
+  public final func createLabel() -> bridge.Result_void_ {
     do {
       let value = try __implementation.createLabel()
-      return value.getCxxWrapper()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 }

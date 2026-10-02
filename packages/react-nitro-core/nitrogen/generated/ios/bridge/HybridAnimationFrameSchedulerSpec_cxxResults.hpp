@@ -16,4 +16,5 @@ namespace swift { class String; }
 namespace margelo::nitro::core::bridge::swift {
   using ::swift::String;
   using Result_double = Result<double>;
+  using Result_void = Result<void>;
 } // namespace margelo::nitro::core::bridge::swift

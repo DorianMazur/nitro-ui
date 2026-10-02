@@ -7,6 +7,7 @@
 
 #include "HybridUIManagerSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -24,12 +25,11 @@ namespace margelo::nitro::renderer {
   }
 
   ReactNitroRenderer::HybridViewSpec_cxx HybridUIManagerSpecSwift::createView_Swift() {
-    std::exception_ptr __error;
-    auto __result = _swiftPart.createView(__error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.createView();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
-    return __result.get();
+    return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value());
   }
 
   std::shared_ptr<HybridLabelSpec> HybridUIManagerSpecSwift::createLabel() {
@@ -37,12 +37,11 @@ namespace margelo::nitro::renderer {
   }
 
   ReactNitroRenderer::HybridLabelSpec_cxx HybridUIManagerSpecSwift::createLabel_Swift() {
-    std::exception_ptr __error;
-    auto __result = _swiftPart.createLabel(__error);
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+    auto __result = _swiftPart.createLabel();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
     }
-    return __result.get();
+    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
   }
 
   void HybridUIManagerSpecSwift::loadHybridMethods() {

@@ -7,6 +7,7 @@
 
 #include "HybridPerformanceSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::core {
@@ -32,13 +33,9 @@ namespace margelo::nitro::core {
   }
 
   double HybridPerformanceSpecSwift::now_Swift() {
-    std::exception_ptr __error;
     auto __result = _swiftPart.now();
     if (__result.hasError()) [[unlikely]] {
-      __error = __result.error();
-    }
-    if (__error) [[unlikely]] {
-      std::rethrow_exception(__error);
+      std::rethrow_exception(__result.error());
     }
     return std::move(__result.value());
   }
