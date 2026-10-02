@@ -128,7 +128,7 @@ open class HybridWebSocketSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func send(data: Variant_ArrayBuffer_String) -> bridge.Result_Promise_void__ {
+  public final func send(data: Variant_ArrayBuffer_String) -> bridge.Result_Promise_void_ {
     do {
       let __result = try self.__implementation.send(data: data)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -139,7 +139,7 @@ open class HybridWebSocketSpec_cxx {
   }
   
   @inline(__always)
-  public final func close() -> bridge.Result_void_ {
+  public final func close() -> bridge.Result_void {
     do {
       try self.__implementation.close()
       return .withValue()
@@ -149,7 +149,7 @@ open class HybridWebSocketSpec_cxx {
   }
   
   @inline(__always)
-  public final func addOnOpenedListener(listener: any Callback<(), Void>) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnOpenedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription {
     do {
       let __result = try self.__implementation.addOnOpenedListener(listener: listener)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -160,7 +160,7 @@ open class HybridWebSocketSpec_cxx {
   }
   
   @inline(__always)
-  public final func addOnMessageReceivedListener(listener: any Callback<(/* data */ Variant_ArrayBuffer_String), Void>) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnMessageReceivedListener(listener: bridge.Callback_void_std__variant_ArrayBuffer__std__string_) -> bridge.Result_ListenerSubscription {
     do {
       let __result = try self.__implementation.addOnMessageReceivedListener(listener: listener)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -171,7 +171,7 @@ open class HybridWebSocketSpec_cxx {
   }
   
   @inline(__always)
-  public final func addOnClosedListener(listener: any Callback<(), Void>) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnClosedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription {
     do {
       let __result = try self.__implementation.addOnClosedListener(listener: listener)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -182,7 +182,7 @@ open class HybridWebSocketSpec_cxx {
   }
   
   @inline(__always)
-  public final func addOnErrorListener(listener: any Callback<(/* error */ Error), Void>) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnErrorListener(listener: bridge.Callback_void_std__exception_ptr) -> bridge.Result_ListenerSubscription {
     do {
       let __result = try self.__implementation.addOnErrorListener(listener: listener)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)

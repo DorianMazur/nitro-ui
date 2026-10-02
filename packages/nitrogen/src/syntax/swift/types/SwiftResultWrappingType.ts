@@ -1,5 +1,4 @@
 import type { Language } from "../../../getPlatformSpecs.js";
-import { escapeCppName } from "../../helpers.js";
 import { ResultWrappingType } from "../../types/ResultWrappingType.js";
 import type { GetCodeOptions } from "../../types/Type.js";
 
@@ -9,9 +8,7 @@ export class SwiftResultWrappingType extends ResultWrappingType {
       case 'c++':
         return `Result<${this.result.getCode('c++', options)}>`
       case 'swift':
-        // We need to use the specialized C++ template name
-        const cppCode = this.getCode('c++')
-        return escapeCppName(cppCode)
+        return `bridge.${this.specializationName}`
       default:
         return super.getCode(language)
     }

@@ -182,7 +182,7 @@ open class HybridResponseSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer__ {
+  public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer_ {
     do {
       let __result = try self.__implementation.arrayBuffer()
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -193,7 +193,7 @@ open class HybridResponseSpec_cxx {
   }
   
   @inline(__always)
-  public final func json() -> bridge.Result_Promise_std__string__ {
+  public final func json() -> bridge.Result_Promise_swift__String_ {
     do {
       let __result = try self.__implementation.json()
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -204,7 +204,7 @@ open class HybridResponseSpec_cxx {
   }
   
   @inline(__always)
-  public final func text() -> bridge.Result_Promise_std__string__ {
+  public final func text() -> bridge.Result_Promise_swift__String_ {
     do {
       let __result = try self.__implementation.text()
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)

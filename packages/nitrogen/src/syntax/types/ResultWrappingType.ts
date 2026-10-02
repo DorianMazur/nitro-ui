@@ -1,4 +1,5 @@
 import type { Language } from '../../getPlatformSpecs.js'
+import { escapeCppName } from '../helpers.js'
 import { type SourceFile, type SourceImport } from '../SourceFile.js'
 import { ErrorType } from './ErrorType.js'
 import type { GetCodeOptions, Type, TypeKind } from './Type.js'
@@ -10,6 +11,10 @@ export class ResultWrappingType implements Type {
   constructor(result: Type) {
     this.result = result
     this.error = new ErrorType()
+  }
+
+  get specializationName(): string {
+    return `Result_${escapeCppName(this.result.getCode('c++'))}`
   }
 
   get canBePassedByReference(): boolean {

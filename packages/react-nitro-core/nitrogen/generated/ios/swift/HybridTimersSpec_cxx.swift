@@ -128,7 +128,7 @@ open class HybridTimersSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func setTimeout(callback: any Callback<(), Void>, ms: Double) -> bridge.Result_double_ {
+  public final func setTimeout(callback: bridge.Callback_void, ms: Double) -> bridge.Result_double {
     do {
       let __result = try self.__implementation.setTimeout(callback: callback, ms: ms)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(__result)
@@ -139,7 +139,7 @@ open class HybridTimersSpec_cxx {
   }
   
   @inline(__always)
-  public final func clearTimeout(id: Double) -> bridge.Result_void_ {
+  public final func clearTimeout(id: Double) -> bridge.Result_void {
     do {
       try self.__implementation.clearTimeout(id: id)
       return .withValue()
@@ -149,7 +149,7 @@ open class HybridTimersSpec_cxx {
   }
   
   @inline(__always)
-  public final func setInterval(callback: any Callback<(), Void>, ms: Double) -> bridge.Result_double_ {
+  public final func setInterval(callback: bridge.Callback_void, ms: Double) -> bridge.Result_double {
     do {
       let __result = try self.__implementation.setInterval(callback: callback, ms: ms)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(__result)
@@ -160,7 +160,7 @@ open class HybridTimersSpec_cxx {
   }
   
   @inline(__always)
-  public final func clearInterval(id: Double) -> bridge.Result_void_ {
+  public final func clearInterval(id: Double) -> bridge.Result_void {
     do {
       try self.__implementation.clearInterval(id: id)
       return .withValue()

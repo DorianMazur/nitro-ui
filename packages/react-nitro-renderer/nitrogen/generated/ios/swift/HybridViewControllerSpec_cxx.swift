@@ -133,7 +133,7 @@ open class HybridViewControllerSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func present(other: (any HybridViewControllerSpec), animated: Bool, completion: any Callback<(), Void>) -> bridge.Result_void_ {
+  public final func present(other: (any HybridViewControllerSpec), animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void {
     do {
       try self.__implementation.present(other: other, animated: animated, completion: completion)
       return .withValue()
@@ -143,7 +143,7 @@ open class HybridViewControllerSpec_cxx {
   }
   
   @inline(__always)
-  public final func dismiss(animated: Bool, completion: any Callback<(), Void>) -> bridge.Result_void_ {
+  public final func dismiss(animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void {
     do {
       try self.__implementation.dismiss(animated: animated, completion: completion)
       return .withValue()
@@ -153,7 +153,7 @@ open class HybridViewControllerSpec_cxx {
   }
   
   @inline(__always)
-  public final func removeAllChildren() -> bridge.Result_void_ {
+  public final func removeAllChildren() -> bridge.Result_void {
     do {
       try self.__implementation.removeAllChildren()
       return .withValue()
@@ -163,7 +163,7 @@ open class HybridViewControllerSpec_cxx {
   }
   
   @inline(__always)
-  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: any Callback<(), Void>) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: bridge.Callback_void) -> bridge.Result_ListenerSubscription {
     do {
       let __result = try self.__implementation.addOnKeyPressedListener(key: key, modifiers: modifiers, onPress: onPress)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)

@@ -128,7 +128,7 @@ open class HybridUIManagerSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func createView() -> bridge.Result_std__shared_ptr_HybridViewSpec__ {
+  public final func createView() -> bridge.Result_std__shared_ptr_HybridViewSpec_ {
     do {
       let __result = try self.__implementation.createView()
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -139,7 +139,7 @@ open class HybridUIManagerSpec_cxx {
   }
   
   @inline(__always)
-  public final func createLabel() -> bridge.Result_std__shared_ptr_HybridLabelSpec__ {
+  public final func createLabel() -> bridge.Result_std__shared_ptr_HybridLabelSpec_ {
     do {
       let __result = try self.__implementation.createLabel()
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)

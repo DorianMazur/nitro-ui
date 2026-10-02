@@ -128,7 +128,7 @@ open class HybridLoggerSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func debug(message: String) -> bridge.Result_void_ {
+  public final func debug(message: String) -> bridge.Result_void {
     do {
       try self.__implementation.debug(message: message)
       return .withValue()
@@ -138,7 +138,7 @@ open class HybridLoggerSpec_cxx {
   }
   
   @inline(__always)
-  public final func info(message: String) -> bridge.Result_void_ {
+  public final func info(message: String) -> bridge.Result_void {
     do {
       try self.__implementation.info(message: message)
       return .withValue()
@@ -148,7 +148,7 @@ open class HybridLoggerSpec_cxx {
   }
   
   @inline(__always)
-  public final func warn(message: String) -> bridge.Result_void_ {
+  public final func warn(message: String) -> bridge.Result_void {
     do {
       try self.__implementation.warn(message: message)
       return .withValue()
@@ -158,7 +158,7 @@ open class HybridLoggerSpec_cxx {
   }
   
   @inline(__always)
-  public final func error(message: String) -> bridge.Result_void_ {
+  public final func error(message: String) -> bridge.Result_void {
     do {
       try self.__implementation.error(message: message)
       return .withValue()

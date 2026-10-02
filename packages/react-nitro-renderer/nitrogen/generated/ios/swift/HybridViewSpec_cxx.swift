@@ -140,7 +140,7 @@ open class HybridViewSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func getFrame() -> bridge.Result_Frame_ {
+  public final func getFrame() -> bridge.Result_Frame {
     do {
       let __result = try self.__implementation.getFrame()
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -151,7 +151,7 @@ open class HybridViewSpec_cxx {
   }
   
   @inline(__always)
-  public final func setFrame(frame: Frame) -> bridge.Result_void_ {
+  public final func setFrame(frame: Frame) -> bridge.Result_void {
     do {
       try self.__implementation.setFrame(frame: frame)
       return .withValue()
@@ -161,7 +161,7 @@ open class HybridViewSpec_cxx {
   }
   
   @inline(__always)
-  public final func setBackgroundColor(color: Double) -> bridge.Result_void_ {
+  public final func setBackgroundColor(color: Double) -> bridge.Result_void {
     do {
       try self.__implementation.setBackgroundColor(color: color)
       return .withValue()
@@ -171,7 +171,7 @@ open class HybridViewSpec_cxx {
   }
   
   @inline(__always)
-  public final func appendChild(child: (any HybridViewSpec)) -> bridge.Result_void_ {
+  public final func appendChild(child: (any HybridViewSpec)) -> bridge.Result_void {
     do {
       try self.__implementation.appendChild(child: child)
       return .withValue()
@@ -181,7 +181,7 @@ open class HybridViewSpec_cxx {
   }
   
   @inline(__always)
-  public final func insertBefore(child: (any HybridViewSpec), beforeChild: (any HybridViewSpec)) -> bridge.Result_void_ {
+  public final func insertBefore(child: (any HybridViewSpec), beforeChild: (any HybridViewSpec)) -> bridge.Result_void {
     do {
       try self.__implementation.insertBefore(child: child, beforeChild: beforeChild)
       return .withValue()
@@ -191,7 +191,7 @@ open class HybridViewSpec_cxx {
   }
   
   @inline(__always)
-  public final func removeChild(child: (any HybridViewSpec)) -> bridge.Result_void_ {
+  public final func removeChild(child: (any HybridViewSpec)) -> bridge.Result_void {
     do {
       try self.__implementation.removeChild(child: child)
       return .withValue()

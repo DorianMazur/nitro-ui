@@ -128,7 +128,7 @@ open class HybridApplicationSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func createViewController() -> bridge.Result_std__shared_ptr_HybridViewControllerSpec__ {
+  public final func createViewController() -> bridge.Result_std__shared_ptr_HybridViewControllerSpec_ {
     do {
       let __result = try self.__implementation.createViewController()
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -139,7 +139,7 @@ open class HybridApplicationSpec_cxx {
   }
   
   @inline(__always)
-  public final func createWindow(scene: (any HybridWindowSceneSpec), viewController: (any HybridViewControllerSpec)) -> bridge.Result_std__shared_ptr_HybridWindowSpec__ {
+  public final func createWindow(scene: (any HybridWindowSceneSpec), viewController: (any HybridViewControllerSpec)) -> bridge.Result_std__shared_ptr_HybridWindowSpec_ {
     do {
       let __result = try self.__implementation.createWindow(scene: scene, viewController: viewController)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -150,7 +150,7 @@ open class HybridApplicationSpec_cxx {
   }
   
   @inline(__always)
-  public final func registerRoot(onSceneCreated: any Callback<(/* scene */ (any HybridWindowSceneSpec)), (any HybridWindowSpec)>) -> bridge.Result_void_ {
+  public final func registerRoot(onSceneCreated: bridge.Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.Result_void {
     do {
       try self.__implementation.registerRoot(onSceneCreated: onSceneCreated)
       return .withValue()
@@ -160,7 +160,7 @@ open class HybridApplicationSpec_cxx {
   }
   
   @inline(__always)
-  public final func reloadRuntime() -> bridge.Result_void_ {
+  public final func reloadRuntime() -> bridge.Result_void {
     do {
       try self.__implementation.reloadRuntime()
       return .withValue()

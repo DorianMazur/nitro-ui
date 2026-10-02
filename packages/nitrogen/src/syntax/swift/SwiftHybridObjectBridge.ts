@@ -563,7 +563,7 @@ return .withValue()
 
   return `
 @inline(__always)
-public final func ${method.name}(${params.join(', ')}) -> bridge.${swiftResultType.getCode('swift')} {
+public final func ${method.name}(${params.join(', ')}) -> ${swiftResultType.getCode('swift')} {
   do {
     ${indent(body, '    ')}
   } catch (let __error) {

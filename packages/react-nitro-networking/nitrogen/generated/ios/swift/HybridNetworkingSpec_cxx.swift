@@ -128,7 +128,7 @@ open class HybridNetworkingSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func fetch(url: String) -> bridge.Result_Promise_std__shared_ptr_HybridResponseSpec___ {
+  public final func fetch(url: String) -> bridge.Result_Promise_std__shared_ptr_HybridResponseSpec__ {
     do {
       let __result = try self.__implementation.fetch(url: url)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
@@ -139,7 +139,7 @@ open class HybridNetworkingSpec_cxx {
   }
   
   @inline(__always)
-  public final func createWebSocket(url: String) -> bridge.Result_std__shared_ptr_HybridWebSocketSpec__ {
+  public final func createWebSocket(url: String) -> bridge.Result_std__shared_ptr_HybridWebSocketSpec_ {
     do {
       let __result = try self.__implementation.createWebSocket(url: url)
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)

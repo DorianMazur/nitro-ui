@@ -133,7 +133,7 @@ open class HybridPerformanceSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func now() -> bridge.Result_double_ {
+  public final func now() -> bridge.Result_double {
     do {
       let __result = try self.__implementation.now()
       // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(__result)

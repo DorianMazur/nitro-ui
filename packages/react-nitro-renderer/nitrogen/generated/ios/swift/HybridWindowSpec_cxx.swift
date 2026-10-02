@@ -133,7 +133,7 @@ open class HybridWindowSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func makeKeyAndVisible() -> bridge.Result_void_ {
+  public final func makeKeyAndVisible() -> bridge.Result_void {
     do {
       try self.__implementation.makeKeyAndVisible()
       return .withValue()
