@@ -81,8 +81,16 @@ test('Swift values keep native storage and throwing results have scoped ownershi
   expect(swift).toContain('values: [String]')
   expect(swift).toContain('__error: inout std.exception_ptr')
   expect(swift).toContain('__error = error.toCpp()')
-  expect(swift).not.toContain('__outResult')
-  expect(swift).not.toContain('Result_')
+  expect(swift).toContain(
+    'func echo(value: String, __error: inout std.exception_ptr) -> (String)?'
+  )
+  expect(swift).toContain(
+    'func echoJSON(value: UnsafeRawPointer, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr'
+  )
+  expect(file('HybridInteropSpecSwift.cpp')).toContain(
+    'NitroModulesAppleSwift::tryMakeSwiftValue<NitroModulesAppleSwift::AnyJSON>'
+  )
+  expect(swift).toContain('Result_Promise_swift__String_.withValue')
   expect(file('HybridInteropSpec.swift')).toContain('echoJSON(value: AnyJSON)')
   expect(file('Payload.swift')).toContain('public var name: String')
   const converters = file('JSIConverter+Record_swift__String_double.cpp')

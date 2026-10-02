@@ -123,13 +123,12 @@ open class HybridPerformanceSpec_cxx {
 
   // Methods
 
-  public final func now(__error: inout std.exception_ptr) -> (Double)? {
+  public final func now() -> bridge.Result_double {
     do {
       let value = try __implementation.now()
-      return value
+      return bridge.Result_double.withValue(value)
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_double.withError(error.toCpp())
     }
   }
 }

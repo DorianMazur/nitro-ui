@@ -14,14 +14,18 @@ import { HybridObjectType } from '../../syntax/types/HybridObjectType.js'
 import { getTypeAs } from '../../syntax/types/getTypeAs.js'
 import { getUmbrellaHeaderName } from './createSwiftUmbrellaHeader.js'
 
-export function createSwiftCxxBridge(): SourceFile[] {
+export function createSwiftCxxBridge(files: SourceFile[]): SourceFile[] {
   const name = NitroConfig.current.getSwiftBridgeHeaderName()
   const namespace = NitroConfig.current.getSwiftBridgeNamespace('c++')
   const module = NitroConfig.current.getIosModuleName()
   const types = getAllKnownTypes('swift')
-  const headers = types
-    .flatMap((t) => wrapSwiftType(t).getExtraFiles())
-    .filter((f) => f.platform === 'ios' && f.name.endsWith('.hpp'))
+  const headers = files
+    .filter(
+      (f) =>
+        f.platform === 'ios' &&
+        f.directory === 'bridge' &&
+        f.name.endsWith('.hpp')
+    )
     .map(
       (f) =>
         `#include "${[f.directory ?? f.language, ...f.subdirectory, f.name].join('/')}"`

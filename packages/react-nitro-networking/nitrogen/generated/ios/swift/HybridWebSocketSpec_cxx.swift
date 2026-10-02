@@ -118,13 +118,12 @@ open class HybridWebSocketSpec_cxx {
 
   // Methods
 
-  public final func send(data: Variant_ArrayBuffer_String_cxx, __error: inout std.exception_ptr) -> (margelo.nitro.networking.bridge.swift.Promise_void)? {
+  public final func send(data: Variant_ArrayBuffer_String_cxx) -> bridge.Result_Promise_void_ {
     do {
       let value = try __implementation.send(data: data.value)
-      return value.toCpp()
+      return bridge.Result_Promise_void_.withValue(value.toCpp())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_Promise_void_.withError(error.toCpp())
     }
   }
 

@@ -158,33 +158,30 @@ open class HybridResponseSpec_cxx {
 
   // Methods
 
-  public final func arrayBuffer(__error: inout std.exception_ptr) -> (margelo.nitro.networking.bridge.swift.Promise_ArrayBuffer)? {
+  public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer_ {
     do {
       let value = try __implementation.arrayBuffer()
-      return value.toCpp()
+      return bridge.Result_Promise_ArrayBuffer_.withValue(value.toCpp())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_Promise_ArrayBuffer_.withError(error.toCpp())
     }
   }
 
-  public final func json(__error: inout std.exception_ptr) -> (margelo.nitro.networking.bridge.swift.Promise_swift__String)? {
+  public final func json() -> bridge.Result_Promise_swift__String_ {
     do {
       let value = try __implementation.json()
-      return value.toCpp()
+      return bridge.Result_Promise_swift__String_.withValue(value.toCpp())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_Promise_swift__String_.withError(error.toCpp())
     }
   }
 
-  public final func text(__error: inout std.exception_ptr) -> (margelo.nitro.networking.bridge.swift.Promise_swift__String)? {
+  public final func text() -> bridge.Result_Promise_swift__String_ {
     do {
       let value = try __implementation.text()
-      return value.toCpp()
+      return bridge.Result_Promise_swift__String_.withValue(value.toCpp())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_Promise_swift__String_.withError(error.toCpp())
     }
   }
 }

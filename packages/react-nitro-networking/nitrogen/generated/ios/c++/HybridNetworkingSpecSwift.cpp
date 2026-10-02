@@ -7,6 +7,7 @@
 
 #include "HybridNetworkingSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <optional>
 
 namespace margelo::nitro::networking {
 
@@ -23,12 +24,15 @@ namespace margelo::nitro::networking {
   }
 
   Promise<ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::fetch_Swift(const swift::String& url) {
-    std::exception_ptr error;
-    auto result = _swiftPart.fetch(url, error);
-    if (error) [[unlikely]] {
-      std::rethrow_exception(error);
+    std::exception_ptr __error;
+    auto __result = _swiftPart.fetch(url);
+    if (__result.hasError()) [[unlikely]] {
+      __error = __result.error();
     }
-    return result.get();
+    if (__error) [[unlikely]] {
+      std::rethrow_exception(__error);
+    }
+    return std::move(__result.value());
   }
 
   std::shared_ptr<HybridWebSocketSpec> HybridNetworkingSpecSwift::createWebSocket(const std::string& url) {
@@ -36,12 +40,12 @@ namespace margelo::nitro::networking {
   }
 
   ReactNitroNetworking::HybridWebSocketSpec_cxx HybridNetworkingSpecSwift::createWebSocket_Swift(const swift::String& url) {
-    std::exception_ptr error;
-    auto result = _swiftPart.createWebSocket(url, error);
-    if (error) [[unlikely]] {
-      std::rethrow_exception(error);
+    std::exception_ptr __error;
+    auto __result = _swiftPart.createWebSocket(url, __error);
+    if (__error) [[unlikely]] {
+      std::rethrow_exception(__error);
     }
-    return result.get();
+    return __result.get();
   }
 
   void HybridNetworkingSpecSwift::loadHybridMethods() {

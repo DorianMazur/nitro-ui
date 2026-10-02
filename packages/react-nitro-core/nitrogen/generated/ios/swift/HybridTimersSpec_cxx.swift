@@ -118,13 +118,12 @@ open class HybridTimersSpec_cxx {
 
   // Methods
 
-  public final func setTimeout(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double, __error: inout std.exception_ptr) -> (Double)? {
+  public final func setTimeout(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double) -> bridge.Result_double {
     do {
       let value = try __implementation.setTimeout(callback: callback, ms: ms)
-      return value
+      return bridge.Result_double.withValue(value)
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_double.withError(error.toCpp())
     }
   }
 
@@ -136,13 +135,12 @@ open class HybridTimersSpec_cxx {
     }
   }
 
-  public final func setInterval(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double, __error: inout std.exception_ptr) -> (Double)? {
+  public final func setInterval(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double) -> bridge.Result_double {
     do {
       let value = try __implementation.setInterval(callback: callback, ms: ms)
-      return value
+      return bridge.Result_double.withValue(value)
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_double.withError(error.toCpp())
     }
   }
 

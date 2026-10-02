@@ -29,3 +29,12 @@ public func makeSwiftValue<T>(_ initializer: margelo.nitro.SwiftValueInitializer
     return storage.baseAddress!.move()
   }
 }
+
+/// Returning false leaves the storage uninitialized; returning true initializes exactly one T.
+@_expose(Cxx)
+public func tryMakeSwiftValue<T>(_ initializer: margelo.nitro.SwiftValueTryInitializer) -> T? {
+  return withUnsafeTemporaryAllocation(of: T.self, capacity: 1) { storage in
+    guard initializer(storage.baseAddress!) else { return nil }
+    return storage.baseAddress!.move()
+  }
+}

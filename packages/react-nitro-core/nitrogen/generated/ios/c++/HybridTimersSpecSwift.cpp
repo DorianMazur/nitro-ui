@@ -7,6 +7,7 @@
 
 #include "HybridTimersSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <optional>
 
 namespace margelo::nitro::core {
 
@@ -23,12 +24,15 @@ namespace margelo::nitro::core {
   }
 
   double HybridTimersSpecSwift::setTimeout_Swift(const Callback<void()>& callback, double ms) {
-    std::exception_ptr error;
-    auto result = _swiftPart.setTimeout(callback, ms, error);
-    if (error) [[unlikely]] {
-      std::rethrow_exception(error);
+    std::exception_ptr __error;
+    auto __result = _swiftPart.setTimeout(callback, ms);
+    if (__result.hasError()) [[unlikely]] {
+      __error = __result.error();
     }
-    return result.get();
+    if (__error) [[unlikely]] {
+      std::rethrow_exception(__error);
+    }
+    return std::move(__result.value());
   }
 
   void HybridTimersSpecSwift::clearTimeout(double id) {
@@ -36,10 +40,10 @@ namespace margelo::nitro::core {
   }
 
   void HybridTimersSpecSwift::clearTimeout_Swift(double id) {
-    std::exception_ptr error;
-    _swiftPart.clearTimeout(id, error);
-    if (error) [[unlikely]] {
-      std::rethrow_exception(error);
+    std::exception_ptr __error;
+    _swiftPart.clearTimeout(id, __error);
+    if (__error) [[unlikely]] {
+      std::rethrow_exception(__error);
     }
   }
 
@@ -48,12 +52,15 @@ namespace margelo::nitro::core {
   }
 
   double HybridTimersSpecSwift::setInterval_Swift(const Callback<void()>& callback, double ms) {
-    std::exception_ptr error;
-    auto result = _swiftPart.setInterval(callback, ms, error);
-    if (error) [[unlikely]] {
-      std::rethrow_exception(error);
+    std::exception_ptr __error;
+    auto __result = _swiftPart.setInterval(callback, ms);
+    if (__result.hasError()) [[unlikely]] {
+      __error = __result.error();
     }
-    return result.get();
+    if (__error) [[unlikely]] {
+      std::rethrow_exception(__error);
+    }
+    return std::move(__result.value());
   }
 
   void HybridTimersSpecSwift::clearInterval(double id) {
@@ -61,10 +68,10 @@ namespace margelo::nitro::core {
   }
 
   void HybridTimersSpecSwift::clearInterval_Swift(double id) {
-    std::exception_ptr error;
-    _swiftPart.clearInterval(id, error);
-    if (error) [[unlikely]] {
-      std::rethrow_exception(error);
+    std::exception_ptr __error;
+    _swiftPart.clearInterval(id, __error);
+    if (__error) [[unlikely]] {
+      std::rethrow_exception(__error);
     }
   }
 

@@ -201,7 +201,7 @@ export async function runNitrogen({
   const autolinkingFiles: Autolinking[] = []
 
   if (usedPlatforms.includes('ios')) {
-    autolinkingFiles.push(createIOSAutolinking())
+    autolinkingFiles.push(createIOSAutolinking(writtenFiles))
   }
   if (usedPlatforms.includes('android')) {
     throw new Error("Android is not implemented yet! Remove it from platforms")

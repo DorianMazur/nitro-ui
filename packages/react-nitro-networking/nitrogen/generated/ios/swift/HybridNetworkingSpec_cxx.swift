@@ -118,13 +118,12 @@ open class HybridNetworkingSpec_cxx {
 
   // Methods
 
-  public final func fetch(url: String, __error: inout std.exception_ptr) -> (margelo.nitro.networking.bridge.swift.Promise_ReactNitroNetworking__HybridResponseSpec_cxx)? {
+  public final func fetch(url: String) -> bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ {
     do {
       let value = try __implementation.fetch(url: url)
-      return value.toCpp()
+      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withValue(value.toCpp())
     } catch {
-      __error = error.toCpp()
-      return nil
+      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withError(error.toCpp())
     }
   }
 

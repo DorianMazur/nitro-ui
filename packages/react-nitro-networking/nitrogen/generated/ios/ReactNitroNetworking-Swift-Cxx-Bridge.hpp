@@ -31,14 +31,17 @@ namespace ReactNitroNetworking { class ResponseType; }
 namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 namespace ReactNitroNetworking { class ListenerSubscription; }
 
+#include "bridge/HybridNetworkingSpec_cxxResults.hpp"
 #include "bridge/JSIConverter+HybridResponseSpec_cxx.hpp"
 #include "bridge/Promise_ReactNitroNetworking__HybridResponseSpec_cxx.hpp"
 #include "bridge/JSIConverter+HybridWebSocketSpec_cxx.hpp"
 #include "bridge/JSIConverter+HybridNetworkingSpec_cxx.hpp"
+#include "bridge/HybridResponseSpec_cxxResults.hpp"
 #include "bridge/JSIConverter+Record_swift__String_swift__String.hpp"
 #include "bridge/JSIConverter+ResponseType.hpp"
 #include "bridge/Promise_ArrayBuffer.hpp"
 #include "bridge/Promise_swift__String.hpp"
+#include "bridge/HybridWebSocketSpec_cxxResults.hpp"
 #include "bridge/Promise_void.hpp"
 #include "bridge/JSIConverter+Variant_ArrayBuffer_String.hpp"
 #include "bridge/Callback_void.hpp"

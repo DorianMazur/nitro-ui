@@ -22,11 +22,14 @@ namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
 namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 
+#include "bridge/HybridAnimationFrameSchedulerSpec_cxxResults.hpp"
 #include "bridge/Promise_void.hpp"
 #include "bridge/Callback_void_double.hpp"
 #include "bridge/JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
 #include "bridge/JSIConverter+HybridLoggerSpec_cxx.hpp"
+#include "bridge/HybridPerformanceSpec_cxxResults.hpp"
 #include "bridge/JSIConverter+HybridPerformanceSpec_cxx.hpp"
+#include "bridge/HybridTimersSpec_cxxResults.hpp"
 #include "bridge/Callback_void.hpp"
 #include "bridge/JSIConverter+HybridTimersSpec_cxx.hpp"
 
