@@ -81,6 +81,8 @@ open class HybridApplicationSpec_cxx {
 
 
   // A static borrowing accessor lets C++ pass a const reference without copying it.
+  // TODO: Remove this adapter and call the instance method directly once
+  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
   @_spi(NitroCxx)
   public static func getCxxPart(_ value: borrowing HybridApplicationSpec_cxx) -> bridge.std__shared_ptr_HybridApplicationSpec_ {
     return value.getCxxPart()

@@ -320,6 +320,8 @@ open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}
   ${indent(baseOverrides.join('\n'), '  ')}
 
   // A static borrowing accessor lets C++ pass a const reference without copying it.
+  // TODO: Remove this adapter and call the instance method directly once
+  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
   @_spi(NitroCxx)
   public static func getCxxPart(_ value: borrowing ${name.HybridTSpecCxx}) -> bridge.${bridge.strong} {
     return value.getCxxPart()
