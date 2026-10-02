@@ -12,14 +12,21 @@ import ReactNitroRendererAppleCxx
 @_expose(Cxx)
 open class HybridViewSpec_cxx {
   public typealias bridge = margelo.nitro.renderer.bridge.swift
+
+  /** Holds the Swift implementation of this Hybrid Object. */
   private let __implementation: any HybridViewSpec
+
+  /** Caches the C++ wrapper without keeping it alive. */
   private var __cxxPart: bridge.std__weak_ptr_HybridViewSpec_ = .init()
 
   public init(_ implementation: any HybridViewSpec) {
     self.__implementation = implementation
 
   }
-  public func getHybridViewSpec() -> any HybridViewSpec { return __implementation }
+
+  public func getHybridViewSpec() -> any HybridViewSpec {
+    return __implementation
+  }
 
   // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
   public func toUnsafe() -> UnsafeMutableRawPointer {
@@ -30,19 +37,43 @@ open class HybridViewSpec_cxx {
   }
   public func getCxxPart() -> bridge.std__shared_ptr_HybridViewSpec_ {
     let cached = __cxxPart.lock()
-    if cached.use_count() > 0 { return cached }
+    if cached.use_count() > 0 {
+      return cached
+    }
     let value = bridge.create_std__shared_ptr_HybridViewSpec_(self.toUnsafe())
     __cxxPart = bridge.weakify_std__shared_ptr_HybridViewSpec_(value)
     return value
   }
 
 
+  /**
+   * Get the memory size of the Swift class and its allocations so the JS VM
+   * can account for it when garbage collecting this Hybrid Object.
+   */
+  @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
-  public func equals(other: HybridViewSpec_cxx) -> Bool { return __implementation === other.__implementation }
-  public func dispose() { __implementation.dispose() }
-  public func toString() -> String { return __implementation.toString() }
+
+  /** Compares the Swift implementations for reference equality. */
+  @inline(__always)
+  public func equals(other: HybridViewSpec_cxx) -> Bool {
+    return __implementation === other.__implementation
+  }
+
+  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  @inline(__always)
+  public func dispose() {
+    __implementation.dispose()
+  }
+
+  /** Call toString() on the Swift class. */
+  @inline(__always)
+  public func toString() -> String {
+    return __implementation.toString()
+  }
+
+  // Properties
 
   public final func getYogaNodePtr(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
     let value = __implementation.yogaNodePtr
@@ -52,9 +83,11 @@ open class HybridViewSpec_cxx {
 
   public final func getBackgroundColor(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
     let value = __implementation.backgroundColor
-    __outResult.assumingMemoryBound(to: Double?.self).initialize(to: value)
+    __outResult.assumingMemoryBound(to: (Double)?.self).initialize(to: value)
     return .init()
   }
+
+  // Methods
 
   public final func getFrame(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
     do {

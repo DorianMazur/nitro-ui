@@ -22,6 +22,7 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
   std::unordered_map<std::string, std::string> getHeaders() override;
   ReactNitroNetworking::Record_swift__String_swift__String getHeaders_Swift();
   double getStatus() override;
@@ -35,9 +36,10 @@ public:
   bool getRedirected() override;
   bool getRedirected_Swift();
   ResponseType getType() override;
-  ReactNitroNetworking::Enum_ResponseType getType_Swift();
+  ReactNitroNetworking::ResponseType getType_Swift();
   bool getBodyUsed() override;
   bool getBodyUsed_Swift();
+  // Methods
   Promise<ArrayBuffer> arrayBuffer() override;
   Promise<ArrayBuffer> arrayBuffer_Swift();
   Promise<std::string> json() override;

@@ -22,12 +22,14 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
   Size getSize() override;
   ReactNitroRenderer::Size getSize_Swift();
   double getDisplayScale() override;
   double getDisplayScale_Swift();
   double getBrightness() override;
   double getBrightness_Swift();
+  // Methods
 
 protected:
   void loadHybridMethods() override;

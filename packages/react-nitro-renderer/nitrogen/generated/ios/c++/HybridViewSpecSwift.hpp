@@ -22,10 +22,12 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
   double getYogaNodePtr() override;
   double getYogaNodePtr_Swift();
   std::optional<double> getBackgroundColor() override;
   swift::Optional<double> getBackgroundColor_Swift();
+  // Methods
   Frame getFrame() override;
   ReactNitroRenderer::Frame getFrame_Swift();
   void setFrame(const Frame& frame) override;

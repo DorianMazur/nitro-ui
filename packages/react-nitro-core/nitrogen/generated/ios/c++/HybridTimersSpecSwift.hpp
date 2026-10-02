@@ -22,6 +22,8 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
+  // Methods
   double setTimeout(const Callback<void()>& callback, double ms) override;
   double setTimeout_Swift(const Callback<void()>& callback, double ms);
   void clearTimeout(double id) override;

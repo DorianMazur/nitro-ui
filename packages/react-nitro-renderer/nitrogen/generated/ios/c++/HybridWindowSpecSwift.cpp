@@ -12,6 +12,8 @@ std::string HybridWindowSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
 std::shared_ptr<HybridScreenSpec> HybridWindowSpecSwift::getScreen() {
   throw std::runtime_error("Window.getScreen: direct C++ to Swift conversion is not yet implemented");
 }
@@ -19,6 +21,8 @@ std::shared_ptr<HybridScreenSpec> HybridWindowSpecSwift::getScreen() {
 ReactNitroRenderer::HybridScreenSpec_cxx HybridWindowSpecSwift::getScreen_Swift() {
   return withSwiftResult<ReactNitroRenderer::HybridScreenSpec_cxx>([&](void* result) { return _swiftPart.getScreen(result); });
 }
+
+// Methods
 
 void HybridWindowSpecSwift::makeKeyAndVisible() {
   throw std::runtime_error("Window.makeKeyAndVisible: direct C++ to Swift conversion is not yet implemented");

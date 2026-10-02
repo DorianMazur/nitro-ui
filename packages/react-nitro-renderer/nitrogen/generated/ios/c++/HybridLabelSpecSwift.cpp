@@ -12,6 +12,8 @@ std::string HybridLabelSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
 std::optional<std::string> HybridLabelSpecSwift::getText() {
   throw std::runtime_error("Label.getText: direct C++ to Swift conversion is not yet implemented");
 }
@@ -27,6 +29,8 @@ void HybridLabelSpecSwift::setText(const std::optional<std::string>& text) {
 void HybridLabelSpecSwift::setText_Swift(const swift::Optional<swift::String>& text) {
   return withSwiftResult<void>([&](void* result) { return _swiftPart.setText(text); });
 }
+
+// Methods
 
 void HybridLabelSpecSwift::loadHybridMethods() {
   HybridViewSpecSwift::loadHybridMethods();

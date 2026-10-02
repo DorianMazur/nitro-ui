@@ -22,7 +22,7 @@ extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
     }
   }
   public func reject(error: any Error) {
-    bridge.reject_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, error.toCpp())
+    reject(consuming: error.toCpp())
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridResponseSpec)) -> Void) {
@@ -32,7 +32,7 @@ extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    bridge.listenError_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, .init { exceptionPtr in
+    addOnRejectedListener(.init { exceptionPtr in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -42,16 +42,16 @@ extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: @unchecked Senda
 
 extension Promise<(any HybridResponseSpec)> where Self == Promise_ReactNitroNetworking__HybridResponseSpec_cxx {
   public static func pending() -> Self {
-    return margelo.nitro.networking.bridge.swift.create_Promise_ReactNitroNetworking__HybridResponseSpec_cxx()
+    return Promise_ReactNitroNetworking__HybridResponseSpec_cxx.__pending()
   }
 
   public static func resolved(with result: (any HybridResponseSpec)) -> Self {
-    let promise = margelo.nitro.networking.bridge.swift.create_Promise_ReactNitroNetworking__HybridResponseSpec_cxx()
+    let promise = Promise_ReactNitroNetworking__HybridResponseSpec_cxx.__pending()
     promise.resolve(result: result)
     return promise
   }
   public static func rejected(with error: any Error) -> Self {
-    let promise = margelo.nitro.networking.bridge.swift.create_Promise_ReactNitroNetworking__HybridResponseSpec_cxx()
+    let promise = Promise_ReactNitroNetworking__HybridResponseSpec_cxx.__pending()
     promise.reject(error: error)
     return promise
   }
@@ -60,7 +60,7 @@ extension Promise<(any HybridResponseSpec)> where Self == Promise_ReactNitroNetw
     _ priority: TaskPriority? = nil,
     _ run: sending @escaping @isolated(any) () async throws -> (any HybridResponseSpec)
   ) -> Self {
-    let promise = margelo.nitro.networking.bridge.swift.create_Promise_ReactNitroNetworking__HybridResponseSpec_cxx()
+    let promise = Promise_ReactNitroNetworking__HybridResponseSpec_cxx.__pending()
     Task(priority: priority) {
       do {
         promise.resolve(result: try await run())
@@ -75,7 +75,7 @@ extension Promise<(any HybridResponseSpec)> where Self == Promise_ReactNitroNetw
     _ queue: DispatchQueue = .global(),
     _ run: @escaping @Sendable () throws -> (any HybridResponseSpec)
   ) -> Self {
-    let promise = margelo.nitro.networking.bridge.swift.create_Promise_ReactNitroNetworking__HybridResponseSpec_cxx()
+    let promise = Promise_ReactNitroNetworking__HybridResponseSpec_cxx.__pending()
     queue.async {
       do {
         promise.resolve(result: try run())
@@ -92,7 +92,7 @@ extension Promise<(any HybridResponseSpec)> {
     if let self = self as? Promise_ReactNitroNetworking__HybridResponseSpec_cxx {
       return self
     } else {
-      let promise = margelo.nitro.networking.bridge.swift.create_Promise_ReactNitroNetworking__HybridResponseSpec_cxx()
+      let promise = Promise_ReactNitroNetworking__HybridResponseSpec_cxx.__pending()
       self.addOnResolvedListener { result in
         promise.resolve(result: result)
       }

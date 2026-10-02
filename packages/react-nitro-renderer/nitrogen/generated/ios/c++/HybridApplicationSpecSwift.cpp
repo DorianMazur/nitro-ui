@@ -12,6 +12,10 @@ std::string HybridApplicationSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
+// Methods
+
 std::shared_ptr<HybridViewControllerSpec> HybridApplicationSpecSwift::createViewController() {
   throw std::runtime_error("Application.createViewController: direct C++ to Swift conversion is not yet implemented");
 }
@@ -32,7 +36,7 @@ void HybridApplicationSpecSwift::registerRoot(const Callback<std::shared_ptr<Hyb
   throw std::runtime_error("Application.registerRoot: direct C++ to Swift conversion is not yet implemented");
 }
 
-void HybridApplicationSpecSwift::registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& /* scene */)>& onSceneCreated) {
+void HybridApplicationSpecSwift::registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated) {
   return withSwiftResult<void>([&](void* result) { return _swiftPart.registerRoot(onSceneCreated); });
 }
 

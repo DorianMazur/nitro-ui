@@ -21,5 +21,7 @@ public struct ListenerSubscription {
   public static func fromInterop(_ remove: margelo.nitro.renderer.bridge.swift.Callback_void) -> Self {
     return Self(remove: remove)
   }
-  public func get_remove() -> margelo.nitro.renderer.bridge.swift.Callback_void { return self.remove.toCpp() }
+  public func get_remove() -> margelo.nitro.renderer.bridge.swift.Callback_void {
+    return self.remove.toCpp()
+  }
 }

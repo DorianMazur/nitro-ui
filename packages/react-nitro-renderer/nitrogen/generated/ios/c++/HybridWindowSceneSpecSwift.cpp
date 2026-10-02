@@ -12,6 +12,8 @@ std::string HybridWindowSceneSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
 std::vector<std::shared_ptr<HybridWindowSpec>> HybridWindowSceneSpecSwift::getWindows() {
   throw std::runtime_error("WindowScene.getWindows: direct C++ to Swift conversion is not yet implemented");
 }
@@ -19,6 +21,8 @@ std::vector<std::shared_ptr<HybridWindowSpec>> HybridWindowSceneSpecSwift::getWi
 swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx> HybridWindowSceneSpecSwift::getWindows_Swift() {
   return withSwiftResult<swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx>>([&](void* result) { return _swiftPart.getWindows(result); });
 }
+
+// Methods
 
 void HybridWindowSceneSpecSwift::loadHybridMethods() {
 

@@ -12,6 +12,8 @@ std::string HybridPerformanceSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
 double HybridPerformanceSpecSwift::getTimeOrigin() {
   throw std::runtime_error("Performance.getTimeOrigin: direct C++ to Swift conversion is not yet implemented");
 }
@@ -19,6 +21,8 @@ double HybridPerformanceSpecSwift::getTimeOrigin() {
 double HybridPerformanceSpecSwift::getTimeOrigin_Swift() {
   return withSwiftResult<double>([&](void* result) { return _swiftPart.getTimeOrigin(result); });
 }
+
+// Methods
 
 double HybridPerformanceSpecSwift::now() {
   throw std::runtime_error("Performance.now: direct C++ to Swift conversion is not yet implemented");

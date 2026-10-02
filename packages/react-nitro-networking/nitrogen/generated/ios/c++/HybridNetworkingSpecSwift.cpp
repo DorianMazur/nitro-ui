@@ -12,6 +12,10 @@ std::string HybridNetworkingSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
+// Methods
+
 Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch(const std::string& url) {
   throw std::runtime_error("Networking.fetch: direct C++ to Swift conversion is not yet implemented");
 }

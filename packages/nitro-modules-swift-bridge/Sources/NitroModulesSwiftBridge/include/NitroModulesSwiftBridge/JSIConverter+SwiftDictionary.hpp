@@ -25,10 +25,11 @@ struct SwiftDictionaryJSIConverter {
   static jsi::Value toJSI(jsi::Runtime& runtime, const Dictionary& dictionary) {
     jsi::Object object(runtime);
     auto cursor = dictionary.makeCursor();
-    while (auto entry = cursor.next()) {
-      auto pair = entry.get();
-      auto key = JSIConverter<Key>::toJSI(runtime, pair.getKey());
-      auto value = JSIConverter<Value>::toJSI(runtime, pair.getValue());
+    auto swiftKey = makeEmptyValue<Key>();
+    auto swiftValue = makeEmptyValue<Value>();
+    while (cursor.next(swiftKey, swiftValue)) {
+      auto key = JSIConverter<Key>::toJSI(runtime, swiftKey);
+      auto value = JSIConverter<Value>::toJSI(runtime, swiftValue);
       object.setProperty(runtime, key, std::move(value));
     }
     return object;
@@ -49,6 +50,15 @@ struct SwiftDictionaryJSIConverter {
     auto key = keys.getValueAtIndex(runtime, 0);
     return JSIConverter<Key>::canConvert(runtime, key) &&
            JSIConverter<Value>::canConvert(runtime, object.getProperty(runtime, key));
+  }
+private:
+  template <typename T>
+  static T makeEmptyValue() {
+    if constexpr (requires { T::init(); }) {
+      return T::init();
+    } else {
+      return T{};
+    }
   }
 };
 

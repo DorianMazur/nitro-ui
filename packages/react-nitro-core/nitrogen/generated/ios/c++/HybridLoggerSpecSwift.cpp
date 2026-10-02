@@ -12,6 +12,10 @@ std::string HybridLoggerSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
+// Methods
+
 void HybridLoggerSpecSwift::debug(const std::string& message) {
   throw std::runtime_error("Logger.debug: direct C++ to Swift conversion is not yet implemented");
 }

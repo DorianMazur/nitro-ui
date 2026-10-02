@@ -1,37 +1,44 @@
+import type { SourceFile } from '../../SourceFile.js'
+import { EnumType } from '../../types/EnumType.js'
+import { createSwiftEnumBridge } from '../SwiftEnum.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
-import type { EnumType } from '../../types/EnumType.js'
-import type { Type } from '../../types/Type.js'
+import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
+import type { SourceImport } from '../../SourceFile.js'
+import type { SwiftType } from './SwiftType.js'
 
-export class SwiftEnumType implements Type {
-  constructor(readonly type: EnumType) {}
-  get kind() {
-    return this.type.kind
+export class SwiftEnumType extends EnumType implements SwiftType {
+  constructor(readonly type: EnumType) { super(type) }
+
+  get name(): string { return this.type.enumName }
+  override getExtraFiles(): SourceFile[] { return createSwiftEnumBridge(this) }
+
+  readonly canImportFromCpp = false
+  readonly needsSwiftConversion = false
+  fromSwift(value: string): string { return value }
+  toSwift(value: string): string { return value }
+  get moduleName(): string { return NitroConfig.current.getIosModuleName() }
+  get forwardDeclaration(): string { return getForwardDeclaration('class', this.name, this.moduleName) }
+
+  override getCode(language: Language): string {
+    switch (language) {
+      case 'c++':
+        return `${this.moduleName}::${this.name}`
+      case 'swift':
+        return this.name
+      default:
+        return super.getCode(language)
+    }
   }
-  get canBePassedByReference() {
-    return false
-  }
-  get isEquatable() {
-    return true
-  }
-  get name() {
-    return `Enum_${this.type.enumName}`
-  }
-  getCode(language: Language): string {
-    return language === 'c++'
-      ? `${NitroConfig.current.getIosModuleName()}::${this.name}`
-      : this.name
-  }
-  getExtraFiles() {
-    return this.type.getExtraFiles()
-  }
-  getRequiredImports(language: Language) {
-    return this.type.getRequiredImports(language)
-  }
-  fromSwift(value: string): string {
-    return `${this.name}(rawValue: ${value}.rawValue)`
-  }
-  toSwift(value: string): string {
-    return `${this.type.enumName}(rawValue: ${value}.rawValue)!`
+
+  override getRequiredImports(language: Language): SourceImport[] {
+    const imports = super.getRequiredImports(language)
+    if (language === 'c++') {
+      imports.push({
+        name: `JSIConverter+${this.name}.hpp`,
+        language, space: 'user', forwardDeclaration: this.forwardDeclaration,
+      })
+    }
+    return imports
   }
 }

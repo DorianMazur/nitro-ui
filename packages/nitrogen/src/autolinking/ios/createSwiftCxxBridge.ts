@@ -1,3 +1,4 @@
+import { indent } from '../../utils.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { includeHeader } from '../../syntax/c++/includeNitroHeader.js'
 import { getHybridObjectName } from '../../syntax/getHybridObjectName.js'
@@ -6,12 +7,9 @@ import {
   isNotDuplicate,
 } from '../../syntax/helpers.js'
 import type { SourceFile } from '../../syntax/SourceFile.js'
-import { getSwiftTypes } from '../../syntax/swift/getSwiftTypes.js'
+import { getAllKnownTypes } from '../../syntax/createType.js'
 import { getHybridObjectBridgeNames } from '../../syntax/swift/SwiftHybridObjectHelpers.js'
 import { wrapSwiftType } from '../../syntax/swift/wrapSwiftType.js'
-import { SwiftUnsupportedType } from '../../syntax/swift/types/SwiftUnsupportedType.js'
-import { SwiftCallbackType } from '../../syntax/swift/types/SwiftCallbackType.js'
-import { SwiftPromiseType } from '../../syntax/swift/types/SwiftPromiseType.js'
 import { HybridObjectType } from '../../syntax/types/HybridObjectType.js'
 import { getTypeAs } from '../../syntax/types/getTypeAs.js'
 import { getUmbrellaHeaderName } from './createSwiftUmbrellaHeader.js'
@@ -20,7 +18,11 @@ export function createSwiftCxxBridge(): SourceFile[] {
   const name = NitroConfig.current.getSwiftBridgeHeaderName()
   const namespace = NitroConfig.current.getSwiftBridgeNamespace('c++')
   const module = NitroConfig.current.getIosModuleName()
-  const types = getSwiftTypes()
+  const types = getAllKnownTypes('swift')
+  const headers = types.flatMap((t) => wrapSwiftType(t).getExtraFiles())
+    .filter((f) => f.platform === 'ios' && f.name.endsWith('.hpp'))
+    .map((f) => `#include "c++/${f.name}"`)
+    .filter(isNotDuplicate)
   const declarations: string[] = []
   const implementations: string[] = []
   const includes = types
@@ -36,93 +38,17 @@ export function createSwiftCxxBridge(): SourceFile[] {
   function functionBody(signature: string, body: string) {
     declarations.push(`${signature};`)
     implementations.push(
-      `${signature} {\n  ${body.replaceAll('\n', '\n  ')}\n}`
+      `${signature} {\n  ${indent(body, '  ')}\n}`
     )
   }
 
   for (const original of types) {
     const type = wrapSwiftType(original)
-    if (['hybrid-object', 'struct', 'enum', 'record'].includes(type.kind)) {
+    if (['hybrid-object', 'struct', 'enum', 'record', 'variant'].includes(type.kind)) {
       const cpp = type.getCode('c++')
       const parts = cpp.split('::')
       forward.push(
         `namespace ${parts.slice(0, -1).join('::')} { class ${parts.at(-1)}; }`
-      )
-    }
-    if (type instanceof SwiftUnsupportedType)
-      declarations.push(
-        `using ${type.specializationName} = ${type.getCode('c++')};`
-      )
-    if (type instanceof SwiftPromiseType) {
-      const alias = type.specializationName
-      const value = type.resultingType.getCode('c++')
-      declarations.push(`using ${alias} = ${type.getCode('c++')};`)
-      functionBody(`${alias} create_${alias}()`, `return ${alias}::pending();`)
-      functionBody(
-        `void resolve_${alias}(const ${alias}& promise, const void* NULLABLE value)`,
-        `SwiftPromise<${value}>::resolve(promise, value);`
-      )
-      functionBody(
-        `void listen_${alias}(const ${alias}& promise, std::function<void(const void* NULLABLE)> listener)`,
-        `SwiftPromise<${value}>::listen(promise, std::move(listener));`
-      )
-      functionBody(
-        `void reject_${alias}(const ${alias}& promise, std::exception_ptr error)`,
-        'promise.reject(std::move(error));'
-      )
-      functionBody(
-        `void listenError_${alias}(const ${alias}& promise, std::function<void(const std::exception_ptr&)> listener)`,
-        'promise.addOnRejectedListener(std::move(listener));'
-      )
-    }
-    if (type instanceof SwiftCallbackType) {
-      const alias = type.specializationName
-      const result = type.returnType.getCode('c++')
-      const pointers = type.parameters.map(
-        (_, i) => `const void* NULLABLE arg${i}`
-      )
-      const params = [`const ${alias}& callback`, ...pointers].join(', ')
-      const values = type.parameters
-        .map((p, i) => `copySwiftValue<${p.getCode('c++')}>(arg${i})`)
-        .join(', ')
-      const args = type.parameters
-        .map(
-          (p, i) =>
-            `${p.canBePassedByReference ? 'const ' : ''}${p.getCode('c++')}${p.canBePassedByReference ? '&' : ''} arg${i}`
-        )
-        .join(', ')
-      const addresses = [
-        'result',
-        ...type.parameters.map(
-          (_, i) => `::swift::_impl::getOpaquePointer(arg${i})`
-        ),
-      ].join(', ')
-      const closureType = `std::function<void(void* NULLABLE${pointers.length ? ', ' + pointers.map(() => 'const void* NULLABLE').join(', ') : ''})>`
-      declarations.push(
-        `using ${alias} = ${type.getCode('c++', { includeNameInfo: false })};`
-      )
-      functionBody(
-        `${alias} create_${alias}(${closureType} closure)`,
-        `return ${alias}::make([closure = std::move(closure)](${args}) -> ${result} {
-    return withSwiftResult<${result}>([&](void* result) -> std::exception_ptr {
-      closure(${addresses});
-      return nullptr;
-    });
-  });`
-      )
-      functionBody(
-        `void callSync_${alias}(${params}, void* NULLABLE result)`,
-        type.returnType.kind === 'void'
-          ? `callback.callSync(${values});`
-          : `initializeSwiftValue(result, callback.callSync(${values}));`
-      )
-      functionBody(
-        `Promise<${result}> callAsync_${alias}(${params})`,
-        `return callback.callAsync(${values});`
-      )
-      functionBody(
-        `void callAndForget_${alias}(${params})`,
-        `callback.callAndForget(${values});`
       )
     }
     if (original.kind === 'hybrid-object') {
@@ -189,10 +115,11 @@ return wrapper->getSwiftPart().toUnsafe();`
 ${createFileMetadataString(`${name}.hpp`)}
 #pragma once
 
-#include <NitroModulesAppleCxx/SwiftInterop.hpp>
 ${includes.join('\n')}
 
 ${forward.filter(isNotDuplicate).join('\n')}
+
+${headers.join('\n')}
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ${module}-Swift.h.

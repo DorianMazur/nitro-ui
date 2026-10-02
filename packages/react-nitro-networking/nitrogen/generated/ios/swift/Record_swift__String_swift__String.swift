@@ -11,30 +11,38 @@ import ReactNitroNetworkingAppleCxx
 
 @_expose(Cxx)
 public struct Record_swift__String_swift__String {
-  public private(set) var dictionary: Dictionary<String, String>
+  private var storage: Dictionary<String, String>
+  public var dictionary: Dictionary<String, String> { storage }
 
-  public init(_ dictionary: Dictionary<String, String>) { self.dictionary = dictionary }
-  public init(minimumCapacity: Int) { self.dictionary = .init(minimumCapacity: minimumCapacity) }
+  public init(_ dictionary: Dictionary<String, String>) {
+    self.storage = dictionary
+  }
+  public init(minimumCapacity: Int) {
+    self.storage = .init(minimumCapacity: minimumCapacity)
+  }
 
   public mutating func set(key: String, value: String) {
-    dictionary[key] = value
+    storage[key] = value
   }
 
-  public func makeCursor() -> Cursor { return Cursor(dictionary) }
-
-  @_expose(Cxx)
-  public struct Entry {
-    public let key: String
-    public let value: String
+  public func makeCursor() -> Cursor {
+    return Cursor(storage)
   }
 
-  @_expose(Cxx)
   public struct Cursor {
     private var iterator: Dictionary<String, String>.Iterator
-    fileprivate init(_ dictionary: Dictionary<String, String>) { iterator = dictionary.makeIterator() }
-    public mutating func next() -> Entry? {
-      guard let entry = iterator.next() else { return nil }
-      return Entry(key: entry.key, value: entry.value)
+
+    fileprivate init(_ dictionary: Dictionary<String, String>) {
+      self.iterator = dictionary.makeIterator()
+    }
+
+    public mutating func next(key: inout String, value: inout String) -> Bool {
+      guard let entry = iterator.next() else {
+        return false
+      }
+      key = entry.key
+      value = entry.value
+      return true
     }
   }
 }

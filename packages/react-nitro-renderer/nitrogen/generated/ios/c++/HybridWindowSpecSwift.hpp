@@ -22,8 +22,10 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
   std::shared_ptr<HybridScreenSpec> getScreen() override;
   ReactNitroRenderer::HybridScreenSpec_cxx getScreen_Swift();
+  // Methods
   void makeKeyAndVisible() override;
   void makeKeyAndVisible_Swift();
 

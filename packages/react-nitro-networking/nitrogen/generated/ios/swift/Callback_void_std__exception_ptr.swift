@@ -18,30 +18,26 @@ extension Callback_void_std__exception_ptr: Callback {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: Arguments) -> Return {
-    return withUnsafePointer(to: arguments.toCpp()) { __p0 in
-      bridge.callSync_Callback_void_std__exception_ptr(self, __p0, nil)
-    }
+    return __callSync(arguments.toCpp())
   }
   public func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return withUnsafePointer(to: arguments.toCpp()) { __p0 in
-      return bridge.callAsync_Callback_void_std__exception_ptr(self, __p0)
-    }
+    return __callAsync(arguments.toCpp())
   }
   public func callAndForget(_ arguments: Arguments) {
-    return withUnsafePointer(to: arguments.toCpp()) { __p0 in
-      bridge.callAndForget_Callback_void_std__exception_ptr(self, __p0)
-    }
+    __callAndForget(arguments.toCpp())
   }
   public init(_ closure: @escaping (Error) -> Return) {
-    self = bridge.create_Callback_void_std__exception_ptr(.init { result, arg0 in
-      closure(RuntimeError.from(cppError: arg0!.load(as: std.exception_ptr.self)))
+    self = Self.make(.init { arg0 in
+      closure(RuntimeError.from(cppError: arg0))
     })
   }
 }
 
 extension Callback<(Error), Void> {
   func toCpp() -> Callback_void_std__exception_ptr {
-    if let value = self as? Callback_void_std__exception_ptr { return value }
+    if let value = self as? Callback_void_std__exception_ptr {
+      return value
+    }
     return Callback_void_std__exception_ptr { arg0 in
       self.callSync((arg0))
     }

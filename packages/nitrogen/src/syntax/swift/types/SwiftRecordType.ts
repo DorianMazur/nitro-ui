@@ -1,26 +1,63 @@
+import { escapeCppName } from '../../helpers.js'
+import type { SourceFile } from '../../SourceFile.js'
+import { RecordType } from '../../types/RecordType.js'
+import { createSwiftRecordBridge } from '../SwiftRecord.js'
+import { wrapSwiftType } from '../wrapSwiftType.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
-import { RecordType } from '../../types/RecordType.js'
-import type { GetCodeOptions } from '../../types/Type.js'
+import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
+import type { SourceImport } from '../../SourceFile.js'
+import type { SwiftType } from './SwiftType.js'
 
-export class SwiftRecordType extends RecordType {
-  override getCode(language: Language, options?: GetCodeOptions): string {
+export class SwiftRecordType extends RecordType implements SwiftType {
+  override readonly keyType: SwiftType
+  override readonly valueType: SwiftType
+
+  constructor(readonly type: RecordType) {
+    super(wrapSwiftType(type.keyType), wrapSwiftType(type.valueType))
+    this.keyType = wrapSwiftType(type.keyType)
+    this.valueType = wrapSwiftType(type.valueType)
+  }
+
+  get name(): string {
+    return `Record_${escapeCppName(this.keyType.getCode('c++'))}_${escapeCppName(this.valueType.getCode('c++'))}`
+  }
+  get needsSwiftConversion(): boolean { return true }
+
+  override getExtraFiles(): SourceFile[] {
+    return [
+      ...this.keyType.getExtraFiles(),
+      ...this.valueType.getExtraFiles(),
+      ...createSwiftRecordBridge(this),
+    ]
+  }
+
+  fromSwift(value: string): string { return `${this.name}(${value})` }
+  toSwift(value: string): string { return `${value}.dictionary` }
+
+  readonly canImportFromCpp = false
+  get moduleName(): string { return NitroConfig.current.getIosModuleName() }
+  get forwardDeclaration(): string { return getForwardDeclaration('class', this.name, this.moduleName) }
+
+  override getCode(language: Language): string {
     switch (language) {
-      case 'c++': {
-        const name = this.specializationName
-        if (options?.fullyQualified === false) return name
-        return `${NitroConfig.current.getIosModuleName()}::${name}`
-      }
+      case 'c++':
+        return `${this.moduleName}::${this.name}`
       case 'swift':
-        return this.specializationName
+        return this.name
       default:
-        return super.getCode(language, options)
+        return super.getCode(language)
     }
   }
-  fromSwift(value: string): string {
-    return `${this.specializationName}(${value})`
-  }
-  toSwift(value: string): string {
-    return `${value}.dictionary`
+
+  override getRequiredImports(language: Language): SourceImport[] {
+    const imports = super.getRequiredImports(language)
+    if (language === 'c++') {
+      imports.push({
+        name: `JSIConverter+${this.name}.hpp`,
+        language, space: 'user', forwardDeclaration: this.forwardDeclaration,
+      })
+    }
+    return imports
   }
 }

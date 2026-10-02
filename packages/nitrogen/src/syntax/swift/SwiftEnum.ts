@@ -2,14 +2,12 @@ import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent, toLowerCamelCase } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
-import type { EnumType } from '../types/EnumType.js'
+import type { SwiftEnumType } from './types/SwiftEnumType.js'
+import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 
-export function createSwiftEnumBridge(enumType: EnumType): SourceFile {
-  const fullName = NitroConfig.current.getCxxNamespace(
-    'swift',
-    enumType.enumName
-  )
-
+export function createSwiftEnumBridge(type: SwiftEnumType): SourceFile[] {
+  const enumType = type.type
+  const cases = enumType.enumMembers.map((m) => `case \`${toLowerCamelCase(m.name)}\` = ${m.value}`)
   const initializeCases = enumType.enumMembers.map((m) =>
     `
 case "${m.stringValue}":
@@ -29,15 +27,15 @@ ${createFileMetadataString(`${enumType.enumName}.swift`)}
 import ${NitroConfig.current.getIosModuleName()}AppleCxx
 
 /**
- * Represents the JS ${enumType.jsType} \`${enumType.enumName}\`, backed by a C++ enum.
+ * Represents the JS ${enumType.jsType} \`${enumType.enumName}\`.
  */
-public typealias ${enumType.enumName} = ${fullName}
-
-// A raw-value facade avoids Swift's bidirectional C++ enum export limitation.
 @_expose(Cxx)
-public struct Enum_${enumType.enumName} {
-  public let rawValue: Int32
-  public init(rawValue: Int32) { self.rawValue = rawValue }
+public enum ${enumType.enumName}: Int32, Sendable {
+  ${indent(cases.join('\n'), '  ')}
+
+  public static func fromRawValue(_ value: Int32) -> Self {
+    return Self(rawValue: value)!
+  }
 }
 
 public extension ${enumType.enumName} {
@@ -64,11 +62,20 @@ public extension ${enumType.enumName} {
 }
   `.trim()
 
-  return {
+  const swiftFile: SourceFile = {
     content: code,
     language: 'swift',
     name: `${enumType.enumName}.swift`,
     platform: 'ios',
     subdirectory: [],
   }
+
+  const cpp = type.getCode('c++')
+  const originalCpp = enumType.getCode('c++', { fullyQualified: true })
+  return [swiftFile, ...createSwiftJSIConverter({
+    name: type.name, cppType: cpp, forwardDeclaration: type.forwardDeclaration,
+    fromJSI: `return ${cpp}::fromRawValue(static_cast<int32_t>(JSIConverter<${originalCpp}>::fromJSI(runtime, value)));`,
+    toJSI: `return JSIConverter<${originalCpp}>::toJSI(runtime, static_cast<${originalCpp}>(value.getRawValue()));`,
+    canConvert: `return JSIConverter<${originalCpp}>::canConvert(runtime, value);`,
+  })]
 }

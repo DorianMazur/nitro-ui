@@ -1,4 +1,3 @@
-import { createSwiftJSIConverters } from '../syntax/swift/createSwiftJSIConverters.js'
 import type { Autolinking } from './Autolinking.js'
 import { createHybridObjectIntializer } from './ios/createHybridObjectInitializer.js'
 import { createPodspecRubyExtension } from './ios/createPodspecRubyExtension.js'
@@ -19,7 +18,6 @@ export function createIOSAutolinking(): IOSAutolinking {
       podspecExtension,
       ...swiftCxxBridge,
       swiftUmbrellaHeader,
-      ...createSwiftJSIConverters(),
       ...hybridObjectInitializer,
     ],
   }

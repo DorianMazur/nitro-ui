@@ -23,6 +23,10 @@ public struct Size {
   public static func fromInterop(_ width: Double, _ height: Double) -> Self {
     return Self(width: width, height: height)
   }
-  public func get_width() -> Double { return self.width }
-  public func get_height() -> Double { return self.height }
+  public func get_width() -> Double {
+    return self.width
+  }
+  public func get_height() -> Double {
+    return self.height
+  }
 }

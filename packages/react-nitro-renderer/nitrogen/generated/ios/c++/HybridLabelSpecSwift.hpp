@@ -22,10 +22,12 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
   std::optional<std::string> getText() override;
   swift::Optional<swift::String> getText_Swift();
   void setText(const std::optional<std::string>& text) override;
   void setText_Swift(const swift::Optional<swift::String>& text);
+  // Methods
 
 protected:
   void loadHybridMethods() override;

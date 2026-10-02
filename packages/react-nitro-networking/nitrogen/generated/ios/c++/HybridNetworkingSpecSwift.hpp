@@ -22,6 +22,8 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
+  // Methods
   Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url) override;
   Promise<ReactNitroNetworking::HybridResponseSpec_cxx> fetch_Swift(const swift::String& url);
   std::shared_ptr<HybridWebSocketSpec> createWebSocket(const std::string& url) override;

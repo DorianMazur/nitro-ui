@@ -46,7 +46,9 @@ extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__
 
 extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
   func toCpp() -> Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx {
-    if let value = self as? Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx { return value }
+    if let value = self as? Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx {
+      return value
+    }
     return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx { arg0 in
       self.callSync((arg0))
     }

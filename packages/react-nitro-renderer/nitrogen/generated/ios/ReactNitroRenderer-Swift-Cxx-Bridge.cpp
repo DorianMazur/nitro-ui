@@ -45,47 +45,6 @@ void* NON_NULL get_std__shared_ptr_HybridWindowSceneSpec_(const std__shared_ptr_
   return wrapper->getSwiftPart().toUnsafe();
 }
 
-Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<void(void* NULLABLE, const void* NULLABLE)> closure) {
-  return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx::make([closure = std::move(closure)](const ReactNitroRenderer::HybridWindowSceneSpec_cxx& arg0) -> ReactNitroRenderer::HybridWindowSpec_cxx {
-      return withSwiftResult<ReactNitroRenderer::HybridWindowSpec_cxx>([&](void* result) -> std::exception_ptr {
-        closure(result, ::swift::_impl::getOpaquePointer(arg0));
-        return nullptr;
-      });
-    });
-}
-
-void callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NULLABLE arg0, void* NULLABLE result) {
-  initializeSwiftValue(result, callback.callSync(copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0)));
-}
-
-Promise<ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NULLABLE arg0) {
-  return callback.callAsync(copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
-}
-
-void callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NULLABLE arg0) {
-  callback.callAndForget(copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
-}
-
-Promise_ReactNitroRenderer__HybridWindowSpec_cxx create_Promise_ReactNitroRenderer__HybridWindowSpec_cxx() {
-  return Promise_ReactNitroRenderer__HybridWindowSpec_cxx::pending();
-}
-
-void resolve_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, const void* NULLABLE value) {
-  SwiftPromise<ReactNitroRenderer::HybridWindowSpec_cxx>::resolve(promise, value);
-}
-
-void listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const void* NULLABLE)> listener) {
-  SwiftPromise<ReactNitroRenderer::HybridWindowSpec_cxx>::listen(promise, std::move(listener));
-}
-
-void reject_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::exception_ptr error) {
-  promise.reject(std::move(error));
-}
-
-void listenError_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener) {
-  promise.addOnRejectedListener(std::move(listener));
-}
-
 std__shared_ptr_HybridApplicationSpec_ create_std__shared_ptr_HybridApplicationSpec_(void* NON_NULL pointer) {
   return std::make_shared<margelo::nitro::renderer::HybridApplicationSpecSwift>(ReactNitroRenderer::HybridApplicationSpec_cxx::fromUnsafe(pointer));
 }
@@ -134,46 +93,5 @@ void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_Hy
   auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridUIManagerSpecSwift>(value);
   if (!wrapper) throw std::runtime_error("HybridUIManagerSpec is not implemented in Swift");
   return wrapper->getSwiftPart().toUnsafe();
-}
-
-Callback_void create_Callback_void(std::function<void(void* NULLABLE)> closure) {
-  return Callback_void::make([closure = std::move(closure)]() -> void {
-      return withSwiftResult<void>([&](void* result) -> std::exception_ptr {
-        closure(result);
-        return nullptr;
-      });
-    });
-}
-
-void callSync_Callback_void(const Callback_void& callback, void* NULLABLE result) {
-  callback.callSync();
-}
-
-Promise<void> callAsync_Callback_void(const Callback_void& callback) {
-  return callback.callAsync();
-}
-
-void callAndForget_Callback_void(const Callback_void& callback) {
-  callback.callAndForget();
-}
-
-Promise_void create_Promise_void() {
-  return Promise_void::pending();
-}
-
-void resolve_Promise_void(const Promise_void& promise, const void* NULLABLE value) {
-  SwiftPromise<void>::resolve(promise, value);
-}
-
-void listen_Promise_void(const Promise_void& promise, std::function<void(const void* NULLABLE)> listener) {
-  SwiftPromise<void>::listen(promise, std::move(listener));
-}
-
-void reject_Promise_void(const Promise_void& promise, std::exception_ptr error) {
-  promise.reject(std::move(error));
-}
-
-void listenError_Promise_void(const Promise_void& promise, std::function<void(const std::exception_ptr&)> listener) {
-  promise.addOnRejectedListener(std::move(listener));
 }
 }

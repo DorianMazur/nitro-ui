@@ -18,16 +18,16 @@ extension Callback_void: Callback {
   private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func callSync(_ arguments: Arguments) -> Return {
-    bridge.callSync_Callback_void(self, nil)
+    return __callSync()
   }
   public func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return bridge.callAsync_Callback_void(self)
+    return __callAsync()
   }
   public func callAndForget(_ arguments: Arguments) {
-    bridge.callAndForget_Callback_void(self)
+    __callAndForget()
   }
   public init(_ closure: @escaping () -> Return) {
-    self = bridge.create_Callback_void(.init { result in
+    self = Self.make(.init {
       closure()
     })
   }
@@ -35,7 +35,9 @@ extension Callback_void: Callback {
 
 extension Callback<(), Void> {
   func toCpp() -> Callback_void {
-    if let value = self as? Callback_void { return value }
+    if let value = self as? Callback_void {
+      return value
+    }
     return Callback_void {
       self.callSync(())
     }

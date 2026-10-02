@@ -12,14 +12,21 @@ import ReactNitroCoreAppleCxx
 @_expose(Cxx)
 open class HybridPerformanceSpec_cxx {
   public typealias bridge = margelo.nitro.core.bridge.swift
+
+  /** Holds the Swift implementation of this Hybrid Object. */
   private let __implementation: any HybridPerformanceSpec
+
+  /** Caches the C++ wrapper without keeping it alive. */
   private var __cxxPart: bridge.std__weak_ptr_HybridPerformanceSpec_ = .init()
 
   public init(_ implementation: any HybridPerformanceSpec) {
     self.__implementation = implementation
 
   }
-  public func getHybridPerformanceSpec() -> any HybridPerformanceSpec { return __implementation }
+
+  public func getHybridPerformanceSpec() -> any HybridPerformanceSpec {
+    return __implementation
+  }
 
   // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
   public func toUnsafe() -> UnsafeMutableRawPointer {
@@ -30,25 +37,51 @@ open class HybridPerformanceSpec_cxx {
   }
   public func getCxxPart() -> bridge.std__shared_ptr_HybridPerformanceSpec_ {
     let cached = __cxxPart.lock()
-    if cached.use_count() > 0 { return cached }
+    if cached.use_count() > 0 {
+      return cached
+    }
     let value = bridge.create_std__shared_ptr_HybridPerformanceSpec_(self.toUnsafe())
     __cxxPart = bridge.weakify_std__shared_ptr_HybridPerformanceSpec_(value)
     return value
   }
 
 
+  /**
+   * Get the memory size of the Swift class and its allocations so the JS VM
+   * can account for it when garbage collecting this Hybrid Object.
+   */
+  @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
-  public func equals(other: HybridPerformanceSpec_cxx) -> Bool { return __implementation === other.__implementation }
-  public func dispose() { __implementation.dispose() }
-  public func toString() -> String { return __implementation.toString() }
+
+  /** Compares the Swift implementations for reference equality. */
+  @inline(__always)
+  public func equals(other: HybridPerformanceSpec_cxx) -> Bool {
+    return __implementation === other.__implementation
+  }
+
+  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  @inline(__always)
+  public func dispose() {
+    __implementation.dispose()
+  }
+
+  /** Call toString() on the Swift class. */
+  @inline(__always)
+  public func toString() -> String {
+    return __implementation.toString()
+  }
+
+  // Properties
 
   public final func getTimeOrigin(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
     let value = __implementation.timeOrigin
     __outResult.assumingMemoryBound(to: Double.self).initialize(to: value)
     return .init()
   }
+
+  // Methods
 
   public final func now(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
     do {

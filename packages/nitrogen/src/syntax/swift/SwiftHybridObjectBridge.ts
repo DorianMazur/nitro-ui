@@ -9,8 +9,7 @@ import { Parameter } from '../Parameter.js'
 import type { SourceFile } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
-import { fromSwift, toSwift } from './SwiftType.js'
-import { isSwiftTypeSupported, wrapSwiftType } from './wrapSwiftType.js'
+import { wrapSwiftType } from './wrapSwiftType.js'
 
 export function createSwiftHybridObjectCxxBridge(
   spec: HybridObjectSpec
@@ -84,7 +83,7 @@ export function createSwiftHybridObjectCxxBridge(
     const pass = method.parameters
       .map(
         (p, i) =>
-          `${p.name}: ${toSwift(wrapSwiftType(p.type), valueSwift(p, i))}`
+          `${p.name}: ${wrapSwiftType(p.type).toSwift(valueSwift(p, i))}`
       )
       .join(', ')
     const expression =
@@ -92,31 +91,30 @@ export function createSwiftHybridObjectCxxBridge(
         ? `${throwing ? 'try ' : ''}__implementation.${method.name}(${pass})`
         : registration === 'Getter'
           ? `__implementation.${call}`
-          : `__implementation.${call} = ${toSwift(wrapSwiftType(method.parameters[0]!.type), valueSwift(method.parameters[0]!, 0))}`
-    const unsupported = [
-      method.returnType,
-      ...method.parameters.map((p) => p.type),
-    ].some((t) => !isSwiftTypeSupported(t))
+          : `__implementation.${call} = ${wrapSwiftType(method.parameters[0]!.type).toSwift(valueSwift(method.parameters[0]!, 0))}`
     let body =
       method.returnType.kind === 'void'
         ? expression
-        : `let ${method.returnType.kind === 'null' ? '_' : 'value'} = ${expression}
-__outResult.assumingMemoryBound(to: ${result.getCode('swift')}.self).initialize(to: ${fromSwift(result, 'value')})`
+        : `let value = ${expression}
+__outResult.assumingMemoryBound(to: ${result.getCode('swift')}.self).initialize(to: ${result.fromSwift('value')})`
     body += '\nreturn .init()'
-    if (unsupported)
-      body =
-        'return RuntimeError("This type is not yet supported by Swift interop").toCpp()'
-    else if (throwing)
+    if (throwing)
       body = `do {\n  ${indent(body, '  ')}\n} catch {\n  return error.toCpp()\n}`
     swift.push(
       `public final func ${method.name}(${paramsSwift.join(', ')}) -> std.exception_ptr {\n  ${indent(body, '  ')}\n}`
     )
   }
+  declarations.push('// Properties')
+  implementations.push('// Properties')
+  swift.push('// Properties')
   for (const property of spec.properties) {
     add(property.cppGetter, property.name, 'Getter', false)
     if (property.cppSetter)
       add(property.cppSetter, property.name, 'Setter', false)
   }
+  declarations.push('// Methods')
+  implementations.push('// Methods')
+  swift.push('// Methods')
   for (const method of spec.methods) add(method, method.name, 'Method', true)
 
   const baseOverrides = bases.map(
@@ -141,14 +139,21 @@ ${imports.join('\n')}
 @_expose(Cxx)
 open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}` : ''} {
   public typealias bridge = ${spec.config.getSwiftBridgeNamespace('swift')}
+
+  /** Holds the Swift implementation of this Hybrid Object. */
   private let __implementation: any ${name.HybridTSpec}
+
+  /** Caches the C++ wrapper without keeping it alive. */
   private var __cxxPart: bridge.${bridge.weak} = .init()
 
   public init(_ implementation: any ${name.HybridTSpec}) {
     self.__implementation = implementation
     ${hasBase ? 'super.init(implementation)' : ''}
   }
-  public func get${name.HybridTSpec}() -> any ${name.HybridTSpec} { return __implementation }
+
+  public func get${name.HybridTSpec}() -> any ${name.HybridTSpec} {
+    return __implementation
+  }
 
   // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
   public ${hasBase ? 'override ' : ''}func toUnsafe() -> UnsafeMutableRawPointer {
@@ -159,19 +164,41 @@ open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}
   }
   public func getCxxPart() -> bridge.${bridge.strong} {
     let cached = __cxxPart.lock()
-    if cached.use_count() > 0 { return cached }
+    if cached.use_count() > 0 {
+      return cached
+    }
     let value = bridge.${bridge.create}(self.toUnsafe())
     __cxxPart = bridge.${bridge.weakify}(value)
     return value
   }
   ${indent(baseOverrides.join('\n'), '  ')}
 
+  /**
+   * Get the memory size of the Swift class and its allocations so the JS VM
+   * can account for it when garbage collecting this Hybrid Object.
+   */
+  @inline(__always)
   public ${hasBase ? 'override ' : ''}var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
-  public func equals(other: ${name.HybridTSpecCxx}) -> Bool { return __implementation === other.__implementation }
-  public ${hasBase ? 'override ' : ''}func dispose() { __implementation.dispose() }
-  public ${hasBase ? 'override ' : ''}func toString() -> String { return __implementation.toString() }
+
+  /** Compares the Swift implementations for reference equality. */
+  @inline(__always)
+  public func equals(other: ${name.HybridTSpecCxx}) -> Bool {
+    return __implementation === other.__implementation
+  }
+
+  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  @inline(__always)
+  public ${hasBase ? 'override ' : ''}func dispose() {
+    __implementation.dispose()
+  }
+
+  /** Call toString() on the Swift class. */
+  @inline(__always)
+  public ${hasBase ? 'override ' : ''}func toString() -> String {
+    return __implementation.toString()
+  }
 
   ${indent(swift.join('\n\n'), '  ')}
 }

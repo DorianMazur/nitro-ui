@@ -12,6 +12,8 @@ std::string HybridViewControllerSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
 std::shared_ptr<HybridViewSpec> HybridViewControllerSpecSwift::getView() {
   throw std::runtime_error("ViewController.getView: direct C++ to Swift conversion is not yet implemented");
 }
@@ -19,6 +21,8 @@ std::shared_ptr<HybridViewSpec> HybridViewControllerSpecSwift::getView() {
 ReactNitroRenderer::HybridViewSpec_cxx HybridViewControllerSpecSwift::getView_Swift() {
   return withSwiftResult<ReactNitroRenderer::HybridViewSpec_cxx>([&](void* result) { return _swiftPart.getView(result); });
 }
+
+// Methods
 
 void HybridViewControllerSpecSwift::present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) {
   throw std::runtime_error("ViewController.present: direct C++ to Swift conversion is not yet implemented");
@@ -48,7 +52,7 @@ ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(cons
   throw std::runtime_error("ViewController.addOnKeyPressedListener: direct C++ to Swift conversion is not yet implemented");
 }
 
-ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::Enum_ModifierKey>& modifiers, const Callback<void()>& onPress) {
+ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {
   return withSwiftResult<ReactNitroRenderer::ListenerSubscription>([&](void* result) { return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, result); });
 }
 

@@ -6,10 +6,8 @@
 ///
 #pragma once
 
-#include <NitroModulesAppleCxx/SwiftInterop.hpp>
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
-#include <NitroModulesCxx/Promise.hpp>
 #include <memory>
 #include "HybridAnimationFrameSchedulerSpec.hpp"
 #include <string>
@@ -24,21 +22,18 @@ namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
 namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 
+#include "c++/Promise_void.hpp"
+#include "c++/Callback_void_double.hpp"
+#include "c++/JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridLoggerSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridPerformanceSpec_cxx.hpp"
+#include "c++/Callback_void.hpp"
+#include "c++/JSIConverter+HybridTimersSpec_cxx.hpp"
+
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroCore-Swift.h.
 namespace margelo::nitro::core::bridge::swift {
 using ::swift::String;
-using Callback_void_double = Callback<void(double)>;
-Callback_void_double create_Callback_void_double(std::function<void(void* NULLABLE, const void* NULLABLE)> closure);
-void callSync_Callback_void_double(const Callback_void_double& callback, const void* NULLABLE arg0, void* NULLABLE result);
-Promise<void> callAsync_Callback_void_double(const Callback_void_double& callback, const void* NULLABLE arg0);
-void callAndForget_Callback_void_double(const Callback_void_double& callback, const void* NULLABLE arg0);
-using Promise_void = Promise<void>;
-Promise_void create_Promise_void();
-void resolve_Promise_void(const Promise_void& promise, const void* NULLABLE value);
-void listen_Promise_void(const Promise_void& promise, std::function<void(const void* NULLABLE)> listener);
-void reject_Promise_void(const Promise_void& promise, std::exception_ptr error);
-void listenError_Promise_void(const Promise_void& promise, std::function<void(const std::exception_ptr&)> listener);
 using std__shared_ptr_HybridAnimationFrameSchedulerSpec_ = std::shared_ptr<HybridAnimationFrameSchedulerSpec>;
 using std__weak_ptr_HybridAnimationFrameSchedulerSpec_ = std::weak_ptr<HybridAnimationFrameSchedulerSpec>;
 inline std__weak_ptr_HybridAnimationFrameSchedulerSpec_ weakify_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value) { return value; }
@@ -54,11 +49,6 @@ using std__weak_ptr_HybridPerformanceSpec_ = std::weak_ptr<HybridPerformanceSpec
 inline std__weak_ptr_HybridPerformanceSpec_ weakify_std__shared_ptr_HybridPerformanceSpec_(const std__shared_ptr_HybridPerformanceSpec_& value) { return value; }
 std__shared_ptr_HybridPerformanceSpec_ create_std__shared_ptr_HybridPerformanceSpec_(void* NON_NULL pointer);
 void* NON_NULL get_std__shared_ptr_HybridPerformanceSpec_(const std__shared_ptr_HybridPerformanceSpec_& value);
-using Callback_void = Callback<void()>;
-Callback_void create_Callback_void(std::function<void(void* NULLABLE)> closure);
-void callSync_Callback_void(const Callback_void& callback, void* NULLABLE result);
-Promise<void> callAsync_Callback_void(const Callback_void& callback);
-void callAndForget_Callback_void(const Callback_void& callback);
 using std__shared_ptr_HybridTimersSpec_ = std::shared_ptr<HybridTimersSpec>;
 using std__weak_ptr_HybridTimersSpec_ = std::weak_ptr<HybridTimersSpec>;
 inline std__weak_ptr_HybridTimersSpec_ weakify_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value) { return value; }

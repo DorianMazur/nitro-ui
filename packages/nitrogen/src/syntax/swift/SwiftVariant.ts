@@ -1,31 +1,11 @@
 import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
-import { getTypeAs } from '../types/getTypeAs.js'
-import { OptionalType } from '../types/OptionalType.js'
-import type { Type } from '../types/Type.js'
-import type { VariantType } from '../types/VariantType.js'
+import type { SwiftVariantType } from './types/SwiftVariantType.js'
+import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 
-function isPrimitive(type: Type): boolean {
-  switch (type.kind) {
-    case 'int64':
-    case 'uint64':
-    case 'boolean':
-    case 'number':
-    case 'string':
-    case 'void':
-    case 'null':
-    case 'error':
-      return true
-    case 'optional':
-      const optional = getTypeAs(type, OptionalType)
-      return isPrimitive(optional.wrappingType)
-    default:
-      return false
-  }
-}
-
-export function createSwiftVariant(variant: VariantType): SourceFile {
+export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
+  const variant = type.type
   const typename = variant.getAliasName('swift')
   const cases = variant.cases
     .map(([label, v]) => {
@@ -41,9 +21,6 @@ export function createSwiftVariant(variant: VariantType): SourceFile {
 
   const jsSignature = variant.variants.map((t) => t.kind).join(' | ')
 
-  const allPrimitives = variant.variants.every((v) => isPrimitive(v))
-  const enumDeclaration = allPrimitives ? 'enum' : 'indirect enum'
-
   const extraImports = variant.variants
     .flatMap((t) => t.getRequiredImports('swift'))
     .map((i) => `import ${i.name}`)
@@ -58,8 +35,9 @@ ${extraImports.join('\n')}
  * An Swift enum with associated values representing a Variant/Union type.
  * JS type: \`${jsSignature}\`
  */
+@_expose(Cxx)
 @frozen
-public ${enumDeclaration} ${typename} {
+public enum ${typename} {
   ${indent(cases, '  ')}
 }
 
@@ -75,11 +53,17 @@ public extension ${typename} {
 }
   `.trim()
 
-  return {
+  const swiftFile: SourceFile = {
     content: code,
     language: 'swift',
     name: `${typename}.swift`,
     platform: 'ios',
     subdirectory: [],
   }
+
+  const failure = 'throw std::runtime_error("Variant JSI conversion is not yet implemented");'
+  return [swiftFile, ...createSwiftJSIConverter({
+    name: type.name, cppType: type.getCode('c++'), forwardDeclaration: type.forwardDeclaration,
+    fromJSI: failure, toJSI: failure, canConvert: failure,
+  })]
 }

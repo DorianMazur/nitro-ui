@@ -18,30 +18,26 @@ extension Callback_void_double: Callback {
   private typealias bridge = margelo.nitro.core.bridge.swift
 
   public func callSync(_ arguments: Arguments) -> Return {
-    return withUnsafePointer(to: arguments) { __p0 in
-      bridge.callSync_Callback_void_double(self, __p0, nil)
-    }
+    return __callSync(arguments)
   }
   public func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return withUnsafePointer(to: arguments) { __p0 in
-      return bridge.callAsync_Callback_void_double(self, __p0)
-    }
+    return __callAsync(arguments)
   }
   public func callAndForget(_ arguments: Arguments) {
-    return withUnsafePointer(to: arguments) { __p0 in
-      bridge.callAndForget_Callback_void_double(self, __p0)
-    }
+    __callAndForget(arguments)
   }
   public init(_ closure: @escaping (Double) -> Return) {
-    self = bridge.create_Callback_void_double(.init { result, arg0 in
-      closure(arg0!.load(as: Double.self))
+    self = Self.make(.init { arg0 in
+      closure(arg0)
     })
   }
 }
 
 extension Callback<(Double), Void> {
   func toCpp() -> Callback_void_double {
-    if let value = self as? Callback_void_double { return value }
+    if let value = self as? Callback_void_double {
+      return value
+    }
     return Callback_void_double { arg0 in
       self.callSync((arg0))
     }

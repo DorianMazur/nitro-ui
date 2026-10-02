@@ -1,3 +1,7 @@
+import { NitroConfig } from '../../config/NitroConfig.js'
+import type { SourceFile } from '../SourceFile.js'
+import type { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
+import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 import { escapeCppName } from '../helpers.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 
@@ -11,4 +15,17 @@ export function getHybridObjectBridgeNames(type: HybridObjectType) {
     get: `get_${strong}`,
     weakify: `weakify_${strong}`,
   }
+}
+
+export function createSwiftHybridObjectConverter(type: SwiftHybridObjectType): SourceFile[] {
+  const hybrid = type.type
+  const cpp = type.getCode('c++')
+  const bridge = `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${getHybridObjectBridgeNames(hybrid).get}`
+  const converter = `JSIConverter<${hybrid.getCode('c++', { fullyQualified: true })}>`
+  return createSwiftJSIConverter({
+    name: type.name, cppType: cpp, forwardDeclaration: type.forwardDeclaration,
+    fromJSI: `return ${cpp}::fromUnsafe(${bridge}(${converter}::fromJSI(runtime, value)));`,
+    toJSI: `auto wrapper = value;\nreturn ${converter}::toJSI(runtime, wrapper.getCxxPart());`,
+    canConvert: `return ${converter}::canConvert(runtime, value);`,
+  })
 }

@@ -8,15 +8,18 @@
 import ReactNitroRendererAppleCxx
 
 /**
- * Represents the JS union `ModifierKey`, backed by a C++ enum.
+ * Represents the JS union `ModifierKey`.
  */
-public typealias ModifierKey = margelo.nitro.renderer.ModifierKey
-
-// A raw-value facade avoids Swift's bidirectional C++ enum export limitation.
 @_expose(Cxx)
-public struct Enum_ModifierKey {
-  public let rawValue: Int32
-  public init(rawValue: Int32) { self.rawValue = rawValue }
+public enum ModifierKey: Int32, Sendable {
+  case `command` = 0
+  case `alternate` = 1
+  case `control` = 2
+  case `shift` = 3
+
+  public static func fromRawValue(_ value: Int32) -> Self {
+    return Self(rawValue: value)!
+  }
 }
 
 public extension ModifierKey {

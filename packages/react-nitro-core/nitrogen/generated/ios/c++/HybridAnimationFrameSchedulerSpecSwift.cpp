@@ -12,11 +12,15 @@ std::string HybridAnimationFrameSchedulerSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
+// Methods
+
 double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) {
   throw std::runtime_error("AnimationFrameScheduler.requestAnimationFrame: direct C++ to Swift conversion is not yet implemented");
 }
 
-double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift(const Callback<void(double /* timestamp */)>& callback) {
+double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift(const Callback<void(double)>& callback) {
   return withSwiftResult<double>([&](void* result) { return _swiftPart.requestAnimationFrame(callback, result); });
 }
 

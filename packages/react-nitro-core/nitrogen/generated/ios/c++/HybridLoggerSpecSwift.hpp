@@ -22,6 +22,8 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
+  // Methods
   void debug(const std::string& message) override;
   void debug_Swift(const swift::String& message);
   void info(const std::string& message) override;

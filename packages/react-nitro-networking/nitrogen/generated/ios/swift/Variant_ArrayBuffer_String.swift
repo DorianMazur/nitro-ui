@@ -11,8 +11,9 @@ import NitroModulesAppleSwift
  * An Swift enum with associated values representing a Variant/Union type.
  * JS type: `array-buffer | string`
  */
+@_expose(Cxx)
 @frozen
-public indirect enum Variant_ArrayBuffer_String {
+public enum Variant_ArrayBuffer_String {
   case first(ArrayBuffer)
   case second(String)
 }

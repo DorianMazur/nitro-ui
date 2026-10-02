@@ -22,8 +22,10 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
+  // Methods
   double requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) override;
-  double requestAnimationFrame_Swift(const Callback<void(double /* timestamp */)>& callback);
+  double requestAnimationFrame_Swift(const Callback<void(double)>& callback);
   void cancelAnimationFrame(double id) override;
   void cancelAnimationFrame_Swift(double id);
 

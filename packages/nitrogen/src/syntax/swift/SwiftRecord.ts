@@ -1,58 +1,70 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
-import { createFileMetadataString } from '../helpers.js'
+import { indent } from '../../utils.js'
+import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
-import type { RecordType } from '../types/RecordType.js'
-import { fromSwift, toSwift } from './SwiftType.js'
-import { SwiftRecordType } from './types/SwiftRecordType.js'
-import { isSwiftTypeSupported, wrapSwiftType } from './wrapSwiftType.js'
+import type { SwiftRecordType } from './types/SwiftRecordType.js'
+import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 
-export function createSwiftRecordBridge(record: RecordType): SourceFile {
-  const type = wrapSwiftType(record) as SwiftRecordType
-  const name = type.specializationName
+export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
+  const name = type.name
   const key = type.keyType
   const value = type.valueType
-  const dictionary = record.getCode('swift')
-  const supported = isSwiftTypeSupported(record)
-  return {
-    name: `${name}.swift`,
-    language: 'swift',
-    platform: 'ios',
-    subdirectory: [],
+  const dictionary = type.type.getCode('swift')
+  const imports = type.type.getRequiredImports('swift').map((i) => `import ${i.name}`)
+  imports.push('import NitroModulesAppleSwift', 'import CxxStdlib', `import ${NitroConfig.current.getIosModuleName()}AppleCxx`)
+  const enumerateBody = `guard let entry = iterator.next() else {
+  return false
+}
+key = ${key.fromSwift('entry.key')}
+value = ${value.fromSwift('entry.value')}
+return true`
+  const swiftFile: SourceFile = {
+    name: `${name}.swift`, language: 'swift', platform: 'ios', subdirectory: [],
     content: `
 ${createFileMetadataString(`${name}.swift`)}
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import ${NitroConfig.current.getIosModuleName()}AppleCxx
+${imports.filter(isNotDuplicate).join('\n')}
 
 @_expose(Cxx)
 public struct ${name} {
-  public private(set) var dictionary: ${dictionary}
+  private var storage: ${dictionary}
+  public var dictionary: ${dictionary} { storage }
 
-  public init(_ dictionary: ${dictionary}) { self.dictionary = dictionary }
-  public init(minimumCapacity: Int) { self.dictionary = .init(minimumCapacity: minimumCapacity) }
+  public init(_ dictionary: ${dictionary}) {
+    self.storage = dictionary
+  }
+  public init(minimumCapacity: Int) {
+    self.storage = .init(minimumCapacity: minimumCapacity)
+  }
 
   public mutating func set(key: ${key.getCode('swift')}, value: ${value.getCode('swift')}) {
-    ${supported ? `dictionary[${toSwift(key, 'key')}] = ${toSwift(value, 'value')}` : 'fatalError("This dictionary is not yet supported by Swift interop")'}
+    storage[${key.toSwift('key')}] = ${value.toSwift('value')}
   }
 
-  public func makeCursor() -> Cursor { return Cursor(dictionary) }
-
-  @_expose(Cxx)
-  public struct Entry {
-    public let key: ${key.getCode('swift')}
-    public let value: ${value.getCode('swift')}
+  public func makeCursor() -> Cursor {
+    return Cursor(storage)
   }
 
-  @_expose(Cxx)
   public struct Cursor {
     private var iterator: ${dictionary}.Iterator
-    fileprivate init(_ dictionary: ${dictionary}) { iterator = dictionary.makeIterator() }
-    public mutating func next() -> Entry? {
-      ${supported ? `guard let entry = iterator.next() else { return nil }\n      return Entry(key: ${fromSwift(key, 'entry.key')}, value: ${fromSwift(value, 'entry.value')})` : 'fatalError("This dictionary is not yet supported by Swift interop")'}
+
+    fileprivate init(_ dictionary: ${dictionary}) {
+      self.iterator = dictionary.makeIterator()
+    }
+
+    public mutating func next(key: inout ${key.getCode('swift')}, value: inout ${value.getCode('swift')}) -> Bool {
+      ${indent(enumerateBody, '      ')}
     }
   }
 }
 `,
   }
+  const converter = `SwiftDictionaryJSIConverter<${type.getCode('c++')}, ${key.getCode('c++')}, ${value.getCode('c++')}>`
+  return [swiftFile, ...createSwiftJSIConverter({
+    name, cppType: type.getCode('c++'), forwardDeclaration: type.forwardDeclaration,
+    includes: ['#include <NitroModulesSwiftBridge/JSIConverter+SwiftDictionary.hpp>'],
+    fromJSI: `return ${converter}::fromJSI(runtime, value);`,
+    toJSI: `return ${converter}::toJSI(runtime, value);`,
+    canConvert: `return ${converter}::canConvert(runtime, value);`,
+  })]
 }

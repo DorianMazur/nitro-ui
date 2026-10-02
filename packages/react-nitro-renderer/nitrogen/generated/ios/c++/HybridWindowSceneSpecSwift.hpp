@@ -22,8 +22,10 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
   std::vector<std::shared_ptr<HybridWindowSpec>> getWindows() override;
   swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx> getWindows_Swift();
+  // Methods
 
 protected:
   void loadHybridMethods() override;

@@ -12,14 +12,21 @@ import NitroModulesAppleSwift
 @_expose(Cxx)
 open class HybridWebSocketSpec_cxx {
   public typealias bridge = margelo.nitro.networking.bridge.swift
+
+  /** Holds the Swift implementation of this Hybrid Object. */
   private let __implementation: any HybridWebSocketSpec
+
+  /** Caches the C++ wrapper without keeping it alive. */
   private var __cxxPart: bridge.std__weak_ptr_HybridWebSocketSpec_ = .init()
 
   public init(_ implementation: any HybridWebSocketSpec) {
     self.__implementation = implementation
 
   }
-  public func getHybridWebSocketSpec() -> any HybridWebSocketSpec { return __implementation }
+
+  public func getHybridWebSocketSpec() -> any HybridWebSocketSpec {
+    return __implementation
+  }
 
   // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
   public func toUnsafe() -> UnsafeMutableRawPointer {
@@ -30,22 +37,54 @@ open class HybridWebSocketSpec_cxx {
   }
   public func getCxxPart() -> bridge.std__shared_ptr_HybridWebSocketSpec_ {
     let cached = __cxxPart.lock()
-    if cached.use_count() > 0 { return cached }
+    if cached.use_count() > 0 {
+      return cached
+    }
     let value = bridge.create_std__shared_ptr_HybridWebSocketSpec_(self.toUnsafe())
     __cxxPart = bridge.weakify_std__shared_ptr_HybridWebSocketSpec_(value)
     return value
   }
 
 
+  /**
+   * Get the memory size of the Swift class and its allocations so the JS VM
+   * can account for it when garbage collecting this Hybrid Object.
+   */
+  @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
-  public func equals(other: HybridWebSocketSpec_cxx) -> Bool { return __implementation === other.__implementation }
-  public func dispose() { __implementation.dispose() }
-  public func toString() -> String { return __implementation.toString() }
 
-  public final func send(data: margelo.nitro.networking.bridge.swift.Unsupported_std__variant_ArrayBuffer__std__string_, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
-    return RuntimeError("This type is not yet supported by Swift interop").toCpp()
+  /** Compares the Swift implementations for reference equality. */
+  @inline(__always)
+  public func equals(other: HybridWebSocketSpec_cxx) -> Bool {
+    return __implementation === other.__implementation
+  }
+
+  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  @inline(__always)
+  public func dispose() {
+    __implementation.dispose()
+  }
+
+  /** Call toString() on the Swift class. */
+  @inline(__always)
+  public func toString() -> String {
+    return __implementation.toString()
+  }
+
+  // Properties
+
+  // Methods
+
+  public final func send(data: Variant_ArrayBuffer_String, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+    do {
+      let value = try __implementation.send(data: data)
+      __outResult.assumingMemoryBound(to: margelo.nitro.networking.bridge.swift.Promise_void.self).initialize(to: value.toCpp())
+      return .init()
+    } catch {
+      return error.toCpp()
+    }
   }
 
   public final func close() -> std.exception_ptr {
@@ -67,8 +106,14 @@ open class HybridWebSocketSpec_cxx {
     }
   }
 
-  public final func addOnMessageReceivedListener(listener: margelo.nitro.networking.bridge.swift.Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
-    return RuntimeError("This type is not yet supported by Swift interop").toCpp()
+  public final func addOnMessageReceivedListener(listener: margelo.nitro.networking.bridge.swift.Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+    do {
+      let value = try __implementation.addOnMessageReceivedListener(listener: listener)
+      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      return .init()
+    } catch {
+      return error.toCpp()
+    }
   }
 
   public final func addOnClosedListener(listener: margelo.nitro.networking.bridge.swift.Callback_void, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {

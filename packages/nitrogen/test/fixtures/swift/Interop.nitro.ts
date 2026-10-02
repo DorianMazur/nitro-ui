@@ -1,5 +1,7 @@
 import type { AnyJSON, HybridObject } from 'nitro-modules'
 
+export type Status = 'ok' | 'failed'
+
 export interface Payload {
   name: string
   tags: string[]
@@ -7,14 +9,10 @@ export interface Payload {
   onChange: (value: string) => string
 }
 
-export interface UnfinishedPayload {
-  value: string | number
-  tuple: [string, number]
-}
-
 export interface Interop extends HybridObject<{ ios: 'swift' }> {
   title?: string
   echo(value: string): string
+  echoStatus(value: Status): Status
   echoArray(values: string[]): string[]
   echoOptional(value?: string): string | undefined
   echoRecord(value: Record<string, number>): Record<string, number>
@@ -23,16 +21,17 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   echoBuffer(value: ArrayBuffer): ArrayBuffer
   echoObject(value: Interop): Interop
   echoPayload(value: Payload): Payload
+  promiseVoid(): Promise<void>
+  promiseNumber(): Promise<number>
+  promiseBuffer(): Promise<ArrayBuffer>
+  voidCallback(value: () => void): void
+  nullCallback(value: () => null): void
+  numberCallback(value: (x: number) => number): void
+  bufferCallback(value: (buffer: ArrayBuffer) => ArrayBuffer): void
+  nestedCallback(value: (callback: () => void) => void): void
   promise(value: string): Promise<string>
-  promiseArray(value: string[]): Promise<string[]>
-  promiseOptional(value?: string): Promise<string | undefined>
   callback(value: (input: string) => string): (input: string) => string
-  callbackArray(value: (input: string[]) => string[]): void
-  callbackOptional(value: (input?: string) => string | undefined): void
-  unsupportedTuple(value: [string, number]): [string, number]
   unsupportedVariant(value: string | number): string | number
   unsupportedCallback(value: (input: string | number) => void): void
   otherUnsupportedCallback(value: (input: boolean | string) => void): void
-  unsupportedPayload(value: UnfinishedPayload): UnfinishedPayload
-  unsupportedRecord(value: Record<string, string | number>): void
 }

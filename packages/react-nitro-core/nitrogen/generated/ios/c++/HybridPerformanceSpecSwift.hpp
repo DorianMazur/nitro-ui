@@ -22,8 +22,10 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
   double getTimeOrigin() override;
   double getTimeOrigin_Swift();
+  // Methods
   double now() override;
   double now_Swift();
 

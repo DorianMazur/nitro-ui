@@ -2,11 +2,12 @@ import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
-import type { StructType } from '../types/StructType.js'
-import { fromSwift, toSwift } from './SwiftType.js'
-import { isSwiftTypeSupported, wrapSwiftType } from './wrapSwiftType.js'
+import type { SwiftStructType } from './types/SwiftStructType.js'
+import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
+import { wrapSwiftType } from './wrapSwiftType.js'
 
-export function createSwiftStructBridge(type: StructType): SourceFile {
+export function createSwiftStructBridge(swiftType: SwiftStructType): SourceFile[] {
+  const type = swiftType.type
   const fields = type.properties.map(
     (p) => `public var ${p.escapedName}: ${p.getCode('swift')}`
   )
@@ -20,16 +21,17 @@ export function createSwiftStructBridge(type: StructType): SourceFile {
     .map((p) => `_ ${p.escapedName}: ${wrapSwiftType(p).getCode('swift')}`)
     .join(', ')
   const interopValues = type.properties
-    .map((p) => `${p.escapedName}: ${toSwift(wrapSwiftType(p), p.escapedName)}`)
+    .map((p) => `${p.escapedName}: ${wrapSwiftType(p).toSwift(p.escapedName)}`)
     .join(', ')
-  const accessors = type.properties.map(
-    (p) =>
-      `public func get_${p.escapedName}() -> ${wrapSwiftType(p).getCode('swift')} { ${isSwiftTypeSupported(p) ? `return ${fromSwift(wrapSwiftType(p), `self.${p.escapedName}`)}` : 'fatalError("This field is not yet supported by Swift interop")'} }`
-  )
+  const accessors = type.properties.map((p) => {
+    const field = wrapSwiftType(p)
+    const body = `return ${field.fromSwift(`self.${p.escapedName}`)}`
+    return `public func get_${p.escapedName}() -> ${field.getCode('swift')} {\n  ${body}\n}`
+  })
   const imports = type.properties
     .flatMap((p) => p.getRequiredImports('swift'))
     .map((i) => `import ${i.name}`)
-  return {
+  const swiftFile: SourceFile = {
     name: `${type.structName}.swift`,
     language: 'swift',
     platform: 'ios',
@@ -51,10 +53,31 @@ public struct ${type.structName} {
   }
 
   public static func fromInterop(${interopParams}) -> Self {
-    ${isSwiftTypeSupported(type) ? `return Self(${interopValues})` : 'fatalError("This struct is not yet supported by Swift interop")'}
+    return Self(${interopValues})
   }
   ${indent(accessors.join('\n'), '  ')}
 }
 `,
   }
+
+  const cpp = swiftType.getCode('c++')
+  const cppParams = type.properties.map((p) =>
+    `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::fromJSI(runtime, object.getProperty(runtime, "${p.name}"))`
+  )
+  const fieldsToJSI = type.properties.map((p) =>
+    `object.setProperty(runtime, "${p.name}", JSIConverter<${wrapSwiftType(p).getCode('c++')}>::toJSI(runtime, value.get_${p.escapedName}()));`
+  )
+  const checks = type.properties.map((p) =>
+    `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::canConvert(runtime, object.getProperty(runtime, "${p.name}"))`
+  )
+  const fromJSI = `auto object = value.asObject(runtime);\nreturn ${cpp}::fromInterop(${cppParams.join(', ')});`
+  const toJSI = `jsi::Object object(runtime);\n${fieldsToJSI.join('\n')}\nreturn object;`
+  const canConvert = `if (!value.isObject()) return false;
+auto object = value.getObject(runtime);
+if (!isPlainObject(runtime, object)) return false;
+return ${checks.join(' && ')};`
+  return [swiftFile, ...createSwiftJSIConverter({
+    name: swiftType.name, cppType: cpp, forwardDeclaration: swiftType.forwardDeclaration,
+    fromJSI, toJSI, canConvert,
+  })]
 }

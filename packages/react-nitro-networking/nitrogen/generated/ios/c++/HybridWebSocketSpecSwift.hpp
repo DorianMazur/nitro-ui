@@ -22,18 +22,20 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
+  // Methods
   Promise<void> send(const std::variant<ArrayBuffer, std::string>& data) override;
-  Promise<void> send_Swift(margelo::nitro::UnsupportedSwiftType<6097162471572601142ULL> data);
+  Promise<void> send_Swift(const ReactNitroNetworking::Variant_ArrayBuffer_String& data);
   void close() override;
   void close_Swift();
   ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) override;
   ReactNitroNetworking::ListenerSubscription addOnOpenedListener_Swift(const Callback<void()>& listener);
   ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) override;
-  ReactNitroNetworking::ListenerSubscription addOnMessageReceivedListener_Swift(const Callback<void(margelo::nitro::UnsupportedSwiftType<6097162471572601142ULL> /* data */)>& listener);
+  ReactNitroNetworking::ListenerSubscription addOnMessageReceivedListener_Swift(const Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String&)>& listener);
   ListenerSubscription addOnClosedListener(const Callback<void()>& listener) override;
   ReactNitroNetworking::ListenerSubscription addOnClosedListener_Swift(const Callback<void()>& listener);
   ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) override;
-  ReactNitroNetworking::ListenerSubscription addOnErrorListener_Swift(const Callback<void(const std::exception_ptr& /* error */)>& listener);
+  ReactNitroNetworking::ListenerSubscription addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener);
 
 protected:
   void loadHybridMethods() override;

@@ -6,14 +6,12 @@
 ///
 #pragma once
 
-#include <NitroModulesAppleCxx/SwiftInterop.hpp>
 #include <memory>
 #include "HybridViewControllerSpec.hpp"
 #include "HybridWindowSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
-#include <NitroModulesCxx/Promise.hpp>
 #include "HybridApplicationSpec.hpp"
 #include <string>
 #include <optional>
@@ -40,7 +38,24 @@ namespace ReactNitroRenderer { class Size; }
 namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
 namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
 namespace ReactNitroRenderer { class ListenerSubscription; }
-namespace ReactNitroRenderer { class Enum_ModifierKey; }
+namespace ReactNitroRenderer { class ModifierKey; }
+
+#include "c++/JSIConverter+HybridViewControllerSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridWindowSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridWindowSceneSpec_cxx.hpp"
+#include "c++/Promise_ReactNitroRenderer__HybridWindowSpec_cxx.hpp"
+#include "c++/Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridApplicationSpec_cxx.hpp"
+#include "c++/JSIConverter+Frame.hpp"
+#include "c++/JSIConverter+HybridViewSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridLabelSpec_cxx.hpp"
+#include "c++/JSIConverter+Size.hpp"
+#include "c++/JSIConverter+HybridScreenSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridUIManagerSpec_cxx.hpp"
+#include "c++/Promise_void.hpp"
+#include "c++/Callback_void.hpp"
+#include "c++/JSIConverter+ListenerSubscription.hpp"
+#include "c++/JSIConverter+ModifierKey.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroRenderer-Swift.h.
@@ -61,17 +76,6 @@ using std__weak_ptr_HybridWindowSceneSpec_ = std::weak_ptr<HybridWindowSceneSpec
 inline std__weak_ptr_HybridWindowSceneSpec_ weakify_std__shared_ptr_HybridWindowSceneSpec_(const std__shared_ptr_HybridWindowSceneSpec_& value) { return value; }
 std__shared_ptr_HybridWindowSceneSpec_ create_std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL pointer);
 void* NON_NULL get_std__shared_ptr_HybridWindowSceneSpec_(const std__shared_ptr_HybridWindowSceneSpec_& value);
-using Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx = Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>;
-Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<void(void* NULLABLE, const void* NULLABLE)> closure);
-void callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NULLABLE arg0, void* NULLABLE result);
-Promise<ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NULLABLE arg0);
-void callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NULLABLE arg0);
-using Promise_ReactNitroRenderer__HybridWindowSpec_cxx = Promise<ReactNitroRenderer::HybridWindowSpec_cxx>;
-Promise_ReactNitroRenderer__HybridWindowSpec_cxx create_Promise_ReactNitroRenderer__HybridWindowSpec_cxx();
-void resolve_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, const void* NULLABLE value);
-void listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const void* NULLABLE)> listener);
-void reject_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::exception_ptr error);
-void listenError_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
 using std__shared_ptr_HybridApplicationSpec_ = std::shared_ptr<HybridApplicationSpec>;
 using std__weak_ptr_HybridApplicationSpec_ = std::weak_ptr<HybridApplicationSpec>;
 inline std__weak_ptr_HybridApplicationSpec_ weakify_std__shared_ptr_HybridApplicationSpec_(const std__shared_ptr_HybridApplicationSpec_& value) { return value; }
@@ -98,15 +102,4 @@ using std__weak_ptr_HybridUIManagerSpec_ = std::weak_ptr<HybridUIManagerSpec>;
 inline std__weak_ptr_HybridUIManagerSpec_ weakify_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value) { return value; }
 std__shared_ptr_HybridUIManagerSpec_ create_std__shared_ptr_HybridUIManagerSpec_(void* NON_NULL pointer);
 void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value);
-using Callback_void = Callback<void()>;
-Callback_void create_Callback_void(std::function<void(void* NULLABLE)> closure);
-void callSync_Callback_void(const Callback_void& callback, void* NULLABLE result);
-Promise<void> callAsync_Callback_void(const Callback_void& callback);
-void callAndForget_Callback_void(const Callback_void& callback);
-using Promise_void = Promise<void>;
-Promise_void create_Promise_void();
-void resolve_Promise_void(const Promise_void& promise, const void* NULLABLE value);
-void listen_Promise_void(const Promise_void& promise, std::function<void(const void* NULLABLE)> listener);
-void reject_Promise_void(const Promise_void& promise, std::exception_ptr error);
-void listenError_Promise_void(const Promise_void& promise, std::function<void(const std::exception_ptr&)> listener);
 }

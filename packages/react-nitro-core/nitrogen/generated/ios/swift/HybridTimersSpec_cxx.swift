@@ -12,14 +12,21 @@ import ReactNitroCoreAppleCxx
 @_expose(Cxx)
 open class HybridTimersSpec_cxx {
   public typealias bridge = margelo.nitro.core.bridge.swift
+
+  /** Holds the Swift implementation of this Hybrid Object. */
   private let __implementation: any HybridTimersSpec
+
+  /** Caches the C++ wrapper without keeping it alive. */
   private var __cxxPart: bridge.std__weak_ptr_HybridTimersSpec_ = .init()
 
   public init(_ implementation: any HybridTimersSpec) {
     self.__implementation = implementation
 
   }
-  public func getHybridTimersSpec() -> any HybridTimersSpec { return __implementation }
+
+  public func getHybridTimersSpec() -> any HybridTimersSpec {
+    return __implementation
+  }
 
   // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
   public func toUnsafe() -> UnsafeMutableRawPointer {
@@ -30,19 +37,45 @@ open class HybridTimersSpec_cxx {
   }
   public func getCxxPart() -> bridge.std__shared_ptr_HybridTimersSpec_ {
     let cached = __cxxPart.lock()
-    if cached.use_count() > 0 { return cached }
+    if cached.use_count() > 0 {
+      return cached
+    }
     let value = bridge.create_std__shared_ptr_HybridTimersSpec_(self.toUnsafe())
     __cxxPart = bridge.weakify_std__shared_ptr_HybridTimersSpec_(value)
     return value
   }
 
 
+  /**
+   * Get the memory size of the Swift class and its allocations so the JS VM
+   * can account for it when garbage collecting this Hybrid Object.
+   */
+  @inline(__always)
   public var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
-  public func equals(other: HybridTimersSpec_cxx) -> Bool { return __implementation === other.__implementation }
-  public func dispose() { __implementation.dispose() }
-  public func toString() -> String { return __implementation.toString() }
+
+  /** Compares the Swift implementations for reference equality. */
+  @inline(__always)
+  public func equals(other: HybridTimersSpec_cxx) -> Bool {
+    return __implementation === other.__implementation
+  }
+
+  /** Call dispose() on the Swift class. This may be called manually from JS. */
+  @inline(__always)
+  public func dispose() {
+    __implementation.dispose()
+  }
+
+  /** Call toString() on the Swift class. */
+  @inline(__always)
+  public func toString() -> String {
+    return __implementation.toString()
+  }
+
+  // Properties
+
+  // Methods
 
   public final func setTimeout(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
     do {

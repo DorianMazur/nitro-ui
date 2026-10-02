@@ -12,6 +12,8 @@ std::string HybridResponseSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
 std::unordered_map<std::string, std::string> HybridResponseSpecSwift::getHeaders() {
   throw std::runtime_error("Response.getHeaders: direct C++ to Swift conversion is not yet implemented");
 }
@@ -64,8 +66,8 @@ ResponseType HybridResponseSpecSwift::getType() {
   throw std::runtime_error("Response.getType: direct C++ to Swift conversion is not yet implemented");
 }
 
-ReactNitroNetworking::Enum_ResponseType HybridResponseSpecSwift::getType_Swift() {
-  return withSwiftResult<ReactNitroNetworking::Enum_ResponseType>([&](void* result) { return _swiftPart.getType(result); });
+ReactNitroNetworking::ResponseType HybridResponseSpecSwift::getType_Swift() {
+  return withSwiftResult<ReactNitroNetworking::ResponseType>([&](void* result) { return _swiftPart.getType(result); });
 }
 
 bool HybridResponseSpecSwift::getBodyUsed() {
@@ -75,6 +77,8 @@ bool HybridResponseSpecSwift::getBodyUsed() {
 bool HybridResponseSpecSwift::getBodyUsed_Swift() {
   return withSwiftResult<bool>([&](void* result) { return _swiftPart.getBodyUsed(result); });
 }
+
+// Methods
 
 Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer() {
   throw std::runtime_error("Response.arrayBuffer: direct C++ to Swift conversion is not yet implemented");

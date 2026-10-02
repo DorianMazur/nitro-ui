@@ -12,6 +12,8 @@ std::string HybridScreenSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
 Size HybridScreenSpecSwift::getSize() {
   throw std::runtime_error("Screen.getSize: direct C++ to Swift conversion is not yet implemented");
 }
@@ -35,6 +37,8 @@ double HybridScreenSpecSwift::getBrightness() {
 double HybridScreenSpecSwift::getBrightness_Swift() {
   return withSwiftResult<double>([&](void* result) { return _swiftPart.getBrightness(result); });
 }
+
+// Methods
 
 void HybridScreenSpecSwift::loadHybridMethods() {
 

@@ -6,7 +6,6 @@
 ///
 #pragma once
 
-#include <NitroModulesAppleCxx/SwiftInterop.hpp>
 #include <memory>
 #include "HybridResponseSpec.hpp"
 #include <NitroModulesCxx/Promise.hpp>
@@ -28,8 +27,24 @@ namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
-namespace ReactNitroNetworking { class Enum_ResponseType; }
+namespace ReactNitroNetworking { class ResponseType; }
+namespace ReactNitroNetworking { class Variant_ArrayBuffer_String; }
 namespace ReactNitroNetworking { class ListenerSubscription; }
+
+#include "c++/JSIConverter+HybridResponseSpec_cxx.hpp"
+#include "c++/Promise_ReactNitroNetworking__HybridResponseSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridWebSocketSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridNetworkingSpec_cxx.hpp"
+#include "c++/JSIConverter+Record_swift__String_swift__String.hpp"
+#include "c++/JSIConverter+ResponseType.hpp"
+#include "c++/Promise_ArrayBuffer.hpp"
+#include "c++/Promise_swift__String.hpp"
+#include "c++/Promise_void.hpp"
+#include "c++/JSIConverter+Variant_ArrayBuffer_String.hpp"
+#include "c++/Callback_void.hpp"
+#include "c++/JSIConverter+ListenerSubscription.hpp"
+#include "c++/Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String.hpp"
+#include "c++/Callback_void_std__exception_ptr.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroNetworking-Swift.h.
@@ -40,12 +55,6 @@ using std__weak_ptr_HybridResponseSpec_ = std::weak_ptr<HybridResponseSpec>;
 inline std__weak_ptr_HybridResponseSpec_ weakify_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value) { return value; }
 std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer);
 void* NON_NULL get_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value);
-using Promise_ReactNitroNetworking__HybridResponseSpec_cxx = Promise<ReactNitroNetworking::HybridResponseSpec_cxx>;
-Promise_ReactNitroNetworking__HybridResponseSpec_cxx create_Promise_ReactNitroNetworking__HybridResponseSpec_cxx();
-void resolve_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, const void* NULLABLE value);
-void listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const void* NULLABLE)> listener);
-void reject_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::exception_ptr error);
-void listenError_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
 using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
 using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
 inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) { return value; }
@@ -56,38 +65,4 @@ using std__weak_ptr_HybridNetworkingSpec_ = std::weak_ptr<HybridNetworkingSpec>;
 inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value) { return value; }
 std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer);
 void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value);
-using Promise_ArrayBuffer = Promise<ArrayBuffer>;
-Promise_ArrayBuffer create_Promise_ArrayBuffer();
-void resolve_Promise_ArrayBuffer(const Promise_ArrayBuffer& promise, const void* NULLABLE value);
-void listen_Promise_ArrayBuffer(const Promise_ArrayBuffer& promise, std::function<void(const void* NULLABLE)> listener);
-void reject_Promise_ArrayBuffer(const Promise_ArrayBuffer& promise, std::exception_ptr error);
-void listenError_Promise_ArrayBuffer(const Promise_ArrayBuffer& promise, std::function<void(const std::exception_ptr&)> listener);
-using Promise_swift__String = Promise<swift::String>;
-Promise_swift__String create_Promise_swift__String();
-void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NULLABLE value);
-void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NULLABLE)> listener);
-void reject_Promise_swift__String(const Promise_swift__String& promise, std::exception_ptr error);
-void listenError_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const std::exception_ptr&)> listener);
-using Promise_void = Promise<void>;
-Promise_void create_Promise_void();
-void resolve_Promise_void(const Promise_void& promise, const void* NULLABLE value);
-void listen_Promise_void(const Promise_void& promise, std::function<void(const void* NULLABLE)> listener);
-void reject_Promise_void(const Promise_void& promise, std::exception_ptr error);
-void listenError_Promise_void(const Promise_void& promise, std::function<void(const std::exception_ptr&)> listener);
-using Unsupported_std__variant_ArrayBuffer__std__string_ = margelo::nitro::UnsupportedSwiftType<6097162471572601142ULL>;
-using Callback_void = Callback<void()>;
-Callback_void create_Callback_void(std::function<void(void* NULLABLE)> closure);
-void callSync_Callback_void(const Callback_void& callback, void* NULLABLE result);
-Promise<void> callAsync_Callback_void(const Callback_void& callback);
-void callAndForget_Callback_void(const Callback_void& callback);
-using Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_ = Callback<void(margelo::nitro::UnsupportedSwiftType<6097162471572601142ULL>)>;
-Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_ create_Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_(std::function<void(void* NULLABLE, const void* NULLABLE)> closure);
-void callSync_Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_(const Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_& callback, const void* NULLABLE arg0, void* NULLABLE result);
-Promise<void> callAsync_Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_(const Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_& callback, const void* NULLABLE arg0);
-void callAndForget_Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_(const Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_& callback, const void* NULLABLE arg0);
-using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;
-Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<void(void* NULLABLE, const void* NULLABLE)> closure);
-void callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const void* NULLABLE arg0, void* NULLABLE result);
-Promise<void> callAsync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const void* NULLABLE arg0);
-void callAndForget_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const void* NULLABLE arg0);
 }

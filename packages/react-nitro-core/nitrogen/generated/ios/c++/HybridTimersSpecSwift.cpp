@@ -12,6 +12,10 @@ std::string HybridTimersSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
+// Methods
+
 double HybridTimersSpecSwift::setTimeout(const Callback<void()>& callback, double ms) {
   throw std::runtime_error("Timers.setTimeout: direct C++ to Swift conversion is not yet implemented");
 }

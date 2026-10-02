@@ -12,6 +12,8 @@ std::string HybridViewSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
 double HybridViewSpecSwift::getYogaNodePtr() {
   throw std::runtime_error("View.getYogaNodePtr: direct C++ to Swift conversion is not yet implemented");
 }
@@ -27,6 +29,8 @@ std::optional<double> HybridViewSpecSwift::getBackgroundColor() {
 swift::Optional<double> HybridViewSpecSwift::getBackgroundColor_Swift() {
   return withSwiftResult<swift::Optional<double>>([&](void* result) { return _swiftPart.getBackgroundColor(result); });
 }
+
+// Methods
 
 Frame HybridViewSpecSwift::getFrame() {
   throw std::runtime_error("View.getFrame: direct C++ to Swift conversion is not yet implemented");

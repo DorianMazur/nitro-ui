@@ -22,6 +22,8 @@ public:
   void dispose() override { _swiftPart.dispose(); }
   std::string toString() override;
 
+  // Properties
+  // Methods
   std::shared_ptr<HybridViewSpec> createView() override;
   ReactNitroRenderer::HybridViewSpec_cxx createView_Swift();
   std::shared_ptr<HybridLabelSpec> createLabel() override;

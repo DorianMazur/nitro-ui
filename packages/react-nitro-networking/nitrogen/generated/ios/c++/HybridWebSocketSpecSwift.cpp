@@ -12,11 +12,15 @@ std::string HybridWebSocketSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
+// Methods
+
 Promise<void> HybridWebSocketSpecSwift::send(const std::variant<ArrayBuffer, std::string>& data) {
   throw std::runtime_error("WebSocket.send: direct C++ to Swift conversion is not yet implemented");
 }
 
-Promise<void> HybridWebSocketSpecSwift::send_Swift(margelo::nitro::UnsupportedSwiftType<6097162471572601142ULL> data) {
+Promise<void> HybridWebSocketSpecSwift::send_Swift(const ReactNitroNetworking::Variant_ArrayBuffer_String& data) {
   return withSwiftResult<Promise<void>>([&](void* result) { return _swiftPart.send(data, result); });
 }
 
@@ -40,7 +44,7 @@ ListenerSubscription HybridWebSocketSpecSwift::addOnMessageReceivedListener(cons
   throw std::runtime_error("WebSocket.addOnMessageReceivedListener: direct C++ to Swift conversion is not yet implemented");
 }
 
-ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift(const Callback<void(margelo::nitro::UnsupportedSwiftType<6097162471572601142ULL> /* data */)>& listener) {
+ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift(const Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String&)>& listener) {
   return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* result) { return _swiftPart.addOnMessageReceivedListener(listener, result); });
 }
 
@@ -56,7 +60,7 @@ ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener(const Callback
   throw std::runtime_error("WebSocket.addOnErrorListener: direct C++ to Swift conversion is not yet implemented");
 }
 
-ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener_Swift(const Callback<void(const std::exception_ptr& /* error */)>& listener) {
+ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener) {
   return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* result) { return _swiftPart.addOnErrorListener(listener, result); });
 }
 

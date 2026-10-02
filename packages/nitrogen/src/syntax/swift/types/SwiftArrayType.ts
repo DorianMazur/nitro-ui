@@ -1,24 +1,46 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { SourceFile } from '../../SourceFile.js'
 import { ArrayType } from '../../types/ArrayType.js'
 import type { GetCodeOptions } from '../../types/Type.js'
-import { fromSwift, toSwift, needsSwiftConversion } from '../SwiftType.js'
+import { wrapSwiftType } from '../wrapSwiftType.js'
+import type { SwiftType } from './SwiftType.js'
 
-export class SwiftArrayType extends ArrayType {
-  override getCode(language: Language, options?: GetCodeOptions): string {
-    return language === 'c++'
-      ? `swift::Array<${this.itemType.getCode(language, options)}>`
-      : super.getCode(language, options)
+export class SwiftArrayType extends ArrayType implements SwiftType {
+  override readonly itemType: SwiftType
+
+  constructor(type: ArrayType) {
+    const inner = wrapSwiftType(type.itemType)
+    super(inner)
+    this.itemType = inner
   }
 
+  get canImportFromCpp(): boolean { return false }
+  get needsSwiftConversion(): boolean { return this.itemType.needsSwiftConversion }
+
+  override getCode(language: Language, options?: GetCodeOptions): string {
+    switch (language) {
+      case 'c++':
+        return `swift::Array<${this.itemType.getCode(language, options)}>`
+      case 'swift':
+        return `[${this.itemType.getCode(language, options)}]`
+      default:
+        return super.getCode(language, options)
+    }
+  }
+
+  override getExtraFiles(): SourceFile[] { return this.itemType.getExtraFiles() }
+
   fromSwift(value: string): string {
-    return needsSwiftConversion(this.itemType)
-      ? `${value}.map { ${fromSwift(this.itemType, '$0')} }`
-      : value
+    if (this.needsSwiftConversion) {
+      return `${value}.map { ${this.itemType.fromSwift('$0')} }`
+    }
+    return value
   }
 
   toSwift(value: string): string {
-    return needsSwiftConversion(this.itemType)
-      ? `${value}.map { ${toSwift(this.itemType, '$0')} }`
-      : value
+    if (this.needsSwiftConversion) {
+      return `${value}.map { ${this.itemType.toSwift('$0')} }`
+    }
+    return value
   }
 }

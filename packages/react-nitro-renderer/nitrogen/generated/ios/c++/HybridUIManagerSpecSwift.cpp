@@ -12,6 +12,10 @@ std::string HybridUIManagerSpecSwift::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
+// Properties
+
+// Methods
+
 std::shared_ptr<HybridViewSpec> HybridUIManagerSpecSwift::createView() {
   throw std::runtime_error("UIManager.createView: direct C++ to Swift conversion is not yet implemented");
 }

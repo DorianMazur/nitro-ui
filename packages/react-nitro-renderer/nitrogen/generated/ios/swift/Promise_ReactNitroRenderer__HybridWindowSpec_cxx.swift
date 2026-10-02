@@ -22,7 +22,7 @@ extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: Promise {
     }
   }
   public func reject(error: any Error) {
-    bridge.reject_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, error.toCpp())
+    reject(consuming: error.toCpp())
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridWindowSpec)) -> Void) {
@@ -32,7 +32,7 @@ extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: Promise {
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    bridge.listenError_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, .init { exceptionPtr in
+    addOnRejectedListener(.init { exceptionPtr in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -42,16 +42,16 @@ extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: @unchecked Sendable 
 
 extension Promise<(any HybridWindowSpec)> where Self == Promise_ReactNitroRenderer__HybridWindowSpec_cxx {
   public static func pending() -> Self {
-    return margelo.nitro.renderer.bridge.swift.create_Promise_ReactNitroRenderer__HybridWindowSpec_cxx()
+    return Promise_ReactNitroRenderer__HybridWindowSpec_cxx.__pending()
   }
 
   public static func resolved(with result: (any HybridWindowSpec)) -> Self {
-    let promise = margelo.nitro.renderer.bridge.swift.create_Promise_ReactNitroRenderer__HybridWindowSpec_cxx()
+    let promise = Promise_ReactNitroRenderer__HybridWindowSpec_cxx.__pending()
     promise.resolve(result: result)
     return promise
   }
   public static func rejected(with error: any Error) -> Self {
-    let promise = margelo.nitro.renderer.bridge.swift.create_Promise_ReactNitroRenderer__HybridWindowSpec_cxx()
+    let promise = Promise_ReactNitroRenderer__HybridWindowSpec_cxx.__pending()
     promise.reject(error: error)
     return promise
   }
@@ -60,7 +60,7 @@ extension Promise<(any HybridWindowSpec)> where Self == Promise_ReactNitroRender
     _ priority: TaskPriority? = nil,
     _ run: sending @escaping @isolated(any) () async throws -> (any HybridWindowSpec)
   ) -> Self {
-    let promise = margelo.nitro.renderer.bridge.swift.create_Promise_ReactNitroRenderer__HybridWindowSpec_cxx()
+    let promise = Promise_ReactNitroRenderer__HybridWindowSpec_cxx.__pending()
     Task(priority: priority) {
       do {
         promise.resolve(result: try await run())
@@ -75,7 +75,7 @@ extension Promise<(any HybridWindowSpec)> where Self == Promise_ReactNitroRender
     _ queue: DispatchQueue = .global(),
     _ run: @escaping @Sendable () throws -> (any HybridWindowSpec)
   ) -> Self {
-    let promise = margelo.nitro.renderer.bridge.swift.create_Promise_ReactNitroRenderer__HybridWindowSpec_cxx()
+    let promise = Promise_ReactNitroRenderer__HybridWindowSpec_cxx.__pending()
     queue.async {
       do {
         promise.resolve(result: try run())
@@ -92,7 +92,7 @@ extension Promise<(any HybridWindowSpec)> {
     if let self = self as? Promise_ReactNitroRenderer__HybridWindowSpec_cxx {
       return self
     } else {
-      let promise = margelo.nitro.renderer.bridge.swift.create_Promise_ReactNitroRenderer__HybridWindowSpec_cxx()
+      let promise = Promise_ReactNitroRenderer__HybridWindowSpec_cxx.__pending()
       self.addOnResolvedListener { result in
         promise.resolve(result: result)
       }

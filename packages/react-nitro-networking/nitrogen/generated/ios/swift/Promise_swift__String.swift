@@ -22,7 +22,7 @@ extension Promise_swift__String: Promise {
     }
   }
   public func reject(error: any Error) {
-    bridge.reject_Promise_swift__String(self, error.toCpp())
+    reject(consuming: error.toCpp())
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable (String) -> Void) {
@@ -32,7 +32,7 @@ extension Promise_swift__String: Promise {
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    bridge.listenError_Promise_swift__String(self, .init { exceptionPtr in
+    addOnRejectedListener(.init { exceptionPtr in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -42,16 +42,16 @@ extension Promise_swift__String: @unchecked Sendable {}
 
 extension Promise<String> where Self == Promise_swift__String {
   public static func pending() -> Self {
-    return margelo.nitro.networking.bridge.swift.create_Promise_swift__String()
+    return Promise_swift__String.__pending()
   }
 
   public static func resolved(with result: String) -> Self {
-    let promise = margelo.nitro.networking.bridge.swift.create_Promise_swift__String()
+    let promise = Promise_swift__String.__pending()
     promise.resolve(result: result)
     return promise
   }
   public static func rejected(with error: any Error) -> Self {
-    let promise = margelo.nitro.networking.bridge.swift.create_Promise_swift__String()
+    let promise = Promise_swift__String.__pending()
     promise.reject(error: error)
     return promise
   }
@@ -60,7 +60,7 @@ extension Promise<String> where Self == Promise_swift__String {
     _ priority: TaskPriority? = nil,
     _ run: sending @escaping @isolated(any) () async throws -> String
   ) -> Self {
-    let promise = margelo.nitro.networking.bridge.swift.create_Promise_swift__String()
+    let promise = Promise_swift__String.__pending()
     Task(priority: priority) {
       do {
         promise.resolve(result: try await run())
@@ -75,7 +75,7 @@ extension Promise<String> where Self == Promise_swift__String {
     _ queue: DispatchQueue = .global(),
     _ run: @escaping @Sendable () throws -> String
   ) -> Self {
-    let promise = margelo.nitro.networking.bridge.swift.create_Promise_swift__String()
+    let promise = Promise_swift__String.__pending()
     queue.async {
       do {
         promise.resolve(result: try run())
@@ -92,7 +92,7 @@ extension Promise<String> {
     if let self = self as? Promise_swift__String {
       return self
     } else {
-      let promise = margelo.nitro.networking.bridge.swift.create_Promise_swift__String()
+      let promise = Promise_swift__String.__pending()
       self.addOnResolvedListener { result in
         promise.resolve(result: result)
       }
