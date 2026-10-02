@@ -12,24 +12,28 @@ import ReactNitroNetworkingAppleCxx
 
 public typealias Promise_ArrayBuffer = margelo.nitro.networking.bridge.swift.Promise_ArrayBuffer
 
-extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
+extension Promise_ArrayBuffer: Promise {
+  public typealias T = ArrayBuffer
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func resolve(result: ArrayBuffer) {
-    self.resolve(consuming: result)
+    withUnsafePointer(to: result) { pointer in
+      bridge.resolve_Promise_ArrayBuffer(self, pointer)
+    }
   }
   public func reject(error: any Error) {
-    self.reject(consuming: error)
+    bridge.reject_Promise_ArrayBuffer(self, error.toCpp())
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable (ArrayBuffer) -> Void) {
-    self.addOnResolvedListener(.init { result in
-      listener(result)
+    bridge.listen_Promise_ArrayBuffer(self, .init { pointer in
+      let value = pointer!.load(as: ArrayBuffer.self)
+      listener(value)
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    self.addOnRejectedListener(.init { exceptionPtr in
-      listener(exceptionPtr)
+    bridge.listenError_Promise_ArrayBuffer(self, .init { exceptionPtr in
+      listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
 }
@@ -38,16 +42,16 @@ extension Promise_ArrayBuffer: @unchecked Sendable {}
 
 extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
   public static func pending() -> Self {
-    return Promise_ArrayBuffer.pending()
+    return margelo.nitro.networking.bridge.swift.create_Promise_ArrayBuffer()
   }
 
   public static func resolved(with result: ArrayBuffer) -> Self {
-    let promise = Promise_ArrayBuffer.pending()
+    let promise = margelo.nitro.networking.bridge.swift.create_Promise_ArrayBuffer()
     promise.resolve(result: result)
     return promise
   }
   public static func rejected(with error: any Error) -> Self {
-    let promise = Promise_ArrayBuffer.pending()
+    let promise = margelo.nitro.networking.bridge.swift.create_Promise_ArrayBuffer()
     promise.reject(error: error)
     return promise
   }
@@ -56,7 +60,7 @@ extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
     _ priority: TaskPriority? = nil,
     _ run: sending @escaping @isolated(any) () async throws -> ArrayBuffer
   ) -> Self {
-    let promise = Promise_ArrayBuffer.pending()
+    let promise = margelo.nitro.networking.bridge.swift.create_Promise_ArrayBuffer()
     Task(priority: priority) {
       do {
         promise.resolve(result: try await run())
@@ -71,7 +75,7 @@ extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
     _ queue: DispatchQueue = .global(),
     _ run: @escaping @Sendable () throws -> ArrayBuffer
   ) -> Self {
-    let promise = Promise_ArrayBuffer.pending()
+    let promise = margelo.nitro.networking.bridge.swift.create_Promise_ArrayBuffer()
     queue.async {
       do {
         promise.resolve(result: try run())
@@ -88,7 +92,7 @@ extension Promise<ArrayBuffer> {
     if let self = self as? Promise_ArrayBuffer {
       return self
     } else {
-      let promise = Promise_ArrayBuffer.pending()
+      let promise = margelo.nitro.networking.bridge.swift.create_Promise_ArrayBuffer()
       self.addOnResolvedListener { result in
         promise.resolve(result: result)
       }

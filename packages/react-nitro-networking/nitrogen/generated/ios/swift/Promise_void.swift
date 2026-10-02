@@ -12,24 +12,25 @@ import ReactNitroNetworkingAppleCxx
 
 public typealias Promise_void = margelo.nitro.networking.bridge.swift.Promise_void
 
-extension Promise_void: Promise<Void> {
+extension Promise_void: Promise {
+  public typealias T = Void
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func resolve(result: ()) {
-    self.resolve()
+    bridge.resolve_Promise_void(self, nil)
   }
   public func reject(error: any Error) {
-    self.reject(consuming: error)
+    bridge.reject_Promise_void(self, error.toCpp())
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable (()) -> Void) {
-    self.addOnResolvedListener(.init {
+    bridge.listen_Promise_void(self, .init { _ in
       listener(())
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    self.addOnRejectedListener(.init { exceptionPtr in
-      listener(exceptionPtr)
+    bridge.listenError_Promise_void(self, .init { exceptionPtr in
+      listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
 }
@@ -38,14 +39,16 @@ extension Promise_void: @unchecked Sendable {}
 
 extension Promise<Void> where Self == Promise_void {
   public static func pending() -> Self {
-    return Promise_void.pending()
+    return margelo.nitro.networking.bridge.swift.create_Promise_void()
   }
 
   public static func resolved() -> Self {
-    return Promise_void.resolved()
+    let promise = margelo.nitro.networking.bridge.swift.create_Promise_void()
+    promise.resolve(result: ())
+    return promise
   }
   public static func rejected(with error: any Error) -> Self {
-    let promise = Promise_void.pending()
+    let promise = margelo.nitro.networking.bridge.swift.create_Promise_void()
     promise.reject(error: error)
     return promise
   }
@@ -54,7 +57,7 @@ extension Promise<Void> where Self == Promise_void {
     _ priority: TaskPriority? = nil,
     _ run: sending @escaping @isolated(any) () async throws -> Void
   ) -> Self {
-    let promise = Promise_void.pending()
+    let promise = margelo.nitro.networking.bridge.swift.create_Promise_void()
     Task(priority: priority) {
       do {
         promise.resolve(result: try await run())
@@ -69,7 +72,7 @@ extension Promise<Void> where Self == Promise_void {
     _ queue: DispatchQueue = .global(),
     _ run: @escaping @Sendable () throws -> Void
   ) -> Self {
-    let promise = Promise_void.pending()
+    let promise = margelo.nitro.networking.bridge.swift.create_Promise_void()
     queue.async {
       do {
         promise.resolve(result: try run())
@@ -86,7 +89,7 @@ extension Promise<Void> {
     if let self = self as? Promise_void {
       return self
     } else {
-      let promise = Promise_void.pending()
+      let promise = margelo.nitro.networking.bridge.swift.create_Promise_void()
       self.addOnResolvedListener { result in
         promise.resolve(result: result)
       }

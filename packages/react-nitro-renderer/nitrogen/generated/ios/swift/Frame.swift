@@ -9,38 +9,26 @@ import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroRendererAppleCxx
 
-/**
- * Represents an instance of `Frame`, backed by a C++ struct.
- */
-public typealias Frame = margelo.nitro.renderer.Frame
 
-public extension Frame {
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
+@_expose(Cxx)
+public struct Frame {
+  public var x: Double
+  public var y: Double
+  public var width: Double
+  public var height: Double
 
-  /**
-   * Create a new instance of `Frame`.
-   */
-  init(x: Double, y: Double, width: Double, height: Double) {
-    self.init(x, y, width, height)
+  public init(x: Double, y: Double, width: Double, height: Double) {
+    self.x = x
+    self.y = y
+    self.width = width
+    self.height = height
   }
 
-  @inline(__always)
-  var x: Double {
-    return self.__x
+  public static func fromInterop(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> Self {
+    return Self(x: x, y: y, width: width, height: height)
   }
-  
-  @inline(__always)
-  var y: Double {
-    return self.__y
-  }
-  
-  @inline(__always)
-  var width: Double {
-    return self.__width
-  }
-  
-  @inline(__always)
-  var height: Double {
-    return self.__height
-  }
+  public func get_x() -> Double { return self.x }
+  public func get_y() -> Double { return self.y }
+  public func get_width() -> Double { return self.width }
+  public func get_height() -> Double { return self.height }
 }

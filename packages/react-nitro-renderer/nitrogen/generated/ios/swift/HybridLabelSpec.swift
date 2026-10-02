@@ -13,7 +13,7 @@ public protocol HybridLabelSpec_protocol: HybridObject, HybridViewSpec_protocol 
   var text: String? { get set }
 
   // Methods
-  
+
 }
 
 public extension HybridLabelSpec_protocol {

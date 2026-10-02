@@ -4,24 +4,36 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #include "HybridPerformanceSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::core {
-
-// Properties
-double HybridPerformanceSpecSwift::getTimeOrigin() noexcept {
-  return _swiftPart.getTimeOrigin();
+std::string HybridPerformanceSpecSwift::toString() {
+  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
-// Methods
+double HybridPerformanceSpecSwift::getTimeOrigin() {
+  throw std::runtime_error("Performance.getTimeOrigin: direct C++ to Swift conversion is not yet implemented");
+}
+
+double HybridPerformanceSpecSwift::getTimeOrigin_Swift() {
+  return withSwiftResult<double>([&](void* result) { return _swiftPart.getTimeOrigin(result); });
+}
+
 double HybridPerformanceSpecSwift::now() {
-  auto __result = _swiftPart.now();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
-  auto __value = std::move(__result.value());
-  return __value;
+  throw std::runtime_error("Performance.now: direct C++ to Swift conversion is not yet implemented");
 }
 
-} // namespace margelo::nitro::core
+double HybridPerformanceSpecSwift::now_Swift() {
+  return withSwiftResult<double>([&](void* result) { return _swiftPart.now(result); });
+}
+
+void HybridPerformanceSpecSwift::loadHybridMethods() {
+
+  HybridPerformanceSpec::loadHybridMethods();
+  registerHybrids(this, [](Prototype& prototype) {
+    prototype.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin_Swift);
+    prototype.registerHybridMethod("now", &HybridPerformanceSpecSwift::now_Swift);
+  });
+}
+}

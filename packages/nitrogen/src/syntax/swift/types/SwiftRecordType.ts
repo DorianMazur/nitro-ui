@@ -11,8 +11,16 @@ export class SwiftRecordType extends RecordType {
         if (options?.fullyQualified === false) return name
         return `${NitroConfig.current.getIosModuleName()}::${name}`
       }
+      case 'swift':
+        return this.specializationName
       default:
         return super.getCode(language, options)
     }
+  }
+  fromSwift(value: string): string {
+    return `${this.specializationName}(${value})`
+  }
+  toSwift(value: string): string {
+    return `${value}.dictionary`
   }
 }

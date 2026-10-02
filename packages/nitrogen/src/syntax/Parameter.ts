@@ -25,7 +25,9 @@ export class Parameter implements CodeNode {
       const name = param.getSymbolOrThrow().getEscapedName()
       const type = param.getType()
       const isOptional =
-        param.hasQuestionToken() || param.isOptional() || type.isNullable()
+        param.hasQuestionToken() ||
+        param.isOptional() ||
+        type.getUnionTypes().some((t) => t.isUndefined())
       this.type = createNamedType(
         language,
         name,

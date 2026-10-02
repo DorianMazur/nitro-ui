@@ -11,37 +11,39 @@ import ReactNitroCoreAppleCxx
 
 public typealias Callback_void_double = margelo.nitro.core.bridge.swift.Callback_void_double
 
-extension Callback_void_double: Callback<(Double), Void> {
+extension Callback_void_double: Callback {
+  public typealias Arguments = (Double)
+  public typealias Return = Void
+  public typealias AsyncResult = margelo.nitro.core.bridge.swift.Promise_void
   private typealias bridge = margelo.nitro.core.bridge.swift
 
-  public func callSync(_ arguments: (Double)) -> Void {
-    bridge.callSync_Callback_void_double(self, arguments)
+  public func callSync(_ arguments: Arguments) -> Return {
+    return withUnsafePointer(to: arguments) { __p0 in
+      bridge.callSync_Callback_void_double(self, __p0, nil)
+    }
   }
-
-  public func callAndForget(_ arguments: (Double)) {
-    bridge.callAndForget_Callback_void_double(self, arguments)
+  public func callAsync(_ arguments: Arguments) -> AsyncResult {
+    return withUnsafePointer(to: arguments) { __p0 in
+      return bridge.callAsync_Callback_void_double(self, __p0)
+    }
   }
-
-  public func callAsync(_ arguments: (Double)) -> some Promise<Void> {
-    let __result = bridge.callAsync_Callback_void_double(self, arguments)
-    return __result
+  public func callAndForget(_ arguments: Arguments) {
+    return withUnsafePointer(to: arguments) { __p0 in
+      bridge.callAndForget_Callback_void_double(self, __p0)
+    }
   }
-
-  public init(_ closure: @escaping (Double) -> Void) {
-    self = Callback_void_double.make(.init(consume closure))
+  public init(_ closure: @escaping (Double) -> Return) {
+    self = bridge.create_Callback_void_double(.init { result, arg0 in
+      closure(arg0!.load(as: Double.self))
+    })
   }
 }
 
 extension Callback<(Double), Void> {
-  private typealias bridge = margelo.nitro.core.bridge.swift
-
   func toCpp() -> Callback_void_double {
-    if let self = self as? Callback_void_double {
-      return self
-    } else {
-      return Callback_void_double.make(.init({ (timestamp: Double) -> Void in
-        return self.callSync(timestamp)
-      }))
+    if let value = self as? Callback_void_double { return value }
+    return Callback_void_double { arg0 in
+      self.callSync((arg0))
     }
   }
 }

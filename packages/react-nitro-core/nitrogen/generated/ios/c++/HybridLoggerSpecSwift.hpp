@@ -4,75 +4,36 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #pragma once
-
 #include "HybridLoggerSpec.hpp"
-
-// Forward declaration of `HybridLoggerSpec_cxx` to properly resolve imports.
-namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
-
-
-
-#include <string>
 
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::core {
+class HybridLoggerSpecSwift: public virtual HybridLoggerSpec {
+public:
+  explicit HybridLoggerSpecSwift(const ReactNitroCore::HybridLoggerSpec_cxx& swiftPart): HybridObject(HybridLoggerSpec::TAG), _swiftPart(swiftPart) {}
+  ReactNitroCore::HybridLoggerSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
+  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
+  bool equals(const std::shared_ptr<HybridObject>& other) override {
+    auto value = std::dynamic_pointer_cast<HybridLoggerSpecSwift>(other);
+    return value && _swiftPart.equals(value->_swiftPart);
+  }
+  void dispose() override { _swiftPart.dispose(); }
+  std::string toString() override;
 
-  /**
-   * The C++ part of HybridLoggerSpec_cxx.swift.
-   *
-   * HybridLoggerSpecSwift (C++) accesses HybridLoggerSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
-   *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridLoggerSpec_cxx can directly inherit from the C++ class HybridLoggerSpec
-   * to simplify the whole structure and memory management.
-   */
-  class HybridLoggerSpecSwift: public virtual HybridLoggerSpec {
-  public:
-    // Constructor from a Swift instance
-    explicit HybridLoggerSpecSwift(const ReactNitroCore::HybridLoggerSpec_cxx& swiftPart):
-      HybridObject(HybridLoggerSpec::TAG),
-      _swiftPart(swiftPart) { }
+  void debug(const std::string& message) override;
+  void debug_Swift(const swift::String& message);
+  void info(const std::string& message) override;
+  void info_Swift(const swift::String& message);
+  void warn(const std::string& message) override;
+  void warn_Swift(const swift::String& message);
+  void error(const std::string& message) override;
+  void error_Swift(const swift::String& message);
 
-  public:
-    // Get the Swift part
-    inline ReactNitroCore::HybridLoggerSpec_cxx& getSwiftPart() noexcept {
-      return _swiftPart;
-    }
-
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
-      return _swiftPart.getMemorySize();
-    }
-    bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridLoggerSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
-    }
-    void dispose() noexcept override {
-      _swiftPart.dispose();
-    }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
-
-  public:
-    // Properties
-    
-
-  public:
-    // Methods
-    void debug(const std::string& message) override;
-    void info(const std::string& message) override;
-    void warn(const std::string& message) override;
-    void error(const std::string& message) override;
-
-  private:
-    ReactNitroCore::HybridLoggerSpec_cxx _swiftPart;
-  };
-
-} // namespace margelo::nitro::core
+protected:
+  void loadHybridMethods() override;
+private:
+  ReactNitroCore::HybridLoggerSpec_cxx _swiftPart;
+};
+}

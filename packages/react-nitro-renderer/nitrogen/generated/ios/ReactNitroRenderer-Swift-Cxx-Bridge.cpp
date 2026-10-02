@@ -4,178 +4,176 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
-#include "ReactNitroRenderer-Swift-Cxx-Bridge.hpp"
-
-// Include C++ implementation defined types
+#include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
+#include "HybridViewControllerSpecSwift.hpp"
+#include "HybridWindowSpecSwift.hpp"
+#include "HybridWindowSceneSpecSwift.hpp"
 #include "HybridApplicationSpecSwift.hpp"
+#include "HybridViewSpecSwift.hpp"
 #include "HybridLabelSpecSwift.hpp"
 #include "HybridScreenSpecSwift.hpp"
 #include "HybridUIManagerSpecSwift.hpp"
-#include "HybridViewControllerSpecSwift.hpp"
-#include "HybridViewSpecSwift.hpp"
-#include "HybridWindowSceneSpecSwift.hpp"
-#include "HybridWindowSpecSwift.hpp"
-#include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
-#include <NitroModulesCxx/NitroDefines.hpp>
 
 namespace margelo::nitro::renderer::bridge::swift {
+std__shared_ptr_HybridViewControllerSpec_ create_std__shared_ptr_HybridViewControllerSpec_(void* NON_NULL pointer) {
+  return std::make_shared<margelo::nitro::renderer::HybridViewControllerSpecSwift>(ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(pointer));
+}
 
-  // pragma MARK: std::shared_ptr<HybridViewControllerSpec>
-  std::shared_ptr<HybridViewControllerSpec> create_std__shared_ptr_HybridViewControllerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridViewControllerSpec_cxx swiftPart = ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridViewControllerSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridViewControllerSpec_(std__shared_ptr_HybridViewControllerSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewControllerSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridViewControllerSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridViewControllerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridWindowSpec>
-  std::shared_ptr<HybridWindowSpec> create_std__shared_ptr_HybridWindowSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridWindowSpec_cxx swiftPart = ReactNitroRenderer::HybridWindowSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridWindowSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridWindowSpec_(std__shared_ptr_HybridWindowSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridWindowSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridWindowSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridWindowSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridWindowSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridWindowSceneSpec>
-  std::shared_ptr<HybridWindowSceneSpec> create_std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridWindowSceneSpec_cxx swiftPart = ReactNitroRenderer::HybridWindowSceneSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridWindowSceneSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridWindowSceneSpec_(std__shared_ptr_HybridWindowSceneSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridWindowSceneSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridWindowSceneSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridWindowSceneSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridWindowSceneSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>
-  Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(std::function<std::shared_ptr<HybridWindowSpec>(std::shared_ptr<HybridWindowSceneSpec>)> closure) {
-    return Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_::make(std::move(closure));
-  }
-  std::shared_ptr<HybridWindowSpec> callSync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
-    auto __result = callback.callSync(scene);
-    return __result;
-  }
-  Promise<std::shared_ptr<HybridWindowSpec>> callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
-    return callback.callAsync(scene);
-  }
-  void callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
-    callback.callAndForget(scene);
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridApplicationSpec>
-  std::shared_ptr<HybridApplicationSpec> create_std__shared_ptr_HybridApplicationSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridApplicationSpec_cxx swiftPart = ReactNitroRenderer::HybridApplicationSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridApplicationSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridApplicationSpec_(std__shared_ptr_HybridApplicationSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridApplicationSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridApplicationSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridApplicationSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridApplicationSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridViewSpec>
-  std::shared_ptr<HybridViewSpec> create_std__shared_ptr_HybridViewSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridViewSpec_cxx swiftPart = ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridViewSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridViewSpec_(std__shared_ptr_HybridViewSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridViewSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridViewSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridLabelSpec>
-  std::shared_ptr<HybridLabelSpec> create_std__shared_ptr_HybridLabelSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridLabelSpec_cxx swiftPart = ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridLabelSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridLabelSpec_(std__shared_ptr_HybridLabelSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridLabelSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridLabelSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridLabelSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridLabelSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridScreenSpec>
-  std::shared_ptr<HybridScreenSpec> create_std__shared_ptr_HybridScreenSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridScreenSpec_cxx swiftPart = ReactNitroRenderer::HybridScreenSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridScreenSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridScreenSpec_(std__shared_ptr_HybridScreenSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridScreenSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridScreenSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridScreenSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridScreenSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridUIManagerSpec>
-  std::shared_ptr<HybridUIManagerSpec> create_std__shared_ptr_HybridUIManagerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    ReactNitroRenderer::HybridUIManagerSpec_cxx swiftPart = ReactNitroRenderer::HybridUIManagerSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::renderer::HybridUIManagerSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(std__shared_ptr_HybridUIManagerSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::renderer::HybridUIManagerSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridUIManagerSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridUIManagerSpec\" is not implemented in Swift!");
-    }
-    #endif
-    ReactNitroRenderer::HybridUIManagerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: Callback<void()>
-  Callback_void create_Callback_void(std::function<void()> closure) {
-    return Callback_void::make(std::move(closure));
-  }
-  void callSync_Callback_void(const Callback_void& callback) {
-    callback.callSync();
-  }
-  Promise<void> callAsync_Callback_void(const Callback_void& callback) {
-    return callback.callAsync();
-  }
-  void callAndForget_Callback_void(const Callback_void& callback) {
-    callback.callAndForget();
-  }
+void* NON_NULL get_std__shared_ptr_HybridViewControllerSpec_(const std__shared_ptr_HybridViewControllerSpec_& value) {
+  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewControllerSpecSwift>(value);
+  if (!wrapper) throw std::runtime_error("HybridViewControllerSpec is not implemented in Swift");
+  return wrapper->getSwiftPart().toUnsafe();
+}
 
-} // namespace margelo::nitro::renderer::bridge::swift
+std__shared_ptr_HybridWindowSpec_ create_std__shared_ptr_HybridWindowSpec_(void* NON_NULL pointer) {
+  return std::make_shared<margelo::nitro::renderer::HybridWindowSpecSwift>(ReactNitroRenderer::HybridWindowSpec_cxx::fromUnsafe(pointer));
+}
+
+void* NON_NULL get_std__shared_ptr_HybridWindowSpec_(const std__shared_ptr_HybridWindowSpec_& value) {
+  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridWindowSpecSwift>(value);
+  if (!wrapper) throw std::runtime_error("HybridWindowSpec is not implemented in Swift");
+  return wrapper->getSwiftPart().toUnsafe();
+}
+
+std__shared_ptr_HybridWindowSceneSpec_ create_std__shared_ptr_HybridWindowSceneSpec_(void* NON_NULL pointer) {
+  return std::make_shared<margelo::nitro::renderer::HybridWindowSceneSpecSwift>(ReactNitroRenderer::HybridWindowSceneSpec_cxx::fromUnsafe(pointer));
+}
+
+void* NON_NULL get_std__shared_ptr_HybridWindowSceneSpec_(const std__shared_ptr_HybridWindowSceneSpec_& value) {
+  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridWindowSceneSpecSwift>(value);
+  if (!wrapper) throw std::runtime_error("HybridWindowSceneSpec is not implemented in Swift");
+  return wrapper->getSwiftPart().toUnsafe();
+}
+
+Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<void(void* NULLABLE, const void* NULLABLE)> closure) {
+  return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx::make([closure = std::move(closure)](const ReactNitroRenderer::HybridWindowSceneSpec_cxx& arg0) -> ReactNitroRenderer::HybridWindowSpec_cxx {
+      return withSwiftResult<ReactNitroRenderer::HybridWindowSpec_cxx>([&](void* result) -> std::exception_ptr {
+        closure(result, ::swift::_impl::getOpaquePointer(arg0));
+        return nullptr;
+      });
+    });
+}
+
+void callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NULLABLE arg0, void* NULLABLE result) {
+  initializeSwiftValue(result, callback.callSync(copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0)));
+}
+
+Promise<ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NULLABLE arg0) {
+  return callback.callAsync(copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
+}
+
+void callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NULLABLE arg0) {
+  callback.callAndForget(copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
+}
+
+Promise_ReactNitroRenderer__HybridWindowSpec_cxx create_Promise_ReactNitroRenderer__HybridWindowSpec_cxx() {
+  return Promise_ReactNitroRenderer__HybridWindowSpec_cxx::pending();
+}
+
+void resolve_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, const void* NULLABLE value) {
+  SwiftPromise<ReactNitroRenderer::HybridWindowSpec_cxx>::resolve(promise, value);
+}
+
+void listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const void* NULLABLE)> listener) {
+  SwiftPromise<ReactNitroRenderer::HybridWindowSpec_cxx>::listen(promise, std::move(listener));
+}
+
+void reject_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::exception_ptr error) {
+  promise.reject(std::move(error));
+}
+
+void listenError_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener) {
+  promise.addOnRejectedListener(std::move(listener));
+}
+
+std__shared_ptr_HybridApplicationSpec_ create_std__shared_ptr_HybridApplicationSpec_(void* NON_NULL pointer) {
+  return std::make_shared<margelo::nitro::renderer::HybridApplicationSpecSwift>(ReactNitroRenderer::HybridApplicationSpec_cxx::fromUnsafe(pointer));
+}
+
+void* NON_NULL get_std__shared_ptr_HybridApplicationSpec_(const std__shared_ptr_HybridApplicationSpec_& value) {
+  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridApplicationSpecSwift>(value);
+  if (!wrapper) throw std::runtime_error("HybridApplicationSpec is not implemented in Swift");
+  return wrapper->getSwiftPart().toUnsafe();
+}
+
+std__shared_ptr_HybridViewSpec_ create_std__shared_ptr_HybridViewSpec_(void* NON_NULL pointer) {
+  return std::make_shared<margelo::nitro::renderer::HybridViewSpecSwift>(ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(pointer));
+}
+
+void* NON_NULL get_std__shared_ptr_HybridViewSpec_(const std__shared_ptr_HybridViewSpec_& value) {
+  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewSpecSwift>(value);
+  if (!wrapper) throw std::runtime_error("HybridViewSpec is not implemented in Swift");
+  return wrapper->getSwiftPart().toUnsafe();
+}
+
+std__shared_ptr_HybridLabelSpec_ create_std__shared_ptr_HybridLabelSpec_(void* NON_NULL pointer) {
+  return std::make_shared<margelo::nitro::renderer::HybridLabelSpecSwift>(ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(pointer));
+}
+
+void* NON_NULL get_std__shared_ptr_HybridLabelSpec_(const std__shared_ptr_HybridLabelSpec_& value) {
+  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridLabelSpecSwift>(value);
+  if (!wrapper) throw std::runtime_error("HybridLabelSpec is not implemented in Swift");
+  return wrapper->getSwiftPart().toUnsafe();
+}
+
+std__shared_ptr_HybridScreenSpec_ create_std__shared_ptr_HybridScreenSpec_(void* NON_NULL pointer) {
+  return std::make_shared<margelo::nitro::renderer::HybridScreenSpecSwift>(ReactNitroRenderer::HybridScreenSpec_cxx::fromUnsafe(pointer));
+}
+
+void* NON_NULL get_std__shared_ptr_HybridScreenSpec_(const std__shared_ptr_HybridScreenSpec_& value) {
+  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridScreenSpecSwift>(value);
+  if (!wrapper) throw std::runtime_error("HybridScreenSpec is not implemented in Swift");
+  return wrapper->getSwiftPart().toUnsafe();
+}
+
+std__shared_ptr_HybridUIManagerSpec_ create_std__shared_ptr_HybridUIManagerSpec_(void* NON_NULL pointer) {
+  return std::make_shared<margelo::nitro::renderer::HybridUIManagerSpecSwift>(ReactNitroRenderer::HybridUIManagerSpec_cxx::fromUnsafe(pointer));
+}
+
+void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value) {
+  auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridUIManagerSpecSwift>(value);
+  if (!wrapper) throw std::runtime_error("HybridUIManagerSpec is not implemented in Swift");
+  return wrapper->getSwiftPart().toUnsafe();
+}
+
+Callback_void create_Callback_void(std::function<void(void* NULLABLE)> closure) {
+  return Callback_void::make([closure = std::move(closure)]() -> void {
+      return withSwiftResult<void>([&](void* result) -> std::exception_ptr {
+        closure(result);
+        return nullptr;
+      });
+    });
+}
+
+void callSync_Callback_void(const Callback_void& callback, void* NULLABLE result) {
+  callback.callSync();
+}
+
+Promise<void> callAsync_Callback_void(const Callback_void& callback) {
+  return callback.callAsync();
+}
+
+void callAndForget_Callback_void(const Callback_void& callback) {
+  callback.callAndForget();
+}
+
+Promise_void create_Promise_void() {
+  return Promise_void::pending();
+}
+
+void resolve_Promise_void(const Promise_void& promise, const void* NULLABLE value) {
+  SwiftPromise<void>::resolve(promise, value);
+}
+
+void listen_Promise_void(const Promise_void& promise, std::function<void(const void* NULLABLE)> listener) {
+  SwiftPromise<void>::listen(promise, std::move(listener));
+}
+
+void reject_Promise_void(const Promise_void& promise, std::exception_ptr error) {
+  promise.reject(std::move(error));
+}
+
+void listenError_Promise_void(const Promise_void& promise, std::function<void(const std::exception_ptr&)> listener) {
+  promise.addOnRejectedListener(std::move(listener));
+}
+}

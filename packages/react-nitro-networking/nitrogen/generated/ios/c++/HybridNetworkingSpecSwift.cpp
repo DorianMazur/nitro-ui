@@ -4,30 +4,36 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #include "HybridNetworkingSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::networking {
+std::string HybridNetworkingSpecSwift::toString() {
+  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+}
 
-// Properties
-
-
-// Methods
 Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch(const std::string& url) {
-  auto __result = _swiftPart.fetch(url);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-std::shared_ptr<HybridWebSocketSpec> HybridNetworkingSpecSwift::createWebSocket(const std::string& url) {
-  auto __result = _swiftPart.createWebSocket(url);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
-  auto __value = std::move(__result.value());
-  return __value;
+  throw std::runtime_error("Networking.fetch: direct C++ to Swift conversion is not yet implemented");
 }
 
-} // namespace margelo::nitro::networking
+Promise<ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::fetch_Swift(const swift::String& url) {
+  return withSwiftResult<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>([&](void* result) { return _swiftPart.fetch(url, result); });
+}
+
+std::shared_ptr<HybridWebSocketSpec> HybridNetworkingSpecSwift::createWebSocket(const std::string& url) {
+  throw std::runtime_error("Networking.createWebSocket: direct C++ to Swift conversion is not yet implemented");
+}
+
+ReactNitroNetworking::HybridWebSocketSpec_cxx HybridNetworkingSpecSwift::createWebSocket_Swift(const swift::String& url) {
+  return withSwiftResult<ReactNitroNetworking::HybridWebSocketSpec_cxx>([&](void* result) { return _swiftPart.createWebSocket(url, result); });
+}
+
+void HybridNetworkingSpecSwift::loadHybridMethods() {
+
+  HybridNetworkingSpec::loadHybridMethods();
+  registerHybrids(this, [](Prototype& prototype) {
+    prototype.registerHybridMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
+    prototype.registerHybridMethod("createWebSocket", &HybridNetworkingSpecSwift::createWebSocket_Swift);
+  });
+}
+}

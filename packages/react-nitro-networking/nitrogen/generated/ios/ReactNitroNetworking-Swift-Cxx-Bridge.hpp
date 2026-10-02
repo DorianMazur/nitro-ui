@@ -4,232 +4,90 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #pragma once
 
-// Forward declarations of C++ defined types
-// Forward declaration of `HybridNetworkingSpec` to properly resolve imports.
-namespace margelo::nitro::networking { class HybridNetworkingSpec; }
-// Forward declaration of `HybridResponseSpec` to properly resolve imports.
-namespace margelo::nitro::networking { class HybridResponseSpec; }
-// Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
-namespace margelo::nitro::networking { class HybridWebSocketSpec; }
-// Forward declaration of `ListenerSubscription` to properly resolve imports.
-namespace margelo::nitro::networking { struct ListenerSubscription; }
-
-// Forward declarations of Swift defined types
-// Forward declaration of `HybridNetworkingSpec_cxx` to properly resolve imports.
-namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
-// Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
-namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
-// Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
-namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
-
-// Include C++ defined types
-#include "HybridNetworkingSpec.hpp"
-#include "HybridResponseSpec.hpp"
-#include "HybridWebSocketSpec.hpp"
-#include "ListenerSubscription.hpp"
-#include <NitroModulesAppleCxx/Result.hpp>
-#include <NitroModulesCxx/ArrayBuffer.hpp>
-#include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesCxx/Promise.hpp>
-#include <exception>
-#include <functional>
+#include <NitroModulesAppleCxx/SwiftInterop.hpp>
 #include <memory>
+#include "HybridResponseSpec.hpp"
+#include <NitroModulesCxx/Promise.hpp>
 #include <string>
-#include <utility>
+#include "HybridWebSocketSpec.hpp"
+#include "HybridNetworkingSpec.hpp"
+#include <unordered_map>
+#include "ResponseType.hpp"
+#include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <variant>
+#include <NitroModulesCxx/Callback.hpp>
+#include <functional>
+#include "ListenerSubscription.hpp"
+#include <exception>
 
-/**
- * Contains specialized versions of C++ templated types so they can be accessed from Swift,
- * as well as helper functions to interact with those C++ types from Swift.
- */
+namespace swift { class String; }
+namespace NitroModulesAppleSwift { class AnyJSON; }
+namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
+namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
+namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
+namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
+namespace ReactNitroNetworking { class Enum_ResponseType; }
+namespace ReactNitroNetworking { class ListenerSubscription; }
+
+// Concrete C++ template aliases and declarations callable from Swift.
+// Definitions using Swift types live in the .cpp, after ReactNitroNetworking-Swift.h.
 namespace margelo::nitro::networking::bridge::swift {
-
-  // pragma MARK: std::shared_ptr<HybridResponseSpec>
-  /**
-   * Specialized version of `std::shared_ptr<HybridResponseSpec>`.
-   */
-  using std__shared_ptr_HybridResponseSpec_ = std::shared_ptr<HybridResponseSpec>;
-  std::shared_ptr<HybridResponseSpec> create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridResponseSpec_(std__shared_ptr_HybridResponseSpec_ cppType);
-  
-  // pragma MARK: std::weak_ptr<HybridResponseSpec>
-  using std__weak_ptr_HybridResponseSpec_ = std::weak_ptr<HybridResponseSpec>;
-  inline std__weak_ptr_HybridResponseSpec_ weakify_std__shared_ptr_HybridResponseSpec_(const std::shared_ptr<HybridResponseSpec>& strong) noexcept { return strong; }
-  
-  // pragma MARK: Promise<std::shared_ptr<HybridResponseSpec>>
-  /**
-   * Specialized version of `Promise<std::shared_ptr<HybridResponseSpec>>`.
-   */
-  using Promise_std__shared_ptr_HybridResponseSpec_ = Promise<std::shared_ptr<HybridResponseSpec>>;
-  
-  // pragma MARK: std::shared_ptr<HybridWebSocketSpec>
-  /**
-   * Specialized version of `std::shared_ptr<HybridWebSocketSpec>`.
-   */
-  using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
-  std::shared_ptr<HybridWebSocketSpec> create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(std__shared_ptr_HybridWebSocketSpec_ cppType);
-  
-  // pragma MARK: std::weak_ptr<HybridWebSocketSpec>
-  using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
-  inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std::shared_ptr<HybridWebSocketSpec>& strong) noexcept { return strong; }
-  
-  // pragma MARK: std::shared_ptr<HybridNetworkingSpec>
-  /**
-   * Specialized version of `std::shared_ptr<HybridNetworkingSpec>`.
-   */
-  using std__shared_ptr_HybridNetworkingSpec_ = std::shared_ptr<HybridNetworkingSpec>;
-  std::shared_ptr<HybridNetworkingSpec> create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(std__shared_ptr_HybridNetworkingSpec_ cppType);
-  
-  // pragma MARK: std::weak_ptr<HybridNetworkingSpec>
-  using std__weak_ptr_HybridNetworkingSpec_ = std::weak_ptr<HybridNetworkingSpec>;
-  inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std::shared_ptr<HybridNetworkingSpec>& strong) noexcept { return strong; }
-  
-  // pragma MARK: Result<Promise<std::shared_ptr<HybridResponseSpec>>>
-  using Result_Promise_std__shared_ptr_HybridResponseSpec___ = Result<Promise<std::shared_ptr<HybridResponseSpec>>>;
-  inline Result_Promise_std__shared_ptr_HybridResponseSpec___ create_Result_Promise_std__shared_ptr_HybridResponseSpec___(Promise<std::shared_ptr<HybridResponseSpec>> value) noexcept {
-    return Result<Promise<std::shared_ptr<HybridResponseSpec>>>::withValue(std::move(value));
-  }
-  inline Result_Promise_std__shared_ptr_HybridResponseSpec___ create_Result_Promise_std__shared_ptr_HybridResponseSpec___(const std::exception_ptr& error) noexcept {
-    return Result<Promise<std::shared_ptr<HybridResponseSpec>>>::withError(error);
-  }
-  
-  // pragma MARK: Result<std::shared_ptr<HybridWebSocketSpec>>
-  using Result_std__shared_ptr_HybridWebSocketSpec__ = Result<std::shared_ptr<HybridWebSocketSpec>>;
-  inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(std::shared_ptr<HybridWebSocketSpec> value) noexcept {
-    return Result<std::shared_ptr<HybridWebSocketSpec>>::withValue(std::move(value));
-  }
-  inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<HybridWebSocketSpec>>::withError(error);
-  }
-  
-  // pragma MARK: Promise<ArrayBuffer>
-  /**
-   * Specialized version of `Promise<ArrayBuffer>`.
-   */
-  using Promise_ArrayBuffer = Promise<ArrayBuffer>;
-  
-  // pragma MARK: Promise<swift::String>
-  /**
-   * Specialized version of `Promise<swift::String>`.
-   */
-  using Promise_swift__String = Promise<swift::String>;
-  
-  // pragma MARK: Result<Promise<ArrayBuffer>>
-  using Result_Promise_ArrayBuffer__ = Result<Promise<ArrayBuffer>>;
-  inline Result_Promise_ArrayBuffer__ create_Result_Promise_ArrayBuffer__(Promise<ArrayBuffer> value) noexcept {
-    return Result<Promise<ArrayBuffer>>::withValue(std::move(value));
-  }
-  inline Result_Promise_ArrayBuffer__ create_Result_Promise_ArrayBuffer__(const std::exception_ptr& error) noexcept {
-    return Result<Promise<ArrayBuffer>>::withError(error);
-  }
-  
-  // pragma MARK: Result<Promise<swift::String>>
-  using Result_Promise_swift__String__ = Result<Promise<swift::String>>;
-  inline Result_Promise_swift__String__ create_Result_Promise_swift__String__(Promise<swift::String> value) noexcept {
-    return Result<Promise<swift::String>>::withValue(std::move(value));
-  }
-  inline Result_Promise_swift__String__ create_Result_Promise_swift__String__(const std::exception_ptr& error) noexcept {
-    return Result<Promise<swift::String>>::withError(error);
-  }
-  
-  // pragma MARK: Promise<void>
-  /**
-   * Specialized version of `Promise<void>`.
-   */
-  using Promise_void = Promise<void>;
-  
-  // pragma MARK: std::variant<ArrayBuffer, std::string>
-  /**
-   * Wrapper struct for `std::variant<ArrayBuffer, std::string>`.
-   * std::variant cannot be used in Swift because of a Swift bug.
-   * Not even specializing it works. So we create a wrapper struct.
-   */
-  struct std__variant_ArrayBuffer__std__string_ final {
-    std::variant<ArrayBuffer, std::string> variant;
-    std__variant_ArrayBuffer__std__string_(std::variant<ArrayBuffer, std::string> variant): variant(variant) { }
-    operator std::variant<ArrayBuffer, std::string>() const noexcept {
-      return variant;
-    }
-    inline size_t index() const noexcept {
-      return variant.index();
-    }
-    inline ArrayBuffer get_0() const noexcept {
-      return std::get<0>(variant);
-    }
-    inline std::string get_1() const noexcept {
-      return std::get<1>(variant);
-    }
-  };
-  inline std__variant_ArrayBuffer__std__string_ create_std__variant_ArrayBuffer__std__string_(const ArrayBuffer& value) noexcept {
-    return std__variant_ArrayBuffer__std__string_(value);
-  }
-  inline std__variant_ArrayBuffer__std__string_ create_std__variant_ArrayBuffer__std__string_(const std::string& value) noexcept {
-    return std__variant_ArrayBuffer__std__string_(value);
-  }
-  
-  // pragma MARK: Callback<void()>
-  /**
-   * Specialized version of `Callback<void()>`.
-   */
-  using Callback_void = Callback<void()>;
-  
-  Callback_void create_Callback_void(std::function<void()> closure);
-  void callSync_Callback_void(const Callback_void& callback);
-  Promise<void> callAsync_Callback_void(const Callback_void& callback);
-  void callAndForget_Callback_void(const Callback_void& callback);
-  
-  // pragma MARK: Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>
-  /**
-   * Specialized version of `Callback<void(const std::variant<ArrayBuffer, std::string>&)>`.
-   */
-  using Callback_void_std__variant_ArrayBuffer__std__string_ = Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>;
-  
-  Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(std::variant<ArrayBuffer, std::string>)> closure);
-  void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, std::variant<ArrayBuffer, std::string> data);
-  Promise<void> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, std::variant<ArrayBuffer, std::string> data);
-  void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, std::variant<ArrayBuffer, std::string> data);
-  
-  // pragma MARK: Callback<void(const std::exception_ptr& /* error */)>
-  /**
-   * Specialized version of `Callback<void(const std::exception_ptr&)>`.
-   */
-  using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr& /* error */)>;
-  
-  Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<void(std::exception_ptr)> closure);
-  void callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error);
-  Promise<void> callAsync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error);
-  void callAndForget_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error);
-  
-  // pragma MARK: Result<Promise<void>>
-  using Result_Promise_void__ = Result<Promise<void>>;
-  inline Result_Promise_void__ create_Result_Promise_void__(Promise<void> value) noexcept {
-    return Result<Promise<void>>::withValue(std::move(value));
-  }
-  inline Result_Promise_void__ create_Result_Promise_void__(const std::exception_ptr& error) noexcept {
-    return Result<Promise<void>>::withError(error);
-  }
-  
-  // pragma MARK: Result<void>
-  using Result_void_ = Result<void>;
-  inline Result_void_ create_Result_void_() noexcept {
-    return Result<void>::withValue();
-  }
-  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
-    return Result<void>::withError(error);
-  }
-  
-  // pragma MARK: Result<ListenerSubscription>
-  using Result_ListenerSubscription_ = Result<ListenerSubscription>;
-  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(ListenerSubscription value) noexcept {
-    return Result<ListenerSubscription>::withValue(std::move(value));
-  }
-  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const std::exception_ptr& error) noexcept {
-    return Result<ListenerSubscription>::withError(error);
-  }
-
-} // namespace margelo::nitro::networking::bridge::swift
+using ::swift::String;
+using std__shared_ptr_HybridResponseSpec_ = std::shared_ptr<HybridResponseSpec>;
+using std__weak_ptr_HybridResponseSpec_ = std::weak_ptr<HybridResponseSpec>;
+inline std__weak_ptr_HybridResponseSpec_ weakify_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value) { return value; }
+std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer);
+void* NON_NULL get_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value);
+using Promise_ReactNitroNetworking__HybridResponseSpec_cxx = Promise<ReactNitroNetworking::HybridResponseSpec_cxx>;
+Promise_ReactNitroNetworking__HybridResponseSpec_cxx create_Promise_ReactNitroNetworking__HybridResponseSpec_cxx();
+void resolve_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, const void* NULLABLE value);
+void listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const void* NULLABLE)> listener);
+void reject_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::exception_ptr error);
+void listenError_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
+using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
+using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
+inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) { return value; }
+std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer);
+void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value);
+using std__shared_ptr_HybridNetworkingSpec_ = std::shared_ptr<HybridNetworkingSpec>;
+using std__weak_ptr_HybridNetworkingSpec_ = std::weak_ptr<HybridNetworkingSpec>;
+inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value) { return value; }
+std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer);
+void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value);
+using Promise_ArrayBuffer = Promise<ArrayBuffer>;
+Promise_ArrayBuffer create_Promise_ArrayBuffer();
+void resolve_Promise_ArrayBuffer(const Promise_ArrayBuffer& promise, const void* NULLABLE value);
+void listen_Promise_ArrayBuffer(const Promise_ArrayBuffer& promise, std::function<void(const void* NULLABLE)> listener);
+void reject_Promise_ArrayBuffer(const Promise_ArrayBuffer& promise, std::exception_ptr error);
+void listenError_Promise_ArrayBuffer(const Promise_ArrayBuffer& promise, std::function<void(const std::exception_ptr&)> listener);
+using Promise_swift__String = Promise<swift::String>;
+Promise_swift__String create_Promise_swift__String();
+void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NULLABLE value);
+void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NULLABLE)> listener);
+void reject_Promise_swift__String(const Promise_swift__String& promise, std::exception_ptr error);
+void listenError_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const std::exception_ptr&)> listener);
+using Promise_void = Promise<void>;
+Promise_void create_Promise_void();
+void resolve_Promise_void(const Promise_void& promise, const void* NULLABLE value);
+void listen_Promise_void(const Promise_void& promise, std::function<void(const void* NULLABLE)> listener);
+void reject_Promise_void(const Promise_void& promise, std::exception_ptr error);
+void listenError_Promise_void(const Promise_void& promise, std::function<void(const std::exception_ptr&)> listener);
+using Unsupported_std__variant_ArrayBuffer__std__string_ = margelo::nitro::UnsupportedSwiftType<6097162471572601142ULL>;
+using Callback_void = Callback<void()>;
+Callback_void create_Callback_void(std::function<void(void* NULLABLE)> closure);
+void callSync_Callback_void(const Callback_void& callback, void* NULLABLE result);
+Promise<void> callAsync_Callback_void(const Callback_void& callback);
+void callAndForget_Callback_void(const Callback_void& callback);
+using Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_ = Callback<void(margelo::nitro::UnsupportedSwiftType<6097162471572601142ULL>)>;
+Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_ create_Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_(std::function<void(void* NULLABLE, const void* NULLABLE)> closure);
+void callSync_Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_(const Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_& callback, const void* NULLABLE arg0, void* NULLABLE result);
+Promise<void> callAsync_Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_(const Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_& callback, const void* NULLABLE arg0);
+void callAndForget_Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_(const Callback_void_margelo__nitro__UnsupportedSwiftType_6097162471572601142ULL_& callback, const void* NULLABLE arg0);
+using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;
+Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<void(void* NULLABLE, const void* NULLABLE)> closure);
+void callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const void* NULLABLE arg0, void* NULLABLE result);
+Promise<void> callAsync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const void* NULLABLE arg0);
+void callAndForget_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const void* NULLABLE arg0);
+}

@@ -9,23 +9,17 @@ import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroRendererAppleCxx
 
-/**
- * Represents an instance of `ListenerSubscription`, backed by a C++ struct.
- */
-public typealias ListenerSubscription = margelo.nitro.renderer.ListenerSubscription
 
-public extension ListenerSubscription {
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
+@_expose(Cxx)
+public struct ListenerSubscription {
+  public var remove: any Callback<(), Void>
 
-  /**
-   * Create a new instance of `ListenerSubscription`.
-   */
-  init(remove: any Callback<(), Void>) {
-    self.init(remove)
+  public init(remove: any Callback<(), Void>) {
+    self.remove = remove
   }
 
-  @inline(__always)
-  var remove: any Callback<(), Void> {
-    return self.__remove
+  public static func fromInterop(_ remove: margelo.nitro.renderer.bridge.swift.Callback_void) -> Self {
+    return Self(remove: remove)
   }
+  public func get_remove() -> margelo.nitro.renderer.bridge.swift.Callback_void { return self.remove.toCpp() }
 }

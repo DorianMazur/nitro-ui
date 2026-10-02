@@ -33,6 +33,13 @@ import ${NitroConfig.current.getIosModuleName()}AppleCxx
  */
 public typealias ${enumType.enumName} = ${fullName}
 
+// A raw-value facade avoids Swift's bidirectional C++ enum export limitation.
+@_expose(Cxx)
+public struct Enum_${enumType.enumName} {
+  public let rawValue: Int32
+  public init(rawValue: Int32) { self.rawValue = rawValue }
+}
+
 public extension ${enumType.enumName} {
   /**
    * Get a ${enumType.enumName} for the given String value, or

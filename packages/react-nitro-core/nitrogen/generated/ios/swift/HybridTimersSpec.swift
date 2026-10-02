@@ -10,7 +10,7 @@ import NitroModulesAppleSwift
 /// See ``HybridTimersSpec``
 public protocol HybridTimersSpec_protocol: HybridObject {
   // Properties
-  
+
 
   // Methods
   func setTimeout(callback: any Callback<(), Void>, ms: Double) throws -> Double

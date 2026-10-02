@@ -4,90 +4,38 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #pragma once
-
 #include "HybridViewControllerSpec.hpp"
-
-// Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
-
-// Forward declaration of `HybridViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpec; }
-// Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
-// Forward declaration of `ListenerSubscription` to properly resolve imports.
-namespace margelo::nitro::renderer { struct ListenerSubscription; }
-// Forward declaration of `ModifierKey` to properly resolve imports.
-namespace margelo::nitro::renderer { enum class ModifierKey; }
-
-#include <memory>
-#include "HybridViewSpec.hpp"
-#include "HybridViewControllerSpec.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include <functional>
-#include "ListenerSubscription.hpp"
-#include <string>
-#include "ModifierKey.hpp"
-#include <vector>
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
+class HybridViewControllerSpecSwift: public virtual HybridViewControllerSpec {
+public:
+  explicit HybridViewControllerSpecSwift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& swiftPart): HybridObject(HybridViewControllerSpec::TAG), _swiftPart(swiftPart) {}
+  ReactNitroRenderer::HybridViewControllerSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
+  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
+  bool equals(const std::shared_ptr<HybridObject>& other) override {
+    auto value = std::dynamic_pointer_cast<HybridViewControllerSpecSwift>(other);
+    return value && _swiftPart.equals(value->_swiftPart);
+  }
+  void dispose() override { _swiftPart.dispose(); }
+  std::string toString() override;
 
-  /**
-   * The C++ part of HybridViewControllerSpec_cxx.swift.
-   *
-   * HybridViewControllerSpecSwift (C++) accesses HybridViewControllerSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
-   *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridViewControllerSpec_cxx can directly inherit from the C++ class HybridViewControllerSpec
-   * to simplify the whole structure and memory management.
-   */
-  class HybridViewControllerSpecSwift: public virtual HybridViewControllerSpec {
-  public:
-    // Constructor from a Swift instance
-    explicit HybridViewControllerSpecSwift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& swiftPart):
-      HybridObject(HybridViewControllerSpec::TAG),
-      _swiftPart(swiftPart) { }
+  std::shared_ptr<HybridViewSpec> getView() override;
+  ReactNitroRenderer::HybridViewSpec_cxx getView_Swift();
+  void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) override;
+  void present_Swift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion);
+  void dismiss(bool animated, const Callback<void()>& completion) override;
+  void dismiss_Swift(bool animated, const Callback<void()>& completion);
+  void removeAllChildren() override;
+  void removeAllChildren_Swift();
+  ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) override;
+  ReactNitroRenderer::ListenerSubscription addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::Enum_ModifierKey>& modifiers, const Callback<void()>& onPress);
 
-  public:
-    // Get the Swift part
-    inline ReactNitroRenderer::HybridViewControllerSpec_cxx& getSwiftPart() noexcept {
-      return _swiftPart;
-    }
-
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
-      return _swiftPart.getMemorySize();
-    }
-    bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridViewControllerSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
-    }
-    void dispose() noexcept override {
-      _swiftPart.dispose();
-    }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
-
-  public:
-    // Properties
-    std::shared_ptr<HybridViewSpec> getView() noexcept override;
-
-  public:
-    // Methods
-    void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) override;
-    void dismiss(bool animated, const Callback<void()>& completion) override;
-    void removeAllChildren() override;
-    ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) override;
-
-  private:
-    ReactNitroRenderer::HybridViewControllerSpec_cxx _swiftPart;
-  };
-
-} // namespace margelo::nitro::renderer
+protected:
+  void loadHybridMethods() override;
+private:
+  ReactNitroRenderer::HybridViewControllerSpec_cxx _swiftPart;
+};
+}

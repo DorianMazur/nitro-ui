@@ -1,180 +1,58 @@
-import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { createFileMetadataString } from '../helpers.js'
-import type { FileWithReferencedTypes } from '../SourceFile.js'
+import type { SourceFile } from '../SourceFile.js'
 import type { RecordType } from '../types/RecordType.js'
+import { fromSwift, toSwift } from './SwiftType.js'
+import { SwiftRecordType } from './types/SwiftRecordType.js'
+import { isSwiftTypeSupported, wrapSwiftType } from './wrapSwiftType.js'
 
-export function createSwiftRecordBridge(
-  record: RecordType
-): FileWithReferencedTypes[] {
-  const imports = record.getRequiredImports('swift').map((i) => `import ${i.name}`)
-  const iosModuleName = NitroConfig.current.getIosModuleName()
-  const swiftUmbrellaHeader = getUmbrellaHeaderName()
+export function createSwiftRecordBridge(record: RecordType): SourceFile {
+  const type = wrapSwiftType(record) as SwiftRecordType
+  const name = type.specializationName
+  const key = type.keyType
+  const value = type.valueType
+  const dictionary = record.getCode('swift')
+  const supported = isSwiftTypeSupported(record)
+  return {
+    name: `${name}.swift`,
+    language: 'swift',
+    platform: 'ios',
+    subdirectory: [],
+    content: `
+${createFileMetadataString(`${name}.swift`)}
 
-  const keyType = record.keyType.getCode('swift')
-  const valueType = record.valueType.getCode('swift')
-
-  const swiftRecordCode = `
-${createFileMetadataString(`${record.specializationName}.swift`)}
-
-${imports.join('\n')}
+import NitroModulesAppleSwift
+import CxxStdlib
+import ${NitroConfig.current.getIosModuleName()}AppleCxx
 
 @_expose(Cxx)
-public struct ${record.specializationName} {
-  private var storage: [${keyType}: ${valueType}]
-  public var dictionary: [${keyType}: ${valueType}] { storage }
+public struct ${name} {
+  public private(set) var dictionary: ${dictionary}
 
-  public init(_ dictionary: [${keyType}: ${valueType}]) {
-    self.storage = dictionary
-  }
-  public init(minimumCapacity: Int) {
-    self.storage = .init(minimumCapacity: minimumCapacity)
-  }
+  public init(_ dictionary: ${dictionary}) { self.dictionary = dictionary }
+  public init(minimumCapacity: Int) { self.dictionary = .init(minimumCapacity: minimumCapacity) }
 
-  public mutating func set(key: ${keyType}, value: ${valueType}) {
-    storage[key] = value
+  public mutating func set(key: ${key.getCode('swift')}, value: ${value.getCode('swift')}) {
+    ${supported ? `dictionary[${toSwift(key, 'key')}] = ${toSwift(value, 'value')}` : 'fatalError("This dictionary is not yet supported by Swift interop")'}
   }
 
-  public func makeCursor() -> Cursor {
-    return Cursor(storage)
+  public func makeCursor() -> Cursor { return Cursor(dictionary) }
+
+  @_expose(Cxx)
+  public struct Entry {
+    public let key: ${key.getCode('swift')}
+    public let value: ${value.getCode('swift')}
   }
 
+  @_expose(Cxx)
   public struct Cursor {
-    private var iterator: Dictionary<${keyType}, ${valueType}>.Iterator
-
-    fileprivate init(_ dictionary: [${keyType}: ${valueType}]) {
-      self.iterator = dictionary.makeIterator()
-    }
-
-    public mutating func next(key: inout ${keyType}, value: inout ${valueType}) -> Bool {
-      guard let entry = iterator.next() else {
-        return false
-      }
-      key = entry.key
-      value = entry.value
-      return true
+    private var iterator: ${dictionary}.Iterator
+    fileprivate init(_ dictionary: ${dictionary}) { iterator = dictionary.makeIterator() }
+    public mutating func next() -> Entry? {
+      ${supported ? `guard let entry = iterator.next() else { return nil }\n      return Entry(key: ${fromSwift(key, 'entry.key')}, value: ${fromSwift(value, 'entry.value')})` : 'fatalError("This dictionary is not yet supported by Swift interop")'}
     }
   }
 }
-  `.trim()
-
-  const jsiConverterHeaderCode = `
-${createFileMetadataString(`JSIConverter+${record.specializationName}.hpp`)}
-
-#pragma once
-
-#include <jsi/jsi.h>
-#include <NitroModulesCxx/JSIConverter.hpp>
-
-namespace ${iosModuleName} {
-  struct ${record.specializationName};
-} // namespace ${iosModuleName}
-
-namespace margelo::nitro {
-
-  using namespace facebook;
-
-  template <>
-  struct JSIConverter<${iosModuleName}::${record.specializationName}> {
-    static ${iosModuleName}::${record.specializationName} fromJSI(jsi::Runtime& runtime, const jsi::Value& value);
-    static jsi::Value toJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record);
-    static bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
-  };
-
-} // namespace margelo::nitro
-  `.trim()
-  const jsiConverterImplementationCode = `
-${createFileMetadataString(`JSIConverter+${record.specializationName}.cpp`)}
-
-#include "JSIConverter+${record.specializationName}.hpp"
-#include "${swiftUmbrellaHeader}"
-
-#include <NitroModulesCxx/JSIConverter.hpp>
-#include <NitroModulesCxx/JSIHelpers.hpp>
-#include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
-#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
-#include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
-#include <utility>
-
-
-namespace margelo::nitro {
-
-  ${iosModuleName}::${record.specializationName} JSIConverter<${iosModuleName}::${record.specializationName}>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    jsi::Object object = value.asObject(runtime);
-    jsi::Array keys = object.getPropertyNames(runtime);
-    size_t size = keys.length(runtime);
-    auto record = ${iosModuleName}::${record.specializationName}::init(size);
-    for (size_t i = 0; i < size; i++) {
-      jsi::Value jsKey = keys.getValueAtIndex(runtime, i);
-      jsi::Value jsValue = object.getProperty(runtime, jsKey);
-      // TODO: We need a nitrogen type that represents those Swift types in C++, currently its hardcoded to String
-      swift::String swiftKey = JSIConverter<swift::String>::fromJSI(runtime, jsKey);
-      swift::String swiftValue = JSIConverter<swift::String>::fromJSI(runtime, jsValue);
-      record.set(swiftKey, swiftValue);
-    }
-    return record;
+`,
   }
-
-  jsi::Value JSIConverter<${iosModuleName}::${record.specializationName}>::toJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record) {
-    jsi::Object object(runtime);
-    ${iosModuleName}::${record.specializationName}::Cursor cursor = record.makeCursor();
-    swift::String key = swift::String::init();
-    swift::String value = swift::String::init();
-    while (cursor.next(key, value)) {
-      jsi::Value jsKey = JSIConverter<swift::String>::toJSI(runtime, key);
-      jsi::Value jsValue = JSIConverter<swift::String>::toJSI(runtime, value);
-      object.setProperty(runtime, jsKey, std::move(jsValue));
-    }
-    return object;
-  }
-
-  bool JSIConverter<${iosModuleName}::${record.specializationName}>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    if (!value.isObject()) {
-      return false;
-    }
-    jsi::Object object = value.getObject(runtime);
-    if (!isPlainObject(runtime, object)) {
-      return false;
-    }
-    jsi::Array keys = object.getPropertyNames(runtime);
-    if (keys.length(runtime) == 0) {
-      return true;
-    }
-    jsi::Value firstKey = keys.getValueAtIndex(runtime, 0);
-    if (!JSIConverter<swift::String>::canConvert(runtime, firstKey)) {
-      return false;
-    }
-    jsi::Value firstValue = object.getProperty(runtime, firstKey);
-    return JSIConverter<swift::String>::canConvert(runtime, firstValue);
-  }
-
-} // namespace margelo::nitro
-  `.trim()
-
-  return [
-    {
-      content: swiftRecordCode,
-      language: 'swift',
-      name: `${record.specializationName}.swift`,
-      platform: 'ios',
-      subdirectory: [],
-      referencedTypes: [record.keyType, record.valueType],
-    },
-    {
-      content: jsiConverterHeaderCode,
-      language: 'c++',
-      name: `JSIConverter+${record.specializationName}.hpp`,
-      platform: 'ios',
-      subdirectory: [],
-      referencedTypes: [record.keyType, record.valueType],
-    },
-    {
-      content: jsiConverterImplementationCode,
-      language: 'c++',
-      name: `JSIConverter+${record.specializationName}.cpp`,
-      platform: 'ios',
-      subdirectory: [],
-      referencedTypes: [record.keyType, record.valueType],
-    },
-  ]
 }

@@ -4,148 +4,63 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroNetworkingAppleCxx
+import NitroModulesAppleSwift
 
-/**
- * A class implementation that bridges HybridNetworkingSpec over to C++.
- * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
- *
- * Also, some Swift types need to be bridged with special handling:
- * - Enums need to be wrapped in Structs, otherwise they cannot be accessed bi-directionally (Swift bug: https://github.com/swiftlang/swift/issues/75330)
- * - Other HybridObjects need to be wrapped/unwrapped from the Swift TCxx wrapper
- * - Throwing methods need to be wrapped with a Result<T, Error> type, as exceptions cannot be propagated to C++
- */
 @_expose(Cxx)
 open class HybridNetworkingSpec_cxx {
-  /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::bridge::swift`)
-   * from `ReactNitroNetworking-Swift-Cxx-Bridge.hpp`.
-   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
-   */
   public typealias bridge = margelo.nitro.networking.bridge.swift
-
-  /**
-   * Holds an instance of the `HybridNetworkingSpec` Swift protocol.
-   */
   private let __implementation: any HybridNetworkingSpec
+  private var __cxxPart: bridge.std__weak_ptr_HybridNetworkingSpec_ = .init()
 
-  /**
-   * Holds a weak pointer to the C++ class that wraps the Swift class.
-   */
-  private var __cxxPart: bridge.std__weak_ptr_HybridNetworkingSpec_
-
-  /**
-   * Create a new `HybridNetworkingSpec_cxx` that wraps the given `HybridNetworkingSpec`.
-   * All properties and methods bridge to C++ types.
-   */
   public init(_ implementation: any HybridNetworkingSpec) {
     self.__implementation = implementation
-    self.__cxxPart = .init()
-    /* no base class */
-  }
 
-  /**
-   * Get the actual `HybridNetworkingSpec` instance this class wraps.
-   */
-  @inline(__always)
-  public func getHybridNetworkingSpec() -> any HybridNetworkingSpec {
-    return __implementation
   }
+  public func getHybridNetworkingSpec() -> any HybridNetworkingSpec { return __implementation }
 
-  /**
-   * Casts this instance to a retained unsafe raw pointer.
-   * This acquires one additional strong reference on the object!
-   */
+  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
   public func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
-
-  /**
-   * Casts an unsafe pointer to a `HybridNetworkingSpec_cxx`.
-   * The pointer has to be a retained opaque `Unmanaged<HybridNetworkingSpec_cxx>`.
-   * This removes one strong reference from the object!
-   */
   public class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridNetworkingSpec_cxx {
     return Unmanaged<HybridNetworkingSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
-
-  /**
-   * Gets (or creates) the C++ part of this Hybrid Object.
-   * The C++ part is a `std::shared_ptr<HybridNetworkingSpec>`.
-   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridNetworkingSpec_ {
-    let cachedCxxPart = self.__cxxPart.lock()
-    if cachedCxxPart.use_count() > 0 {
-      return cachedCxxPart
-    } else {
-      let newCxxPart = bridge.create_std__shared_ptr_HybridNetworkingSpec_(self.toUnsafe())
-      __cxxPart = bridge.weakify_std__shared_ptr_HybridNetworkingSpec_(newCxxPart)
-      return newCxxPart
-    }
+    let cached = __cxxPart.lock()
+    if cached.use_count() > 0 { return cached }
+    let value = bridge.create_std__shared_ptr_HybridNetworkingSpec_(self.toUnsafe())
+    __cxxPart = bridge.weakify_std__shared_ptr_HybridNetworkingSpec_(value)
+    return value
   }
 
-  
 
-  /**
-   * Get the memory size of the Swift class (plus size of any other allocations)
-   * so the JS VM can properly track it and garbage-collect the JS object if needed.
-   */
-  @inline(__always)
   public var memorySize: Int {
-    return MemoryHelper.getSizeOf(self.__implementation) + self.__implementation.memorySize
+    return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
+  public func equals(other: HybridNetworkingSpec_cxx) -> Bool { return __implementation === other.__implementation }
+  public func dispose() { __implementation.dispose() }
+  public func toString() -> String { return __implementation.toString() }
 
-  /**
-   * Compares this object with the given [other] object for reference equality.
-   */
-  @inline(__always)
-  public func equals(other: HybridNetworkingSpec_cxx) -> Bool {
-    return self.__implementation === other.__implementation
-  }
-
-  /**
-   * Call dispose() on the Swift class.
-   * This _may_ be called manually from JS.
-   */
-  @inline(__always)
-  public func dispose() {
-    self.__implementation.dispose()
-  }
-
-  /**
-   * Call toString() on the Swift class.
-   */
-  @inline(__always)
-  public func toString() -> String {
-    return self.__implementation.toString()
-  }
-
-  // Properties
-  
-
-  // Methods
-  @inline(__always)
-  public final func fetch(url: String) -> bridge.Result_Promise_std__shared_ptr_HybridResponseSpec__ {
+  public final func fetch(url: String, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
     do {
-      let __result = try self.__implementation.fetch(url: url)
-      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
-      return .withError(RuntimeError("Not yet implemented!").toCpp())
-    } catch (let __error) {
-      return .withError(__error.toCpp())
+      let value = try __implementation.fetch(url: url)
+      __outResult.assumingMemoryBound(to: margelo.nitro.networking.bridge.swift.Promise_ReactNitroNetworking__HybridResponseSpec_cxx.self).initialize(to: value.toCpp())
+      return .init()
+    } catch {
+      return error.toCpp()
     }
   }
-  
-  @inline(__always)
-  public final func createWebSocket(url: String) -> bridge.Result_std__shared_ptr_HybridWebSocketSpec_ {
+
+  public final func createWebSocket(url: String, __outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
     do {
-      let __result = try self.__implementation.createWebSocket(url: url)
-      // TODO: Currently we cannot bridge results like HYbridObjects yet... return .withValue(consume __result)
-      return .withError(RuntimeError("Not yet implemented!").toCpp())
-    } catch (let __error) {
-      return .withError(__error.toCpp())
+      let value = try __implementation.createWebSocket(url: url)
+      __outResult.assumingMemoryBound(to: HybridWebSocketSpec_cxx.self).initialize(to: value.getCxxWrapper())
+      return .init()
+    } catch {
+      return error.toCpp()
     }
   }
 }

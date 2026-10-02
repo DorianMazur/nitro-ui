@@ -10,7 +10,7 @@ import NitroModulesAppleSwift
 /// See ``HybridLoggerSpec``
 public protocol HybridLoggerSpec_protocol: HybridObject {
   // Properties
-  
+
 
   // Methods
   func debug(message: String) throws -> Void

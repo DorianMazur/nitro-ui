@@ -1,79 +1,121 @@
-import { ArrayType } from "../types/ArrayType.js";
-import { CallbackType } from "../types/CallbackType.js";
-import { getTypeAs } from "../types/getTypeAs.js";
-import { NamedWrappingType } from "../types/NamedWrappingType.js";
-import { OptionalType } from "../types/OptionalType.js";
-import { PromiseType } from "../types/PromiseType.js";
-import { RecordType } from "../types/RecordType.js";
-import { ResultWrappingType } from "../types/ResultWrappingType.js";
-import type { Type } from "../types/Type.js";
-import { SwiftAnyJSONType } from "./types/SwiftAnyJSONType.js";
-import { SwiftArrayType } from "./types/SwiftArrayType.js";
-import { SwiftCallbackType } from "./types/SwiftCallbackType.js";
-import { SwiftNullType } from "./types/SwiftNullType.js";
-import { SwiftOptionalType } from "./types/SwiftOptionalType.js";
-import { SwiftPromiseType } from "./types/SwiftPromiseType.js";
-import { SwiftRecordType } from "./types/SwiftRecordType.js";
-import { SwiftResultWrappingType } from "./types/SwiftResultWrappingType.js";
-import { SwiftStringType } from "./types/SwiftStringType.js";
+import { ArrayType } from '../types/ArrayType.js'
+import { getReferencedTypes } from '../getReferencedTypes.js'
+import { CallbackType } from '../types/CallbackType.js'
+import { getTypeAs } from '../types/getTypeAs.js'
+import { NamedWrappingType } from '../types/NamedWrappingType.js'
+import { OptionalType } from '../types/OptionalType.js'
+import { PromiseType } from '../types/PromiseType.js'
+import { RecordType } from '../types/RecordType.js'
+import type { Type } from '../types/Type.js'
+import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
+import { SwiftArrayType } from './types/SwiftArrayType.js'
+import { SwiftCallbackType } from './types/SwiftCallbackType.js'
+import { SwiftNullType } from './types/SwiftNullType.js'
+import { SwiftOptionalType } from './types/SwiftOptionalType.js'
+import { SwiftPromiseType } from './types/SwiftPromiseType.js'
+import { SwiftRecordType } from './types/SwiftRecordType.js'
+import { SwiftStringType } from './types/SwiftStringType.js'
+
+import { EnumType } from '../types/EnumType.js'
+import { SwiftEnumType } from './types/SwiftEnumType.js'
+import { HybridObjectType } from '../types/HybridObjectType.js'
+import { StructType } from '../types/StructType.js'
+import { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
+import { SwiftStructType } from './types/SwiftStructType.js'
+import { SwiftErrorType } from './types/SwiftErrorType.js'
+import { SwiftUnsupportedType } from './types/SwiftUnsupportedType.js'
+
+function wrapSwiftTemplateArgument(type: Type): Type {
+  if (type instanceof NamedWrappingType)
+    return wrapSwiftTemplateArgument(type.type)
+  // Swift's Array/Optional templates require metadata constraints that are only
+  // declared in the generated Swift header, after Swift imports our aliases.
+  // TODO: Support these arguments without forward-declaring constrained templates.
+  if (type.kind === 'array' || type.kind === 'optional')
+    return new SwiftUnsupportedType(type)
+  return wrapSwiftType(type)
+}
+
+export function isSwiftTypeSupported(type: Type): boolean {
+  return getReferencedTypes(type).every((referenced) => {
+    const wrapped = wrapSwiftType(referenced)
+    if (wrapped instanceof SwiftUnsupportedType) return false
+    if (wrapped instanceof SwiftPromiseType)
+      return !(wrapped.resultingType instanceof SwiftUnsupportedType)
+    if (wrapped instanceof SwiftCallbackType)
+      return (
+        !(wrapped.returnType instanceof SwiftUnsupportedType) &&
+        wrapped.parameters.every(
+          (p) =>
+            !(
+              p instanceof NamedWrappingType &&
+              p.type instanceof SwiftUnsupportedType
+            )
+        )
+      )
+    return true
+  })
+}
 
 export function wrapSwiftType(type: Type): Type {
+  if (type instanceof NamedWrappingType) return wrapSwiftType(type.type)
   switch (type.kind) {
-    case "number":
-    case "boolean":
-    case "int64":
-    case "uint64":
-    case "void":
-      // Primitives are copied 1:1
+    case 'number':
+    case 'boolean':
+    case 'int64':
+    case 'uint64':
+    case 'void':
+    case 'array-buffer':
       return type
-    case "array-buffer":
-      // The C++ ArrayBuffer type is used directly from Swift, transported as a protocol
-      return type
-    case "callback":
-      // The C++ Callback type is used directly from Swift, as a specialized template
-      const callbackType = getTypeAs(type, CallbackType)
-      const returnType = wrapSwiftType(callbackType.returnType)
-      const parametersTypes = callbackType.parameters.map((p) => new NamedWrappingType(p.name, wrapSwiftType(p)))
-      return new SwiftCallbackType(returnType, parametersTypes)
-    case "promise":
-      // The C++ Promise type is used directly from Swift, as a specialized template
-      const promiseType = getTypeAs(type, PromiseType)
-      const resolvingType = wrapSwiftType(promiseType.resultingType)
-      return new SwiftPromiseType(resolvingType)
-    case "record":
-      const recordType = getTypeAs(type, RecordType)
-      const keyType = wrapSwiftType(recordType.keyType)
-      const valueType = wrapSwiftType(recordType.valueType)
-      return new SwiftRecordType(keyType, valueType)
-    case "string":
+    case 'enum':
+      return new SwiftEnumType(getTypeAs(type, EnumType))
+    case 'callback': {
+      const callback = getTypeAs(type, CallbackType)
+      return new SwiftCallbackType(
+        wrapSwiftTemplateArgument(callback.returnType),
+        callback.parameters.map(
+          (p) => new NamedWrappingType(p.name, wrapSwiftTemplateArgument(p))
+        )
+      )
+    }
+    case 'promise':
+      return new SwiftPromiseType(
+        wrapSwiftTemplateArgument(getTypeAs(type, PromiseType).resultingType)
+      )
+    case 'record': {
+      const record = getTypeAs(type, RecordType)
+      return new SwiftRecordType(
+        wrapSwiftType(record.keyType),
+        wrapSwiftType(record.valueType)
+      )
+    }
+    case 'string':
       return new SwiftStringType()
-    case "array":
-      const arrayType = getTypeAs(type, ArrayType)
-      const itemType = wrapSwiftType(arrayType.itemType)
-      return new SwiftArrayType(itemType)
-    case "optional":
-      const optionalType = getTypeAs(type, OptionalType)
-      const wrappingType = wrapSwiftType(optionalType.wrappingType)
-      return new SwiftOptionalType(wrappingType)
-    case "any-json":
+    case 'array':
+      return new SwiftArrayType(
+        wrapSwiftType(getTypeAs(type, ArrayType).itemType)
+      )
+    case 'optional':
+      return new SwiftOptionalType(
+        wrapSwiftType(getTypeAs(type, OptionalType).wrappingType)
+      )
+    case 'any-json':
       return new SwiftAnyJSONType()
-    case "null":
+    case 'null':
       return new SwiftNullType()
-    case "result-wrapper":
-      const resultType = getTypeAs(type, ResultWrappingType)
-      const resultingType = wrapSwiftType(resultType.result)
-      return new SwiftResultWrappingType(resultingType)
-    case "custom-type":
-      throw new Error(`"custom-type" is not yet supported in Swift!`)
-    case "enum":
-    case "error":
-    case "hybrid-object":
-    case "hybrid-object-base":
-    case "struct":
-    case "tuple":
-    case "variant":
-    case "date":
-      // TODO: Not yet implemented/bridged to Swift
-      return type
+    case 'error':
+      return new SwiftErrorType()
+    case 'hybrid-object':
+      return new SwiftHybridObjectType(getTypeAs(type, HybridObjectType))
+    case 'struct': {
+      const struct = getTypeAs(type, StructType)
+      return new SwiftStructType(struct.structName, struct.properties)
+    }
+    case 'custom-type':
+    case 'hybrid-object-base':
+    case 'tuple':
+    case 'variant':
+    case 'date':
+      return new SwiftUnsupportedType(type)
   }
 }

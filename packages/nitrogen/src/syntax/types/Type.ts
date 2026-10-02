@@ -23,7 +23,6 @@ export type TypeKind =
   | 'struct'
   | 'tuple'
   | 'variant'
-  | 'result-wrapper'
   | 'date'
   | 'void'
 

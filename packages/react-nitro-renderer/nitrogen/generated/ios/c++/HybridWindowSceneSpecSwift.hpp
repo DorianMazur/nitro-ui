@@ -4,75 +4,30 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #pragma once
-
 #include "HybridWindowSceneSpec.hpp"
-
-// Forward declaration of `HybridWindowSceneSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
-
-// Forward declaration of `HybridWindowSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridWindowSpec; }
-
-#include <memory>
-#include "HybridWindowSpec.hpp"
-#include <vector>
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
+class HybridWindowSceneSpecSwift: public virtual HybridWindowSceneSpec {
+public:
+  explicit HybridWindowSceneSpecSwift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& swiftPart): HybridObject(HybridWindowSceneSpec::TAG), _swiftPart(swiftPart) {}
+  ReactNitroRenderer::HybridWindowSceneSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
+  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
+  bool equals(const std::shared_ptr<HybridObject>& other) override {
+    auto value = std::dynamic_pointer_cast<HybridWindowSceneSpecSwift>(other);
+    return value && _swiftPart.equals(value->_swiftPart);
+  }
+  void dispose() override { _swiftPart.dispose(); }
+  std::string toString() override;
 
-  /**
-   * The C++ part of HybridWindowSceneSpec_cxx.swift.
-   *
-   * HybridWindowSceneSpecSwift (C++) accesses HybridWindowSceneSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
-   *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridWindowSceneSpec_cxx can directly inherit from the C++ class HybridWindowSceneSpec
-   * to simplify the whole structure and memory management.
-   */
-  class HybridWindowSceneSpecSwift: public virtual HybridWindowSceneSpec {
-  public:
-    // Constructor from a Swift instance
-    explicit HybridWindowSceneSpecSwift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& swiftPart):
-      HybridObject(HybridWindowSceneSpec::TAG),
-      _swiftPart(swiftPart) { }
+  std::vector<std::shared_ptr<HybridWindowSpec>> getWindows() override;
+  swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx> getWindows_Swift();
 
-  public:
-    // Get the Swift part
-    inline ReactNitroRenderer::HybridWindowSceneSpec_cxx& getSwiftPart() noexcept {
-      return _swiftPart;
-    }
-
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
-      return _swiftPart.getMemorySize();
-    }
-    bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridWindowSceneSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
-    }
-    void dispose() noexcept override {
-      _swiftPart.dispose();
-    }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
-
-  public:
-    // Properties
-    std::vector<std::shared_ptr<HybridWindowSpec>> getWindows() noexcept override;
-
-  public:
-    // Methods
-    
-
-  private:
-    ReactNitroRenderer::HybridWindowSceneSpec_cxx _swiftPart;
-  };
-
-} // namespace margelo::nitro::renderer
+protected:
+  void loadHybridMethods() override;
+private:
+  ReactNitroRenderer::HybridWindowSceneSpec_cxx _swiftPart;
+};
+}

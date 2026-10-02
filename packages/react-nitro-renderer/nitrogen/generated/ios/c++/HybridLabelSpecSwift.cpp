@@ -4,21 +4,36 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #include "HybridLabelSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::renderer {
-
-// Properties
-std::optional<std::string> HybridLabelSpecSwift::getText() noexcept {
-  auto __result = _swiftPart.getText();
-  return __result;
-}
-void HybridLabelSpecSwift::setText(const std::optional<std::string>& text) noexcept {
-  _swiftPart.setText(text);
+std::string HybridLabelSpecSwift::toString() {
+  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
-// Methods
+std::optional<std::string> HybridLabelSpecSwift::getText() {
+  throw std::runtime_error("Label.getText: direct C++ to Swift conversion is not yet implemented");
+}
 
+swift::Optional<swift::String> HybridLabelSpecSwift::getText_Swift() {
+  return withSwiftResult<swift::Optional<swift::String>>([&](void* result) { return _swiftPart.getText(result); });
+}
 
-} // namespace margelo::nitro::renderer
+void HybridLabelSpecSwift::setText(const std::optional<std::string>& text) {
+  throw std::runtime_error("Label.setText: direct C++ to Swift conversion is not yet implemented");
+}
+
+void HybridLabelSpecSwift::setText_Swift(const swift::Optional<swift::String>& text) {
+  return withSwiftResult<void>([&](void* result) { return _swiftPart.setText(text); });
+}
+
+void HybridLabelSpecSwift::loadHybridMethods() {
+  HybridViewSpecSwift::loadHybridMethods();
+  HybridLabelSpec::loadHybridMethods();
+  registerHybrids(this, [](Prototype& prototype) {
+    prototype.registerHybridGetter("text", &HybridLabelSpecSwift::getText_Swift);
+    prototype.registerHybridSetter("text", &HybridLabelSpecSwift::setText_Swift);
+  });
+}
+}

@@ -4,65 +4,117 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #include "HybridResponseSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::networking {
-
-// Properties
-std::unordered_map<std::string, std::string> HybridResponseSpecSwift::getHeaders() noexcept {
-  auto __result = _swiftPart.getHeaders();
-  return __result;
-}
-double HybridResponseSpecSwift::getStatus() noexcept {
-  return _swiftPart.getStatus();
-}
-bool HybridResponseSpecSwift::getOk() noexcept {
-  return _swiftPart.getOk();
-}
-std::string HybridResponseSpecSwift::getStatusText() noexcept {
-  auto __result = _swiftPart.getStatusText();
-  return __result;
-}
-std::string HybridResponseSpecSwift::getUrl() noexcept {
-  auto __result = _swiftPart.getUrl();
-  return __result;
-}
-bool HybridResponseSpecSwift::getRedirected() noexcept {
-  return _swiftPart.getRedirected();
-}
-ResponseType HybridResponseSpecSwift::getType() noexcept {
-  auto __result = _swiftPart.getType();
-  return __result;
-}
-bool HybridResponseSpecSwift::getBodyUsed() noexcept {
-  return _swiftPart.getBodyUsed();
+std::string HybridResponseSpecSwift::toString() {
+  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
-// Methods
+std::unordered_map<std::string, std::string> HybridResponseSpecSwift::getHeaders() {
+  throw std::runtime_error("Response.getHeaders: direct C++ to Swift conversion is not yet implemented");
+}
+
+ReactNitroNetworking::Record_swift__String_swift__String HybridResponseSpecSwift::getHeaders_Swift() {
+  return withSwiftResult<ReactNitroNetworking::Record_swift__String_swift__String>([&](void* result) { return _swiftPart.getHeaders(result); });
+}
+
+double HybridResponseSpecSwift::getStatus() {
+  throw std::runtime_error("Response.getStatus: direct C++ to Swift conversion is not yet implemented");
+}
+
+double HybridResponseSpecSwift::getStatus_Swift() {
+  return withSwiftResult<double>([&](void* result) { return _swiftPart.getStatus(result); });
+}
+
+bool HybridResponseSpecSwift::getOk() {
+  throw std::runtime_error("Response.getOk: direct C++ to Swift conversion is not yet implemented");
+}
+
+bool HybridResponseSpecSwift::getOk_Swift() {
+  return withSwiftResult<bool>([&](void* result) { return _swiftPart.getOk(result); });
+}
+
+std::string HybridResponseSpecSwift::getStatusText() {
+  throw std::runtime_error("Response.getStatusText: direct C++ to Swift conversion is not yet implemented");
+}
+
+swift::String HybridResponseSpecSwift::getStatusText_Swift() {
+  return withSwiftResult<swift::String>([&](void* result) { return _swiftPart.getStatusText(result); });
+}
+
+std::string HybridResponseSpecSwift::getUrl() {
+  throw std::runtime_error("Response.getUrl: direct C++ to Swift conversion is not yet implemented");
+}
+
+swift::String HybridResponseSpecSwift::getUrl_Swift() {
+  return withSwiftResult<swift::String>([&](void* result) { return _swiftPart.getUrl(result); });
+}
+
+bool HybridResponseSpecSwift::getRedirected() {
+  throw std::runtime_error("Response.getRedirected: direct C++ to Swift conversion is not yet implemented");
+}
+
+bool HybridResponseSpecSwift::getRedirected_Swift() {
+  return withSwiftResult<bool>([&](void* result) { return _swiftPart.getRedirected(result); });
+}
+
+ResponseType HybridResponseSpecSwift::getType() {
+  throw std::runtime_error("Response.getType: direct C++ to Swift conversion is not yet implemented");
+}
+
+ReactNitroNetworking::Enum_ResponseType HybridResponseSpecSwift::getType_Swift() {
+  return withSwiftResult<ReactNitroNetworking::Enum_ResponseType>([&](void* result) { return _swiftPart.getType(result); });
+}
+
+bool HybridResponseSpecSwift::getBodyUsed() {
+  throw std::runtime_error("Response.getBodyUsed: direct C++ to Swift conversion is not yet implemented");
+}
+
+bool HybridResponseSpecSwift::getBodyUsed_Swift() {
+  return withSwiftResult<bool>([&](void* result) { return _swiftPart.getBodyUsed(result); });
+}
+
 Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer() {
-  auto __result = _swiftPart.arrayBuffer();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-Promise<std::string> HybridResponseSpecSwift::json() {
-  auto __result = _swiftPart.json();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-Promise<std::string> HybridResponseSpecSwift::text() {
-  auto __result = _swiftPart.text();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
-  auto __value = std::move(__result.value());
-  return __value;
+  throw std::runtime_error("Response.arrayBuffer: direct C++ to Swift conversion is not yet implemented");
 }
 
-} // namespace margelo::nitro::networking
+Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer_Swift() {
+  return withSwiftResult<Promise<ArrayBuffer>>([&](void* result) { return _swiftPart.arrayBuffer(result); });
+}
+
+Promise<std::string> HybridResponseSpecSwift::json() {
+  throw std::runtime_error("Response.json: direct C++ to Swift conversion is not yet implemented");
+}
+
+Promise<swift::String> HybridResponseSpecSwift::json_Swift() {
+  return withSwiftResult<Promise<swift::String>>([&](void* result) { return _swiftPart.json(result); });
+}
+
+Promise<std::string> HybridResponseSpecSwift::text() {
+  throw std::runtime_error("Response.text: direct C++ to Swift conversion is not yet implemented");
+}
+
+Promise<swift::String> HybridResponseSpecSwift::text_Swift() {
+  return withSwiftResult<Promise<swift::String>>([&](void* result) { return _swiftPart.text(result); });
+}
+
+void HybridResponseSpecSwift::loadHybridMethods() {
+
+  HybridResponseSpec::loadHybridMethods();
+  registerHybrids(this, [](Prototype& prototype) {
+    prototype.registerHybridGetter("headers", &HybridResponseSpecSwift::getHeaders_Swift);
+    prototype.registerHybridGetter("status", &HybridResponseSpecSwift::getStatus_Swift);
+    prototype.registerHybridGetter("ok", &HybridResponseSpecSwift::getOk_Swift);
+    prototype.registerHybridGetter("statusText", &HybridResponseSpecSwift::getStatusText_Swift);
+    prototype.registerHybridGetter("url", &HybridResponseSpecSwift::getUrl_Swift);
+    prototype.registerHybridGetter("redirected", &HybridResponseSpecSwift::getRedirected_Swift);
+    prototype.registerHybridGetter("type", &HybridResponseSpecSwift::getType_Swift);
+    prototype.registerHybridGetter("bodyUsed", &HybridResponseSpecSwift::getBodyUsed_Swift);
+    prototype.registerHybridMethod("arrayBuffer", &HybridResponseSpecSwift::arrayBuffer_Swift);
+    prototype.registerHybridMethod("json", &HybridResponseSpecSwift::json_Swift);
+    prototype.registerHybridMethod("text", &HybridResponseSpecSwift::text_Swift);
+  });
+}
+}

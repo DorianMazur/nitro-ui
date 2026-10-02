@@ -11,37 +11,33 @@ import ReactNitroCoreAppleCxx
 
 public typealias Callback_void = margelo.nitro.core.bridge.swift.Callback_void
 
-extension Callback_void: Callback<(), Void> {
+extension Callback_void: Callback {
+  public typealias Arguments = ()
+  public typealias Return = Void
+  public typealias AsyncResult = margelo.nitro.core.bridge.swift.Promise_void
   private typealias bridge = margelo.nitro.core.bridge.swift
 
-  public func callSync(_ arguments: ()) -> Void {
-    bridge.callSync_Callback_void(self)
+  public func callSync(_ arguments: Arguments) -> Return {
+    bridge.callSync_Callback_void(self, nil)
   }
-
-  public func callAndForget(_ arguments: ()) {
+  public func callAsync(_ arguments: Arguments) -> AsyncResult {
+    return bridge.callAsync_Callback_void(self)
+  }
+  public func callAndForget(_ arguments: Arguments) {
     bridge.callAndForget_Callback_void(self)
   }
-
-  public func callAsync(_ arguments: ()) -> some Promise<Void> {
-    let __result = bridge.callAsync_Callback_void(self)
-    return __result
-  }
-
-  public init(_ closure: @escaping () -> Void) {
-    self = Callback_void.make(.init(consume closure))
+  public init(_ closure: @escaping () -> Return) {
+    self = bridge.create_Callback_void(.init { result in
+      closure()
+    })
   }
 }
 
 extension Callback<(), Void> {
-  private typealias bridge = margelo.nitro.core.bridge.swift
-
   func toCpp() -> Callback_void {
-    if let self = self as? Callback_void {
-      return self
-    } else {
-      return Callback_void.make(.init({ () -> Void in
-        return self.callSync()
-      }))
+    if let value = self as? Callback_void { return value }
+    return Callback_void {
+      self.callSync(())
     }
   }
 }

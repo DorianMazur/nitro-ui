@@ -4,74 +4,32 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #pragma once
-
 #include "HybridAnimationFrameSchedulerSpec.hpp"
-
-// Forward declaration of `HybridAnimationFrameSchedulerSpec_cxx` to properly resolve imports.
-namespace ReactNitroCore { class HybridAnimationFrameSchedulerSpec_cxx; }
-
-
-
-#include <NitroModulesCxx/Callback.hpp>
-#include <functional>
 
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::core {
+class HybridAnimationFrameSchedulerSpecSwift: public virtual HybridAnimationFrameSchedulerSpec {
+public:
+  explicit HybridAnimationFrameSchedulerSpecSwift(const ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& swiftPart): HybridObject(HybridAnimationFrameSchedulerSpec::TAG), _swiftPart(swiftPart) {}
+  ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
+  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
+  bool equals(const std::shared_ptr<HybridObject>& other) override {
+    auto value = std::dynamic_pointer_cast<HybridAnimationFrameSchedulerSpecSwift>(other);
+    return value && _swiftPart.equals(value->_swiftPart);
+  }
+  void dispose() override { _swiftPart.dispose(); }
+  std::string toString() override;
 
-  /**
-   * The C++ part of HybridAnimationFrameSchedulerSpec_cxx.swift.
-   *
-   * HybridAnimationFrameSchedulerSpecSwift (C++) accesses HybridAnimationFrameSchedulerSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
-   *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridAnimationFrameSchedulerSpec_cxx can directly inherit from the C++ class HybridAnimationFrameSchedulerSpec
-   * to simplify the whole structure and memory management.
-   */
-  class HybridAnimationFrameSchedulerSpecSwift: public virtual HybridAnimationFrameSchedulerSpec {
-  public:
-    // Constructor from a Swift instance
-    explicit HybridAnimationFrameSchedulerSpecSwift(const ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& swiftPart):
-      HybridObject(HybridAnimationFrameSchedulerSpec::TAG),
-      _swiftPart(swiftPart) { }
+  double requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) override;
+  double requestAnimationFrame_Swift(const Callback<void(double /* timestamp */)>& callback);
+  void cancelAnimationFrame(double id) override;
+  void cancelAnimationFrame_Swift(double id);
 
-  public:
-    // Get the Swift part
-    inline ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& getSwiftPart() noexcept {
-      return _swiftPart;
-    }
-
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
-      return _swiftPart.getMemorySize();
-    }
-    bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridAnimationFrameSchedulerSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
-    }
-    void dispose() noexcept override {
-      _swiftPart.dispose();
-    }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
-
-  public:
-    // Properties
-    
-
-  public:
-    // Methods
-    double requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) override;
-    void cancelAnimationFrame(double id) override;
-
-  private:
-    ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx _swiftPart;
-  };
-
-} // namespace margelo::nitro::core
+protected:
+  void loadHybridMethods() override;
+private:
+  ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx _swiftPart;
+};
+}

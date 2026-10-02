@@ -4,84 +4,44 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #pragma once
-
-#include "HybridViewSpec.hpp"
-
-// Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
-
-// Forward declaration of `Frame` to properly resolve imports.
-namespace margelo::nitro::renderer { struct Frame; }
-// Forward declaration of `HybridViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpec; }
-
-#include <optional>
-#include "Frame.hpp"
-#include <memory>
 #include "HybridViewSpec.hpp"
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
+class HybridViewSpecSwift: public virtual HybridViewSpec {
+public:
+  explicit HybridViewSpecSwift(const ReactNitroRenderer::HybridViewSpec_cxx& swiftPart): HybridObject(HybridViewSpec::TAG), _swiftPart(swiftPart) {}
+  ReactNitroRenderer::HybridViewSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
+  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
+  bool equals(const std::shared_ptr<HybridObject>& other) override {
+    auto value = std::dynamic_pointer_cast<HybridViewSpecSwift>(other);
+    return value && _swiftPart.equals(value->_swiftPart);
+  }
+  void dispose() override { _swiftPart.dispose(); }
+  std::string toString() override;
 
-  /**
-   * The C++ part of HybridViewSpec_cxx.swift.
-   *
-   * HybridViewSpecSwift (C++) accesses HybridViewSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
-   *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridViewSpec_cxx can directly inherit from the C++ class HybridViewSpec
-   * to simplify the whole structure and memory management.
-   */
-  class HybridViewSpecSwift: public virtual HybridViewSpec {
-  public:
-    // Constructor from a Swift instance
-    explicit HybridViewSpecSwift(const ReactNitroRenderer::HybridViewSpec_cxx& swiftPart):
-      HybridObject(HybridViewSpec::TAG),
-      _swiftPart(swiftPart) { }
+  double getYogaNodePtr() override;
+  double getYogaNodePtr_Swift();
+  std::optional<double> getBackgroundColor() override;
+  swift::Optional<double> getBackgroundColor_Swift();
+  Frame getFrame() override;
+  ReactNitroRenderer::Frame getFrame_Swift();
+  void setFrame(const Frame& frame) override;
+  void setFrame_Swift(const ReactNitroRenderer::Frame& frame);
+  void setBackgroundColor(double color) override;
+  void setBackgroundColor_Swift(double color);
+  void appendChild(const std::shared_ptr<HybridViewSpec>& child) override;
+  void appendChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
+  void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) override;
+  void insertBefore_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child, const ReactNitroRenderer::HybridViewSpec_cxx& beforeChild);
+  void removeChild(const std::shared_ptr<HybridViewSpec>& child) override;
+  void removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
 
-  public:
-    // Get the Swift part
-    inline ReactNitroRenderer::HybridViewSpec_cxx& getSwiftPart() noexcept {
-      return _swiftPart;
-    }
-
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
-      return _swiftPart.getMemorySize();
-    }
-    bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridViewSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
-    }
-    void dispose() noexcept override {
-      _swiftPart.dispose();
-    }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
-
-  public:
-    // Properties
-    double getYogaNodePtr() noexcept override;
-    std::optional<double> getBackgroundColor() noexcept override;
-
-  public:
-    // Methods
-    Frame getFrame() override;
-    void setFrame(const Frame& frame) override;
-    void setBackgroundColor(double color) override;
-    void appendChild(const std::shared_ptr<HybridViewSpec>& child) override;
-    void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) override;
-    void removeChild(const std::shared_ptr<HybridViewSpec>& child) override;
-
-  private:
-    ReactNitroRenderer::HybridViewSpec_cxx _swiftPart;
-  };
-
-} // namespace margelo::nitro::renderer
+protected:
+  void loadHybridMethods() override;
+private:
+  ReactNitroRenderer::HybridViewSpec_cxx _swiftPart;
+};
+}

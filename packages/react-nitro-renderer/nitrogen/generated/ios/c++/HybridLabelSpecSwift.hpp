@@ -4,77 +4,32 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #pragma once
-
 #include "HybridLabelSpec.hpp"
-
-// Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
-
-// Forward declaration of `HybridViewSpecSwift` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpecSwift; }
-
-#include <string>
-#include <optional>
 #include "HybridViewSpecSwift.hpp"
-
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
+class HybridLabelSpecSwift: public virtual HybridLabelSpec, public virtual HybridViewSpecSwift {
+public:
+  explicit HybridLabelSpecSwift(const ReactNitroRenderer::HybridLabelSpec_cxx& swiftPart): HybridObject(HybridLabelSpec::TAG), HybridViewSpecSwift(swiftPart), _swiftPart(swiftPart) {}
+  ReactNitroRenderer::HybridLabelSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
+  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
+  bool equals(const std::shared_ptr<HybridObject>& other) override {
+    auto value = std::dynamic_pointer_cast<HybridLabelSpecSwift>(other);
+    return value && _swiftPart.equals(value->_swiftPart);
+  }
+  void dispose() override { _swiftPart.dispose(); }
+  std::string toString() override;
 
-  /**
-   * The C++ part of HybridLabelSpec_cxx.swift.
-   *
-   * HybridLabelSpecSwift (C++) accesses HybridLabelSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
-   *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridLabelSpec_cxx can directly inherit from the C++ class HybridLabelSpec
-   * to simplify the whole structure and memory management.
-   */
-  class HybridLabelSpecSwift: public virtual HybridLabelSpec, public virtual HybridViewSpecSwift {
-  public:
-    // Constructor from a Swift instance
-    explicit HybridLabelSpecSwift(const ReactNitroRenderer::HybridLabelSpec_cxx& swiftPart):
-      HybridObject(HybridLabelSpec::TAG),
-      HybridViewSpecSwift(swiftPart),
-      _swiftPart(swiftPart) { }
+  std::optional<std::string> getText() override;
+  swift::Optional<swift::String> getText_Swift();
+  void setText(const std::optional<std::string>& text) override;
+  void setText_Swift(const swift::Optional<swift::String>& text);
 
-  public:
-    // Get the Swift part
-    inline ReactNitroRenderer::HybridLabelSpec_cxx& getSwiftPart() noexcept {
-      return _swiftPart;
-    }
-
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
-      return _swiftPart.getMemorySize();
-    }
-    bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridLabelSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
-    }
-    void dispose() noexcept override {
-      _swiftPart.dispose();
-    }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
-
-  public:
-    // Properties
-    std::optional<std::string> getText() noexcept override;
-    void setText(const std::optional<std::string>& text) noexcept override;
-
-  public:
-    // Methods
-    
-
-  private:
-    ReactNitroRenderer::HybridLabelSpec_cxx _swiftPart;
-  };
-
-} // namespace margelo::nitro::renderer
+protected:
+  void loadHybridMethods() override;
+private:
+  ReactNitroRenderer::HybridLabelSpec_cxx _swiftPart;
+};
+}

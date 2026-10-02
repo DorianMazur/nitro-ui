@@ -4,28 +4,36 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::core {
+std::string HybridAnimationFrameSchedulerSpecSwift::toString() {
+  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+}
 
-// Properties
-
-
-// Methods
 double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) {
-  auto __result = _swiftPart.requestAnimationFrame(callback);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame(double id) {
-  auto __result = _swiftPart.cancelAnimationFrame(std::forward<decltype(id)>(id));
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
+  throw std::runtime_error("AnimationFrameScheduler.requestAnimationFrame: direct C++ to Swift conversion is not yet implemented");
 }
 
-} // namespace margelo::nitro::core
+double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift(const Callback<void(double /* timestamp */)>& callback) {
+  return withSwiftResult<double>([&](void* result) { return _swiftPart.requestAnimationFrame(callback, result); });
+}
+
+void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame(double id) {
+  throw std::runtime_error("AnimationFrameScheduler.cancelAnimationFrame: direct C++ to Swift conversion is not yet implemented");
+}
+
+void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift(double id) {
+  return withSwiftResult<void>([&](void* result) { return _swiftPart.cancelAnimationFrame(id); });
+}
+
+void HybridAnimationFrameSchedulerSpecSwift::loadHybridMethods() {
+
+  HybridAnimationFrameSchedulerSpec::loadHybridMethods();
+  registerHybrids(this, [](Prototype& prototype) {
+    prototype.registerHybridMethod("requestAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift);
+    prototype.registerHybridMethod("cancelAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift);
+  });
+}
+}

@@ -54,7 +54,7 @@ namespace margelo::nitro::renderer {
 
     public:
       // Properties
-      
+
 
     public:
       // Methods

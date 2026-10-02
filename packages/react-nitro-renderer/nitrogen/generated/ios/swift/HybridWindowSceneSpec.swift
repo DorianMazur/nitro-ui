@@ -13,7 +13,7 @@ public protocol HybridWindowSceneSpec_protocol: HybridObject {
   var windows: [(any HybridWindowSpec)] { get }
 
   // Methods
-  
+
 }
 
 public extension HybridWindowSceneSpec_protocol {

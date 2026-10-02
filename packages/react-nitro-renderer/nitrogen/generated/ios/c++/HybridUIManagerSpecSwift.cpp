@@ -4,30 +4,36 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #include "HybridUIManagerSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 
 namespace margelo::nitro::renderer {
+std::string HybridUIManagerSpecSwift::toString() {
+  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+}
 
-// Properties
-
-
-// Methods
 std::shared_ptr<HybridViewSpec> HybridUIManagerSpecSwift::createView() {
-  auto __result = _swiftPart.createView();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-std::shared_ptr<HybridLabelSpec> HybridUIManagerSpecSwift::createLabel() {
-  auto __result = _swiftPart.createLabel();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
-  }
-  auto __value = std::move(__result.value());
-  return __value;
+  throw std::runtime_error("UIManager.createView: direct C++ to Swift conversion is not yet implemented");
 }
 
-} // namespace margelo::nitro::renderer
+ReactNitroRenderer::HybridViewSpec_cxx HybridUIManagerSpecSwift::createView_Swift() {
+  return withSwiftResult<ReactNitroRenderer::HybridViewSpec_cxx>([&](void* result) { return _swiftPart.createView(result); });
+}
+
+std::shared_ptr<HybridLabelSpec> HybridUIManagerSpecSwift::createLabel() {
+  throw std::runtime_error("UIManager.createLabel: direct C++ to Swift conversion is not yet implemented");
+}
+
+ReactNitroRenderer::HybridLabelSpec_cxx HybridUIManagerSpecSwift::createLabel_Swift() {
+  return withSwiftResult<ReactNitroRenderer::HybridLabelSpec_cxx>([&](void* result) { return _swiftPart.createLabel(result); });
+}
+
+void HybridUIManagerSpecSwift::loadHybridMethods() {
+
+  HybridUIManagerSpec::loadHybridMethods();
+  registerHybrids(this, [](Prototype& prototype) {
+    prototype.registerHybridMethod("createView", &HybridUIManagerSpecSwift::createView_Swift);
+    prototype.registerHybridMethod("createLabel", &HybridUIManagerSpecSwift::createLabel_Swift);
+  });
+}
+}

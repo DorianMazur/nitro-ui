@@ -12,6 +12,13 @@ import ReactNitroNetworkingAppleCxx
  */
 public typealias ResponseType = margelo.nitro.networking.ResponseType
 
+// A raw-value facade avoids Swift's bidirectional C++ enum export limitation.
+@_expose(Cxx)
+public struct Enum_ResponseType {
+  public let rawValue: Int32
+  public init(rawValue: Int32) { self.rawValue = rawValue }
+}
+
 public extension ResponseType {
   /**
    * Get a ResponseType for the given String value, or

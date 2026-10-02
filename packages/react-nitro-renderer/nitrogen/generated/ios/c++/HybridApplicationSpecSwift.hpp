@@ -4,85 +4,36 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 #pragma once
-
 #include "HybridApplicationSpec.hpp"
-
-// Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
-
-// Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
-// Forward declaration of `HybridWindowSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridWindowSpec; }
-// Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
-
-#include <memory>
-#include "HybridViewControllerSpec.hpp"
-#include "HybridWindowSpec.hpp"
-#include "HybridWindowSceneSpec.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include <functional>
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
+class HybridApplicationSpecSwift: public virtual HybridApplicationSpec {
+public:
+  explicit HybridApplicationSpecSwift(const ReactNitroRenderer::HybridApplicationSpec_cxx& swiftPart): HybridObject(HybridApplicationSpec::TAG), _swiftPart(swiftPart) {}
+  ReactNitroRenderer::HybridApplicationSpec_cxx& getSwiftPart() noexcept { return _swiftPart; }
+  size_t getExternalMemorySize() noexcept override { return _swiftPart.getMemorySize(); }
+  bool equals(const std::shared_ptr<HybridObject>& other) override {
+    auto value = std::dynamic_pointer_cast<HybridApplicationSpecSwift>(other);
+    return value && _swiftPart.equals(value->_swiftPart);
+  }
+  void dispose() override { _swiftPart.dispose(); }
+  std::string toString() override;
 
-  /**
-   * The C++ part of HybridApplicationSpec_cxx.swift.
-   *
-   * HybridApplicationSpecSwift (C++) accesses HybridApplicationSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
-   *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridApplicationSpec_cxx can directly inherit from the C++ class HybridApplicationSpec
-   * to simplify the whole structure and memory management.
-   */
-  class HybridApplicationSpecSwift: public virtual HybridApplicationSpec {
-  public:
-    // Constructor from a Swift instance
-    explicit HybridApplicationSpecSwift(const ReactNitroRenderer::HybridApplicationSpec_cxx& swiftPart):
-      HybridObject(HybridApplicationSpec::TAG),
-      _swiftPart(swiftPart) { }
+  std::shared_ptr<HybridViewControllerSpec> createViewController() override;
+  ReactNitroRenderer::HybridViewControllerSpec_cxx createViewController_Swift();
+  std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) override;
+  ReactNitroRenderer::HybridWindowSpec_cxx createWindow_Swift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene, const ReactNitroRenderer::HybridViewControllerSpec_cxx& viewController);
+  void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) override;
+  void registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& /* scene */)>& onSceneCreated);
+  void reloadRuntime() override;
+  void reloadRuntime_Swift();
 
-  public:
-    // Get the Swift part
-    inline ReactNitroRenderer::HybridApplicationSpec_cxx& getSwiftPart() noexcept {
-      return _swiftPart;
-    }
-
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
-      return _swiftPart.getMemorySize();
-    }
-    bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridApplicationSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
-    }
-    void dispose() noexcept override {
-      _swiftPart.dispose();
-    }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
-
-  public:
-    // Properties
-    
-
-  public:
-    // Methods
-    std::shared_ptr<HybridViewControllerSpec> createViewController() override;
-    std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) override;
-    void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) override;
-    void reloadRuntime() override;
-
-  private:
-    ReactNitroRenderer::HybridApplicationSpec_cxx _swiftPart;
-  };
-
-} // namespace margelo::nitro::renderer
+protected:
+  void loadHybridMethods() override;
+private:
+  ReactNitroRenderer::HybridApplicationSpec_cxx _swiftPart;
+};
+}

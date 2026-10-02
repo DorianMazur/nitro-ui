@@ -4,140 +4,57 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroRendererAppleCxx
 
-/**
- * A class implementation that bridges HybridLabelSpec over to C++.
- * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
- *
- * Also, some Swift types need to be bridged with special handling:
- * - Enums need to be wrapped in Structs, otherwise they cannot be accessed bi-directionally (Swift bug: https://github.com/swiftlang/swift/issues/75330)
- * - Other HybridObjects need to be wrapped/unwrapped from the Swift TCxx wrapper
- * - Throwing methods need to be wrapped with a Result<T, Error> type, as exceptions cannot be propagated to C++
- */
+
 @_expose(Cxx)
-open class HybridLabelSpec_cxx : HybridViewSpec_cxx {
-  /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
-   * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
-   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
-   */
+open class HybridLabelSpec_cxx: HybridViewSpec_cxx {
   public typealias bridge = margelo.nitro.renderer.bridge.swift
-
-  /**
-   * Holds an instance of the `HybridLabelSpec` Swift protocol.
-   */
   private let __implementation: any HybridLabelSpec
+  private var __cxxPart: bridge.std__weak_ptr_HybridLabelSpec_ = .init()
 
-  /**
-   * Holds a weak pointer to the C++ class that wraps the Swift class.
-   */
-  private var __cxxPart: bridge.std__weak_ptr_HybridLabelSpec_
-
-  /**
-   * Create a new `HybridLabelSpec_cxx` that wraps the given `HybridLabelSpec`.
-   * All properties and methods bridge to C++ types.
-   */
   public init(_ implementation: any HybridLabelSpec) {
     self.__implementation = implementation
-    self.__cxxPart = .init()
     super.init(implementation)
   }
+  public func getHybridLabelSpec() -> any HybridLabelSpec { return __implementation }
 
-  /**
-   * Get the actual `HybridLabelSpec` instance this class wraps.
-   */
-  @inline(__always)
-  public func getHybridLabelSpec() -> any HybridLabelSpec {
-    return __implementation
-  }
-
-  /**
-   * Casts this instance to a retained unsafe raw pointer.
-   * This acquires one additional strong reference on the object!
-   */
+  // toUnsafe/fromUnsafe transfer one retained reference across the boundary.
   public override func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
-
-  /**
-   * Casts an unsafe pointer to a `HybridLabelSpec_cxx`.
-   * The pointer has to be a retained opaque `Unmanaged<HybridLabelSpec_cxx>`.
-   * This removes one strong reference from the object!
-   */
   public override class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> HybridLabelSpec_cxx {
     return Unmanaged<HybridLabelSpec_cxx>.fromOpaque(pointer).takeRetainedValue()
   }
-
-  /**
-   * Gets (or creates) the C++ part of this Hybrid Object.
-   * The C++ part is a `std::shared_ptr<HybridLabelSpec>`.
-   */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridLabelSpec_ {
-    let cachedCxxPart = self.__cxxPart.lock()
-    if cachedCxxPart.use_count() > 0 {
-      return cachedCxxPart
-    } else {
-      let newCxxPart = bridge.create_std__shared_ptr_HybridLabelSpec_(self.toUnsafe())
-      __cxxPart = bridge.weakify_std__shared_ptr_HybridLabelSpec_(newCxxPart)
-      return newCxxPart
-    }
+    let cached = __cxxPart.lock()
+    if cached.use_count() > 0 { return cached }
+    let value = bridge.create_std__shared_ptr_HybridLabelSpec_(self.toUnsafe())
+    __cxxPart = bridge.weakify_std__shared_ptr_HybridLabelSpec_(value)
+    return value
   }
-
   public override func getCxxPart() -> bridge.std__shared_ptr_HybridViewSpec_ {
-    let ownCxxPart: bridge.std__shared_ptr_HybridLabelSpec_ = getCxxPart()
-    return bridge.upcast_Label_to_View(ownCxxPart)
+    let own: bridge.std__shared_ptr_HybridLabelSpec_ = getCxxPart()
+    return bridge.upcast_Label_to_View(own)
   }
 
-  /**
-   * Get the memory size of the Swift class (plus size of any other allocations)
-   * so the JS VM can properly track it and garbage-collect the JS object if needed.
-   */
-  @inline(__always)
   public override var memorySize: Int {
-    return MemoryHelper.getSizeOf(self.__implementation) + self.__implementation.memorySize
+    return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
+  }
+  public func equals(other: HybridLabelSpec_cxx) -> Bool { return __implementation === other.__implementation }
+  public override func dispose() { __implementation.dispose() }
+  public override func toString() -> String { return __implementation.toString() }
+
+  public final func getText(__outResult: UnsafeMutableRawPointer) -> std.exception_ptr {
+    let value = __implementation.text
+    __outResult.assumingMemoryBound(to: String?.self).initialize(to: value)
+    return .init()
   }
 
-  /**
-   * Compares this object with the given [other] object for reference equality.
-   */
-  @inline(__always)
-  public func equals(other: HybridLabelSpec_cxx) -> Bool {
-    return self.__implementation === other.__implementation
+  public final func setText(text: String?) -> std.exception_ptr {
+    __implementation.text = text
+    return .init()
   }
-
-  /**
-   * Call dispose() on the Swift class.
-   * This _may_ be called manually from JS.
-   */
-  @inline(__always)
-  public override func dispose() {
-    self.__implementation.dispose()
-  }
-
-  /**
-   * Call toString() on the Swift class.
-   */
-  @inline(__always)
-  public override func toString() -> String {
-    return self.__implementation.toString()
-  }
-
-  // Properties
-  public final var text: String? {
-    @inline(__always)
-    get {
-      return self.__implementation.text
-    }
-    @inline(__always)
-    set {
-      self.__implementation.text = newValue
-    }
-  }
-
-  // Methods
-  
 }

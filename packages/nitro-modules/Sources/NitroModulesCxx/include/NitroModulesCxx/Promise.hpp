@@ -32,7 +32,7 @@ private:
   Promise(): _state(std::make_shared<State>()) { }
   
 public:
-  static Promise<TResult> pending() {
+  static Promise<TResult> pending() SWIFT_PRIVATE {
     return Promise<TResult>();
   }
 
@@ -54,7 +54,10 @@ public:
   /**
    * Waits for the given future on the shared ThreadPool and forwards its result or exception.
    */
-  static Promise<TResult> awaitFuture(std::future<TResult>&& future) {
+  // Keep std::future<T> out of Swift import: its layout requires a complete T.
+  template <typename T = TResult>
+    requires std::is_same_v<T, TResult>
+  static Promise<TResult> awaitFuture(std::future<T>&& future) {
     auto sharedFuture = std::make_shared<std::future<TResult>>(std::move(future));
     return async([sharedFuture = std::move(sharedFuture)]() { return sharedFuture->get(); });
   }
@@ -145,7 +148,9 @@ public:
   /**
    * Gets a future that receives this Promise's result or exception.
    */
-  std::future<TResult> await() const {
+  template <typename T = TResult>
+    requires std::is_same_v<T, TResult>
+  std::future<T> await() const {
     auto promise = std::make_shared<std::promise<TResult>>();
     auto future = promise->get_future();
     addOnResolvedListener([promise](const TResult& result) { promise->set_value(result); });
@@ -171,6 +176,7 @@ public:
   }
   
   
+private:
   struct State {
     std::mutex mutex;
     std::variant<TPending, TResult, TError> result;
@@ -253,6 +259,7 @@ public:
   [[nodiscard]]
   const TError* getErrorOrNull() const;
   
+private:
   struct State {
     std::mutex mutex;
     bool isResolved;
