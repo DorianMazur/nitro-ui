@@ -1,5 +1,5 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
-import { indent } from '../../utils.js'
+import { capitalizeName, indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftStructType } from './types/SwiftStructType.js'
@@ -28,7 +28,10 @@ export function createSwiftStructBridge(
   const accessors = type.properties.map((p) => {
     const field = wrapSwiftType(p)
     const body = `return ${field.fromSwift(`self.${p.escapedName}`)}`
-    return `public func get_${p.escapedName}() -> ${field.getCode('swift')} {\n  ${body}\n}`
+    return `@_spi(NitroCxx)
+public func get${capitalizeName(p.escapedName)}_cxx() -> ${field.getCode('swift')} {
+  ${body}
+}`
   })
   const imports = type.properties
     .flatMap((p) => p.getRequiredImports('swift'))
@@ -54,10 +57,12 @@ public struct ${type.structName} {
     ${indent(initializers.join('\n'), '    ')}
   }
 
-  public static func fromInterop(${interopParams}) -> Self {
+  @_spi(NitroCxx)
+  public static func init_cxx(${interopParams}) -> Self {
     return Self(${interopValues})
   }
-  ${indent(accessors.join('\n'), '  ')}
+
+  ${indent(accessors.join('\n\n'), '  ')}
 }
 `,
   }
@@ -67,15 +72,16 @@ public struct ${type.structName} {
     (p) =>
       `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::fromJSI(runtime, object.getProperty(runtime, "${p.name}"))`
   )
-  const fieldsToJSI = type.properties.map(
-    (p) =>
-      `object.setProperty(runtime, "${p.name}", JSIConverter<${wrapSwiftType(p).getCode('c++')}>::toJSI(runtime, value.get_${p.escapedName}()));`
-  )
+  const fieldsToJSI = type.properties.map((p) => {
+    const field = wrapSwiftType(p)
+    const getter = `get${capitalizeName(p.escapedName)}_cxx`
+    return `object.setProperty(runtime, "${p.name}", JSIConverter<${field.getCode('c++')}>::toJSI(runtime, value.${getter}()));`
+  })
   const checks = type.properties.map(
     (p) =>
       `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::canConvert(runtime, object.getProperty(runtime, "${p.name}"))`
   )
-  const fromJSI = `auto object = value.asObject(runtime);\nreturn ${cpp}::fromInterop(${cppParams.join(', ')});`
+  const fromJSI = `auto object = value.asObject(runtime);\nreturn ${cpp}::init_cxx(${cppParams.join(', ')});`
   const toJSI = `jsi::Object object(runtime);\n${fieldsToJSI.join('\n')}\nreturn object;`
   const canConvert = `if (!value.isObject()) return false;
 auto object = value.getObject(runtime);

@@ -24,12 +24,21 @@ export function createSwiftHybridObjectConverter(
   const cpp = type.getCode('c++')
   const bridge = `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${getHybridObjectBridgeNames(hybrid).get}`
   const converter = `JSIConverter<${hybrid.getCode('c++', { fullyQualified: true })}>`
+  const fromJSI = `
+auto hybridSpec = ${converter}::fromJSI(runtime, value);
+return ${cpp}::fromUnsafe(${bridge}(hybridSpec));
+`.trim()
+  // Swift exports class methods as non-const; copy the reference wrapper to call them.
+  const toJSI = `
+${cpp} wrapper = value;
+return ${converter}::toJSI(runtime, wrapper.getCxxPart());
+`.trim()
   return createSwiftJSIConverter({
     name: type.name,
     cppType: cpp,
     forwardDeclaration: type.forwardDeclaration,
-    fromJSI: `return ${cpp}::fromUnsafe(${bridge}(${converter}::fromJSI(runtime, value)));`,
-    toJSI: `auto wrapper = value;\nreturn ${converter}::toJSI(runtime, wrapper.getCxxPart());`,
+    fromJSI,
+    toJSI,
     canConvert: `return ${converter}::canConvert(runtime, value);`,
   })
 }

@@ -12,11 +12,12 @@
 namespace margelo::nitro {
 
   ReactNitroRenderer::HybridUIManagerSpec_cxx JSIConverter<ReactNitroRenderer::HybridUIManagerSpec_cxx>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    return ReactNitroRenderer::HybridUIManagerSpec_cxx::fromUnsafe(margelo::nitro::renderer::bridge::swift::get_std__shared_ptr_HybridUIManagerSpec_(JSIConverter<std::shared_ptr<margelo::nitro::renderer::HybridUIManagerSpec>>::fromJSI(runtime, value)));
+    auto hybridSpec = JSIConverter<std::shared_ptr<margelo::nitro::renderer::HybridUIManagerSpec>>::fromJSI(runtime, value);
+    return ReactNitroRenderer::HybridUIManagerSpec_cxx::fromUnsafe(margelo::nitro::renderer::bridge::swift::get_std__shared_ptr_HybridUIManagerSpec_(hybridSpec));
   }
 
   jsi::Value JSIConverter<ReactNitroRenderer::HybridUIManagerSpec_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::HybridUIManagerSpec_cxx& value) {
-    auto wrapper = value;
+    ReactNitroRenderer::HybridUIManagerSpec_cxx wrapper = value;
     return JSIConverter<std::shared_ptr<margelo::nitro::renderer::HybridUIManagerSpec>>::toJSI(runtime, wrapper.getCxxPart());
   }
 

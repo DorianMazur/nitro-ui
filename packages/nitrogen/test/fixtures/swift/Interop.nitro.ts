@@ -2,6 +2,14 @@ import type { AnyJSON, HybridObject } from 'nitro-modules'
 
 export type Status = 'ok' | 'failed'
 
+export interface NativeFields {
+  x: number
+  label: string
+  tags: string[]
+  status: Status
+  URL?: string
+}
+
 export interface Payload {
   name: string
   tags: string[]
@@ -21,6 +29,7 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   echoBuffer(value: ArrayBuffer): ArrayBuffer
   echoObject(value: Interop): Interop
   objectFromJSON(value: AnyJSON): Interop
+  echoNativeFields(value: NativeFields): NativeFields
   echoPayload(value: Payload): Payload
   promiseVoid(): Promise<void>
   promiseNumber(): Promise<number>

@@ -12,11 +12,12 @@
 namespace margelo::nitro {
 
   ReactNitroNetworking::HybridWebSocketSpec_cxx JSIConverter<ReactNitroNetworking::HybridWebSocketSpec_cxx>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(margelo::nitro::networking::bridge::swift::get_std__shared_ptr_HybridWebSocketSpec_(JSIConverter<std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>>::fromJSI(runtime, value)));
+    auto hybridSpec = JSIConverter<std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>>::fromJSI(runtime, value);
+    return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(margelo::nitro::networking::bridge::swift::get_std__shared_ptr_HybridWebSocketSpec_(hybridSpec));
   }
 
   jsi::Value JSIConverter<ReactNitroNetworking::HybridWebSocketSpec_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::HybridWebSocketSpec_cxx& value) {
-    auto wrapper = value;
+    ReactNitroNetworking::HybridWebSocketSpec_cxx wrapper = value;
     return JSIConverter<std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>>::toJSI(runtime, wrapper.getCxxPart());
   }
 

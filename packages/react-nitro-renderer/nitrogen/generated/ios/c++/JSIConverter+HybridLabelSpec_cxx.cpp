@@ -12,11 +12,12 @@
 namespace margelo::nitro {
 
   ReactNitroRenderer::HybridLabelSpec_cxx JSIConverter<ReactNitroRenderer::HybridLabelSpec_cxx>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(margelo::nitro::renderer::bridge::swift::get_std__shared_ptr_HybridLabelSpec_(JSIConverter<std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>>::fromJSI(runtime, value)));
+    auto hybridSpec = JSIConverter<std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>>::fromJSI(runtime, value);
+    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(margelo::nitro::renderer::bridge::swift::get_std__shared_ptr_HybridLabelSpec_(hybridSpec));
   }
 
   jsi::Value JSIConverter<ReactNitroRenderer::HybridLabelSpec_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::HybridLabelSpec_cxx& value) {
-    auto wrapper = value;
+    ReactNitroRenderer::HybridLabelSpec_cxx wrapper = value;
     return JSIConverter<std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>>::toJSI(runtime, wrapper.getCxxPart());
   }
 

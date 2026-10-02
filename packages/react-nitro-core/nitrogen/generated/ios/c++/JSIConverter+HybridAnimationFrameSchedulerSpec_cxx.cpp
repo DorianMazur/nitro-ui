@@ -12,11 +12,12 @@
 namespace margelo::nitro {
 
   ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx JSIConverter<ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    return ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(margelo::nitro::core::bridge::swift::get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(JSIConverter<std::shared_ptr<margelo::nitro::core::HybridAnimationFrameSchedulerSpec>>::fromJSI(runtime, value)));
+    auto hybridSpec = JSIConverter<std::shared_ptr<margelo::nitro::core::HybridAnimationFrameSchedulerSpec>>::fromJSI(runtime, value);
+    return ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(margelo::nitro::core::bridge::swift::get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(hybridSpec));
   }
 
   jsi::Value JSIConverter<ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& value) {
-    auto wrapper = value;
+    ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx wrapper = value;
     return JSIConverter<std::shared_ptr<margelo::nitro::core::HybridAnimationFrameSchedulerSpec>>::toJSI(runtime, wrapper.getCxxPart());
   }
 

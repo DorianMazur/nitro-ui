@@ -24,19 +24,28 @@ public struct Frame {
     self.height = height
   }
 
-  public static func fromInterop(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> Self {
+  @_spi(NitroCxx)
+  public static func init_cxx(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> Self {
     return Self(x: x, y: y, width: width, height: height)
   }
-  public func get_x() -> Double {
+
+  @_spi(NitroCxx)
+  public func getX_cxx() -> Double {
     return self.x
   }
-  public func get_y() -> Double {
+
+  @_spi(NitroCxx)
+  public func getY_cxx() -> Double {
     return self.y
   }
-  public func get_width() -> Double {
+
+  @_spi(NitroCxx)
+  public func getWidth_cxx() -> Double {
     return self.width
   }
-  public func get_height() -> Double {
+
+  @_spi(NitroCxx)
+  public func getHeight_cxx() -> Double {
     return self.height
   }
 }

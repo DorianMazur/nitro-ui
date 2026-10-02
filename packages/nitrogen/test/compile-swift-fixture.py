@@ -51,14 +51,13 @@ with tempfile.TemporaryDirectory(prefix="nitrogen-swift-compile-") as temporary:
         work, module_maps,
     ]
     swift_command = [
-        "xcrun", "swiftc", "-parse-as-library", "-module-name", "InteropTest",
+        "xcrun", "swiftc",
         "-swift-version", "5", "-cxx-interoperability-mode=default",
         "-Xcc", "-std=c++20",
         "-Xcc", "-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG",
         "-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib",
         "-target", "arm64-apple-ios16.0-simulator", "-sdk", sdk,
-        "-I", str(products), "-emit-module", "-emit-module-path", str(work / "InteropTest.swiftmodule"),
-        "-emit-clang-header-path", str(work / "InteropTest-Swift.h"),
+        "-I", str(products),
     ]
     for module in ["NitroModulesCxx", "NitroModulesAppleCxx", "CSimdUTF"]:
         swift_command += ["-Xcc", f"-fmodule-map-file={module_maps}/{module}.modulemap"]
@@ -69,8 +68,34 @@ with tempfile.TemporaryDirectory(prefix="nitrogen-swift-compile-") as temporary:
         swift_command += ["-Xcc", f"-fmodule-map-file={module_map}"]
     for include in includes:
         swift_command += ["-I", str(include)]
-    swift_command += [str(source) for source in (generated / "ios/swift").glob("*.swift")]
-    subprocess.run(swift_command, check=True)
+    swift_sources = [str(source) for source in (generated / "ios/swift").glob("*.swift")]
+    subprocess.run(swift_command + [
+        "-parse-as-library", "-module-name", "InteropTest",
+        "-emit-module", "-emit-module-path", str(work / "InteropTest.swiftmodule"),
+        "-emit-clang-header-path", str(work / "InteropTest-Swift.h"),
+    ] + swift_sources, check=True)
+
+    # Normal Swift imports retain the public initializer/properties but cannot
+    # call C++ bridge members. The C++ compilation below checks those are exported.
+    client = work / "Client.swift"
+    public_api = (
+        "import InteropTest\n"
+        'let value = NativeFields(x: 1, label: "test", tags: [], status: .ok, URL: nil)\n'
+        "let x = value.x\n"
+    )
+    client.write_text(public_api)
+    subprocess.run(swift_command + ["-typecheck", str(client)], check=True)
+    for member, expression in [
+        ("init_cxx", 'NativeFields.init_cxx(1, "test", [], .ok, nil)'),
+        ("getX_cxx", "value.getX_cxx()"),
+    ]:
+        client.write_text(public_api + f"let bridge = {expression}\n")
+        result = subprocess.run(
+            swift_command + ["-typecheck", str(client)], capture_output=True, text=True,
+        )
+        expected = f"'{member}' is inaccessible due to '@_spi' protection level"
+        if result.returncode == 0 or expected not in result.stderr:
+            raise RuntimeError(f"Expected {member} to be hidden from Swift imports:\n{result.stderr}")
 
     cpp_command = [
         "xcrun", "clang++", "-std=c++20", "-target", "arm64-apple-ios16.0-simulator",

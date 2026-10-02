@@ -121,7 +121,7 @@ open class HybridViewSpec_cxx {
     return value
   }
 
-  public final func getBackgroundColor() -> (Double)? {
+  public final func getBackgroundColor() -> Double? {
     let value = __implementation.backgroundColor
     return value
   }

@@ -25,8 +25,6 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
     switch (language) {
       case 'c++':
         return `swift::Optional<${this.wrappingType.getCode(language, options)}>`
-      case 'swift':
-        return `(${this.wrappingType.getCode(language, options)})?`
       default:
         return super.getCode(language, options)
     }

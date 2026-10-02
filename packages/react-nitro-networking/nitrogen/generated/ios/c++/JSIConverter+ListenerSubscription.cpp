@@ -13,12 +13,12 @@ namespace margelo::nitro {
 
   ReactNitroNetworking::ListenerSubscription JSIConverter<ReactNitroNetworking::ListenerSubscription>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ReactNitroNetworking::ListenerSubscription::fromInterop(JSIConverter<Callback<void()>>::fromJSI(runtime, object.getProperty(runtime, "remove")));
+    return ReactNitroNetworking::ListenerSubscription::init_cxx(JSIConverter<Callback<void()>>::fromJSI(runtime, object.getProperty(runtime, "remove")));
   }
 
   jsi::Value JSIConverter<ReactNitroNetworking::ListenerSubscription>::toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::ListenerSubscription& value) {
     jsi::Object object(runtime);
-    object.setProperty(runtime, "remove", JSIConverter<Callback<void()>>::toJSI(runtime, value.get_remove()));
+    object.setProperty(runtime, "remove", JSIConverter<Callback<void()>>::toJSI(runtime, value.getRemove_cxx()));
     return object;
   }
 

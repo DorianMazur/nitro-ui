@@ -18,10 +18,13 @@ public struct ListenerSubscription {
     self.remove = remove
   }
 
-  public static func fromInterop(_ remove: margelo.nitro.networking.bridge.swift.Callback_void) -> Self {
+  @_spi(NitroCxx)
+  public static func init_cxx(_ remove: margelo.nitro.networking.bridge.swift.Callback_void) -> Self {
     return Self(remove: remove)
   }
-  public func get_remove() -> margelo.nitro.networking.bridge.swift.Callback_void {
+
+  @_spi(NitroCxx)
+  public func getRemove_cxx() -> margelo.nitro.networking.bridge.swift.Callback_void {
     return self.remove.toCpp()
   }
 }

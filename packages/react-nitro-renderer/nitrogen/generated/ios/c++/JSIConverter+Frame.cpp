@@ -13,15 +13,15 @@ namespace margelo::nitro {
 
   ReactNitroRenderer::Frame JSIConverter<ReactNitroRenderer::Frame>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ReactNitroRenderer::Frame::fromInterop(JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "x")), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "y")), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "width")), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "height")));
+    return ReactNitroRenderer::Frame::init_cxx(JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "x")), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "y")), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "width")), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "height")));
   }
 
   jsi::Value JSIConverter<ReactNitroRenderer::Frame>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::Frame& value) {
     jsi::Object object(runtime);
-    object.setProperty(runtime, "x", JSIConverter<double>::toJSI(runtime, value.get_x()));
-    object.setProperty(runtime, "y", JSIConverter<double>::toJSI(runtime, value.get_y()));
-    object.setProperty(runtime, "width", JSIConverter<double>::toJSI(runtime, value.get_width()));
-    object.setProperty(runtime, "height", JSIConverter<double>::toJSI(runtime, value.get_height()));
+    object.setProperty(runtime, "x", JSIConverter<double>::toJSI(runtime, value.getX_cxx()));
+    object.setProperty(runtime, "y", JSIConverter<double>::toJSI(runtime, value.getY_cxx()));
+    object.setProperty(runtime, "width", JSIConverter<double>::toJSI(runtime, value.getWidth_cxx()));
+    object.setProperty(runtime, "height", JSIConverter<double>::toJSI(runtime, value.getHeight_cxx()));
     return object;
   }
 

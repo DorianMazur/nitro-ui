@@ -119,12 +119,12 @@ open class HybridLabelSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
-  public final func getText() -> (String)? {
+  public final func getText() -> String? {
     let value = __implementation.text
     return value
   }
 
-  public final func setText(text: (String)?) -> Void {
+  public final func setText(text: String?) -> Void {
     __implementation.text = text
   }
 

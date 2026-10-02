@@ -20,13 +20,18 @@ public struct Size {
     self.height = height
   }
 
-  public static func fromInterop(_ width: Double, _ height: Double) -> Self {
+  @_spi(NitroCxx)
+  public static func init_cxx(_ width: Double, _ height: Double) -> Self {
     return Self(width: width, height: height)
   }
-  public func get_width() -> Double {
+
+  @_spi(NitroCxx)
+  public func getWidth_cxx() -> Double {
     return self.width
   }
-  public func get_height() -> Double {
+
+  @_spi(NitroCxx)
+  public func getHeight_cxx() -> Double {
     return self.height
   }
 }

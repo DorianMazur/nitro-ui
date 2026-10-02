@@ -115,6 +115,32 @@ test('Swift values keep native storage and throwing results have scoped ownershi
   )
 })
 
+test('Swift structs expose a uniform C++ bridge as SPI', () => {
+  const native = file('NativeFields.swift')
+  const nativeConverter = file('JSIConverter+NativeFields.cpp')
+  expect(native.match(/public init\(/g)).toHaveLength(1)
+  expect(native).not.toContain('fromInterop')
+  expect(native).not.toContain('public func get_')
+  expect(native).toContain('@_spi(NitroCxx)\n  public static func init_cxx(')
+  expect(nativeConverter).toContain('InteropTest::NativeFields::init_cxx(')
+  for (const getter of ['getX', 'getLabel', 'getTags', 'getStatus', 'getURL']) {
+    expect(native).toContain(`@_spi(NitroCxx)\n  public func ${getter}_cxx()`)
+    expect(nativeConverter).toContain(`value.${getter}_cxx()`)
+  }
+
+  const payload = file('Payload.swift')
+  const payloadConverter = file('JSIConverter+Payload.cpp')
+  expect(payload.match(/public init\(/g)).toHaveLength(1)
+  expect(payload).not.toContain('fromInterop')
+  expect(payload).toContain('metadata: metadata.dictionary')
+  expect(payload).toContain('return self.onChange.toCpp()')
+  expect(payloadConverter).toContain('InteropTest::Payload::init_cxx(')
+  for (const getter of ['getName', 'getTags', 'getMetadata', 'getOnChange']) {
+    expect(payload).toContain(`@_spi(NitroCxx)\n  public func ${getter}_cxx()`)
+    expect(payloadConverter).toContain(`value.${getter}_cxx()`)
+  }
+})
+
 test('importable signatures call C++ directly without generated adapters', () => {
   for (const name of [
     'Promise_void',

@@ -13,13 +13,13 @@ namespace margelo::nitro {
 
   ReactNitroRenderer::Size JSIConverter<ReactNitroRenderer::Size>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ReactNitroRenderer::Size::fromInterop(JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "width")), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "height")));
+    return ReactNitroRenderer::Size::init_cxx(JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "width")), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "height")));
   }
 
   jsi::Value JSIConverter<ReactNitroRenderer::Size>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::Size& value) {
     jsi::Object object(runtime);
-    object.setProperty(runtime, "width", JSIConverter<double>::toJSI(runtime, value.get_width()));
-    object.setProperty(runtime, "height", JSIConverter<double>::toJSI(runtime, value.get_height()));
+    object.setProperty(runtime, "width", JSIConverter<double>::toJSI(runtime, value.getWidth_cxx()));
+    object.setProperty(runtime, "height", JSIConverter<double>::toJSI(runtime, value.getHeight_cxx()));
     return object;
   }
 
