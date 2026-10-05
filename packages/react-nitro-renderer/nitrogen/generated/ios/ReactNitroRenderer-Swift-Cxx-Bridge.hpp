@@ -10,6 +10,45 @@
 #include <NitroModulesAppleCxx/Result.hpp>
 
 namespace margelo::nitro::renderer::swift_bridge {
+  using Result_void_ = Result<void*>;
+  using Result_void = Result<void>;
+} // namespace margelo::nitro::renderer::swift_bridge
+
+#include <NitroModulesCxx/Callback.hpp>
+
+// Forward declaration of `HybridWindowSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
+// Forward declaration of `HybridWindowSceneSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
+
+namespace margelo::nitro::renderer::swift_bridge {
+  using Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx = Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>;
+  void callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL scene_pointer, void* NON_NULL result);
+  Promise<ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL scene_pointer);
+  void callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL scene_pointer);
+  Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<void(void* NON_NULL, const void* NON_NULL scene_pointer)> closure);
+} // namespace margelo::nitro::renderer::swift_bridge
+
+#include <NitroModulesCxx/Promise.hpp>
+
+// Forward declaration of `HybridWindowSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
+
+namespace margelo::nitro {
+extern template Promise<ReactNitroRenderer::HybridWindowSpec_cxx> Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::pending();
+extern template void Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::reject(std::exception_ptr&&) const;
+extern template void Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::addOnRejectedListener(Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::OnRejectedFunc) const;
+}
+
+namespace margelo::nitro::renderer::swift_bridge {
+  using Promise_ReactNitroRenderer__HybridWindowSpec_cxx = Promise<ReactNitroRenderer::HybridWindowSpec_cxx>;
+  void resolve_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, const void* NON_NULL value);
+  void listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
+} // namespace margelo::nitro::renderer::swift_bridge
+
+#include <NitroModulesAppleCxx/Result.hpp>
+
+namespace margelo::nitro::renderer::swift_bridge {
   using Result_void = Result<void>;
 } // namespace margelo::nitro::renderer::swift_bridge
 

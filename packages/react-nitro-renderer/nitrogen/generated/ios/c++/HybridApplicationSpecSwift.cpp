@@ -6,40 +6,75 @@
 ///
 
 #include "HybridApplicationSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <optional>
 
 namespace margelo::nitro::renderer {
 
-// Properties
+  std::string HybridApplicationSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+  }
 
+  // Properties
 
-// Methods
-std::shared_ptr<HybridViewControllerSpec> HybridApplicationSpecSwift::createViewController() {
-  auto __result = _swiftPart.createViewController();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+  // Methods
+
+  std::shared_ptr<HybridViewControllerSpec> HybridApplicationSpecSwift::createViewController() {
+    throw std::runtime_error("Application.createViewController: direct C++ to Swift conversion is not yet implemented");
   }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-std::shared_ptr<HybridWindowSpec> HybridApplicationSpecSwift::createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) {
-  auto __result = _swiftPart.createWindow(scene, viewController);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+
+  ReactNitroRenderer::HybridViewControllerSpec_cxx HybridApplicationSpecSwift::createViewController_Swift() {
+    auto __result = _swiftPart.createViewController();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(__result.value());
   }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-void HybridApplicationSpecSwift::registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) {
-  auto __result = _swiftPart.registerRoot(onSceneCreated);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+
+  std::shared_ptr<HybridWindowSpec> HybridApplicationSpecSwift::createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) {
+    throw std::runtime_error("Application.createWindow: direct C++ to Swift conversion is not yet implemented");
   }
-}
-void HybridApplicationSpecSwift::reloadRuntime() {
-  auto __result = _swiftPart.reloadRuntime();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+
+  ReactNitroRenderer::HybridWindowSpec_cxx HybridApplicationSpecSwift::createWindow_Swift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene, const ReactNitroRenderer::HybridViewControllerSpec_cxx& viewController) {
+    auto __result = _swiftPart.createWindow(scene, viewController);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridWindowSpec_cxx::fromUnsafe(__result.value());
   }
-}
+
+  void HybridApplicationSpecSwift::registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) {
+    throw std::runtime_error("Application.registerRoot: direct C++ to Swift conversion is not yet implemented");
+  }
+
+  void HybridApplicationSpecSwift::registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated) {
+    auto __result = _swiftPart.registerRoot(onSceneCreated);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridApplicationSpecSwift::reloadRuntime() {
+    throw std::runtime_error("Application.reloadRuntime: direct C++ to Swift conversion is not yet implemented");
+  }
+
+  void HybridApplicationSpecSwift::reloadRuntime_Swift() {
+    auto __result = _swiftPart.reloadRuntime();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridApplicationSpecSwift::loadHybridMethods() {
+
+    HybridApplicationSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("createViewController", &HybridApplicationSpecSwift::createViewController_Swift);
+      prototype.registerHybridMethod("createWindow", &HybridApplicationSpecSwift::createWindow_Swift);
+      prototype.registerHybridMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot_Swift);
+      prototype.registerHybridMethod("reloadRuntime", &HybridApplicationSpecSwift::reloadRuntime_Swift);
+    });
+  }
 
 } // namespace margelo::nitro::renderer
