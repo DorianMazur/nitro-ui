@@ -38,7 +38,7 @@ extension Promise_ArrayBuffer: @unchecked Sendable {}
 
 extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
   public static func pending() -> Self {
-    return Promise_ArrayBuffer.pending()
+    return Promise_ArrayBuffer.__pending()
   }
 
   public static func resolved(with result: ArrayBuffer) -> Self {

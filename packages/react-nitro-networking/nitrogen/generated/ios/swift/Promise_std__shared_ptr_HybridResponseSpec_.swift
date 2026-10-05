@@ -45,7 +45,7 @@ extension Promise_std__shared_ptr_HybridResponseSpec_: @unchecked Sendable {}
 
 extension Promise<(any HybridResponseSpec)> where Self == Promise_std__shared_ptr_HybridResponseSpec_ {
   public static func pending() -> Self {
-    return Promise_std__shared_ptr_HybridResponseSpec_.pending()
+    return Promise_std__shared_ptr_HybridResponseSpec_.__pending()
   }
 
   public static func resolved(with result: (any HybridResponseSpec)) -> Self {

@@ -38,7 +38,7 @@ extension Promise_void: @unchecked Sendable {}
 
 extension Promise<Void> where Self == Promise_void {
   public static func pending() -> Self {
-    return Promise_void.pending()
+    return Promise_void.__pending()
   }
 
   public static func resolved() -> Self {

@@ -45,7 +45,7 @@ extension Promise_std__shared_ptr_HybridWindowSpec_: @unchecked Sendable {}
 
 extension Promise<(any HybridWindowSpec)> where Self == Promise_std__shared_ptr_HybridWindowSpec_ {
   public static func pending() -> Self {
-    return Promise_std__shared_ptr_HybridWindowSpec_.pending()
+    return Promise_std__shared_ptr_HybridWindowSpec_.__pending()
   }
 
   public static func resolved(with result: (any HybridWindowSpec)) -> Self {

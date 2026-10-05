@@ -90,7 +90,7 @@ extension ${swiftClassName}: @unchecked Sendable {}
 
 extension Promise<${resultingType}> where Self == ${swiftClassName} {
   public static func pending() -> Self {
-    return ${swiftClassName}.pending()
+    return ${swiftClassName}.__pending()
   }
 
   ${indent(resolvedFunc, '  ')}

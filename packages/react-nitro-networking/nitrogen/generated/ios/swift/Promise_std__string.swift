@@ -38,7 +38,7 @@ extension Promise_std__string: @unchecked Sendable {}
 
 extension Promise<String> where Self == Promise_std__string {
   public static func pending() -> Self {
-    return Promise_std__string.pending()
+    return Promise_std__string.__pending()
   }
 
   public static func resolved(with result: String) -> Self {

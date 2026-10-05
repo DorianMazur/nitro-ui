@@ -32,9 +32,7 @@ private:
   Promise(): _state(std::make_shared<State>()) { }
   
 public:
-  static Promise<TResult> pending() {
-    return Promise<TResult>();
-  }
+  static Promise<TResult> pending() SWIFT_PRIVATE;
 
   /**
    * Runs the given function on the shared ThreadPool and resolves or rejects with its outcome.
@@ -54,7 +52,10 @@ public:
   /**
    * Waits for the given future on the shared ThreadPool and forwards its result or exception.
    */
-  static Promise<TResult> awaitFuture(std::future<TResult>&& future) {
+  // Keep std::future<T> out of Swift import: its layout requires a complete T.
+  template <typename T = TResult>
+    requires std::is_same_v<T, TResult>
+  static Promise<TResult> awaitFuture(std::future<T>&& future) {
     auto sharedFuture = std::make_shared<std::future<TResult>>(std::move(future));
     return async([sharedFuture = std::move(sharedFuture)]() { return sharedFuture->get(); });
   }
@@ -86,26 +87,7 @@ public:
       listener(resolved);
     }
   }
-  void reject(TError&& error) const {
-    if (error == nullptr) [[unlikely]] {
-      auto typeName = TypeInfo::getFriendlyTypename<TResult>(true);
-      throw std::runtime_error("Cannot reject Promise<" + typeName + "> with a null exception_ptr!");
-    }
-
-    // Keep the state alive even if a listener destroys this Promise.
-    const auto state = _state;
-    std::unique_lock lock(state->mutex);
-    assert(std::holds_alternative<TPending>(state->result) && "Promise<T> cannot be resolved/rejected twice!");
-    state->result = std::move(error);
-    auto listeners = std::move(state->onRejectedListeners);
-    auto dropped = std::move(state->onResolvedListeners);
-    const TError& rejected = std::get<TError>(state->result);
-
-    lock.unlock();
-    for (const auto& listener : listeners) {
-      listener(rejected);
-    }
-  }
+  void reject(TError&& error) const;
   
 public:
   // TODO: Make this template std::invocable ?
@@ -125,27 +107,15 @@ public:
     }
   }
   // TODO: Make this template std::invocable ?
-  void addOnRejectedListener(OnRejectedFunc onRejected) const {
-    std::unique_lock lock(_state->mutex);
-    if (std::holds_alternative<TPending>(_state->result)) {
-      // It's still pending - add listener for later
-      _state->onRejectedListeners.push_back(std::move(onRejected));
-    } else if (std::holds_alternative<TError>(_state->result)) {
-      // It's already rejected - call listener now
-      const auto state = _state;
-      const TError& error = std::get<TError>(state->result);
-      lock.unlock();
-      onRejected(error);
-    } else {
-      // It's already resolved - we can just drop the listener.
-    }
-  }
+  void addOnRejectedListener(OnRejectedFunc onRejected) const;
   
 public:
   /**
    * Gets a future that receives this Promise's result or exception.
    */
-  std::future<TResult> await() const {
+  template <typename T = TResult>
+    requires std::is_same_v<T, TResult>
+  std::future<T> await() const {
     auto promise = std::make_shared<std::promise<TResult>>();
     auto future = promise->get_future();
     addOnResolvedListener([promise](const TResult& result) { promise->set_value(result); });
@@ -171,6 +141,7 @@ public:
   }
   
   
+private:
   struct State {
     std::mutex mutex;
     std::variant<TPending, TResult, TError> result;
@@ -193,6 +164,54 @@ public:
 };
   
   
+// Keep these definitions outside the class so they are not implicitly inline.
+// Generated bridges use extern template declarations and instantiate them in C++
+// after the Swift payload is complete. Swift can then import Promise<T> without
+// instantiating State (and std::variant<T>) while T is still forward-declared.
+template <typename TResult>
+Promise<TResult> Promise<TResult>::pending() {
+  return Promise<TResult>();
+}
+
+template <typename TResult>
+void Promise<TResult>::reject(TError&& error) const {
+  if (error == nullptr) [[unlikely]] {
+    auto typeName = TypeInfo::getFriendlyTypename<TResult>(true);
+    throw std::runtime_error("Cannot reject Promise<" + typeName + "> with a null exception_ptr!");
+  }
+
+  // Keep the state alive even if a listener destroys this Promise.
+  const auto state = _state;
+  std::unique_lock lock(state->mutex);
+  assert(std::holds_alternative<TPending>(state->result) && "Promise<T> cannot be resolved/rejected twice!");
+  state->result = std::move(error);
+  auto listeners = std::move(state->onRejectedListeners);
+  auto dropped = std::move(state->onResolvedListeners);
+  const TError& rejected = std::get<TError>(state->result);
+
+  lock.unlock();
+  for (const auto& listener : listeners) {
+    listener(rejected);
+  }
+}
+
+template <typename TResult>
+void Promise<TResult>::addOnRejectedListener(OnRejectedFunc onRejected) const {
+  std::unique_lock lock(_state->mutex);
+  if (std::holds_alternative<TPending>(_state->result)) {
+    // It's still pending - add listener for later
+    _state->onRejectedListeners.push_back(std::move(onRejected));
+  } else if (std::holds_alternative<TError>(_state->result)) {
+    // It's already rejected - call listener now
+    const auto state = _state;
+    const TError& error = std::get<TError>(state->result);
+    lock.unlock();
+    onRejected(error);
+  } else {
+    // It's already resolved - we can just drop the listener.
+  }
+}
+
 template <>
 class Promise<void> final {
 public:
@@ -204,7 +223,7 @@ private:
   Promise();
   
 public:
-  static Promise pending() {
+  static Promise pending() SWIFT_PRIVATE {
     return Promise();
   }
 
@@ -253,6 +272,7 @@ public:
   [[nodiscard]]
   const TError* getErrorOrNull() const;
   
+private:
   struct State {
     std::mutex mutex;
     bool isResolved;
