@@ -10,6 +10,12 @@
 #include <NitroModulesAppleCxx/Result.hpp>
 
 namespace margelo::nitro::core::swift_bridge {
+  using Result_void = Result<void>;
+} // namespace margelo::nitro::core::swift_bridge
+
+#include <NitroModulesAppleCxx/Result.hpp>
+
+namespace margelo::nitro::core::swift_bridge {
   using Result_double = Result<double>;
 } // namespace margelo::nitro::core::swift_bridge
 
