@@ -66,3 +66,4 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include "c++/JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
 #include "c++/JSIConverter+HybridLoggerSpec_cxx.hpp"
 #include "c++/JSIConverter+HybridPerformanceSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridTimersSpec_cxx.hpp"
