@@ -1,10 +1,12 @@
 import { ArrayType } from '../types/ArrayType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { NamedWrappingType } from '../types/NamedWrappingType.js'
+import { OptionalType } from '../types/OptionalType.js'
 import type { Type } from '../types/Type.js'
 import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
 import { SwiftArrayType } from './types/SwiftArrayType.js'
 import { SwiftErrorType } from './types/SwiftErrorType.js'
+import { SwiftOptionalType } from './types/SwiftOptionalType.js'
 import { SwiftStringType } from './types/SwiftStringType.js'
 import { SwiftDirectType } from './types/SwiftDirectType.js'
 import type { SwiftType } from './types/SwiftType.js'
@@ -24,6 +26,8 @@ export function wrapSwiftType(type: Type): SwiftType {
       return new SwiftStringType()
     case 'array':
       return new SwiftArrayType(getTypeAs(type, ArrayType))
+    case 'optional':
+      return new SwiftOptionalType(getTypeAs(type, OptionalType))
     case 'any-json':
       return new SwiftAnyJSONType()
     case 'error':
