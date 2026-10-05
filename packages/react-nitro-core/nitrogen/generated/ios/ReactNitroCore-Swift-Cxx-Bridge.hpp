@@ -7,6 +7,12 @@
 
 #pragma once
 
+#include <NitroModulesCxx/Promise.hpp>
+
+namespace margelo::nitro::core::swift_bridge {
+  using Promise_void = Promise<void>;
+} // namespace margelo::nitro::core::swift_bridge
+
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridAnimationFrameSchedulerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpec; }
