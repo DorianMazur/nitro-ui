@@ -1,0 +1,91 @@
+function global(): undefined 
+%BB0:
+  %0 = CreateFunctionInst (:object) empty: any, empty: any, %getHighestPriorityLanes(): functionCode
+  %1 = CreateFunctionInst (:object) empty: any, empty: any, %lanesToEventPriority(): functionCode
+  %2 = TryLoadGlobalPropertyInst (:any) globalObject: object, "globalThis": string
+  %3 = AllocObjectLiteralInst (:object) empty: any, "getHighestPriorityLanes": string, null: null, "lanesToEventPriority": string, null: null
+       PrStoreInst %0: object, %3: object, 0: number, "getHighestPriorityLanes": string, false: boolean
+       PrStoreInst %1: object, %3: object, 1: number, "lanesToEventPriority": string, false: boolean
+       StorePropertyStrictInst %3: object, %2: any, "__nitroReactLanes": string
+       ReturnInst undefined: undefined
+function_end
+
+function getHighestPriorityLanes(lanes: any): any 
+%BB0:
+  %0 = LoadParamInst (:any) %lanes: any
+  %1 = BinaryAndInst (:number) %0: any, 42: number
+  %2 = FNotEqualInst (:boolean) 0: number, %1: number
+       CondBranchInst %2: boolean, %BB1, %BB2
+%BB1:
+       ReturnInst %1: number
+%BB2:
+  %5 = UnaryMinusInst (:number|bigint) %0: any
+  %6 = BinaryAndInst (:number|bigint) %0: any, %5: number|bigint
+       SwitchInst %6: number|bigint, %BB19, 1: number, %BB3, 2: number, %BB4, 4: number, %BB5, 8: number, %BB6, 16: number, %BB7, 32: number, %BB8, 64: number, %BB9, 128: number, %BB10, 256: number, %BB11, 512: number, %BB11, 1024: number, %BB11, 2048: number, %BB11, 4096: number, %BB11, 8192: number, %BB11, 16384: number, %BB11, 32768: number, %BB11, 65536: number, %BB11, 131072: number, %BB11, 262144: number, %BB12, 524288: number, %BB12, 1048576: number, %BB12, 2097152: number, %BB12, 4194304: number, %BB13, 8388608: number, %BB13, 16777216: number, %BB13, 33554432: number, %BB13, 67108864: number, %BB14, 134217728: number, %BB15, 268435456: number, %BB16, 536870912: number, %BB17, 1073741824: number, %BB18
+%BB3:
+       ReturnInst 1: number
+%BB4:
+       ReturnInst 2: number
+%BB5:
+        ReturnInst 4: number
+%BB6:
+        ReturnInst 8: number
+%BB7:
+        ReturnInst 16: number
+%BB8:
+        ReturnInst 32: number
+%BB9:
+        ReturnInst 64: number
+%BB10:
+        ReturnInst 128: number
+%BB11:
+  %16 = UnaryMinusInst (:number|bigint) %0: any
+  %17 = BinaryAndInst (:number|bigint) %0: any, %16: number|bigint
+        ReturnInst %17: number|bigint
+%BB12:
+  %19 = BinaryAndInst (:number) %0: any, 3932160: number
+        ReturnInst %19: number
+%BB13:
+  %21 = BinaryAndInst (:number) %0: any, 62914560: number
+        ReturnInst %21: number
+%BB14:
+        ReturnInst 67108864: number
+%BB15:
+        ReturnInst 134217728: number
+%BB16:
+        ReturnInst 268435456: number
+%BB17:
+        ReturnInst 536870912: number
+%BB18:
+        ReturnInst 0: number
+%BB19:
+        ReturnInst %0: any
+function_end
+
+function lanesToEventPriority(lanes: any): number 
+%BB0:
+  %0 = LoadParamInst (:any) %lanes: any
+  %1 = UnaryMinusInst (:number|bigint) %0: any
+  %2 = BinaryAndInst (:number|bigint) %0: any, %1: number|bigint
+  %3 = BinaryLessThanInst (:boolean) 2: number, %2: number|bigint
+       CondBranchInst %3: boolean, %BB1, %BB2
+%BB1:
+  %5 = BinaryLessThanInst (:boolean) 8: number, %2: number|bigint
+       CondBranchInst %5: boolean, %BB3, %BB4
+%BB2:
+  %7 = PhiInst (:number) %12: number, %BB4, 2: number, %BB0
+       ReturnInst %7: number
+%BB3:
+  %9 = BinaryAndInst (:number) %2: number|bigint, 134217727: number
+  %10 = FNotEqualInst (:boolean) 0: number, %9: number
+        CondBranchInst %10: boolean, %BB5, %BB6
+%BB4:
+  %12 = PhiInst (:number) %15: number, %BB6, 8: number, %BB1
+        BranchInst %BB2
+%BB5:
+        BranchInst %BB6
+%BB6:
+  %15 = PhiInst (:number) 32: number, %BB5, 268435456: number, %BB3
+        BranchInst %BB4
+function_end
+

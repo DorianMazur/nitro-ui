@@ -45,3 +45,44 @@ Each sample mounts 50 labels, updates their text 500 times through React state,
 and checks the resulting text and Yoga frames. Application components and the
 mock host stay bytecode in both cases. Reported workload time excludes setup and
 file reads. This does not measure UIKit text measurement or Swift/JSI calls.
+
+## Strict React lane experiment
+
+Generate one of three framework variants, then rebuild the app:
+
+```sh
+bun packages/bundler/src/framework.ts inline   # default, original functions
+bun packages/bundler/src/framework.ts untyped  # split functions, no annotations
+bun packages/bundler/src/framework.ts typed    # same split, checked number types
+```
+
+The split variants replace two reconciler lane helpers with functions from a
+second SH unit, installed before the framework. The typed source goes directly
+to `shermes -typed`; it never passes through a type-erasing bundler. The generator
+checks its algorithms against the installed react-reconciler source and fails
+on drift. Regenerating changes the native/app fingerprint, including the typed
+source and selected mode.
+
+These functions accept numeric lane masks. Their typed ABI is internal; it is
+not an API for arbitrary JS values. Their IR has numeric parameters and returns,
+although the SH calling convention still uses tagged JS values. The rest of
+React and React Nitro remains untyped native code. Compiling the entire current
+production bundle with `-typed` fails on function/prototype patterns and other
+type errors; this experiment does not hide those errors with `any` casts.
+
+```sh
+python3 benchmarks/hermes/typed_lanes.py --build-only
+python3 benchmarks/hermes/typed_lanes.py --skip-build
+python3 benchmarks/hermes/example.py
+```
+
+The first command builds all three variants and restores the default `inline`
+files. The second rotates variant order over 15 measured processes after three
+warmups, verifies 100,099 inputs per helper, and times both helper calls and real
+renderer updates with mock UIKit. The last command runs the exact example app
+bundle through root registration and its `useEffect` text update in that host.
+It restores `inline` afterward. None of these replace a UIKit rendering check.
+
+On the recorded M5 Max run, typed helpers took 9.5% less time in isolation, but
+there was no demonstrated renderer improvement. Keep this experimental mode
+opt-in. See `benchmarks/hermes/results/typed-lanes.md` for timings and codegen.

@@ -9,5 +9,6 @@
     "react-nitro-runtime",
     "nitro-modules",
     "react-nitro-networking"
-  ]
+  ],
+  "reactLanes": "inline"
 }

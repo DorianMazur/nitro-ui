@@ -9,6 +9,9 @@
 extern "C" SHUnit* sh_export_yoga(void);
 #ifdef NATIVE_FRAMEWORK
 extern "C" SHUnit* sh_export_nitro_framework(void);
+#ifdef BENCH_REACT_LANES
+extern "C" SHUnit* sh_export_nitro_react_lanes(void);
+#endif
 #endif
 static std::shared_ptr<facebook::jsi::Buffer> readFile(const char* path) {
   if (!path) throw std::runtime_error("missing framework benchmark file");
@@ -51,6 +54,9 @@ int main(int argc, char** argv) {
     rt->evaluateJavaScript(hostBuffer, "framework-host.hbc");
     frameworkStart = Clock::now();
 #ifdef NATIVE_FRAMEWORK
+#ifdef BENCH_REACT_LANES
+    rt->evaluateSHUnit(sh_export_nitro_react_lanes);
+  #endif
     rt->evaluateSHUnit(sh_export_nitro_framework);
 #else
     rt->evaluateJavaScript(frameworkBuffer, "framework.hbc");

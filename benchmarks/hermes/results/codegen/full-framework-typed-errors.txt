@@ -1,0 +1,101 @@
+.build/static-framework/framework.js:23:27: error: ft: named property access only allowed on objects, found untyped function
+                                get: ((k) => from[k]).bind(null, key),
+                                                      ^~~~
+.build/static-framework/framework.js:88:70: warning: local variable may be used prior to declaration, assuming 'any'
+        var src_exports$1 = /* @__PURE__ */ __exportAll({ Networking: () => Networking });
+                                                                            ^~~~~~~~~~
+.build/static-framework/framework.js:246:46: error: ft: named property access only allowed on objects, found untyped function
+                var pureComponentPrototype = PureComponent.prototype = new ComponentDummy();
+                                                           ^~~~~~~~~
+.build/static-framework/framework.js:246:62: error: ft: callee is not a class constructor
+                var pureComponentPrototype = PureComponent.prototype = new ComponentDummy();
+                                                                           ^~~~~~~~~~~~~~
+.build/static-framework/framework.js:370:4: warning: the variable "console" was not declared in anonymous function
+                        console.error(error);
+                        ^~~~~~~
+.build/static-framework/framework.js:397:30: warning: local variable may be used prior to declaration, assuming 'any'
+                                        forEachFunc.apply(this, arguments);
+                                                                ^~~~~~~~~
+.build/static-framework/framework.js:410:11: warning: ft: empty array with no context, assuming 'any' array
+                                }) || [];
+                                      ^~
+.build/static-framework/framework.js:591:28: error: ft: incompatible assignment type: cannot implicitly cast from string to null
+                        void 0 !== maybeKey && (key = "" + maybeKey);
+                                                ^~~~~~~~~~~~~~~~~~~
+.build/static-framework/framework.js:592:30: error: ft: incompatible assignment type: cannot implicitly cast from string to null
+                        void 0 !== config.key && (key = "" + config.key);
+                                                  ^~~~~~~~~~~~~~~~~~~~~
+.build/static-framework/framework.js:669:19: warning: ft: empty array with no context, assuming 'any' array
+                var taskQueue = [];
+                                ^~
+.build/static-framework/framework.js:670:20: warning: ft: empty array with no context, assuming 'any' array
+                var timerQueue = [];
+                                 ^~
+.build/static-framework/framework.js:721:37: error: ft: named property access only allowed on objects, found null
+                                                                        var callback = currentTask.callback;
+                                                                                                   ^~~~~~~~
+.build/static-framework/framework.js:725:59: error: ft: named property access only allowed on objects, found null
+                                                                                var continuationCallback = callback(currentTask.expirationTime <= currentTime);
+                                                                                                                                ^~~~~~~~~~~~~~
+.build/static-framework/framework.js:758:4: error: ft: callee is not a function
+                        localSetImmediate(performWorkUntilDeadline);
+                        ^~~~~~~~~~~~~~~~~
+.build/static-framework/framework.js:767:4: error: ft: callee is not a function
+                        localSetTimeout(performWorkUntilDeadline, 0);
+                        ^~~~~~~~~~~~~~~
+.build/static-framework/framework.js:770:20: error: ft: callee is not a function
+                        taskTimeoutID = localSetTimeout(function() {
+                                        ^~~~~~~~~~~~~~~
+.build/static-framework/framework.js:853:190: error: ft: callee is not a function
+                        options > currentTime ? (priorityLevel.sortIndex = options, push(timerQueue, priorityLevel), null === peek(taskQueue) && priorityLevel === peek(timerQueue) && (isHostTimeoutScheduled ? (localClearTimeout(taskTimeoutID), taskTimeoutID = -1) : isHostTimeoutScheduled = !0, requestHostTimeout(handleTimeout, options - currentTime))) : (priorityLevel.sortIndex = timeout, push(taskQueue, priorityLevel), isHostCallbackScheduled || isPerformingWork || (isHostCallbackScheduled = !0, isMessageLoopRunning || (isMessageLoopRunning = !0, schedulePerformWorkUntilDeadline())));
+                                                                                                                                                                                                                  ^~~~~~~~~~~~~~~~~
+.build/static-framework/framework.js:863:34: warning: local variable may be used prior to declaration, assuming 'any'
+                                        return callback.apply(this, arguments);
+                                                                    ^~~~~~~~~
+.build/static-framework/framework.js:6950:1195: warning: ft: empty array with no context, assuming 'any' array
+                        var validateHydratableInstance = $$$config.validateHydratableInstance, validateHydratableTextInstance = $$$config.validateHydratableTextInstance, supportsResources = $$$config.supportsResources, isHostHoistableType = $$$config.isHostHoistableType, getHoistableRoot = $$$config.getHoistableRoot, getResource = $$$config.getResource, acquireResource = $$$config.acquireResource, releaseResource = $$$config.releaseResource, hydrateHoistable = $$$config.hydrateHoistable, mountHoistable = $$$config.mountHoistable, unmountHoistable = $$$config.unmountHoistable, createHoistableInstance = $$$config.createHoistableInstance, prepareToCommitHoistables = $$$config.prepareToCommitHoistables, mayResourceSuspendCommit = $$$config.mayResourceSuspendCommit, preloadResource = $$$config.preloadResource, suspendResource = $$$config.suspendResource, supportsSingletons = $$$config.supportsSingletons, resolveSingletonInstance = $$$config.resolveSingletonInstance, acquireSingletonInstance = $$$config.acquireSingletonInstance, releaseSingletonInstance = $$$config.releaseSingletonInstance, isHostSingletonType = $$$config.isHostSingletonType, isSingletonScope = $$$config.isSingletonScope, valueStack = [], index$jscomp$0 = -1, emptyContextObject = {}, clz32 = Math.clz32 ? Math.clz32 : clz32Fallback, log$1 = Math.log, LN2 = Math.LN2, nextTransitionUpdateLane = 256, nextTransitionDeferredLane = 262144, nextRetryLane = 4194304, scheduleCallback$3 = Scheduler.unstable_scheduleCallback, cancelCallback$1 = Scheduler.unstable_cancelCallback, shouldYield = Scheduler.unstable_shouldYield, requestPaint = Scheduler.unstable_requestPaint, now = Scheduler.unstable_now, ImmediatePriority = Scheduler.unstable_ImmediatePriority, UserBlockingPriority = Scheduler.unstable_UserBlockingPriority, NormalPriority$1 = Scheduler.unstable_NormalPriority, IdlePriority = Scheduler.unstable_IdlePriority, log = Scheduler.log, unstable_setDisableYieldValue = Scheduler.unstable_setDisableYieldValue, rendererID = null, injectedHook = null, globalClientIdCounter$1 = 0, objectIs = "function" === typeof Object.is ? Object.is : is, reportGlobalError = "function" === typeof reportError ? reportError : function(error) {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ^~
+.build/static-framework/framework.js:6964:147: warning: ft: empty array with no context, assuming 'any' array
+                        }, hasOwnProperty = Object.prototype.hasOwnProperty, prefix, suffix, reentry = !1, CapturedStacks = /* @__PURE__ */ new WeakMap(), forkStack = [], forkStackIndex = 0, treeForkProvider = null, treeForkCount = 0, idStack = [], idStackIndex = 0, treeContextProvider = null, treeContextId = 1, treeContextOverflow = "", contextStackCursor = createCursor(null), contextFiberStackCursor = createCursor(null), rootInstanceStackCursor = createCursor(null), hostTransitionProviderCursor = createCursor(null), hydrationParentFiber = null, nextHydratableInstance = null, isHydrating = !1, hydrationErrors = null, rootOrSingletonContext = !1, HydrationMismatchException = Error(formatProdErrorMessage(519)), valueCursor = createCursor(null), currentlyRenderingFiber$1 = null, lastContextDependency = null, AbortControllerLocal = "undefined" !== typeof AbortController ? AbortController : function() {
+                                                                                                                                                                       ^~
+.build/static-framework/framework.js:6964:225: warning: ft: empty array with no context, assuming 'any' array
+                        }, hasOwnProperty = Object.prototype.hasOwnProperty, prefix, suffix, reentry = !1, CapturedStacks = /* @__PURE__ */ new WeakMap(), forkStack = [], forkStackIndex = 0, treeForkProvider = null, treeForkCount = 0, idStack = [], idStackIndex = 0, treeContextProvider = null, treeContextId = 1, treeContextOverflow = "", contextStackCursor = createCursor(null), contextFiberStackCursor = createCursor(null), rootInstanceStackCursor = createCursor(null), hostTransitionProviderCursor = createCursor(null), hydrationParentFiber = null, nextHydratableInstance = null, isHydrating = !1, hydrationErrors = null, rootOrSingletonContext = !1, HydrationMismatchException = Error(formatProdErrorMessage(519)), valueCursor = createCursor(null), currentlyRenderingFiber$1 = null, lastContextDependency = null, AbortControllerLocal = "undefined" !== typeof AbortController ? AbortController : function() {
+                                                                                                                                                                                                                                                     ^~
+.build/static-framework/framework.js:6965:21: warning: ft: empty array with no context, assuming 'any' array
+                                var listeners = [], signal = this.signal = {
+                                                ^~
+.build/static-framework/framework.js:7003:472: warning: ft: empty array with no context, assuming 'any' array
+                        var resumedCache = createCursor(null), SuspenseException = Error(formatProdErrorMessage(460)), SuspenseyCommitException = Error(formatProdErrorMessage(474)), SuspenseActionException = Error(formatProdErrorMessage(542)), noopSuspenseyCommitThenable = { then: function() {} }, suspendedThenable = null, thenableState$1 = null, thenableIndexCounter$1 = 0, reconcileChildFibers = createChildReconciler(!0), mountChildFibers = createChildReconciler(!1), concurrentQueues = [], concurrentQueuesIndex = 0, concurrentlyUpdatedLanes = 0, hasForceUpdate = !1, didReadFromEntangledAsyncAction = !1, currentTreeHiddenStackCursor = createCursor(null), prevEntangledRenderLanesCursor = createCursor(0), suspenseHandlerStackCursor = createCursor(null), shellBoundary = null, suspenseStackCursor = createCursor(0), renderLanes = 0, currentlyRenderingFiber = null, currentHook = null, workInProgressHook = null, didScheduleRenderPhaseUpdate = !1, didScheduleRenderPhaseUpdateDuringThisPass = !1, shouldDoubleInvokeUserFnsInHooksDEV = !1, localIdCounter = 0, thenableIndexCounter = 0, thenableState = null, globalClientIdCounter = 0, ContextOnlyDispatcher = {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ^~
+.build/static-framework/framework.js:7039:57: error: ft: named property access only allowed on objects, found untyped function
+                                        mountEffectImpl(4194308, 4, imperativeHandleEffect.bind(null, create, ref), deps);
+                                                                                           ^~~~
+.build/static-framework/framework.js:7084:57: error: ft: named property access only allowed on objects, found untyped function
+                                        reducer = reducer.dispatch = dispatchReducerAction.bind(null, currentlyRenderingFiber, reducer);
+                                                                                           ^~~~
+.build/static-framework/framework.js:7094:66: error: ft: named property access only allowed on objects, found untyped function
+                                        var queue = initialState.queue, dispatch = dispatchSetState.bind(null, currentlyRenderingFiber, queue);
+                                                                                                    ^~~~
+.build/static-framework/framework.js:7104:34: error: ft: named property access only allowed on objects, found untyped function
+                                        stateHook = startTransition.bind(null, currentlyRenderingFiber, stateHook.queue, !0, !1);
+                                                                    ^~~~
+.build/static-framework/framework.js:7124:35: error: ft: named property access only allowed on objects, found untyped function
+                                        mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe), [subscribe]);
+                                                                     ^~~~
+.build/static-framework/framework.js:7125:12: error: ft: named property access only allowed on objects, found null
+                                        fiber.flags |= 2048;
+                                              ^~~~~
+.build/static-framework/framework.js:7126:67: error: ft: named property access only allowed on objects, found untyped function
+                                        pushSimpleEffect(9, { destroy: void 0 }, updateStoreInstance.bind(null, fiber, inst, getServerSnapshot, getSnapshot), null);
+                                                                                                     ^~~~
+.build/static-framework/framework.js:7130:82: error: ft: named property access only allowed on objects, found null
+                                        var hook = mountWorkInProgressHook(), identifierPrefix = workInProgressRoot.identifierPrefix;
+                                                                                                                    ^~~~~~~~~~~~~~~~
+.build/static-framework/framework.js:7156:40: error: ft: named property access only allowed on objects, found untyped function
+                                        hook = dispatchOptimisticSetState.bind(null, currentlyRenderingFiber, !0, queue);
+                                                                          ^~~~
+.build/static-framework/framework.js:7628:14: warning: the variable "yoga" was not declared in anonymous function
+                ["column", yoga.YGFlexDirectionColumn],
+                           ^~~~
+<unknown>:0: error: too many errors emitted
+Emitted 20 errors. exiting.

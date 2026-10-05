@@ -25,7 +25,7 @@ let package = Package(
             name: "ReactNitroStaticFramework",
             dependencies: [.product(name: "Hermes", package: "react-nitro-hermes")],
             path: "StaticFramework",
-            sources: ["framework.c", "Install.cpp"],
+            sources: ["framework.c", "react-lanes.c", "Install.cpp"],
             publicHeadersPath: "include",
             cSettings: [
                 .define("STATIC_HERMES"),
