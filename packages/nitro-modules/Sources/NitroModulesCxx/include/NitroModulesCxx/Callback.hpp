@@ -52,6 +52,11 @@ template <typename R, typename... Args>
 class Callback<R(Args...)> final {
   struct JSCallback;
   using NativeCallback = std::function<R(Args...)>;
+  struct AdaptedCallback {
+    NativeCallback callSync;
+    std::function<Promise<R>(Args...)> callAsync;
+    std::function<void(Args...)> callAndForget;
+  };
 public:
   static Callback make(std::function<R(Args...)> function) {
     return Callback(std::move(function));
@@ -62,12 +67,20 @@ public:
     return Callback(JSCallback(runtime, std::move(function), dispatcher));
   }
 public:
+  // Type adapters must forward each call mode to preserve the source dispatcher.
+  static Callback make(NativeCallback sync, std::function<Promise<R>(Args...)> async,
+                       std::function<void(Args...)> forget) {
+    return Callback(AdaptedCallback{std::move(sync), std::move(async), std::move(forget)});
+  }
+
+public:
   Callback(const Callback& other) = default;
   Callback(Callback&& other) = default;
   ~Callback() = default;
 private:
   Callback(std::function<R(Args...)>&& function): _impl(std::move(function)) { }
   Callback(JSCallback&& callback): _impl(std::move(callback)) { }
+  Callback(AdaptedCallback&& callback): _impl(std::make_shared<AdaptedCallback>(std::move(callback))) { }
 
 public:
   using DefaultAsyncCallReturnT = std::conditional_t<std::is_void_v<R>, void, Promise<R>>;
@@ -84,6 +97,8 @@ public:
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       return (*nativeCallback)(std::forward<Args>(args)...);
+    } else if (auto* adapted = std::get_if<std::shared_ptr<AdaptedCallback>>(&_impl)) {
+      return (*adapted)->callSync(std::forward<Args>(args)...);
     } else {
       // It holds a JS Callback (`jsi::Function`)
       const auto& jsCallback = std::get<JSCallback>(_impl);
@@ -101,6 +116,8 @@ public:
         R result = (*nativeCallback)(std::forward<Args>(args)...);
         return Promise<R>::resolved(std::move(result));
       }
+    } else if (auto* adapted = std::get_if<std::shared_ptr<AdaptedCallback>>(&_impl)) {
+      return (*adapted)->callAsync(std::forward<Args>(args)...);
     } else {
       // It holds a JS Callback (`jsi::Function`)
       const auto& jsCallback = std::get<JSCallback>(_impl);
@@ -112,6 +129,8 @@ public:
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       (*nativeCallback)(std::forward<Args>(args)...);
+    } else if (auto* adapted = std::get_if<std::shared_ptr<AdaptedCallback>>(&_impl)) {
+      return (*adapted)->callAndForget(std::forward<Args>(args)...);
     } else {
       // It holds a JS Callback (`jsi::Function`)
       const auto& jsCallback = std::get<JSCallback>(_impl);
@@ -181,7 +200,7 @@ private:
     BorrowingReference<jsi::Function> _function;
     std::weak_ptr<Dispatcher> _dispatcher;
   };
-  std::variant<NativeCallback, JSCallback> _impl;
+  std::variant<NativeCallback, JSCallback, std::shared_ptr<AdaptedCallback>> _impl;
 };
 
 } // namespace margelo::nitro
