@@ -4,19 +4,14 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroRendererAppleCxx
 
+
 /**
  * A class implementation that bridges HybridWindowSpec over to C++.
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
- *
- * Also, some Swift types need to be bridged with special handling:
- * - Enums need to be wrapped in Structs, otherwise they cannot be accessed bi-directionally (Swift bug: https://github.com/swiftlang/swift/issues/75330)
- * - Other HybridObjects need to be wrapped/unwrapped from the Swift TCxx wrapper
- * - Throwing methods need to be wrapped with a Result<T, Error> type, as exceptions cannot be propagated to C++
  */
 @_expose(Cxx)
 open class HybridWindowSpec_cxx {
@@ -35,16 +30,14 @@ open class HybridWindowSpec_cxx {
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
    */
-  private var __cxxPart: bridge.std__weak_ptr_HybridWindowSpec_
+  private var __cxxPart: bridge.std__weak_ptr_HybridWindowSpec_ = .init()
 
   /**
    * Create a new `HybridWindowSpec_cxx` that wraps the given `HybridWindowSpec`.
-   * All properties and methods bridge to C++ types.
    */
   public init(_ implementation: any HybridWindowSpec) {
     self.__implementation = implementation
-    self.__cxxPart = .init()
-    /* no base class */
+
   }
 
   /**
@@ -77,17 +70,23 @@ open class HybridWindowSpec_cxx {
    * The C++ part is a `std::shared_ptr<HybridWindowSpec>`.
    */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridWindowSpec_ {
-    let cachedCxxPart = self.__cxxPart.lock()
-    if cachedCxxPart.use_count() > 0 {
-      return cachedCxxPart
-    } else {
-      let newCxxPart = bridge.create_std__shared_ptr_HybridWindowSpec_(self.toUnsafe())
-      __cxxPart = bridge.weakify_std__shared_ptr_HybridWindowSpec_(newCxxPart)
-      return newCxxPart
+    let cached = __cxxPart.lock()
+    if cached.use_count() > 0 {
+      return cached
     }
+    let value = bridge.create_std__shared_ptr_HybridWindowSpec_(self.toUnsafe())
+    __cxxPart = bridge.weakify_std__shared_ptr_HybridWindowSpec_(value)
+    return value
   }
 
 
+  // A static borrowing accessor lets C++ pass a const reference without copying it.
+  // TODO: Remove this adapter and call the instance method directly once
+  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
+  @_spi(NitroCxx)
+  public static func getCxxPart(_ value: borrowing HybridWindowSpec_cxx) -> bridge.std__shared_ptr_HybridWindowSpec_ {
+    return value.getCxxPart()
+  }
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -95,7 +94,7 @@ open class HybridWindowSpec_cxx {
    */
   @inline(__always)
   public var memorySize: Int {
-    return MemoryHelper.getSizeOf(self.__implementation) + self.__implementation.memorySize
+    return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
   /**
@@ -103,7 +102,7 @@ open class HybridWindowSpec_cxx {
    */
   @inline(__always)
   public func equals(other: HybridWindowSpec_cxx) -> Bool {
-    return self.__implementation === other.__implementation
+    return __implementation === other.__implementation
   }
 
   /**
@@ -112,7 +111,7 @@ open class HybridWindowSpec_cxx {
    */
   @inline(__always)
   public func dispose() {
-    self.__implementation.dispose()
+    __implementation.dispose()
   }
 
   /**
@@ -120,29 +119,24 @@ open class HybridWindowSpec_cxx {
    */
   @inline(__always)
   public func toString() -> String {
-    return self.__implementation.toString()
+    return __implementation.toString()
   }
 
   // Properties
-  public final var screen: bridge.std__shared_ptr_HybridScreenSpec_ {
-    @inline(__always)
-    get {
-      return { () -> bridge.std__shared_ptr_HybridScreenSpec_ in
-        let __cxxWrapped = self.__implementation.screen.getCxxWrapper()
-        return __cxxWrapped.getCxxPart()
-      }()
-    }
+
+  public final func getScreen() -> HybridScreenSpec_cxx {
+    let value = __implementation.screen
+    return value.getCxxWrapper()
   }
 
   // Methods
-  @inline(__always)
-  public final func makeKeyAndVisible() -> bridge.Result_void_ {
+
+  public final func makeKeyAndVisible() -> bridge.Result_void {
     do {
-      try self.__implementation.makeKeyAndVisible()
-      return bridge.create_Result_void_()
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      try __implementation.makeKeyAndVisible()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }
