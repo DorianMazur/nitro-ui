@@ -8,6 +8,15 @@
 #pragma once
 
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModulesCxx/Promise.hpp>
+
+namespace margelo::nitro::networking::swift_bridge {
+  using Result_Promise_void_ = Result<Promise<void>>;
+  using Result_void = Result<void>;
+} // namespace margelo::nitro::networking::swift_bridge
+
+
+#include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 

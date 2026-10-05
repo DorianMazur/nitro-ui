@@ -45,11 +45,13 @@ def add_nitrogen_files(spec)
     # iOS specific specs
     "nitrogen/generated/ios/c++/HybridNetworkingSpecSwift.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+HybridResponseSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridWebSocketSpec_cxx.hpp",
     "nitrogen/generated/ios/c++/HybridResponseSpecSwift.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+Record_swift__String_swift__String.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+ResponseType.hpp",
     "nitrogen/generated/ios/c++/HybridWebSocketSpecSwift.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+Variant_ArrayBuffer_String.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+ListenerSubscription.hpp",
     # Views are framework-specific and should be private
     "nitrogen/generated/shared/**/views/**/*"
   ]
