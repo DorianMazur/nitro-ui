@@ -312,6 +312,12 @@ extension Callback<(${swiftParameterTypes.join(', ')}), ${swiftReturnType}> {
   }
 }
 `.trim()
+  const cppBridge = createSwiftInteropFiles(
+    swiftClassName,
+    type,
+    cppHeaderDeclarations,
+    cppImplementations
+  )
   return [
     {
       name: `${swiftClassName}.swift`,
@@ -319,12 +325,8 @@ extension Callback<(${swiftParameterTypes.join(', ')}), ${swiftReturnType}> {
       language: 'swift',
       platform: 'ios',
       subdirectory: ['swift'],
+      requiredImports: [cppBridge.cppHeaderImport],
     },
-    ...createSwiftInteropFiles(
-      swiftClassName,
-      type,
-      cppHeaderDeclarations,
-      cppImplementations
-    ),
+    ...cppBridge.sourceFiles,
   ]
 }

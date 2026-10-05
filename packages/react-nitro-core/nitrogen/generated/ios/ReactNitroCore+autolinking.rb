@@ -38,13 +38,26 @@ def add_nitrogen_files(spec)
     "nitrogen/generated/shared/**/*.{h,hpp}",
     # Swift to C++ bridging helpers
     "nitrogen/generated/ios/ReactNitroCore-Swift-Cxx-Bridge.hpp",
-    "nitrogen/generated/ios/bridge/**/*.{h,hpp}"
+    "nitrogen/generated/ios/c++/HybridAnimationFrameSchedulerSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/Promise_void.hpp",
+    "nitrogen/generated/ios/c++/Callback_void_double.hpp",
+    "nitrogen/generated/ios/c++/HybridLoggerSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/HybridPerformanceSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/HybridTimersSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/Callback_void.hpp",
   ]
 
   current_private_header_files = Array(spec.attributes_hash['private_header_files'])
   spec.private_header_files = current_private_header_files + [
     # iOS specific specs
-    "nitrogen/generated/ios/c++/**/*.{h,hpp}",
+    "nitrogen/generated/ios/c++/HybridAnimationFrameSchedulerSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridLoggerSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridLoggerSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridPerformanceSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridPerformanceSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridTimersSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridTimersSpec_cxx.hpp",
     # Views are framework-specific and should be private
     "nitrogen/generated/shared/**/views/**/*"
   ]

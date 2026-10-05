@@ -23,13 +23,13 @@ namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
 // Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 
-#include "bridge/HybridAnimationFrameSchedulerSpec_cxxResults.hpp"
-#include "bridge/Promise_void.hpp"
-#include "bridge/Callback_void_double.hpp"
-#include "bridge/HybridLoggerSpec_cxxResults.hpp"
-#include "bridge/HybridPerformanceSpec_cxxResults.hpp"
-#include "bridge/HybridTimersSpec_cxxResults.hpp"
-#include "bridge/Callback_void.hpp"
+#include "c++/HybridAnimationFrameSchedulerSpec_cxxResults.hpp"
+#include "c++/Promise_void.hpp"
+#include "c++/Callback_void_double.hpp"
+#include "c++/HybridLoggerSpec_cxxResults.hpp"
+#include "c++/HybridPerformanceSpec_cxxResults.hpp"
+#include "c++/HybridTimersSpec_cxxResults.hpp"
+#include "c++/Callback_void.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroCore-Swift.h.

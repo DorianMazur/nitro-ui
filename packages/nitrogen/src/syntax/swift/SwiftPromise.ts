@@ -233,6 +233,14 @@ extension Promise<${swiftResultType}> {
 }
 `.trim()
 
+  const cppBridge = createSwiftInteropFiles(
+    swiftClassName,
+    type,
+    cppHeaderDeclarations,
+    cppImplementations,
+    cppExternTemplateDeclarations,
+    cppTemplateInstantiations
+  )
   return [
     {
       content: swiftCode,
@@ -240,14 +248,8 @@ extension Promise<${swiftResultType}> {
       name: `${swiftClassName}.swift`,
       platform: 'ios',
       subdirectory: ['swift'],
+      requiredImports: [cppBridge.cppHeaderImport],
     },
-    ...createSwiftInteropFiles(
-      swiftClassName,
-      type,
-      cppHeaderDeclarations,
-      cppImplementations,
-      cppExternTemplateDeclarations,
-      cppTemplateInstantiations
-    ),
+    ...cppBridge.sourceFiles,
   ]
 }

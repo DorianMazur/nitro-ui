@@ -9,7 +9,7 @@ import {
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import { Method } from '../Method.js'
 import { Parameter } from '../Parameter.js'
-import type { SourceFile } from '../SourceFile.js'
+import type { SourceFile, SourceImport } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
@@ -525,15 +525,16 @@ namespace ${cppNamespace} {
 } // namespace ${cppNamespace}
 `.trim()
   const cppResultFiles: SourceFile[] = []
+  const swiftRequiredImports: SourceImport[] = []
   if (cppResultAliases.length > 0) {
-    cppResultFiles.push(
-      ...createSwiftInteropFiles(
-        `${hybridObjectNames.HybridTSpecCxx}Results`,
-        cppResultImports,
-        cppResultAliases.filter(isNotDuplicate),
-        []
-      )
+    const cppResultBridge = createSwiftInteropFiles(
+      `${hybridObjectNames.HybridTSpecCxx}Results`,
+      cppResultImports,
+      cppResultAliases.filter(isNotDuplicate),
+      []
     )
+    cppResultFiles.push(...cppResultBridge.sourceFiles)
+    swiftRequiredImports.push(cppResultBridge.cppHeaderImport)
   }
   return [
     ...cppResultFiles,
@@ -543,6 +544,7 @@ namespace ${cppNamespace} {
       language: 'swift',
       platform: 'ios',
       subdirectory: ['swift'],
+      requiredImports: swiftRequiredImports,
     },
     {
       name: `${hybridObjectNames.HybridTSpecSwift}.hpp`,

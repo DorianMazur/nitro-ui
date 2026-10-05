@@ -31,16 +31,16 @@ namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroNetworking { class ListenerSubscription; }
 
-#include "bridge/HybridNetworkingSpec_cxxResults.hpp"
-#include "bridge/Promise_ReactNitroNetworking__HybridResponseSpec_cxx.hpp"
-#include "bridge/HybridResponseSpec_cxxResults.hpp"
-#include "bridge/Promise_ArrayBuffer.hpp"
-#include "bridge/Promise_swift__String.hpp"
-#include "bridge/HybridWebSocketSpec_cxxResults.hpp"
-#include "bridge/Promise_void.hpp"
-#include "bridge/Callback_void.hpp"
-#include "bridge/Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx.hpp"
-#include "bridge/Callback_void_std__exception_ptr.hpp"
+#include "c++/HybridNetworkingSpec_cxxResults.hpp"
+#include "c++/Promise_ReactNitroNetworking__HybridResponseSpec_cxx.hpp"
+#include "c++/HybridResponseSpec_cxxResults.hpp"
+#include "c++/Promise_ArrayBuffer.hpp"
+#include "c++/Promise_swift__String.hpp"
+#include "c++/HybridWebSocketSpec_cxxResults.hpp"
+#include "c++/Promise_void.hpp"
+#include "c++/Callback_void.hpp"
+#include "c++/Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx.hpp"
+#include "c++/Callback_void_std__exception_ptr.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroNetworking-Swift.h.

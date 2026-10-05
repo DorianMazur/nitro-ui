@@ -38,13 +38,31 @@ def add_nitrogen_files(spec)
     "nitrogen/generated/shared/**/*.{h,hpp}",
     # Swift to C++ bridging helpers
     "nitrogen/generated/ios/ReactNitroNetworking-Swift-Cxx-Bridge.hpp",
-    "nitrogen/generated/ios/bridge/**/*.{h,hpp}"
+    "nitrogen/generated/ios/c++/HybridNetworkingSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/Promise_ReactNitroNetworking__HybridResponseSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridResponseSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/Promise_ArrayBuffer.hpp",
+    "nitrogen/generated/ios/c++/Promise_swift__String.hpp",
+    "nitrogen/generated/ios/c++/HybridWebSocketSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/Promise_void.hpp",
+    "nitrogen/generated/ios/c++/Callback_void.hpp",
+    "nitrogen/generated/ios/c++/Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx.hpp",
+    "nitrogen/generated/ios/c++/Callback_void_std__exception_ptr.hpp",
   ]
 
   current_private_header_files = Array(spec.attributes_hash['private_header_files'])
   spec.private_header_files = current_private_header_files + [
     # iOS specific specs
-    "nitrogen/generated/ios/c++/**/*.{h,hpp}",
+    "nitrogen/generated/ios/c++/HybridNetworkingSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridResponseSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridWebSocketSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridNetworkingSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridResponseSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+Record_swift__String_swift__String.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+ResponseType.hpp",
+    "nitrogen/generated/ios/c++/HybridWebSocketSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+Variant_ArrayBuffer_String.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+ListenerSubscription.hpp",
     # Views are framework-specific and should be private
     "nitrogen/generated/shared/**/views/**/*"
   ]

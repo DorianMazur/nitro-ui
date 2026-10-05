@@ -11,9 +11,14 @@ export interface SourceFile {
   name: string
   /**
    * The file's directory relative to its platform, or empty (`[]`) for the platform root.
-   * E.g. `['c++']`, `['swift']`, `['bridge']`, or `['kotlin', 'com', 'example']`.
+   * E.g. `['c++']`, `['swift']`, or `['kotlin', 'com', 'example']`.
    */
   subdirectory: string[]
+  /**
+   * Imports required by this file. C++ imports of Swift files are exposed
+   * through the generated Swift-C++ bridge header.
+   */
+  requiredImports?: SourceImport[]
   /**
    * The full content of the file.
    */

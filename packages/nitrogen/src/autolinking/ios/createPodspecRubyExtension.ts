@@ -1,13 +1,40 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
-import { createFileMetadataString } from '../../syntax/helpers.js'
-import type { SourceFile } from '../../syntax/SourceFile.js'
+import {
+  createFileMetadataString,
+  isNotDuplicate,
+} from '../../syntax/helpers.js'
+import type { SourceFile, SourceImport } from '../../syntax/SourceFile.js'
+import { indent } from '../../utils.js'
 
 export interface RubyFile extends Omit<SourceFile, 'language'> {
   language: 'ruby'
 }
 
-export function createPodspecRubyExtension(): RubyFile {
+export function createPodspecRubyExtension(
+  files: SourceFile[],
+  swiftCppImports: SourceImport[]
+): RubyFile {
   const name = NitroConfig.current.getIosModuleName()
+  const publicCppHeaders = swiftCppImports
+    .filter((i) => i.space === 'user')
+    .map((i) => i.name)
+    .filter(isNotDuplicate)
+  const privateCppHeaders = files
+    .filter(
+      (f) =>
+        f.platform === 'ios' &&
+        f.language === 'c++' &&
+        (f.name.endsWith('.hpp') || f.name.endsWith('.h'))
+    )
+    .map((f) => [...f.subdirectory, f.name].join('/'))
+    .filter((header) => !publicCppHeaders.includes(header))
+    .filter(isNotDuplicate)
+  const publicHeaderPaths = publicCppHeaders.map(
+    (header) => `"nitrogen/generated/ios/${header}",`
+  )
+  const privateHeaderPaths = privateCppHeaders.map(
+    (header) => `"nitrogen/generated/ios/${header}",`
+  )
 
   const code = `
 ${createFileMetadataString(`${name}+autolinking.rb`, '#')}
@@ -45,13 +72,13 @@ def add_nitrogen_files(spec)
     "nitrogen/generated/shared/**/*.{h,hpp}",
     # Swift to C++ bridging helpers
     "nitrogen/generated/ios/${name}-Swift-Cxx-Bridge.hpp",
-    "nitrogen/generated/ios/bridge/**/*.{h,hpp}"
+    ${indent(publicHeaderPaths.join('\n'), '    ')}
   ]
 
   current_private_header_files = Array(spec.attributes_hash['private_header_files'])
   spec.private_header_files = current_private_header_files + [
     # iOS specific specs
-    "nitrogen/generated/ios/c++/**/*.{h,hpp}",
+    ${indent(privateHeaderPaths.join('\n'), '    ')}
     # Views are framework-specific and should be private
     "nitrogen/generated/shared/**/views/**/*"
   ]

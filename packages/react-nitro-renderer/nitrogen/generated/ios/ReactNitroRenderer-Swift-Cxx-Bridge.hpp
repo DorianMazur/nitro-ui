@@ -43,15 +43,15 @@ namespace ReactNitroRenderer { class ListenerSubscription; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace ReactNitroRenderer { class ModifierKey; }
 
-#include "bridge/HybridApplicationSpec_cxxResults.hpp"
-#include "bridge/Promise_ReactNitroRenderer__HybridWindowSpec_cxx.hpp"
-#include "bridge/Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx.hpp"
-#include "bridge/HybridUIManagerSpec_cxxResults.hpp"
-#include "bridge/HybridViewSpec_cxxResults.hpp"
-#include "bridge/HybridViewControllerSpec_cxxResults.hpp"
-#include "bridge/Promise_void.hpp"
-#include "bridge/Callback_void.hpp"
-#include "bridge/HybridWindowSpec_cxxResults.hpp"
+#include "c++/HybridApplicationSpec_cxxResults.hpp"
+#include "c++/Promise_ReactNitroRenderer__HybridWindowSpec_cxx.hpp"
+#include "c++/Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx.hpp"
+#include "c++/HybridUIManagerSpec_cxxResults.hpp"
+#include "c++/HybridViewSpec_cxxResults.hpp"
+#include "c++/HybridViewControllerSpec_cxxResults.hpp"
+#include "c++/Promise_void.hpp"
+#include "c++/Callback_void.hpp"
+#include "c++/HybridWindowSpec_cxxResults.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroRenderer-Swift.h.

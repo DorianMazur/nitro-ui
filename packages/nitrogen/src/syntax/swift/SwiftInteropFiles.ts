@@ -3,8 +3,13 @@ import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrella
 import { includeHeader } from '../c++/includeNitroHeader.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import { indent } from '../../utils.js'
-import type { SourceFile } from '../SourceFile.js'
+import type { SourceFile, SourceImport } from '../SourceFile.js'
 import type { SwiftTypeImports } from './types/SwiftType.js'
+
+interface SwiftInteropFiles {
+  sourceFiles: SourceFile[]
+  cppHeaderImport: SourceImport
+}
 
 /** Formats the aliases and adapters owned by a single Swift type. */
 export function createSwiftInteropFiles(
@@ -14,7 +19,7 @@ export function createSwiftInteropFiles(
   cppImplementations: string[],
   cppExternTemplateDeclarations: string[] = [],
   cppTemplateInstantiations: string[] = []
-): SourceFile[] {
+): SwiftInteropFiles {
   const cppNamespace = NitroConfig.current.getSwiftBridgeNamespace('c++')
   const cppIncludes = cppImports.requiredDeclarationIncludes
     .map((i) => includeHeader(i, true))
@@ -26,13 +31,12 @@ export function createSwiftInteropFiles(
   ]
     .filter((section) => section.length > 0)
     .join('\n\n')
-  const sourceFiles: SourceFile[] = [
-    {
-      name: `${typeName}.hpp`,
-      language: 'c++',
-      platform: 'ios',
-      subdirectory: ['bridge'],
-      content: `
+  const cppHeader: SourceFile = {
+    name: `${typeName}.hpp`,
+    language: 'c++',
+    platform: 'ios',
+    subdirectory: ['c++'],
+    content: `
 ${createFileMetadataString(`${typeName}.hpp`)}
 
 #pragma once
@@ -43,8 +47,8 @@ namespace ${cppNamespace} {
   ${indent(cppHeaderDeclarations.join('\n'), '  ')}
 } // namespace ${cppNamespace}
 `.trim(),
-    },
-  ]
+  }
+  const sourceFiles: SourceFile[] = [cppHeader]
   if (cppImplementations.length > 0 || cppTemplateInstantiations.length > 0) {
     sourceFiles.push({
       name: `${typeName}.cpp`,
@@ -64,5 +68,12 @@ namespace ${cppNamespace} {
 `.trim(),
     })
   }
-  return sourceFiles
+  return {
+    sourceFiles,
+    cppHeaderImport: {
+      name: [...cppHeader.subdirectory, cppHeader.name].join('/'),
+      language: 'c++',
+      space: 'user',
+    },
+  }
 }

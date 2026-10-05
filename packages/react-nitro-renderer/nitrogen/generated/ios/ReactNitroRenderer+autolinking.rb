@@ -38,13 +38,40 @@ def add_nitrogen_files(spec)
     "nitrogen/generated/shared/**/*.{h,hpp}",
     # Swift to C++ bridging helpers
     "nitrogen/generated/ios/ReactNitroRenderer-Swift-Cxx-Bridge.hpp",
-    "nitrogen/generated/ios/bridge/**/*.{h,hpp}"
+    "nitrogen/generated/ios/c++/HybridApplicationSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/Promise_ReactNitroRenderer__HybridWindowSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridUIManagerSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/HybridViewSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/HybridViewControllerSpec_cxxResults.hpp",
+    "nitrogen/generated/ios/c++/Promise_void.hpp",
+    "nitrogen/generated/ios/c++/Callback_void.hpp",
+    "nitrogen/generated/ios/c++/HybridWindowSpec_cxxResults.hpp",
   ]
 
   current_private_header_files = Array(spec.attributes_hash['private_header_files'])
   spec.private_header_files = current_private_header_files + [
     # iOS specific specs
-    "nitrogen/generated/ios/c++/**/*.{h,hpp}",
+    "nitrogen/generated/ios/c++/HybridApplicationSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridViewControllerSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridWindowSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridWindowSceneSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridApplicationSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridLabelSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridLabelSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridScreenSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+Size.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridScreenSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridUIManagerSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridViewSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridUIManagerSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/HybridViewSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+Frame.hpp",
+    "nitrogen/generated/ios/c++/HybridViewControllerSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+ListenerSubscription.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+ModifierKey.hpp",
+    "nitrogen/generated/ios/c++/HybridWindowSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/HybridWindowSceneSpecSwift.hpp",
     # Views are framework-specific and should be private
     "nitrogen/generated/shared/**/views/**/*"
   ]

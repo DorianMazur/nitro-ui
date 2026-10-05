@@ -6,7 +6,7 @@ import {
   createFileMetadataString,
   isNotDuplicate,
 } from '../../syntax/helpers.js'
-import type { SourceFile } from '../../syntax/SourceFile.js'
+import type { SourceFile, SourceImport } from '../../syntax/SourceFile.js'
 import { getAllKnownTypes } from '../../syntax/createType.js'
 import { getHybridObjectBridgeNames } from '../../syntax/swift/SwiftHybridObjectHelpers.js'
 import { wrapSwiftType } from '../../syntax/swift/wrapSwiftType.js'
@@ -14,19 +14,13 @@ import { HybridObjectType } from '../../syntax/types/HybridObjectType.js'
 import { getTypeAs } from '../../syntax/types/getTypeAs.js'
 import { getUmbrellaHeaderName } from './createSwiftUmbrellaHeader.js'
 
-export function createSwiftCxxBridge(files: SourceFile[]): SourceFile[] {
+export function createSwiftCxxBridge(cppImports: SourceImport[]): SourceFile[] {
   const bridgeHeaderName = NitroConfig.current.getSwiftBridgeHeaderName()
   const cppBridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('c++')
   const swiftModuleName = NitroConfig.current.getIosModuleName()
   const knownSwiftTypes = getAllKnownTypes('swift')
-  const cppBridgeIncludes = files
-    .filter(
-      (f) =>
-        f.platform === 'ios' &&
-        f.subdirectory[0] === 'bridge' &&
-        f.name.endsWith('.hpp')
-    )
-    .map((f) => `#include "${[...f.subdirectory, f.name].join('/')}"`)
+  const cppBridgeIncludes = cppImports
+    .map((i) => includeHeader(i))
     .filter(isNotDuplicate)
   const cppHeaderDeclarations: string[] = []
   const cppImplementations: string[] = []
