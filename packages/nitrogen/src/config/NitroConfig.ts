@@ -182,6 +182,6 @@ export class NitroConfig {
   }
 
   getSwiftBridgeNamespace(language: 'c++' | 'swift'): string {
-    return this.getCxxNamespace(language, 'bridge', 'swift')
+    return this.getCxxNamespace(language, 'swift_bridge')
   }
 }

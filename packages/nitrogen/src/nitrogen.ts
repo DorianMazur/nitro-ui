@@ -1,3 +1,4 @@
+import type { SwiftCxxBridge } from './syntax/swift/SwiftCxxBridge.js'
 import { Project } from 'ts-morph'
 import {
   extendsHybridObject,
@@ -94,6 +95,7 @@ export async function runNitrogen({
   const usedPlatforms: Platform[] = []
   const filesAfter: string[] = []
   const writtenFiles: SourceFile[] = []
+  const swiftBridges: SwiftCxxBridge[] = []
 
   for (const sourceFile of project.getSourceFiles()) {
     Logger.info(`⏳  Parsing ${sourceFile.getBaseName()}...`)
@@ -137,7 +139,11 @@ export async function runNitrogen({
         let allFiles = platforms.flatMap((p) => {
           usedPlatforms.push(p)
           const language = platformSpec[p]!
-          const r = generatePlatformFiles(declaration.getType(), language)
+          const r = generatePlatformFiles(
+            declaration.getType(),
+            language,
+            swiftBridges
+          )
           return r
         })
         allFiles = deduplicateFiles(allFiles)
@@ -201,7 +207,7 @@ export async function runNitrogen({
   const autolinkingFiles: Autolinking[] = []
 
   if (usedPlatforms.includes('ios')) {
-    autolinkingFiles.push(createIOSAutolinking())
+    autolinkingFiles.push(createIOSAutolinking(writtenFiles, swiftBridges))
   }
   if (usedPlatforms.includes('android')) {
     throw new Error("Android is not implemented yet! Remove it from platforms")

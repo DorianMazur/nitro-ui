@@ -1,3 +1,4 @@
+import type { SwiftCxxBridge } from './syntax/swift/SwiftCxxBridge.js'
 import { Node, Type } from 'ts-morph'
 import type { SourceFile } from './syntax/SourceFile.js'
 import { createCppHybridObject } from './syntax/c++/CppHybridObject.js'
@@ -23,7 +24,8 @@ import { isMemberOverridingFromBase } from './syntax/isMemberOverridingFromBase.
 
 export function generatePlatformFiles(
   interfaceType: Type,
-  language: Language
+  language: Language,
+  swiftBridges: SwiftCxxBridge[]
 ): SourceFile[] {
   const spec = getHybridObjectSpec(interfaceType, language)
 
@@ -36,7 +38,7 @@ export function generatePlatformFiles(
     case 'c++':
       return generateCppFiles(spec)
     case 'swift':
-      return generateSwiftFiles(spec)
+      return generateSwiftFiles(spec, swiftBridges)
     case 'kotlin':
       return generateKotlinFiles(spec)
     default:
@@ -180,11 +182,14 @@ function generateCppFiles(spec: HybridObjectSpec): SourceFile[] {
   return cppFiles
 }
 
-function generateSwiftFiles(spec: HybridObjectSpec): SourceFile[] {
+function generateSwiftFiles(
+  spec: HybridObjectSpec,
+  swiftBridges: SwiftCxxBridge[]
+): SourceFile[] {
   // 1. Always generate a C++ spec for the shared layer and type declarations (enums, interfaces, ...)
   const cppFiles = generateCppFiles(spec)
   // 2. Generate Swift specific files and potentially a C++ binding layer
-  const swiftFiles = createSwiftHybridObject(spec)
+  const swiftFiles = createSwiftHybridObject(spec, swiftBridges)
   return [...cppFiles, ...swiftFiles]
 }
 

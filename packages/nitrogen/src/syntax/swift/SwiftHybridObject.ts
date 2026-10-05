@@ -1,12 +1,22 @@
+import type { SwiftCxxBridge } from './SwiftCxxBridge.js'
+import { getReferencedTypes } from '../getReferencedTypes.js'
+import { SwiftPromiseType } from './types/SwiftPromiseType.js'
+import { SwiftCallbackType } from './types/SwiftCallbackType.js'
+import { createSwiftPromiseBridge } from './SwiftPromise.js'
+import { createSwiftCallbackBridge } from './SwiftCallback.js'
+import { wrapSwiftType } from './wrapSwiftType.js'
 import { indent } from '../../utils.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import type { SourceFile } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
-import { createSwiftHybridObjectCxxBridge } from './LegacySwiftHybridObjectBridge.js'
+import { createSwiftHybridObjectCxxBridge } from './SwiftHybridObjectBridge.js'
 
-export function createSwiftHybridObject(spec: HybridObjectSpec): SourceFile[] {
+export function createSwiftHybridObject(
+  spec: HybridObjectSpec,
+  swiftBridges: SwiftCxxBridge[]
+): SourceFile[] {
   const name = getHybridObjectName(spec.name)
   const protocolName = name.HybridTSpec
   const properties = spec.properties.map((p) => p.getCode('swift')).join('\n')
@@ -59,7 +69,8 @@ public ${hasBaseClass ? 'override func' : 'func'} getCxxWrapper() -> ${name.Hybr
     self.cxxWrapper = cxxWrapper
     return cxxWrapper
   }
-}`.trim()
+}
+`.trim()
   )
 
   const requiredImports = extraImports.map((i) => `import ${i.name}`)
@@ -102,7 +113,7 @@ open class ${protocolName}_base${classBaseClasses.length > 0 ? `: ${classBaseCla
  * \`\`\`
  */
 public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_base
-  `
+`.trim()
 
   const swiftBridge = createSwiftHybridObjectCxxBridge(spec)
 
@@ -114,7 +125,27 @@ public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_ba
     subdirectory: [],
     platform: 'ios',
   })
-  files.push(...swiftBridge)
+  files.push(...swiftBridge.sourceFiles)
+  swiftBridges.push(swiftBridge.bridge)
+  const types = [
+    ...spec.properties.map((p) => p.type),
+    ...spec.methods.flatMap((m) => [
+      m.returnType,
+      ...m.parameters.map((p) => p.type),
+    ]),
+    new HybridObjectType(spec),
+  ]
+  files.push(...types.flatMap((type) => wrapSwiftType(type).getExtraFiles()))
+  for (const type of types.flatMap(getReferencedTypes).map(wrapSwiftType)) {
+    if (type instanceof SwiftPromiseType) {
+      swiftBridges.push(createSwiftPromiseBridge(type).bridge)
+    } else if (type instanceof SwiftCallbackType) {
+      swiftBridges.push(
+        createSwiftPromiseBridge(type.asyncResult).bridge,
+        createSwiftCallbackBridge(type).bridge
+      )
+    }
+  }
 
   if (spec.isHybridView) {
     throw new Error("HybridViews aren't supported yet!")
