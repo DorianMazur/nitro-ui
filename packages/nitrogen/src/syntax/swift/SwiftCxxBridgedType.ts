@@ -23,13 +23,13 @@ import {
   createSwiftCxxHelpers,
   type SwiftCxxHelper,
 } from './SwiftCxxTypeHelper.js'
-import { createSwiftEnumBridge } from './SwiftEnum.js'
-import { createSwiftStructBridge } from './SwiftStruct.js'
-import { createSwiftVariant } from './SwiftVariant.js'
-import { createSwiftCallbackBridge } from './SwiftCallback.js'
+import { createSwiftEnumBridge } from './LegacySwiftEnum.js'
+import { createSwiftStructBridge } from './LegacySwiftStruct.js'
+import { createSwiftVariant } from './LegacySwiftVariant.js'
+import { createSwiftCallbackBridge } from './LegacySwiftCallback.js'
 import type { Language } from '../../getPlatformSpecs.js'
-import { createSwiftPromiseBridge } from './SwiftPromise.js'
-import { createSwiftRecordBridge } from './SwiftRecord.js'
+import { createSwiftPromiseBridge } from './LegacySwiftPromise.js'
+import { createSwiftRecordBridge } from './LegacySwiftRecord.js'
 
 // TODO: Remove enum bridge once Swift fixes bidirectional enums crashing the `-Swift.h` header.
 
