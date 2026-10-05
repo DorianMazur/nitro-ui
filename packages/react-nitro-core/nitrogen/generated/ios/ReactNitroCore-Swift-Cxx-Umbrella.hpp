@@ -63,3 +63,4 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftAnyJSON.hpp>
+#include "c++/JSIConverter+HybridPerformanceSpec_cxx.hpp"

@@ -46,6 +46,7 @@ def add_nitrogen_files(spec)
     "nitrogen/generated/ios/c++/HybridAnimationFrameSchedulerSpecSwift.hpp",
     "nitrogen/generated/ios/c++/HybridLoggerSpecSwift.hpp",
     "nitrogen/generated/ios/c++/HybridPerformanceSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridPerformanceSpec_cxx.hpp",
     "nitrogen/generated/ios/c++/HybridTimersSpecSwift.hpp",
     # Views are framework-specific and should be private
     "nitrogen/generated/shared/**/views/**/*"
