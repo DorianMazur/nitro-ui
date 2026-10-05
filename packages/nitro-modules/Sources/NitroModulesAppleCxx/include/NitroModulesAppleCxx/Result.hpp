@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <exception>
 #include <new>
 #include <type_traits>
@@ -140,34 +141,9 @@ private:
 template <>
 struct Result<void> final {
 public:
-  // Constructors
-  Result(const Result& other) noexcept : _hasError(other._hasError), _error(other._error) {}
-
-  Result(Result&& other) noexcept : _hasError(other._hasError), _error(std::move(other._error)) {}
-
-  Result& operator=(const Result& other) noexcept {
-    if (this == &other)
-      return *this;
-    _hasError = other._hasError;
-    if (_hasError) {
-      _error = other._error;
-    }
-    return *this;
-  }
-
-  Result& operator=(Result&& other) noexcept {
-    if (this == &other)
-      return *this;
-    _hasError = other._hasError;
-    if (_hasError) {
-      _error = std::move(other._error);
-    }
-    return *this;
-  }
-
   // Static factories
   static Result withValue() noexcept {
-    return Result();
+    return Result(nullptr);
   }
 
   static Result withError(std::exception_ptr eptr) noexcept {
@@ -175,24 +151,22 @@ public:
   }
 
   bool hasValue() const noexcept {
-    return !_hasError;
+    return _error == nullptr;
   }
 
   bool hasError() const noexcept {
-    return _hasError;
+    return _error != nullptr;
   }
 
   std::exception_ptr error() const noexcept {
-    assert(_hasError && "Result<void> does not hold an error!");
+    assert(hasError() && "Result<void> does not hold an error!");
     return _error;
   }
 
 private:
-  explicit Result() noexcept : _hasError(false), _error(nullptr) {}
-  explicit Result(std::exception_ptr error) noexcept : _hasError(true), _error(error) {}
+  explicit Result(std::exception_ptr error) noexcept : _error(std::move(error)) {}
 
 private:
-  bool _hasError;
   std::exception_ptr _error;
 };
 
