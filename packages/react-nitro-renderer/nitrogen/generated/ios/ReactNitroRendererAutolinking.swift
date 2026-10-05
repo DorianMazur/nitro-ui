@@ -14,27 +14,18 @@ import ReactNitroRendererAppleCxx
 public final class ReactNitroRendererAutolinking {
   public typealias bridge = margelo.nitro.renderer.swift_bridge
 
-  public static func createApplication() -> bridge.std__shared_ptr_HybridApplicationSpec_ {
+  public static func createApplication() -> margelo.nitro.renderer.swift_bridge.std__shared_ptr_HybridApplicationSpec_ {
     let hybridObject = HybridApplication()
-    return { () -> bridge.std__shared_ptr_HybridApplicationSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject.getCxxWrapper().getCxxPart()
   }
 
-  public static func createUIManager() -> bridge.std__shared_ptr_HybridUIManagerSpec_ {
+  public static func createUIManager() -> margelo.nitro.renderer.swift_bridge.std__shared_ptr_HybridUIManagerSpec_ {
     let hybridObject = HybridUIManager()
-    return { () -> bridge.std__shared_ptr_HybridUIManagerSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject.getCxxWrapper().getCxxPart()
   }
 
-  public static func createLabel() -> bridge.std__shared_ptr_HybridLabelSpec_ {
+  public static func createLabel() -> margelo.nitro.renderer.swift_bridge.std__shared_ptr_HybridLabelSpec_ {
     let hybridObject = HybridLabel()
-    return { () -> bridge.std__shared_ptr_HybridLabelSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject.getCxxWrapper().getCxxPart()
   }
 }
