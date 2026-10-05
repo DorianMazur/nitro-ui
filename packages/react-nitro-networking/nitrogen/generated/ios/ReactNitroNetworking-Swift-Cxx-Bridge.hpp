@@ -7,6 +7,13 @@
 
 #pragma once
 
+#include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesCxx/Promise.hpp>
+
+namespace margelo::nitro::networking::swift_bridge {
+  using Promise_ArrayBuffer = Promise<ArrayBuffer>;
+} // namespace margelo::nitro::networking::swift_bridge
+
 #include <NitroModulesCxx/Promise.hpp>
 
 namespace margelo::nitro::networking::swift_bridge {
