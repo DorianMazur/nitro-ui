@@ -98,7 +98,7 @@ namespace margelo::nitro {
   return {
     content: cppCode,
     name: `${typename}.hpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     language: 'c++',
     platform: 'shared',
   }

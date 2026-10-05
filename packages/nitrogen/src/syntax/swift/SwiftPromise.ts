@@ -239,7 +239,7 @@ extension Promise<${swiftResultType}> {
       language: 'swift',
       name: `${swiftClassName}.swift`,
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['swift'],
     },
     ...createSwiftInteropFiles(
       swiftClassName,

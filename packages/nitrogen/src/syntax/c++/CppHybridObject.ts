@@ -154,14 +154,14 @@ namespace ${cxxNamespace} {
   files.push({
     content: cppHeaderCode,
     name: `${name.HybridTSpec}.hpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     language: 'c++',
     platform: 'shared',
   })
   files.push({
     content: cppBodyCode,
     name: `${name.HybridTSpec}.cpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     language: 'c++',
     platform: 'shared',
   })

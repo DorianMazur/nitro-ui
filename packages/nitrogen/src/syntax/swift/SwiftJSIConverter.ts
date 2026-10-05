@@ -30,7 +30,7 @@ export function createSwiftJSIConverter(
       name: `${converterName}.hpp`,
       language: 'c++',
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['c++'],
       content: `
 ${createFileMetadataString(`${converterName}.hpp`)}
 
@@ -56,7 +56,7 @@ namespace margelo::nitro {
       name: `${converterName}.cpp`,
       language: 'c++',
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['c++'],
       content: `
 ${createFileMetadataString(`${converterName}.cpp`)}
 

@@ -86,14 +86,17 @@ namespace ${cxxNamespace} {
     content: code,
     language: 'kotlin',
     name: `${enumType.enumName}.kt`,
-    subdirectory: NitroConfig.current.getAndroidPackageDirectory(),
+    subdirectory: [
+      'kotlin',
+      ...NitroConfig.current.getAndroidPackageDirectory(),
+    ],
     platform: 'android',
   })
   files.push({
     content: fbjniCode,
     language: 'c++',
     name: `J${enumType.enumName}.hpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     platform: 'android',
   })
   return files

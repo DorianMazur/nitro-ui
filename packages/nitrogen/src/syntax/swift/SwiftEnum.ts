@@ -69,7 +69,7 @@ public extension ${enumType.enumName} {
     language: 'swift',
     name: `${enumType.enumName}.swift`,
     platform: 'ios',
-    subdirectory: [],
+    subdirectory: ['swift'],
   }
 
   const cppEnumType = type.getCode('c++')

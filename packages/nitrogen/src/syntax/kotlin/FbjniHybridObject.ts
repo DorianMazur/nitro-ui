@@ -227,14 +227,14 @@ namespace ${cxxNamespace} {
     content: cppHeaderCode,
     language: 'c++',
     name: `${name.JHybridTSpec}.hpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     platform: 'android',
   })
   files.push({
     content: cppImplCode,
     language: 'c++',
     name: `${name.JHybridTSpec}.cpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     platform: 'android',
   })
   return files

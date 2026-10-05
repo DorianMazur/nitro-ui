@@ -30,7 +30,7 @@ return true
     name: `${swiftStructName}.swift`,
     language: 'swift',
     platform: 'ios',
-    subdirectory: [],
+    subdirectory: ['swift'],
     content: `
 ${createFileMetadataString(`${swiftStructName}.swift`)}
 

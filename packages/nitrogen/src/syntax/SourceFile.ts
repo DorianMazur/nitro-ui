@@ -10,12 +10,8 @@ export interface SourceFile {
    */
   name: string
   /**
-   * The output directory within the platform, defaulting to the language.
-   * Swift-importable C++ headers use `bridge` to stay outside the private C++ module.
-   */
-  directory?: string
-  /**
-   * The subdirectory/subdirectories of the file, or empty (`[]`) if none.
+   * The file's directory relative to its platform, or empty (`[]`) for the platform root.
+   * E.g. `['c++']`, `['swift']`, `['bridge']`, or `['kotlin', 'com', 'example']`.
    */
   subdirectory: string[]
   /**

@@ -542,21 +542,21 @@ namespace ${cppNamespace} {
       content: swiftCode,
       language: 'swift',
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['swift'],
     },
     {
       name: `${hybridObjectNames.HybridTSpecSwift}.hpp`,
       content: cppHeaderCode,
       language: 'c++',
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['c++'],
     },
     {
       name: `${hybridObjectNames.HybridTSpecSwift}.cpp`,
       content: cppImplementationCode,
       language: 'c++',
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['c++'],
     },
   ]
 }

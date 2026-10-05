@@ -125,7 +125,7 @@ abstract class ${name.HybridTSpec}: ${kotlinBase}() {
     content: abstractClassCode,
     language: 'kotlin',
     name: `${name.HybridTSpec}.kt`,
-    subdirectory: spec.config.getAndroidPackageDirectory(),
+    subdirectory: ['kotlin', ...spec.config.getAndroidPackageDirectory()],
     platform: 'android',
   })
   files.push(...cppFiles)

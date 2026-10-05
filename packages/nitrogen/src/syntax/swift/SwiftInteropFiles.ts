@@ -31,8 +31,7 @@ export function createSwiftInteropFiles(
       name: `${typeName}.hpp`,
       language: 'c++',
       platform: 'ios',
-      subdirectory: [],
-      directory: 'bridge',
+      subdirectory: ['bridge'],
       content: `
 ${createFileMetadataString(`${typeName}.hpp`)}
 
@@ -51,7 +50,7 @@ namespace ${cppNamespace} {
       name: `${typeName}.cpp`,
       language: 'c++',
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['c++'],
       content: `
 ${createFileMetadataString(`${typeName}.cpp`)}
 

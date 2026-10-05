@@ -68,7 +68,7 @@ public struct ${swiftEnumName}_cxx {
     language: 'swift',
     name: `${swiftEnumName}.swift`,
     platform: 'ios',
-    subdirectory: [],
+    subdirectory: ['swift'],
   }
 
   const cppUnsupportedConversionBody =

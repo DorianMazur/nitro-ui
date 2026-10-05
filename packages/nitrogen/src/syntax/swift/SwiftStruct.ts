@@ -42,7 +42,7 @@ public func get${capitalizeName(p.escapedName)}_cxx() -> ${swiftPropertyType.get
     name: `${structType.structName}.swift`,
     language: 'swift',
     platform: 'ios',
-    subdirectory: [],
+    subdirectory: ['swift'],
     content: `
 ${createFileMetadataString(`${structType.structName}.swift`)}
 

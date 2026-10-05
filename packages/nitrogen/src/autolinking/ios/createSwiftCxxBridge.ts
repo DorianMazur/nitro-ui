@@ -23,13 +23,10 @@ export function createSwiftCxxBridge(files: SourceFile[]): SourceFile[] {
     .filter(
       (f) =>
         f.platform === 'ios' &&
-        f.directory === 'bridge' &&
+        f.subdirectory[0] === 'bridge' &&
         f.name.endsWith('.hpp')
     )
-    .map(
-      (f) =>
-        `#include "${[f.directory ?? f.language, ...f.subdirectory, f.name].join('/')}"`
-    )
+    .map((f) => `#include "${[...f.subdirectory, f.name].join('/')}"`)
     .filter(isNotDuplicate)
   const cppHeaderDeclarations: string[] = []
   const cppImplementations: string[] = []

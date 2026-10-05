@@ -318,7 +318,7 @@ extension Callback<(${swiftParameterTypes.join(', ')}), ${swiftReturnType}> {
       content: swiftCode,
       language: 'swift',
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['swift'],
     },
     ...createSwiftInteropFiles(
       swiftClassName,
