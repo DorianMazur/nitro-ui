@@ -1,6 +1,7 @@
 import { ArrayType } from '../types/ArrayType.js'
 import { EnumType } from '../types/EnumType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
+import { HybridObjectType } from '../types/HybridObjectType.js'
 import { NamedWrappingType } from '../types/NamedWrappingType.js'
 import { OptionalType } from '../types/OptionalType.js'
 import { RecordType } from '../types/RecordType.js'
@@ -11,6 +12,7 @@ import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
 import { SwiftArrayType } from './types/SwiftArrayType.js'
 import { SwiftEnumType } from './types/SwiftEnumType.js'
 import { SwiftErrorType } from './types/SwiftErrorType.js'
+import { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
 import { SwiftOptionalType } from './types/SwiftOptionalType.js'
 import { SwiftRecordType } from './types/SwiftRecordType.js'
 import { SwiftStringType } from './types/SwiftStringType.js'
@@ -44,6 +46,8 @@ export function wrapSwiftType(type: Type): SwiftType {
       return new SwiftAnyJSONType()
     case 'error':
       return new SwiftErrorType()
+    case 'hybrid-object':
+      return new SwiftHybridObjectType(getTypeAs(type, HybridObjectType))
     case 'struct':
       return new SwiftStructType(getTypeAs(type, StructType))
     case 'variant':
