@@ -9,28 +9,29 @@ import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroRendererAppleCxx
 
-/**
- * Represents an instance of `Size`, backed by a C++ struct.
- */
-public typealias Size = margelo.nitro.renderer.Size
 
-public extension Size {
-  private typealias bridge = margelo.nitro.renderer.swift_bridge
+@_expose(Cxx)
+public struct Size {
+  public var width: Double
+  public var height: Double
 
-  /**
-   * Create a new instance of `Size`.
-   */
-  init(width: Double, height: Double) {
-    self.init(width, height)
+  public init(width: Double, height: Double) {
+    self.width = width
+    self.height = height
   }
 
-  @inline(__always)
-  var width: Double {
-    return self.__width
+  @_spi(NitroCxx)
+  public static func init_cxx(_ width: Double, _ height: Double) -> Self {
+    return Self(width: width, height: height)
   }
 
-  @inline(__always)
-  var height: Double {
-    return self.__height
+  @_spi(NitroCxx)
+  public func getWidth_cxx() -> Double {
+    return self.width
+  }
+
+  @_spi(NitroCxx)
+  public func getHeight_cxx() -> Double {
+    return self.height
   }
 }

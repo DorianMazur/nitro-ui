@@ -46,6 +46,8 @@ def add_nitrogen_files(spec)
     "nitrogen/generated/ios/c++/HybridApplicationSpecSwift.hpp",
     "nitrogen/generated/ios/c++/HybridLabelSpecSwift.hpp",
     "nitrogen/generated/ios/c++/HybridScreenSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+Size.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridScreenSpec_cxx.hpp",
     "nitrogen/generated/ios/c++/HybridUIManagerSpecSwift.hpp",
     "nitrogen/generated/ios/c++/HybridViewSpecSwift.hpp",
     "nitrogen/generated/ios/c++/HybridViewControllerSpecSwift.hpp",

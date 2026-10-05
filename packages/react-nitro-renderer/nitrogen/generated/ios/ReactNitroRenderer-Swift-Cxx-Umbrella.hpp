@@ -97,3 +97,5 @@ namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftAnyJSON.hpp>
+#include "c++/JSIConverter+HybridScreenSpec_cxx.hpp"
+#include "c++/JSIConverter+Size.hpp"

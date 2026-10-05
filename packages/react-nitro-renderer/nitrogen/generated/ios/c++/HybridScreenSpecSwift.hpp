@@ -9,14 +9,8 @@
 
 #include "HybridScreenSpec.hpp"
 
-// Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
 
-// Forward declaration of `Size` to properly resolve imports.
-namespace margelo::nitro::renderer { struct Size; }
-
-#include "Size.hpp"
-
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
@@ -24,12 +18,11 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridScreenSpec_cxx.swift.
    *
-   * HybridScreenSpecSwift (C++) accesses HybridScreenSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
+   * HybridScreenSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
    *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridScreenSpec_cxx can directly inherit from the C++ class HybridScreenSpec
-   * to simplify the whole structure and memory management.
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridScreenSpec directly to simplify this structure.
    */
   class HybridScreenSpecSwift: public virtual HybridScreenSpec {
   public:
@@ -40,36 +33,34 @@ namespace margelo::nitro::renderer {
 
   public:
     // Get the Swift part
-    inline ReactNitroRenderer::HybridScreenSpec_cxx& getSwiftPart() noexcept {
+    ReactNitroRenderer::HybridScreenSpec_cxx& getSwiftPart() noexcept {
       return _swiftPart;
     }
 
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
       return _swiftPart.getMemorySize();
     }
     bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridScreenSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
+      auto value = std::dynamic_pointer_cast<HybridScreenSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
     }
-    void dispose() noexcept override {
+    void dispose() override {
       _swiftPart.dispose();
     }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
+    std::string toString() override;
 
-  public:
     // Properties
-    Size getSize() noexcept override;
-    double getDisplayScale() noexcept override;
-    double getBrightness() noexcept override;
-
-  public:
+    Size getSize() override;
+    ReactNitroRenderer::Size getSize_Swift();
+    double getDisplayScale() override;
+    double getDisplayScale_Swift();
+    double getBrightness() override;
+    double getBrightness_Swift();
     // Methods
 
+  protected:
+    void loadHybridMethods() override;
 
   private:
     ReactNitroRenderer::HybridScreenSpec_cxx _swiftPart;
