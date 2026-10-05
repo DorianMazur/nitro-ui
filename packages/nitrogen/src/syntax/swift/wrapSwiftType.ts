@@ -3,6 +3,7 @@ import { EnumType } from '../types/EnumType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { NamedWrappingType } from '../types/NamedWrappingType.js'
 import { OptionalType } from '../types/OptionalType.js'
+import { RecordType } from '../types/RecordType.js'
 import { StructType } from '../types/StructType.js'
 import type { Type } from '../types/Type.js'
 import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
@@ -10,6 +11,7 @@ import { SwiftArrayType } from './types/SwiftArrayType.js'
 import { SwiftEnumType } from './types/SwiftEnumType.js'
 import { SwiftErrorType } from './types/SwiftErrorType.js'
 import { SwiftOptionalType } from './types/SwiftOptionalType.js'
+import { SwiftRecordType } from './types/SwiftRecordType.js'
 import { SwiftStringType } from './types/SwiftStringType.js'
 import { SwiftStructType } from './types/SwiftStructType.js'
 import { SwiftDirectType } from './types/SwiftDirectType.js'
@@ -28,6 +30,8 @@ export function wrapSwiftType(type: Type): SwiftType {
       return new SwiftDirectType(type)
     case 'enum':
       return new SwiftEnumType(getTypeAs(type, EnumType))
+    case 'record':
+      return new SwiftRecordType(getTypeAs(type, RecordType))
     case 'string':
       return new SwiftStringType()
     case 'array':
