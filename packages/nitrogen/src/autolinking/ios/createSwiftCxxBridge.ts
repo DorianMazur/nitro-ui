@@ -1,0 +1,156 @@
+import type { SwiftCxxBridge } from '../../syntax/swift/SwiftCxxBridge.js'
+import { indent } from '../../utils.js'
+import { NitroConfig } from '../../config/NitroConfig.js'
+import { includeHeader } from '../../syntax/c++/includeNitroHeader.js'
+import { getHybridObjectName } from '../../syntax/getHybridObjectName.js'
+import {
+  createFileMetadataString,
+  isNotDuplicate,
+} from '../../syntax/helpers.js'
+import type { SourceFile } from '../../syntax/SourceFile.js'
+import { getAllKnownTypes } from '../../syntax/createType.js'
+import { getHybridObjectBridgeNames } from '../../syntax/swift/SwiftHybridObjectHelpers.js'
+import { wrapSwiftType } from '../../syntax/swift/wrapSwiftType.js'
+import { HybridObjectType } from '../../syntax/types/HybridObjectType.js'
+import { getTypeAs } from '../../syntax/types/getTypeAs.js'
+import { getUmbrellaHeaderName } from './createSwiftUmbrellaHeader.js'
+
+export function createSwiftCxxBridge(bridges: SwiftCxxBridge[]): SourceFile[] {
+  const bridgeHeaderName = NitroConfig.current.getSwiftBridgeHeaderName()
+  const cppBridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('c++')
+  const swiftModuleName = NitroConfig.current.getIosModuleName()
+  const knownSwiftTypes = getAllKnownTypes('swift')
+  const cppHeaderDeclarations = bridges.flatMap((b) => b.declarations)
+  const cppExternTemplateDeclarations = bridges.flatMap(
+    (b) => b.externTemplateDeclarations
+  )
+  const cppImplementations: string[] = []
+  const cppTypes = [...knownSwiftTypes.map(wrapSwiftType), ...bridges]
+  const cppIncludes = cppTypes
+    .flatMap((t) => t.requiredDeclarationIncludes)
+    .map((i) => includeHeader(i, true))
+    .filter(isNotDuplicate)
+  const cppForwardDeclarations = cppTypes.flatMap(
+    (t) => t.requiredForwardDeclarations
+  )
+  const cppImplementationIncludes: string[] = []
+
+  for (const originalType of knownSwiftTypes) {
+    if (originalType.kind === 'hybrid-object') {
+      const hybridObjectType = getTypeAs(originalType, HybridObjectType)
+      cppIncludes.push(
+        ...hybridObjectType
+          .getRequiredImports('c++')
+          .map((i) => includeHeader(i))
+      )
+      const bridgeNames = getHybridObjectBridgeNames(hybridObjectType)
+      const hybridObjectNames = getHybridObjectName(
+        hybridObjectType.hybridObjectName
+      )
+      const swiftWrapperClass = `${hybridObjectType.sourceConfig.getIosModuleName()}::${hybridObjectNames.HybridTSpecCxx}`
+      const cppImplementationClass =
+        hybridObjectType.sourceConfig.getCxxNamespace(
+          'c++',
+          hybridObjectNames.HybridTSpecSwift
+        )
+      const createCppPartSignature = `${bridgeNames.strong} ${bridgeNames.create}(void* NON_NULL pointer)`
+      const getSwiftPartSignature = `void* NON_NULL ${bridgeNames.get}(const ${bridgeNames.strong}& value)`
+      cppHeaderDeclarations.push(
+        `
+using ${bridgeNames.strong} = ${hybridObjectType.getCode('c++')};
+using ${bridgeNames.weak} = ${hybridObjectType.getCode('c++', { mode: 'weak' })};
+inline ${bridgeNames.weak} ${bridgeNames.weakify}(const ${bridgeNames.strong}& value) { return value; }
+`.trim(),
+        `${createCppPartSignature};`,
+        `${getSwiftPartSignature};`
+      )
+
+      let createCppPartBody: string
+      let getSwiftPartBody: string
+      if (hybridObjectType.sourceConfig.isExternalConfig) {
+        cppImplementationIncludes.push(
+          `#include <${hybridObjectType.sourceConfig.getIosModuleName()}/${hybridObjectType.sourceConfig.getSwiftBridgeHeaderName()}.hpp>`
+        )
+        const externalBridgeNamespace =
+          hybridObjectType.sourceConfig.getSwiftBridgeNamespace('c++')
+        const localBridgeNames = getHybridObjectBridgeNames(
+          new HybridObjectType(
+            hybridObjectType.hybridObjectName,
+            hybridObjectType.implementationLanguage,
+            [],
+            NitroConfig.current
+          )
+        )
+        createCppPartBody = `return ${externalBridgeNamespace}::${localBridgeNames.create}(pointer);`
+        getSwiftPartBody = `return ${externalBridgeNamespace}::${localBridgeNames.get}(value);`
+      } else {
+        cppImplementationIncludes.push(
+          `#include "${hybridObjectNames.HybridTSpecSwift}.hpp"`
+        )
+        createCppPartBody = `return std::make_shared<${cppImplementationClass}>(${swiftWrapperClass}::fromUnsafe(pointer));`
+        getSwiftPartBody = `
+auto wrapper = std::dynamic_pointer_cast<${cppImplementationClass}>(value);
+if (!wrapper) throw std::runtime_error("${hybridObjectNames.HybridTSpec} is not implemented in Swift");
+return wrapper->getSwiftPart().toUnsafe();
+`.trim()
+      }
+      cppImplementations.push(
+        `
+${createCppPartSignature} {
+  ${indent(createCppPartBody, '  ')}
+}
+`.trim(),
+        `
+${getSwiftPartSignature} {
+  ${indent(getSwiftPartBody, '  ')}
+}
+`.trim()
+      )
+      for (const base of hybridObjectType.baseTypes) {
+        cppHeaderDeclarations.push(
+          `inline ${base.getCode('c++')} upcast_${hybridObjectType.hybridObjectName}_to_${base.hybridObjectName}(const ${bridgeNames.strong}& value) { return value; }`
+        )
+      }
+    }
+  }
+
+  return [
+    {
+      name: `${bridgeHeaderName}.hpp`,
+      language: 'c++',
+      platform: 'ios',
+      subdirectory: [],
+      content: `
+${createFileMetadataString(`${bridgeHeaderName}.hpp`)}
+#pragma once
+
+${cppIncludes.filter(isNotDuplicate).join('\n')}
+
+${cppForwardDeclarations.filter(isNotDuplicate).join('\n')}
+
+${cppExternTemplateDeclarations.filter(isNotDuplicate).join('\n')}
+
+// Concrete C++ template aliases and declarations callable from Swift.
+// Definitions using Swift types live in the .cpp, after ${swiftModuleName}-Swift.h.
+namespace ${cppBridgeNamespace} {
+  ${indent(cppHeaderDeclarations.filter(isNotDuplicate).join('\n'), '  ')}
+} // namespace ${cppBridgeNamespace}
+`.trim(),
+    },
+    {
+      name: `${bridgeHeaderName}.cpp`,
+      language: 'c++',
+      platform: 'ios',
+      subdirectory: [],
+      content: `
+${createFileMetadataString(`${bridgeHeaderName}.cpp`)}
+#include "${getUmbrellaHeaderName()}"
+${cppImplementationIncludes.filter(isNotDuplicate).join('\n')}
+
+namespace ${cppBridgeNamespace} {
+  ${indent(cppImplementations.join('\n\n'), '  ')}
+} // namespace ${cppBridgeNamespace}
+`.trim(),
+    },
+  ]
+}
