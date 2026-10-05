@@ -6,60 +6,51 @@
 ///
 #pragma once
 
+#include <NitroModulesCxx/Callback.hpp>
 #include <memory>
 #include "HybridViewControllerSpec.hpp"
 #include "HybridWindowSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include <functional>
 #include "HybridApplicationSpec.hpp"
-#include <string>
-#include <optional>
-#include "Frame.hpp"
 #include "HybridViewSpec.hpp"
 #include "HybridLabelSpec.hpp"
-#include "Size.hpp"
 #include "HybridScreenSpec.hpp"
 #include "HybridUIManagerSpec.hpp"
-#include "ListenerSubscription.hpp"
-#include "ModifierKey.hpp"
-#include <vector>
 
-namespace swift { class String; }
-namespace NitroModulesAppleSwift { class AnyJSON; }
+// Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
+// Forward declaration of `HybridWindowSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
+// Forward declaration of `HybridWindowSceneSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
+// Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
+namespace swift { class String; }
+// Forward declaration of `Frame` to properly resolve imports.
 namespace ReactNitroRenderer { class Frame; }
+// Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
+// Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
+// Forward declaration of `Size` to properly resolve imports.
 namespace ReactNitroRenderer { class Size; }
+// Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
+// Forward declaration of `HybridUIManagerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroRenderer { class ListenerSubscription; }
+// Forward declaration of `ModifierKey` to properly resolve imports.
 namespace ReactNitroRenderer { class ModifierKey; }
 
 #include "bridge/HybridApplicationSpec_cxxResults.hpp"
-#include "bridge/JSIConverter+HybridViewControllerSpec_cxx.hpp"
-#include "bridge/JSIConverter+HybridWindowSpec_cxx.hpp"
-#include "bridge/JSIConverter+HybridWindowSceneSpec_cxx.hpp"
 #include "bridge/Promise_ReactNitroRenderer__HybridWindowSpec_cxx.hpp"
 #include "bridge/Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx.hpp"
-#include "bridge/JSIConverter+HybridApplicationSpec_cxx.hpp"
-#include "bridge/JSIConverter+HybridLabelSpec_cxx.hpp"
-#include "bridge/JSIConverter+Size.hpp"
-#include "bridge/JSIConverter+HybridScreenSpec_cxx.hpp"
 #include "bridge/HybridUIManagerSpec_cxxResults.hpp"
-#include "bridge/JSIConverter+HybridViewSpec_cxx.hpp"
-#include "bridge/JSIConverter+HybridUIManagerSpec_cxx.hpp"
 #include "bridge/HybridViewSpec_cxxResults.hpp"
-#include "bridge/JSIConverter+Frame.hpp"
 #include "bridge/HybridViewControllerSpec_cxxResults.hpp"
 #include "bridge/Promise_void.hpp"
 #include "bridge/Callback_void.hpp"
-#include "bridge/JSIConverter+ListenerSubscription.hpp"
-#include "bridge/JSIConverter+ModifierKey.hpp"
 #include "bridge/HybridWindowSpec_cxxResults.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.

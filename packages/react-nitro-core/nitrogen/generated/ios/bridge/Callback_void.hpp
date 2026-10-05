@@ -8,11 +8,6 @@
 #pragma once
 
 #include <NitroModulesCxx/Callback.hpp>
-#include <functional>
-
-namespace swift { class String; }
-
-
 
 namespace margelo::nitro::core::swift_bridge {
   using Callback_void = Callback<void()>;

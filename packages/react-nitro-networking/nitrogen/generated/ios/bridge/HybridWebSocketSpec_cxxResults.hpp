@@ -10,10 +10,6 @@
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 
-namespace swift { class String; }
-
-
-
 namespace margelo::nitro::networking::swift_bridge {
   using Result_Promise_void_ = Result<Promise<void>>;
   using Result_void = Result<void>;

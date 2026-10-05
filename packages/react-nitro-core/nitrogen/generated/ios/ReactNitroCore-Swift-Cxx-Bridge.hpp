@@ -7,32 +7,29 @@
 #pragma once
 
 #include <NitroModulesCxx/Callback.hpp>
-#include <functional>
 #include <memory>
 #include "HybridAnimationFrameSchedulerSpec.hpp"
-#include <string>
 #include "HybridLoggerSpec.hpp"
 #include "HybridPerformanceSpec.hpp"
 #include "HybridTimersSpec.hpp"
 
-namespace swift { class String; }
-namespace NitroModulesAppleSwift { class AnyJSON; }
+// Forward declaration of `HybridAnimationFrameSchedulerSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridAnimationFrameSchedulerSpec_cxx; }
+namespace swift { class String; }
+// Forward declaration of `HybridLoggerSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
+// Forward declaration of `HybridPerformanceSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
+// Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 
 #include "bridge/HybridAnimationFrameSchedulerSpec_cxxResults.hpp"
 #include "bridge/Promise_void.hpp"
 #include "bridge/Callback_void_double.hpp"
-#include "bridge/JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
 #include "bridge/HybridLoggerSpec_cxxResults.hpp"
-#include "bridge/JSIConverter+HybridLoggerSpec_cxx.hpp"
 #include "bridge/HybridPerformanceSpec_cxxResults.hpp"
-#include "bridge/JSIConverter+HybridPerformanceSpec_cxx.hpp"
 #include "bridge/HybridTimersSpec_cxxResults.hpp"
 #include "bridge/Callback_void.hpp"
-#include "bridge/JSIConverter+HybridTimersSpec_cxx.hpp"
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroCore-Swift.h.

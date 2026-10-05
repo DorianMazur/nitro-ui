@@ -9,13 +9,14 @@ import {
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import { Method } from '../Method.js'
 import { Parameter } from '../Parameter.js'
-import type { SourceFile, SourceImport } from '../SourceFile.js'
+import type { SourceFile } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { createSwiftInteropFiles } from './SwiftInteropFiles.js'
 import { getReferencedTypes } from '../getReferencedTypes.js'
 import type { Type } from '../types/Type.js'
+import type { SwiftTypeImports } from './types/SwiftType.js'
 
 // Swift cannot export signatures that refer to AnyJSON from another Swift module.
 function needsOpaqueSignature(type: Type): boolean {
@@ -42,13 +43,17 @@ export function createSwiftHybridObjectCxxBridge(
   const swiftMethodImplementations: string[] = []
   const cppMethodRegistrations: string[] = []
   const cppResultAliases: string[] = []
-  const cppResultImports: SourceImport[] = [
-    {
-      name: 'NitroModulesAppleCxx/Result.hpp',
-      language: 'c++',
-      space: 'system',
-    },
-  ]
+  const cppResultImports: SwiftTypeImports = {
+    requiredForwardDeclarations: [],
+    requiredDeclarationIncludes: [
+      {
+        name: 'NitroModulesAppleCxx/Result.hpp',
+        language: 'c++',
+        space: 'system',
+      },
+    ],
+    requiredImplementationIncludes: [],
+  }
 
   function addBridgedMethod(
     method: Method,
@@ -102,7 +107,12 @@ export function createSwiftHybridObjectCxxBridge(
         `using ${cppResultAlias} = Result<${cppResultPayloadType}>;`
       )
       if (!needsResultPointer && !returnsRetainedObject) {
-        cppResultImports.push(...swiftResultType.getRequiredImports('c++'))
+        cppResultImports.requiredForwardDeclarations.push(
+          ...swiftResultType.requiredForwardDeclarations
+        )
+        cppResultImports.requiredDeclarationIncludes.push(
+          ...swiftResultType.requiredDeclarationIncludes
+        )
       }
     }
     const cppArguments = method.parameters.map((p, i) =>

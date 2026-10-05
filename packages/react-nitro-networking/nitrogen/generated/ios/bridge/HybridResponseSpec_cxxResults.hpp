@@ -10,11 +10,8 @@
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
-#include <string>
 
 namespace swift { class String; }
-
-
 
 namespace margelo::nitro::networking::swift_bridge {
   using Result_Promise_ArrayBuffer_ = Result<Promise<ArrayBuffer>>;

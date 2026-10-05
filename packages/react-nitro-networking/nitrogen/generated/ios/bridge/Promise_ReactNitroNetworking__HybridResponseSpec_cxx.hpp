@@ -7,12 +7,10 @@
 
 #pragma once
 
-#include <memory>
-#include "HybridResponseSpec.hpp"
-#include "JSIConverter+HybridResponseSpec_cxx.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 
-namespace swift { class String; }
+// Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 
 namespace margelo::nitro {
 extern template Promise<ReactNitroNetworking::HybridResponseSpec_cxx> Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::pending();

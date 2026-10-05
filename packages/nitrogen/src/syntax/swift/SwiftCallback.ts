@@ -322,7 +322,7 @@ extension Callback<(${swiftParameterTypes.join(', ')}), ${swiftReturnType}> {
     },
     ...createSwiftInteropFiles(
       swiftClassName,
-      type.getRequiredImports('c++'),
+      type,
       cppHeaderDeclarations,
       cppImplementations
     ),

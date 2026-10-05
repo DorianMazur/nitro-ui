@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include <string>
 #include <NitroModulesCxx/Promise.hpp>
 
 namespace swift { class String; }

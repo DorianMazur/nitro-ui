@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "../bridge/JSIConverter+Record_swift__String_swift__String.hpp"
+#include "JSIConverter+Record_swift__String_swift__String.hpp"
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftDictionary.hpp>
 

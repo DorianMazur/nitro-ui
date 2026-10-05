@@ -1,7 +1,7 @@
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { escapeCppName } from '../../helpers.js'
-import type { SourceFile } from '../../SourceFile.js'
+import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import {
   CallbackType,
   type GetCallbackCodeOptions,
@@ -75,5 +75,41 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   }
   fromSwift(value: string): string {
     return `${value}.toCpp()`
+  }
+
+  get requiredForwardDeclarations(): string[] {
+    return [
+      ...this.returnType.requiredForwardDeclarations,
+      ...this.parameters.flatMap((p) => p.requiredForwardDeclarations),
+    ]
+  }
+  get requiredDeclarationIncludes(): SourceImport[] {
+    return [
+      ...this.returnType.requiredDeclarationIncludes,
+      ...this.parameters.flatMap((p) => p.requiredDeclarationIncludes),
+      {
+        name: 'NitroModulesCxx/Callback.hpp',
+        language: 'c++',
+        space: 'system',
+      },
+    ]
+  }
+  get requiredImplementationIncludes(): SourceImport[] {
+    return [
+      ...this.returnType.requiredImplementationIncludes,
+      ...this.parameters.flatMap((p) => p.requiredImplementationIncludes),
+    ]
+  }
+
+  override getRequiredImports(language: Language): SourceImport[] {
+    switch (language) {
+      case 'c++':
+        return [
+          ...this.requiredDeclarationIncludes,
+          ...this.requiredImplementationIncludes,
+        ]
+      default:
+        return super.getRequiredImports(language)
+    }
   }
 }

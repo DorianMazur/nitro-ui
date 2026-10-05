@@ -34,30 +34,23 @@ export function createSwiftCxxBridge(files: SourceFile[]): SourceFile[] {
   const cppHeaderDeclarations: string[] = []
   const cppImplementations: string[] = []
   const cppIncludes = knownSwiftTypes
-    .flatMap((t) => t.getRequiredImports('c++'))
+    .map(wrapSwiftType)
+    .flatMap((t) => t.requiredDeclarationIncludes)
     .map((i) => includeHeader(i, true))
     .filter(isNotDuplicate)
-  const cppForwardDeclarations = [
-    'namespace swift { class String; }',
-    'namespace NitroModulesAppleSwift { class AnyJSON; }',
-  ]
+  const cppForwardDeclarations = knownSwiftTypes.flatMap(
+    (t) => wrapSwiftType(t).requiredForwardDeclarations
+  )
   const cppImplementationIncludes: string[] = []
 
   for (const originalType of knownSwiftTypes) {
-    const swiftType = wrapSwiftType(originalType)
-    if (
-      ['hybrid-object', 'struct', 'enum', 'record', 'variant'].includes(
-        swiftType.kind
-      )
-    ) {
-      const cppTypeName = swiftType.getCode('c++')
-      const cppTypeNameParts = cppTypeName.split('::')
-      cppForwardDeclarations.push(
-        `namespace ${cppTypeNameParts.slice(0, -1).join('::')} { class ${cppTypeNameParts.at(-1)}; }`
-      )
-    }
     if (originalType.kind === 'hybrid-object') {
       const hybridObjectType = getTypeAs(originalType, HybridObjectType)
+      cppIncludes.push(
+        ...hybridObjectType
+          .getRequiredImports('c++')
+          .map((i) => includeHeader(i))
+      )
       const bridgeNames = getHybridObjectBridgeNames(hybridObjectType)
       const hybridObjectNames = getHybridObjectName(
         hybridObjectType.hybridObjectName
@@ -139,7 +132,7 @@ ${getSwiftPartSignature} {
 ${createFileMetadataString(`${bridgeHeaderName}.hpp`)}
 #pragma once
 
-${cppIncludes.join('\n')}
+${cppIncludes.filter(isNotDuplicate).join('\n')}
 
 ${cppForwardDeclarations.filter(isNotDuplicate).join('\n')}
 

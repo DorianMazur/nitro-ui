@@ -7,12 +7,10 @@
 
 #pragma once
 
-#include <memory>
-#include "HybridWindowSpec.hpp"
-#include "JSIConverter+HybridWindowSpec_cxx.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 
-namespace swift { class String; }
+// Forward declaration of `HybridWindowSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 
 namespace margelo::nitro {
 extern template Promise<ReactNitroRenderer::HybridWindowSpec_cxx> Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::pending();

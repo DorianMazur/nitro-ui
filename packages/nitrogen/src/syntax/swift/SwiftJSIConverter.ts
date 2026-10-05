@@ -31,7 +31,6 @@ export function createSwiftJSIConverter(
       language: 'c++',
       platform: 'ios',
       subdirectory: [],
-      directory: 'bridge',
       content: `
 ${createFileMetadataString(`${converterName}.hpp`)}
 
@@ -61,7 +60,7 @@ namespace margelo::nitro {
       content: `
 ${createFileMetadataString(`${converterName}.cpp`)}
 
-#include "../bridge/${converterName}.hpp"
+#include "${converterName}.hpp"
 #include "${getUmbrellaHeaderName()}"
 ${(converter.includes ?? []).join('\n')}
 

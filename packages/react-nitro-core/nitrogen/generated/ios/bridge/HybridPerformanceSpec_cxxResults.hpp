@@ -9,10 +9,6 @@
 
 #include <NitroModulesAppleCxx/Result.hpp>
 
-namespace swift { class String; }
-
-
-
 namespace margelo::nitro::core::swift_bridge {
   using Result_double = Result<double>;
 } // namespace margelo::nitro::core::swift_bridge

@@ -9,11 +9,6 @@
 
 #include <exception>
 #include <NitroModulesCxx/Callback.hpp>
-#include <functional>
-
-namespace swift { class String; }
-
-
 
 namespace margelo::nitro::networking::swift_bridge {
   using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;

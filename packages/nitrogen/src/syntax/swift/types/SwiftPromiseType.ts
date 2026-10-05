@@ -1,7 +1,7 @@
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { escapeCppName } from '../../helpers.js'
-import type { SourceFile } from '../../SourceFile.js'
+import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { PromiseType } from '../../types/PromiseType.js'
 import { createSwiftPromiseBridge } from '../SwiftPromise.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
@@ -47,5 +47,30 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   }
   fromSwift(value: string): string {
     return `${value}.toCpp()`
+  }
+
+  get requiredForwardDeclarations(): string[] {
+    return this.resultingType.requiredForwardDeclarations
+  }
+  get requiredDeclarationIncludes(): SourceImport[] {
+    return [
+      ...this.resultingType.requiredDeclarationIncludes,
+      { name: 'NitroModulesCxx/Promise.hpp', language: 'c++', space: 'system' },
+    ]
+  }
+  get requiredImplementationIncludes(): SourceImport[] {
+    return this.resultingType.requiredImplementationIncludes
+  }
+
+  override getRequiredImports(language: Language): SourceImport[] {
+    switch (language) {
+      case 'c++':
+        return [
+          ...this.requiredDeclarationIncludes,
+          ...this.requiredImplementationIncludes,
+        ]
+      default:
+        return super.getRequiredImports(language)
+    }
   }
 }

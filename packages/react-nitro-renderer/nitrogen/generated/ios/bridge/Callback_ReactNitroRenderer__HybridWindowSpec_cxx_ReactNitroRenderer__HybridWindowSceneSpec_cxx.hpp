@@ -7,17 +7,12 @@
 
 #pragma once
 
-#include <memory>
-#include "HybridWindowSpec.hpp"
-#include "JSIConverter+HybridWindowSpec_cxx.hpp"
-#include "HybridWindowSceneSpec.hpp"
-#include "JSIConverter+HybridWindowSceneSpec_cxx.hpp"
 #include <NitroModulesCxx/Callback.hpp>
-#include <functional>
 
-namespace swift { class String; }
-
-
+// Forward declaration of `HybridWindowSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
+// Forward declaration of `HybridWindowSceneSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
 
 namespace margelo::nitro::renderer::swift_bridge {
   using Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx = Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>;

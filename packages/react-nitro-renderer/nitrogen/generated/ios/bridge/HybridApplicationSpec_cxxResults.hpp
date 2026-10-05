@@ -9,10 +9,6 @@
 
 #include <NitroModulesAppleCxx/Result.hpp>
 
-namespace swift { class String; }
-
-
-
 namespace margelo::nitro::renderer::swift_bridge {
   using Result_void_ = Result<void*>;
   using Result_void = Result<void>;

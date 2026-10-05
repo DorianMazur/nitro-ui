@@ -1,5 +1,5 @@
 import type { Language } from '../../../getPlatformSpecs.js'
-import type { SourceFile } from '../../SourceFile.js'
+import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { ArrayType } from '../../types/ArrayType.js'
 import type { GetCodeOptions } from '../../types/Type.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
@@ -48,5 +48,34 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
       return `${value}.map { ${this.itemType.toSwift('$0')} }`
     }
     return value
+  }
+
+  get requiredForwardDeclarations(): string[] {
+    return this.itemType.requiredForwardDeclarations
+  }
+  get requiredDeclarationIncludes(): SourceImport[] {
+    return this.itemType.requiredDeclarationIncludes
+  }
+  get requiredImplementationIncludes(): SourceImport[] {
+    return [
+      ...this.itemType.requiredImplementationIncludes,
+      {
+        name: 'NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp',
+        language: 'c++',
+        space: 'system',
+      },
+    ]
+  }
+
+  override getRequiredImports(language: Language): SourceImport[] {
+    switch (language) {
+      case 'c++':
+        return [
+          ...this.requiredDeclarationIncludes,
+          ...this.requiredImplementationIncludes,
+        ]
+      default:
+        return super.getRequiredImports(language)
+    }
   }
 }

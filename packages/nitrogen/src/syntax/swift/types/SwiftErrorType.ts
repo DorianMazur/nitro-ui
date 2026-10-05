@@ -1,3 +1,4 @@
+import type { SourceImport } from '../../SourceFile.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { ErrorType } from '../../types/ErrorType.js'
 import type { SwiftType } from './SwiftType.js'
@@ -16,6 +17,16 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
       default:
         return super.getCode(language)
     }
+  }
+
+  get requiredForwardDeclarations(): string[] {
+    return []
+  }
+  get requiredDeclarationIncludes(): SourceImport[] {
+    return this.getRequiredImports('c++')
+  }
+  get requiredImplementationIncludes(): SourceImport[] {
+    return []
   }
 
   fromSwift(value: string): string {

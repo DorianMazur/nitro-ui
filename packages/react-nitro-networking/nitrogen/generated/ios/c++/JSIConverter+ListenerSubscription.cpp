@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "../bridge/JSIConverter+ListenerSubscription.hpp"
+#include "JSIConverter+ListenerSubscription.hpp"
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
 

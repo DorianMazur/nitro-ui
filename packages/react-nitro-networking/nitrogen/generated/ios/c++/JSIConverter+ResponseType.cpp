@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "../bridge/JSIConverter+ResponseType.hpp"
+#include "JSIConverter+ResponseType.hpp"
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
 

@@ -7,16 +7,10 @@
 
 #pragma once
 
-#include <NitroModulesCxx/ArrayBuffer.hpp>
-#include <string>
-#include <variant>
-#include "JSIConverter+Variant_ArrayBuffer_String.hpp"
 #include <NitroModulesCxx/Callback.hpp>
-#include <functional>
 
-namespace swift { class String; }
-
-
+// Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 
 namespace margelo::nitro::networking::swift_bridge {
   using Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx = Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>;

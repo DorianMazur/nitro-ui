@@ -9,10 +9,6 @@
 
 #include <NitroModulesCxx/Promise.hpp>
 
-namespace swift { class String; }
-
-
-
 namespace margelo::nitro::networking::swift_bridge {
   using Promise_void = Promise<void>;
 } // namespace margelo::nitro::networking::swift_bridge

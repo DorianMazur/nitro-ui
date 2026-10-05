@@ -26,6 +26,16 @@ export class SwiftDirectType implements SwiftType {
   getCode(language: Language, options?: GetCodeOptions): string {
     return this.type.getCode(language, options)
   }
+  get requiredForwardDeclarations(): string[] {
+    return []
+  }
+  get requiredDeclarationIncludes(): SourceImport[] {
+    return this.type.getRequiredImports('c++')
+  }
+  get requiredImplementationIncludes(): SourceImport[] {
+    return []
+  }
+
   getRequiredImports(language: Language): SourceImport[] {
     return this.type.getRequiredImports(language)
   }

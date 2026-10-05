@@ -243,7 +243,7 @@ extension Promise<${swiftResultType}> {
     },
     ...createSwiftInteropFiles(
       swiftClassName,
-      type.getRequiredImports('c++'),
+      type,
       cppHeaderDeclarations,
       cppImplementations,
       cppExternTemplateDeclarations,

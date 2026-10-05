@@ -6,46 +6,39 @@
 ///
 #pragma once
 
+#include <NitroModulesCxx/Promise.hpp>
+#include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesCxx/Callback.hpp>
+#include <exception>
 #include <memory>
 #include "HybridResponseSpec.hpp"
-#include <NitroModulesCxx/Promise.hpp>
-#include <string>
 #include "HybridWebSocketSpec.hpp"
 #include "HybridNetworkingSpec.hpp"
-#include <unordered_map>
-#include "ResponseType.hpp"
-#include <NitroModulesCxx/ArrayBuffer.hpp>
-#include <variant>
-#include <NitroModulesCxx/Callback.hpp>
-#include <functional>
-#include "ListenerSubscription.hpp"
-#include <exception>
 
-namespace swift { class String; }
-namespace NitroModulesAppleSwift { class AnyJSON; }
+// Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
+namespace swift { class String; }
+// Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
+// Forward declaration of `HybridNetworkingSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
+// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
 namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
+// Forward declaration of `ResponseType` to properly resolve imports.
 namespace ReactNitroNetworking { class ResponseType; }
+// Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroNetworking { class ListenerSubscription; }
 
 #include "bridge/HybridNetworkingSpec_cxxResults.hpp"
-#include "bridge/JSIConverter+HybridResponseSpec_cxx.hpp"
 #include "bridge/Promise_ReactNitroNetworking__HybridResponseSpec_cxx.hpp"
-#include "bridge/JSIConverter+HybridWebSocketSpec_cxx.hpp"
-#include "bridge/JSIConverter+HybridNetworkingSpec_cxx.hpp"
 #include "bridge/HybridResponseSpec_cxxResults.hpp"
-#include "bridge/JSIConverter+Record_swift__String_swift__String.hpp"
-#include "bridge/JSIConverter+ResponseType.hpp"
 #include "bridge/Promise_ArrayBuffer.hpp"
 #include "bridge/Promise_swift__String.hpp"
 #include "bridge/HybridWebSocketSpec_cxxResults.hpp"
 #include "bridge/Promise_void.hpp"
-#include "bridge/JSIConverter+Variant_ArrayBuffer_String.hpp"
 #include "bridge/Callback_void.hpp"
-#include "bridge/JSIConverter+ListenerSubscription.hpp"
 #include "bridge/Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx.hpp"
 #include "bridge/Callback_void_std__exception_ptr.hpp"
 

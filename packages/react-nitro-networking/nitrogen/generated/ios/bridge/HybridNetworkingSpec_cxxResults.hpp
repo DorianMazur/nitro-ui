@@ -8,14 +8,10 @@
 #pragma once
 
 #include <NitroModulesAppleCxx/Result.hpp>
-#include <memory>
-#include "HybridResponseSpec.hpp"
-#include "JSIConverter+HybridResponseSpec_cxx.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 
-namespace swift { class String; }
-
-
+// Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 
 namespace margelo::nitro::networking::swift_bridge {
   using Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ = Result<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>;
