@@ -34,7 +34,8 @@ public func makeSwiftValue<T>(_ initializer: margelo.nitro.SwiftValueInitializer
 @_expose(Cxx)
 public func tryMakeSwiftValue<T>(_ initializer: margelo.nitro.SwiftValueTryInitializer) -> T? {
   return withUnsafeTemporaryAllocation(of: T.self, capacity: 1) { storage in
-    guard initializer(storage.baseAddress!) else { return nil }
+    let didInitialize = initializer(storage.baseAddress!)
+    guard didInitialize else { return nil }
     return storage.baseAddress!.move()
   }
 }
