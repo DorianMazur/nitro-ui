@@ -48,6 +48,7 @@ def add_nitrogen_files(spec)
     "nitrogen/generated/ios/c++/JSIConverter+Record_swift__String_swift__String.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+ResponseType.hpp",
     "nitrogen/generated/ios/c++/HybridWebSocketSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+Variant_ArrayBuffer_String.hpp",
     # Views are framework-specific and should be private
     "nitrogen/generated/shared/**/views/**/*"
   ]

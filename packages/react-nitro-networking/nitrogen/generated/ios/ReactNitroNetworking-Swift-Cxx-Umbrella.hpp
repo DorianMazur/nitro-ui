@@ -72,3 +72,4 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include "c++/JSIConverter+Record_std__string_std__string.hpp"
 #include "c++/JSIConverter+Record_swift__String_swift__String.hpp"
 #include "c++/JSIConverter+ResponseType.hpp"
+#include "c++/JSIConverter+Variant_ArrayBuffer_String.hpp"
