@@ -19,7 +19,7 @@ namespace margelo::nitro {
  * Types with Swift interop metadata (primitives, exported Swift types, and imported C++ types) pass through unchanged.
  * Specialize SwiftConverter<T> to provide a different Swift representation.
  */
-template <typename T>
+template <typename T, typename SwiftTarget = void>
 struct SwiftConverter final {
   SwiftConverter() = delete;
 };
@@ -38,6 +38,20 @@ struct SwiftConverter<T> final {
 
   static inline SwiftType toSwift(const T& value) {
     return value;
+  }
+};
+
+// An explicit target disambiguates structural types shared by multiple modules.
+// Ordinary types use the same converter with either spelling.
+template <typename T, typename SwiftTarget>
+  requires std::same_as<SwiftTarget, typename SwiftConverter<T>::SwiftType>
+struct SwiftConverter<T, SwiftTarget> final {
+  using SwiftType = SwiftTarget;
+  static T fromSwift(const SwiftType& value) {
+    return SwiftConverter<T>::fromSwift(value);
+  }
+  static SwiftType toSwift(const T& value) {
+    return SwiftConverter<T>::toSwift(value);
   }
 };
 
