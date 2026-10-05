@@ -23,11 +23,10 @@ export type TypeKind =
   | 'struct'
   | 'tuple'
   | 'variant'
-  | 'unsafe-void-pointer'
-  | 'swift-result'
-  | 'result-wrapper'
   | 'date'
   | 'void'
+  | 'unsafe-void-pointer'
+  | 'swift-result'
 
 export interface GetCodeOptions {
   /**

@@ -132,9 +132,6 @@ function getTypeLooselyness(type: Type): number {
     case 'variant':
       // Pretty loose
       return 2
-    case 'result-wrapper':
-      // Not loose at all
-      return 0
     case 'unsafe-void-pointer':
     case 'swift-result':
     case 'void':
