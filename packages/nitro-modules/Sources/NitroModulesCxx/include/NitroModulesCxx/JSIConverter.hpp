@@ -52,6 +52,9 @@ concept JSITypeCheckable = requires(jsi::Runtime& runtime, const jsi::Value& val
 template <>
 struct JSIConverter<int> final {
   static inline int fromJSI(jsi::Runtime&, const jsi::Value& arg) {
+    if (arg.isNumber()) [[likely]] {
+      return static_cast<int>(arg.getNumber());
+    }
     return static_cast<int>(arg.asNumber());
   }
   static inline jsi::Value toJSI(jsi::Runtime&, int arg) {
@@ -66,6 +69,9 @@ struct JSIConverter<int> final {
 template <>
 struct JSIConverter<double> final {
   static inline double fromJSI(jsi::Runtime&, const jsi::Value& arg) {
+    if (arg.isNumber()) [[likely]] {
+      return arg.getNumber();
+    }
     return arg.asNumber();
   }
   static inline jsi::Value toJSI(jsi::Runtime&, double arg) {
@@ -80,6 +86,9 @@ struct JSIConverter<double> final {
 template <>
 struct JSIConverter<float> final {
   static inline float fromJSI(jsi::Runtime&, const jsi::Value& arg) {
+    if (arg.isNumber()) [[likely]] {
+      return static_cast<float>(arg.getNumber());
+    }
     return static_cast<float>(arg.asNumber());
   }
   static inline jsi::Value toJSI(jsi::Runtime&, float arg) {
