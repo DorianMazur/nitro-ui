@@ -7,6 +7,7 @@
 
 #pragma once
 
+
 #include <NitroModulesAppleCxx/Result.hpp>
 
 namespace margelo::nitro::renderer::swift_bridge {

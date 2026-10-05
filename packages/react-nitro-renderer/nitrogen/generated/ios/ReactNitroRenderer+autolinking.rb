@@ -45,6 +45,7 @@ def add_nitrogen_files(spec)
     # iOS specific specs
     "nitrogen/generated/ios/c++/HybridApplicationSpecSwift.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+HybridWindowSpec_cxx.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridWindowSceneSpec_cxx.hpp",
     "nitrogen/generated/ios/c++/HybridLabelSpecSwift.hpp",
     "nitrogen/generated/ios/c++/HybridScreenSpecSwift.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+Size.hpp",
