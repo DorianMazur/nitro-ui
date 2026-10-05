@@ -34,7 +34,7 @@ export class OptionalType implements Type {
       case 'c++':
         return `std::optional<${wrapping}>`
       case 'swift':
-        if (this.needsBraces || wrapping.startsWith('any ')) {
+        if (this.needsBraces) {
           return `(${wrapping})?`
         } else {
           return `${wrapping}?`
