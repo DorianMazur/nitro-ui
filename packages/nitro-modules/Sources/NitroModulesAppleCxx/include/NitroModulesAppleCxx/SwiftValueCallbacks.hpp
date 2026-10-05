@@ -1,5 +1,6 @@
 #pragma once
 
+#include <NitroModulesAppleCxx/SwiftArrayBufferInitializer.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <functional>
 

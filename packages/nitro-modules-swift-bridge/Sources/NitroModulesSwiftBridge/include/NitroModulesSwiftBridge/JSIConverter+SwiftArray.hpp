@@ -10,6 +10,7 @@
 #include <NitroModulesCxx/JSIConverter.hpp>
 
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
+#include <NitroModulesSwiftBridge/SwiftArrayBuilder.hpp>
 
 // Use the consuming module's Swift definitions. Including another module's -Swift.h
 // here can redefine metadata for C++ types exported by both modules.
@@ -33,13 +34,10 @@ struct JSIConverter<swift::Array<ElementType>> final {
     jsi::Array array = value.asObject(runtime).asArray(runtime);
     size_t length = array.size(runtime);
 
-    swift::Array<ElementType> result = swift::Array<ElementType>::init();
-    result.reserveCapacity(static_cast<swift::Int>(length));
-    for (size_t i = 0; i < length; ++i) {
-      jsi::Value elementValue = array.getValueAtIndex(runtime, i);
-      result.append(JSIConverter<ElementType>::fromJSI(runtime, elementValue));
-    }
-    return result;
+    return makeSwiftArray<ElementType>(length, [&](size_t index) {
+      jsi::Value elementValue = array.getValueAtIndex(runtime, index);
+      return JSIConverter<ElementType>::fromJSI(runtime, elementValue);
+    });
   }
 
   static inline jsi::Array toJSI(jsi::Runtime& runtime, const swift::Array<ElementType>& value)
