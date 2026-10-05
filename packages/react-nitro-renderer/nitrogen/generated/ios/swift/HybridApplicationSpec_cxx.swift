@@ -16,11 +16,11 @@ import ReactNitroRendererAppleCxx
 @_expose(Cxx)
 open class HybridApplicationSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::swift_bridge`)
    * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.renderer.bridge.swift
+  public typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
    * Holds an instance of the `HybridApplicationSpec` Swift protocol.
@@ -144,7 +144,7 @@ open class HybridApplicationSpec_cxx {
     }
   }
 
-  public final func registerRoot(onSceneCreated: margelo.nitro.renderer.bridge.swift.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
+  public final func registerRoot(onSceneCreated: margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.registerRoot(onSceneCreated: onSceneCreated)
       return bridge.Result_void.withValue()

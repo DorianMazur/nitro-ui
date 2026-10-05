@@ -20,9 +20,8 @@ extern template void Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::reje
 extern template void Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::addOnRejectedListener(Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::OnRejectedFunc) const;
 }
 
-namespace margelo::nitro::networking::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::networking::swift_bridge {
   using Promise_ReactNitroNetworking__HybridResponseSpec_cxx = Promise<ReactNitroNetworking::HybridResponseSpec_cxx>;
   void resolve_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, const void* NON_NULL value);
   void listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

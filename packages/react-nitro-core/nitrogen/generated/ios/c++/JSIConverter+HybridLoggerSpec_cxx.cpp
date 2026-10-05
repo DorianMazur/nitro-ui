@@ -13,7 +13,7 @@ namespace margelo::nitro {
 
   ReactNitroCore::HybridLoggerSpec_cxx JSIConverter<ReactNitroCore::HybridLoggerSpec_cxx>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto hybridSpec = JSIConverter<std::shared_ptr<margelo::nitro::core::HybridLoggerSpec>>::fromJSI(runtime, value);
-    return ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(margelo::nitro::core::bridge::swift::get_std__shared_ptr_HybridLoggerSpec_(hybridSpec));
+    return ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(margelo::nitro::core::swift_bridge::get_std__shared_ptr_HybridLoggerSpec_(hybridSpec));
   }
 
   jsi::Value JSIConverter<ReactNitroCore::HybridLoggerSpec_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroCore::HybridLoggerSpec_cxx& value) {

@@ -10,11 +10,11 @@ import CxxStdlib
 import Dispatch
 import ReactNitroRendererAppleCxx
 
-public typealias Promise_ReactNitroRenderer__HybridWindowSpec_cxx = margelo.nitro.renderer.bridge.swift.Promise_ReactNitroRenderer__HybridWindowSpec_cxx
+public typealias Promise_ReactNitroRenderer__HybridWindowSpec_cxx = margelo.nitro.renderer.swift_bridge.Promise_ReactNitroRenderer__HybridWindowSpec_cxx
 
 extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: Promise {
   public typealias T = (any HybridWindowSpec)
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
+  private typealias bridge = margelo.nitro.renderer.swift_bridge
 
   public func resolve(result: (any HybridWindowSpec)) {
     withUnsafePointer(to: result.getCxxWrapper()) { (pointer: UnsafePointer<HybridWindowSpec_cxx>) -> Void in

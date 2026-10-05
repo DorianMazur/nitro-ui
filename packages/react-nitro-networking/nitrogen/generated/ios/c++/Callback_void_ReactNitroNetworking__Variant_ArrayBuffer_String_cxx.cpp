@@ -9,7 +9,7 @@
 
 
 
-namespace margelo::nitro::networking::bridge::swift {
+namespace margelo::nitro::networking::swift_bridge {
   void callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL data_pointer) {
     return callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(data_pointer));
   }
@@ -29,4 +29,4 @@ namespace margelo::nitro::networking::bridge::swift {
       });
     });
   }
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

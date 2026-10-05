@@ -14,8 +14,7 @@ namespace swift { class String; }
 
 
 
-namespace margelo::nitro::networking::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::networking::swift_bridge {
   using Result_Promise_void_ = Result<Promise<void>>;
   using Result_void = Result<void>;
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

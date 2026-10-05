@@ -14,7 +14,7 @@
 #include "HybridScreenSpecSwift.hpp"
 #include "HybridUIManagerSpecSwift.hpp"
 
-namespace margelo::nitro::renderer::bridge::swift {
+namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_HybridViewControllerSpec_ create_std__shared_ptr_HybridViewControllerSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::renderer::HybridViewControllerSpecSwift>(ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(pointer));
   }
@@ -94,4 +94,4 @@ namespace margelo::nitro::renderer::bridge::swift {
     if (!wrapper) throw std::runtime_error("HybridUIManagerSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
-} // namespace margelo::nitro::renderer::bridge::swift
+} // namespace margelo::nitro::renderer::swift_bridge

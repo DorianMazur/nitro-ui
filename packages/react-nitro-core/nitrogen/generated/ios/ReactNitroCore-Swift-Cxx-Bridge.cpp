@@ -10,7 +10,7 @@
 #include "HybridPerformanceSpecSwift.hpp"
 #include "HybridTimersSpecSwift.hpp"
 
-namespace margelo::nitro::core::bridge::swift {
+namespace margelo::nitro::core::swift_bridge {
   std__shared_ptr_HybridAnimationFrameSchedulerSpec_ create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::core::HybridAnimationFrameSchedulerSpecSwift>(ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(pointer));
   }
@@ -50,4 +50,4 @@ namespace margelo::nitro::core::bridge::swift {
     if (!wrapper) throw std::runtime_error("HybridTimersSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
-} // namespace margelo::nitro::core::bridge::swift
+} // namespace margelo::nitro::core::swift_bridge

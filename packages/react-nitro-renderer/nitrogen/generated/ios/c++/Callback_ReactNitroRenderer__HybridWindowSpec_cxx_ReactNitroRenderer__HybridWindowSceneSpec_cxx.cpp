@@ -9,7 +9,7 @@
 
 
 
-namespace margelo::nitro::renderer::bridge::swift {
+namespace margelo::nitro::renderer::swift_bridge {
   void callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL scene_pointer, void* NON_NULL result) {
     NitroModulesAppleSwift::initializeSwiftValue(result, callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(scene_pointer)));
   }
@@ -31,4 +31,4 @@ namespace margelo::nitro::renderer::bridge::swift {
       });
     });
   }
-} // namespace margelo::nitro::renderer::bridge::swift
+} // namespace margelo::nitro::renderer::swift_bridge

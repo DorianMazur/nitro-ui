@@ -9,7 +9,7 @@
 #include "HybridWebSocketSpecSwift.hpp"
 #include "HybridNetworkingSpecSwift.hpp"
 
-namespace margelo::nitro::networking::bridge::swift {
+namespace margelo::nitro::networking::swift_bridge {
   std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::networking::HybridResponseSpecSwift>(ReactNitroNetworking::HybridResponseSpec_cxx::fromUnsafe(pointer));
   }
@@ -39,4 +39,4 @@ namespace margelo::nitro::networking::bridge::swift {
     if (!wrapper) throw std::runtime_error("HybridNetworkingSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

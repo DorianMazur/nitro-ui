@@ -14,7 +14,6 @@ namespace swift { class String; }
 
 
 
-namespace margelo::nitro::core::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::core::swift_bridge {
   using Callback_void_double = Callback<void(double)>;
-} // namespace margelo::nitro::core::bridge::swift
+} // namespace margelo::nitro::core::swift_bridge

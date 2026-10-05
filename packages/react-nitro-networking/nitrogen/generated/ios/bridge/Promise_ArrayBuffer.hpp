@@ -14,7 +14,6 @@ namespace swift { class String; }
 
 
 
-namespace margelo::nitro::networking::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::networking::swift_bridge {
   using Promise_ArrayBuffer = Promise<ArrayBuffer>;
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

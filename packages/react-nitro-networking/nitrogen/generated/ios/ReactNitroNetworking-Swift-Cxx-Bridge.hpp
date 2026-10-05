@@ -51,8 +51,7 @@ namespace ReactNitroNetworking { class ListenerSubscription; }
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroNetworking-Swift.h.
-namespace margelo::nitro::networking::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::networking::swift_bridge {
   using std__shared_ptr_HybridResponseSpec_ = std::shared_ptr<HybridResponseSpec>;
   using std__weak_ptr_HybridResponseSpec_ = std::weak_ptr<HybridResponseSpec>;
   inline std__weak_ptr_HybridResponseSpec_ weakify_std__shared_ptr_HybridResponseSpec_(const std__shared_ptr_HybridResponseSpec_& value) { return value; }
@@ -68,4 +67,4 @@ namespace margelo::nitro::networking::bridge::swift {
   inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value) { return value; }
   std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value);
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

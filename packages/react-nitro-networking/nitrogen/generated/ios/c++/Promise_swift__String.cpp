@@ -13,7 +13,7 @@ template void Promise<swift::String>::reject(std::exception_ptr&&) const;
 template void Promise<swift::String>::addOnRejectedListener(Promise<swift::String>::OnRejectedFunc) const;
 }
 
-namespace margelo::nitro::networking::bridge::swift {
+namespace margelo::nitro::networking::swift_bridge {
   void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value) {
     promise.resolve(NitroModulesAppleSwift::copySwiftValue<swift::String>(value));
   }
@@ -23,4 +23,4 @@ namespace margelo::nitro::networking::bridge::swift {
       NitroModulesAppleSwift::withSwiftValue(value, listener);
     });
   }
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

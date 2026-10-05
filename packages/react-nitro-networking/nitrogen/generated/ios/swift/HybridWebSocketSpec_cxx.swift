@@ -16,11 +16,11 @@ import NitroModulesAppleSwift
 @_expose(Cxx)
 open class HybridWebSocketSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::bridge::swift`)
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::swift_bridge`)
    * from `ReactNitroNetworking-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.networking.bridge.swift
+  public typealias bridge = margelo.nitro.networking.swift_bridge
 
   /**
    * Holds an instance of the `HybridWebSocketSpec` Swift protocol.
@@ -144,7 +144,7 @@ open class HybridWebSocketSpec_cxx {
     }
   }
 
-  public final func addOnOpenedListener(listener: margelo.nitro.networking.bridge.swift.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnOpenedListener(listener: margelo.nitro.networking.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnOpenedListener(listener: listener)
       __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
@@ -154,7 +154,7 @@ open class HybridWebSocketSpec_cxx {
     }
   }
 
-  public final func addOnMessageReceivedListener(listener: margelo.nitro.networking.bridge.swift.Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnMessageReceivedListener(listener: margelo.nitro.networking.swift_bridge.Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnMessageReceivedListener(listener: listener)
       __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
@@ -164,7 +164,7 @@ open class HybridWebSocketSpec_cxx {
     }
   }
 
-  public final func addOnClosedListener(listener: margelo.nitro.networking.bridge.swift.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnClosedListener(listener: margelo.nitro.networking.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnClosedListener(listener: listener)
       __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
@@ -174,7 +174,7 @@ open class HybridWebSocketSpec_cxx {
     }
   }
 
-  public final func addOnErrorListener(listener: margelo.nitro.networking.bridge.swift.Callback_void_std__exception_ptr, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnErrorListener(listener: margelo.nitro.networking.swift_bridge.Callback_void_std__exception_ptr, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnErrorListener(listener: listener)
       __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)

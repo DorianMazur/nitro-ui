@@ -9,13 +9,13 @@ import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroRendererAppleCxx
 
-public typealias Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx = margelo.nitro.renderer.bridge.swift.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx
+public typealias Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx = margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx
 
 extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx: Callback {
   public typealias Arguments = ((any HybridWindowSceneSpec))
   public typealias Return = (any HybridWindowSpec)
-  public typealias AsyncResult = margelo.nitro.renderer.bridge.swift.Promise_ReactNitroRenderer__HybridWindowSpec_cxx
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
+  public typealias AsyncResult = margelo.nitro.renderer.swift_bridge.Promise_ReactNitroRenderer__HybridWindowSpec_cxx
+  private typealias bridge = margelo.nitro.renderer.swift_bridge
 
   public func callSync(_ arguments: Arguments) -> Return {
     return withUnsafePointer(to: arguments.getCxxWrapper()) { (scene_pointer: UnsafePointer<HybridWindowSceneSpec_cxx>) -> Return in

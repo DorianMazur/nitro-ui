@@ -13,7 +13,6 @@ namespace swift { class String; }
 
 
 
-namespace margelo::nitro::renderer::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::renderer::swift_bridge {
   using Result_void_ = Result<void*>;
-} // namespace margelo::nitro::renderer::bridge::swift
+} // namespace margelo::nitro::renderer::swift_bridge

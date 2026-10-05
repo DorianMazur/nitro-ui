@@ -16,11 +16,11 @@ import NitroModulesAppleSwift
 @_expose(Cxx)
 open class HybridNetworkingSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::bridge::swift`)
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::swift_bridge`)
    * from `ReactNitroNetworking-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.networking.bridge.swift
+  public typealias bridge = margelo.nitro.networking.swift_bridge
 
   /**
    * Holds an instance of the `HybridNetworkingSpec` Swift protocol.

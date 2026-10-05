@@ -36,8 +36,7 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroCore-Swift.h.
-namespace margelo::nitro::core::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::core::swift_bridge {
   using std__shared_ptr_HybridAnimationFrameSchedulerSpec_ = std::shared_ptr<HybridAnimationFrameSchedulerSpec>;
   using std__weak_ptr_HybridAnimationFrameSchedulerSpec_ = std::weak_ptr<HybridAnimationFrameSchedulerSpec>;
   inline std__weak_ptr_HybridAnimationFrameSchedulerSpec_ weakify_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value) { return value; }
@@ -58,4 +57,4 @@ namespace margelo::nitro::core::bridge::swift {
   inline std__weak_ptr_HybridTimersSpec_ weakify_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value) { return value; }
   std__shared_ptr_HybridTimersSpec_ create_std__shared_ptr_HybridTimersSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value);
-} // namespace margelo::nitro::core::bridge::swift
+} // namespace margelo::nitro::core::swift_bridge

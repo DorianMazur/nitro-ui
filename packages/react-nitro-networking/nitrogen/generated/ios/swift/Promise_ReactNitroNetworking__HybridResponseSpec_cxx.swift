@@ -10,11 +10,11 @@ import CxxStdlib
 import Dispatch
 import ReactNitroNetworkingAppleCxx
 
-public typealias Promise_ReactNitroNetworking__HybridResponseSpec_cxx = margelo.nitro.networking.bridge.swift.Promise_ReactNitroNetworking__HybridResponseSpec_cxx
+public typealias Promise_ReactNitroNetworking__HybridResponseSpec_cxx = margelo.nitro.networking.swift_bridge.Promise_ReactNitroNetworking__HybridResponseSpec_cxx
 
 extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
   public typealias T = (any HybridResponseSpec)
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func resolve(result: (any HybridResponseSpec)) {
     withUnsafePointer(to: result.getCxxWrapper()) { (pointer: UnsafePointer<HybridResponseSpec_cxx>) -> Void in

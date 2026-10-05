@@ -10,11 +10,11 @@ import CxxStdlib
 import Dispatch
 import ReactNitroNetworkingAppleCxx
 
-public typealias Promise_swift__String = margelo.nitro.networking.bridge.swift.Promise_swift__String
+public typealias Promise_swift__String = margelo.nitro.networking.swift_bridge.Promise_swift__String
 
 extension Promise_swift__String: Promise {
   public typealias T = String
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func resolve(result: String) {
     withUnsafePointer(to: result) { (pointer: UnsafePointer<String>) -> Void in

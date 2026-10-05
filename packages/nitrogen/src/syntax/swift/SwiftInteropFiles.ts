@@ -37,7 +37,6 @@ namespace swift { class String; }
 ${cppExternTemplateDeclarations.join('\n')}
 
 namespace ${cppNamespace} {
-  using ::swift::String;
   ${indent(cppHeaderDeclarations.join('\n'), '  ')}
 } // namespace ${cppNamespace}
 `.trim(),

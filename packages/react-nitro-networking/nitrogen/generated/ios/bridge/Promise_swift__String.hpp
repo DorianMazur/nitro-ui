@@ -18,9 +18,8 @@ extern template void Promise<swift::String>::reject(std::exception_ptr&&) const;
 extern template void Promise<swift::String>::addOnRejectedListener(Promise<swift::String>::OnRejectedFunc) const;
 }
 
-namespace margelo::nitro::networking::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::networking::swift_bridge {
   using Promise_swift__String = Promise<swift::String>;
   void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value);
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener);
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

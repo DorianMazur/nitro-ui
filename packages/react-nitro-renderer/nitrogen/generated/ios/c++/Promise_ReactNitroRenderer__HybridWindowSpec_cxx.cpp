@@ -13,7 +13,7 @@ template void Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::reject(std::exc
 template void Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::addOnRejectedListener(Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::OnRejectedFunc) const;
 }
 
-namespace margelo::nitro::renderer::bridge::swift {
+namespace margelo::nitro::renderer::swift_bridge {
   void resolve_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, const void* NON_NULL value) {
     promise.resolve(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSpec_cxx>(value));
   }
@@ -23,4 +23,4 @@ namespace margelo::nitro::renderer::bridge::swift {
       NitroModulesAppleSwift::withSwiftValue(value, listener);
     });
   }
-} // namespace margelo::nitro::renderer::bridge::swift
+} // namespace margelo::nitro::renderer::swift_bridge

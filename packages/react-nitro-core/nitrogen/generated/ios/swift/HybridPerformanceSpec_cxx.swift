@@ -16,11 +16,11 @@ import ReactNitroCoreAppleCxx
 @_expose(Cxx)
 open class HybridPerformanceSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::core::bridge::swift`)
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::core::swift_bridge`)
    * from `ReactNitroCore-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.core.bridge.swift
+  public typealias bridge = margelo.nitro.core.swift_bridge
 
   /**
    * Holds an instance of the `HybridPerformanceSpec` Swift protocol.

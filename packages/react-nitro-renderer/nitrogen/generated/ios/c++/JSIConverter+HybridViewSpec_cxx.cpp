@@ -13,7 +13,7 @@ namespace margelo::nitro {
 
   ReactNitroRenderer::HybridViewSpec_cxx JSIConverter<ReactNitroRenderer::HybridViewSpec_cxx>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto hybridSpec = JSIConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>>::fromJSI(runtime, value);
-    return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(margelo::nitro::renderer::bridge::swift::get_std__shared_ptr_HybridViewSpec_(hybridSpec));
+    return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_HybridViewSpec_(hybridSpec));
   }
 
   jsi::Value JSIConverter<ReactNitroRenderer::HybridViewSpec_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::HybridViewSpec_cxx& value) {

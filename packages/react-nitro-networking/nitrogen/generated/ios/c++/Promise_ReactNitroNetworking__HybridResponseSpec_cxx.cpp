@@ -13,7 +13,7 @@ template void Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::reject(std:
 template void Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::addOnRejectedListener(Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::OnRejectedFunc) const;
 }
 
-namespace margelo::nitro::networking::bridge::swift {
+namespace margelo::nitro::networking::swift_bridge {
   void resolve_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, const void* NON_NULL value) {
     promise.resolve(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::HybridResponseSpec_cxx>(value));
   }
@@ -23,4 +23,4 @@ namespace margelo::nitro::networking::bridge::swift {
       NitroModulesAppleSwift::withSwiftValue(value, listener);
     });
   }
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

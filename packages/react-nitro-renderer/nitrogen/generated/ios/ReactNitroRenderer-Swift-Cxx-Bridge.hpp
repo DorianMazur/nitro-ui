@@ -64,8 +64,7 @@ namespace ReactNitroRenderer { class ModifierKey; }
 
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ReactNitroRenderer-Swift.h.
-namespace margelo::nitro::renderer::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::renderer::swift_bridge {
   using std__shared_ptr_HybridViewControllerSpec_ = std::shared_ptr<HybridViewControllerSpec>;
   using std__weak_ptr_HybridViewControllerSpec_ = std::weak_ptr<HybridViewControllerSpec>;
   inline std__weak_ptr_HybridViewControllerSpec_ weakify_std__shared_ptr_HybridViewControllerSpec_(const std__shared_ptr_HybridViewControllerSpec_& value) { return value; }
@@ -107,4 +106,4 @@ namespace margelo::nitro::renderer::bridge::swift {
   inline std__weak_ptr_HybridUIManagerSpec_ weakify_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value) { return value; }
   std__shared_ptr_HybridUIManagerSpec_ create_std__shared_ptr_HybridUIManagerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value);
-} // namespace margelo::nitro::renderer::bridge::swift
+} // namespace margelo::nitro::renderer::swift_bridge

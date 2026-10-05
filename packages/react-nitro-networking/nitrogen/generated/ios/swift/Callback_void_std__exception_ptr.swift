@@ -9,13 +9,13 @@ import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroNetworkingAppleCxx
 
-public typealias Callback_void_std__exception_ptr = margelo.nitro.networking.bridge.swift.Callback_void_std__exception_ptr
+public typealias Callback_void_std__exception_ptr = margelo.nitro.networking.swift_bridge.Callback_void_std__exception_ptr
 
 extension Callback_void_std__exception_ptr: Callback {
   public typealias Arguments = (any Error)
   public typealias Return = Void
-  public typealias AsyncResult = margelo.nitro.networking.bridge.swift.Promise_void
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  public typealias AsyncResult = margelo.nitro.networking.swift_bridge.Promise_void
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func callSync(_ arguments: Arguments) -> Return {
     return __callSync(arguments.toCpp())

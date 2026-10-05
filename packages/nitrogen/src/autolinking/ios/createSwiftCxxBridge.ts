@@ -148,7 +148,6 @@ ${cppBridgeIncludes.join('\n')}
 // Concrete C++ template aliases and declarations callable from Swift.
 // Definitions using Swift types live in the .cpp, after ${swiftModuleName}-Swift.h.
 namespace ${cppBridgeNamespace} {
-  using ::swift::String;
   ${indent(cppHeaderDeclarations.join('\n'), '  ')}
 } // namespace ${cppBridgeNamespace}
 `.trim(),

@@ -19,12 +19,12 @@ public struct ListenerSubscription {
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ remove: margelo.nitro.networking.bridge.swift.Callback_void) -> Self {
+  public static func init_cxx(_ remove: margelo.nitro.networking.swift_bridge.Callback_void) -> Self {
     return Self(remove: remove)
   }
 
   @_spi(NitroCxx)
-  public func getRemove_cxx() -> margelo.nitro.networking.bridge.swift.Callback_void {
+  public func getRemove_cxx() -> margelo.nitro.networking.swift_bridge.Callback_void {
     return self.remove.toCpp()
   }
 }

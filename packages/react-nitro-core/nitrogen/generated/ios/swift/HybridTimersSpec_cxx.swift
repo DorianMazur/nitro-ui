@@ -16,11 +16,11 @@ import ReactNitroCoreAppleCxx
 @_expose(Cxx)
 open class HybridTimersSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::core::bridge::swift`)
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::core::swift_bridge`)
    * from `ReactNitroCore-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.core.bridge.swift
+  public typealias bridge = margelo.nitro.core.swift_bridge
 
   /**
    * Holds an instance of the `HybridTimersSpec` Swift protocol.
@@ -126,7 +126,7 @@ open class HybridTimersSpec_cxx {
 
   // Methods
 
-  public final func setTimeout(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double) -> bridge.Result_double {
+  public final func setTimeout(callback: margelo.nitro.core.swift_bridge.Callback_void, ms: Double) -> bridge.Result_double {
     do {
       let value = try __implementation.setTimeout(callback: callback, ms: ms)
       return bridge.Result_double.withValue(value)
@@ -144,7 +144,7 @@ open class HybridTimersSpec_cxx {
     }
   }
 
-  public final func setInterval(callback: margelo.nitro.core.bridge.swift.Callback_void, ms: Double) -> bridge.Result_double {
+  public final func setInterval(callback: margelo.nitro.core.swift_bridge.Callback_void, ms: Double) -> bridge.Result_double {
     do {
       let value = try __implementation.setInterval(callback: callback, ms: ms)
       return bridge.Result_double.withValue(value)

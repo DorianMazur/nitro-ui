@@ -20,9 +20,8 @@ extern template void Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::reject(s
 extern template void Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::addOnRejectedListener(Promise<ReactNitroRenderer::HybridWindowSpec_cxx>::OnRejectedFunc) const;
 }
 
-namespace margelo::nitro::renderer::bridge::swift {
-  using ::swift::String;
+namespace margelo::nitro::renderer::swift_bridge {
   using Promise_ReactNitroRenderer__HybridWindowSpec_cxx = Promise<ReactNitroRenderer::HybridWindowSpec_cxx>;
   void resolve_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, const void* NON_NULL value);
   void listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
-} // namespace margelo::nitro::renderer::bridge::swift
+} // namespace margelo::nitro::renderer::swift_bridge
