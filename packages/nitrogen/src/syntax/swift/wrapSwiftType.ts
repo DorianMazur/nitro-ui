@@ -3,6 +3,7 @@ import { EnumType } from '../types/EnumType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { NamedWrappingType } from '../types/NamedWrappingType.js'
 import { OptionalType } from '../types/OptionalType.js'
+import { StructType } from '../types/StructType.js'
 import type { Type } from '../types/Type.js'
 import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
 import { SwiftArrayType } from './types/SwiftArrayType.js'
@@ -10,6 +11,7 @@ import { SwiftEnumType } from './types/SwiftEnumType.js'
 import { SwiftErrorType } from './types/SwiftErrorType.js'
 import { SwiftOptionalType } from './types/SwiftOptionalType.js'
 import { SwiftStringType } from './types/SwiftStringType.js'
+import { SwiftStructType } from './types/SwiftStructType.js'
 import { SwiftDirectType } from './types/SwiftDirectType.js'
 import type { SwiftType } from './types/SwiftType.js'
 
@@ -36,6 +38,8 @@ export function wrapSwiftType(type: Type): SwiftType {
       return new SwiftAnyJSONType()
     case 'error':
       return new SwiftErrorType()
+    case 'struct':
+      return new SwiftStructType(getTypeAs(type, StructType))
     default:
       throw new Error(`Swift interop for ${type.kind} is not yet implemented`)
   }
