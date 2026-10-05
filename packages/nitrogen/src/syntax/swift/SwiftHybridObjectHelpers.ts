@@ -22,11 +22,11 @@ export function createSwiftHybridObjectConverter(
 ): SourceFile[] {
   const hybridObjectType = type.type
   const cppWrapperType = type.getCode('c++')
-  const getCppPartFunction = `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${getHybridObjectBridgeNames(hybridObjectType).get}`
+  const getSwiftPartFunction = `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${getHybridObjectBridgeNames(hybridObjectType).get}`
   const cppHybridObjectConverter = `JSIConverter<${hybridObjectType.getCode('c++', { fullyQualified: true })}>`
   const fromJSIBody = `
 auto hybridSpec = ${cppHybridObjectConverter}::fromJSI(runtime, value);
-return ${cppWrapperType}::fromUnsafe(${getCppPartFunction}(hybridSpec));
+return ${cppWrapperType}::fromUnsafe(${getSwiftPartFunction}(hybridSpec));
 `.trim()
   const toJSIBody = `
 auto hybridSpec = ${cppWrapperType}::getCxxPart(value);
