@@ -135,6 +135,8 @@ function getTypeLooselyness(type: Type): number {
     case 'result-wrapper':
       // Not loose at all
       return 0
+    case 'unsafe-void-pointer':
+    case 'swift-result':
     case 'void':
       // Not a type
       return 0

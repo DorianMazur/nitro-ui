@@ -1,0 +1,44 @@
+import type { Language } from '../../../getPlatformSpecs.js'
+import type { CppHelper } from '../../c++/CppHelper.js'
+import type { SourceFile, SourceImport } from '../../SourceFile.js'
+import type { SwiftType } from './SwiftType.js'
+
+export class SwiftUnsafeVoidPointerType implements SwiftType {
+  readonly kind = 'unsafe-void-pointer'
+  readonly canBePassedByReference = false
+  readonly isEquatable = true
+  readonly canImportFromCpp = true
+  readonly canExportToCpp = true
+  readonly isReferenceType = false
+  readonly needsSwiftConversion = false
+
+  fromSwift(value: string): string {
+    return value
+  }
+  toSwift(value: string): string {
+    return value
+  }
+
+  getCode(language: Language): string {
+    switch (language) {
+      case 'c++':
+        return 'void*'
+      case 'swift':
+        return 'UnsafeMutableRawPointer'
+      default:
+        throw new Error(
+          `Swift void pointers cannot be represented in ${language}`
+        )
+    }
+  }
+
+  get requiredCppHelpers(): CppHelper[] {
+    return []
+  }
+  getRequiredImports(): SourceImport[] {
+    return []
+  }
+  getExtraFiles(): SourceFile[] {
+    return []
+  }
+}
