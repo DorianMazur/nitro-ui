@@ -23,10 +23,20 @@ export class EnumType implements Type {
 
   constructor(enumName: string, enumDeclaration: EnumDeclaration)
   constructor(enumName: string, union: TSMorphType<ts.UnionType>)
+  constructor(type: EnumType)
   constructor(
-    enumName: string,
-    declaration: EnumDeclaration | TSMorphType<ts.UnionType>
+    enumName: string | EnumType,
+    declaration?: EnumDeclaration | TSMorphType<ts.UnionType>
   ) {
+    if (enumName instanceof EnumType) {
+      this.enumName = enumName.enumName
+      this.enumMembers = enumName.enumMembers
+      this.jsType = enumName.jsType
+      this.declarationFile = enumName.declarationFile
+      return
+    }
+    if (declaration == null)
+      throw new Error(`Missing declaration for enum ${enumName}`)
     this.enumName = enumName
     if (declaration instanceof EnumDeclaration) {
       // It's a JS enum { ... }
