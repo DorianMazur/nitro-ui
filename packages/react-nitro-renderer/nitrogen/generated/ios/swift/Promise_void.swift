@@ -12,23 +12,24 @@ import ReactNitroRendererAppleCxx
 
 public typealias Promise_void = margelo.nitro.renderer.swift_bridge.Promise_void
 
-extension Promise_void: Promise<Void> {
+extension Promise_void: Promise {
+  public typealias T = Void
   private typealias bridge = margelo.nitro.renderer.swift_bridge
 
   public func resolve(result: ()) {
-    self.resolve()
+    resolve()
   }
   public func reject(error: any Error) {
-    self.reject(consuming: error.toCpp())
+    reject(consuming: error.toCpp())
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable (()) -> Void) {
-    self.addOnResolvedListener(.init {
+    addOnResolvedListener(.init { () -> Void in
       listener(())
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    self.addOnRejectedListener(.init { exceptionPtr in
+    addOnRejectedListener(.init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -42,7 +43,9 @@ extension Promise<Void> where Self == Promise_void {
   }
 
   public static func resolved() -> Self {
-    return Promise_void.resolved()
+    let promise = Promise_void.pending()
+    promise.resolve(result: ())
+    return promise
   }
   public static func rejected(with error: any Error) -> Self {
     let promise = Promise_void.pending()
@@ -55,7 +58,7 @@ extension Promise<Void> where Self == Promise_void {
     _ run: sending @escaping @isolated(any) () async throws -> Void
   ) -> Self {
     let promise = Promise_void.pending()
-    Task(priority: priority) {
+    Task(priority: priority) { () async -> Void in
       do {
         promise.resolve(result: try await run())
       } catch {
@@ -70,7 +73,7 @@ extension Promise<Void> where Self == Promise_void {
     _ run: @escaping @Sendable () throws -> Void
   ) -> Self {
     let promise = Promise_void.pending()
-    queue.async {
+    queue.async { () -> Void in
       do {
         promise.resolve(result: try run())
       } catch {
@@ -87,10 +90,10 @@ extension Promise<Void> {
       return self
     } else {
       let promise = Promise_void.pending()
-      self.addOnResolvedListener { result in
+      self.addOnResolvedListener { (result: Void) -> Void in
         promise.resolve(result: result)
       }
-      self.addOnRejectedListener { error in
+      self.addOnRejectedListener { (error: any Error) -> Void in
         promise.reject(error: error)
       }
       return promise

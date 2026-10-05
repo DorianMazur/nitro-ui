@@ -7,6 +7,12 @@
 
 #pragma once
 
+#include <NitroModulesCxx/Promise.hpp>
+
+namespace margelo::nitro::renderer::swift_bridge {
+  using Promise_void = Promise<void>;
+} // namespace margelo::nitro::renderer::swift_bridge
+
 // Forward declarations of C++ defined types
 // Forward declaration of `Frame` to properly resolve imports.
 namespace margelo::nitro::renderer { struct Frame; }
