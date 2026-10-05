@@ -44,6 +44,7 @@ def add_nitrogen_files(spec)
   spec.private_header_files = current_private_header_files + [
     # iOS specific specs
     "nitrogen/generated/ios/c++/HybridAnimationFrameSchedulerSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp",
     "nitrogen/generated/ios/c++/HybridLoggerSpecSwift.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+HybridLoggerSpec_cxx.hpp",
     "nitrogen/generated/ios/c++/HybridPerformanceSpecSwift.hpp",
