@@ -1,4 +1,5 @@
 import { ArrayType } from '../types/ArrayType.js'
+import { CallbackType } from '../types/CallbackType.js'
 import { EnumType } from '../types/EnumType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
@@ -11,6 +12,7 @@ import { VariantType } from '../types/VariantType.js'
 import type { Type } from '../types/Type.js'
 import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
 import { SwiftArrayType } from './types/SwiftArrayType.js'
+import { SwiftCallbackType } from './types/SwiftCallbackType.js'
 import { SwiftEnumType } from './types/SwiftEnumType.js'
 import { SwiftErrorType } from './types/SwiftErrorType.js'
 import { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
@@ -36,6 +38,8 @@ export function wrapSwiftType(type: Type): SwiftType {
       return new SwiftDirectType(type)
     case 'enum':
       return new SwiftEnumType(getTypeAs(type, EnumType))
+    case 'callback':
+      return new SwiftCallbackType(getTypeAs(type, CallbackType))
     case 'promise':
       return new SwiftPromiseType(getTypeAs(type, PromiseType))
     case 'record':
