@@ -481,21 +481,21 @@ ${cppBaseMethodsImplementation}
     content: swiftCxxWrapperCode,
     language: 'swift',
     name: `${name.HybridTSpecCxx}.swift`,
-    subdirectory: [],
+    subdirectory: ['swift'],
     platform: 'ios',
   })
   files.push({
     content: cppHybridObjectCode,
     language: 'c++',
     name: `${name.HybridTSpecSwift}.hpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     platform: 'ios',
   })
   files.push({
     content: cppHybridObjectCodeCpp,
     language: 'c++',
     name: `${name.HybridTSpecSwift}.cpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     platform: 'ios',
   })
   return files

@@ -137,7 +137,7 @@ extension Callback<(${parameterTypes.join(', ')}), ${returnType}> {
     language: 'swift',
     name: `${swiftClassName}.swift`,
     platform: 'ios',
-    subdirectory: [],
+    subdirectory: ['swift'],
     referencedTypes: [new PromiseType(callbackType.returnType)]
   }
 }

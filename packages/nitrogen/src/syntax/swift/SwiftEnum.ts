@@ -62,6 +62,6 @@ public extension ${enumType.enumName} {
     language: 'swift',
     name: `${enumType.enumName}.swift`,
     platform: 'ios',
-    subdirectory: [],
+    subdirectory: ['swift'],
   }
 }

@@ -235,21 +235,24 @@ namespace ${cxxNamespace} {
     content: code,
     language: 'kotlin',
     name: `${kotlinName}.kt`,
-    subdirectory: NitroConfig.current.getAndroidPackageDirectory(),
+    subdirectory: [
+      'kotlin',
+      ...NitroConfig.current.getAndroidPackageDirectory(),
+    ],
     platform: 'android',
   })
   files.push({
     content: fbjniHeaderCode,
     language: 'c++',
     name: `J${kotlinName}.hpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     platform: 'android',
   })
   files.push({
     content: fbjniImplementationCode,
     language: 'c++',
     name: `J${kotlinName}.cpp`,
-    subdirectory: [],
+    subdirectory: ['c++'],
     platform: 'android',
   })
   return files

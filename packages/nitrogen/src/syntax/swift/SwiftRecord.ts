@@ -157,7 +157,7 @@ namespace margelo::nitro {
       language: 'swift',
       name: `${record.specializationName}.swift`,
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['swift'],
       referencedTypes: [record.keyType, record.valueType],
     },
     {
@@ -165,7 +165,7 @@ namespace margelo::nitro {
       language: 'c++',
       name: `JSIConverter+${record.specializationName}.hpp`,
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['c++'],
       referencedTypes: [record.keyType, record.valueType],
     },
     {
@@ -173,7 +173,7 @@ namespace margelo::nitro {
       language: 'c++',
       name: `JSIConverter+${record.specializationName}.cpp`,
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['c++'],
       referencedTypes: [record.keyType, record.valueType],
     },
   ]

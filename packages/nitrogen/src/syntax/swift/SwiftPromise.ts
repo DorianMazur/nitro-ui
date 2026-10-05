@@ -154,6 +154,6 @@ extension Promise<${resultingType}> {
     language: 'swift',
     name: `${swiftClassName}.swift`,
     platform: 'ios',
-    subdirectory: [],
+    subdirectory: ['swift'],
   }
 }

@@ -162,11 +162,7 @@ export async function runNitrogen({
           )
           // Write the actual files for this specific platform.
           for (const file of files) {
-            const basePath = path.join(
-              outputDirectory,
-              file.platform,
-              file.language
-            )
+            const basePath = path.join(outputDirectory, file.platform)
             const actualPath = await writeFile(basePath, file)
             filesAfter.push(actualPath)
             writtenFiles.push(file)

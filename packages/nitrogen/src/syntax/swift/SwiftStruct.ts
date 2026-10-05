@@ -60,7 +60,7 @@ public extension ${struct.structName} {
     language: 'swift',
     name: `${struct.structName}.swift`,
     platform: 'ios',
-    subdirectory: [],
+    subdirectory: ['swift'],
     referencedTypes: struct.properties,
   }
 }

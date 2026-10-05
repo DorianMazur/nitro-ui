@@ -111,7 +111,7 @@ public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_ba
     content: protocolCode,
     language: 'swift',
     name: `${protocolName}.swift`,
-    subdirectory: [],
+    subdirectory: ['swift'],
     platform: 'ios',
   })
   files.push(...swiftBridge)

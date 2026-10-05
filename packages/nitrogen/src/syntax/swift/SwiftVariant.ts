@@ -81,6 +81,6 @@ public extension ${typename} {
     language: 'swift',
     name: `${typename}.swift`,
     platform: 'ios',
-    subdirectory: [],
+    subdirectory: ['swift'],
   }
 }
