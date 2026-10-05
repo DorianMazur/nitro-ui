@@ -19,12 +19,12 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   readonly asyncResult: SwiftPromiseType
 
   constructor(readonly type: CallbackType) {
-    const result = wrapSwiftType(type.returnType)
+    const returnType = wrapSwiftType(type.returnType)
     const parameters = type.parameters.map(
       (p) => new SwiftNamedType(p.name, wrapSwiftType(p))
     )
-    super(result, parameters)
-    this.returnType = result
+    super(returnType, parameters)
+    this.returnType = returnType
     this.parameters = parameters
     this.asyncResult = new SwiftPromiseType(new PromiseType(type.returnType))
   }
@@ -53,9 +53,9 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
     switch (language) {
       case 'c++': {
         const parameters = this.parameters.map((p) => {
-          const cpp = p.getCode('c++', options)
-          if (p.canBePassedByReference) return `const ${cpp}&`
-          return cpp
+          const cppParameterType = p.getCode('c++', options)
+          if (p.canBePassedByReference) return `const ${cppParameterType}&`
+          return cppParameterType
         })
         return `Callback<${this.returnType.getCode('c++')}(${parameters.join(', ')})>`
       }

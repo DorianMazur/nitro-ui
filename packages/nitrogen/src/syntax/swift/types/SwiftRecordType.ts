@@ -14,11 +14,11 @@ export class SwiftRecordType extends RecordType implements SwiftType {
   override readonly valueType: SwiftType
 
   constructor(readonly type: RecordType) {
-    const key = wrapSwiftType(type.keyType)
-    const value = wrapSwiftType(type.valueType)
-    super(key, value)
-    this.keyType = key
-    this.valueType = value
+    const keyType = wrapSwiftType(type.keyType)
+    const valueType = wrapSwiftType(type.valueType)
+    super(keyType, valueType)
+    this.keyType = keyType
+    this.valueType = valueType
   }
 
   get name(): string {

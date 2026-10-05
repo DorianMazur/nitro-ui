@@ -3,7 +3,7 @@ import { indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 
-interface Converter {
+interface SwiftJSIConverterImplementation {
   name: string
   cppType: string
   forwardDeclaration: string
@@ -14,18 +14,26 @@ interface Converter {
 }
 
 /** Shared file layout; each Swift type supplies its own converter implementation. */
-export function createSwiftJSIConverter(converter: Converter): SourceFile[] {
-  const name = `JSIConverter+${converter.name}`
-  const { cppType, forwardDeclaration, fromJSI, toJSI, canConvert } = converter
+export function createSwiftJSIConverter(
+  converter: SwiftJSIConverterImplementation
+): SourceFile[] {
+  const converterName = `JSIConverter+${converter.name}`
+  const {
+    cppType,
+    forwardDeclaration,
+    fromJSI: fromJSIBody,
+    toJSI: toJSIBody,
+    canConvert: canConvertBody,
+  } = converter
   return [
     {
-      name: `${name}.hpp`,
+      name: `${converterName}.hpp`,
       language: 'c++',
       platform: 'ios',
       subdirectory: [],
       directory: 'bridge',
       content: `
-${createFileMetadataString(`${name}.hpp`)}
+${createFileMetadataString(`${converterName}.hpp`)}
 
 #pragma once
 
@@ -43,36 +51,36 @@ namespace margelo::nitro {
   };
 
 } // namespace margelo::nitro
-`,
+`.trim(),
     },
     {
-      name: `${name}.cpp`,
+      name: `${converterName}.cpp`,
       language: 'c++',
       platform: 'ios',
       subdirectory: [],
       content: `
-${createFileMetadataString(`${name}.cpp`)}
+${createFileMetadataString(`${converterName}.cpp`)}
 
-#include "../bridge/${name}.hpp"
+#include "../bridge/${converterName}.hpp"
 #include "${getUmbrellaHeaderName()}"
 ${(converter.includes ?? []).join('\n')}
 
 namespace margelo::nitro {
 
   ${cppType} JSIConverter<${cppType}>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    ${indent(fromJSI, '    ')}
+    ${indent(fromJSIBody, '    ')}
   }
 
   jsi::Value JSIConverter<${cppType}>::toJSI(jsi::Runtime& runtime, const ${cppType}& value) {
-    ${indent(toJSI, '    ')}
+    ${indent(toJSIBody, '    ')}
   }
 
   bool JSIConverter<${cppType}>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    ${indent(canConvert, '    ')}
+    ${indent(canConvertBody, '    ')}
   }
 
 } // namespace margelo::nitro
-`,
+`.trim(),
     },
   ]
 }

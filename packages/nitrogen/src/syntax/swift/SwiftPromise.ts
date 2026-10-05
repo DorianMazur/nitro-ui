@@ -10,122 +10,155 @@ export function createSwiftPromiseBridge(type: SwiftPromiseType): SourceFile[] {
   const swiftClassName = type.specializationName
   const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
 
-  const requiredImports = promiseType
+  const swiftRequiredImports = promiseType
     .getRequiredImports('swift')
     .map((i) => `import ${i.name}`)
-  requiredImports.push('import NitroModulesAppleSwift')
-  requiredImports.push('import CxxStdlib')
-  requiredImports.push('import Dispatch')
-  requiredImports.push(
+  swiftRequiredImports.push('import NitroModulesAppleSwift')
+  swiftRequiredImports.push('import CxxStdlib')
+  swiftRequiredImports.push('import Dispatch')
+  swiftRequiredImports.push(
     `import ${NitroConfig.current.getIosModuleName()}AppleCxx`
   )
-  const imports = requiredImports.filter(isNotDuplicate)
+  const swiftImports = swiftRequiredImports.filter(isNotDuplicate)
 
-  const resultingType = promiseType.resultingType.getCode('swift')
-  const result = type.resultingType
-  const declarations = [`using ${swiftClassName} = ${type.getCode('c++')};`]
-  const implementations: string[] = []
-  const externDeclarations: string[] = []
-  const instantiations: string[] = []
-  if (!result.canImportFromCpp) {
+  const swiftResultType = promiseType.resultingType.getCode('swift')
+  const bridgedResultType = type.resultingType
+  const cppHeaderDeclarations = [
+    `using ${swiftClassName} = ${type.getCode('c++')};`,
+  ]
+  const cppImplementations: string[] = []
+  const cppExternTemplateDeclarations: string[] = []
+  const cppTemplateInstantiations: string[] = []
+  if (!bridgedResultType.canImportFromCpp) {
     // These methods touch Promise<T>::State. Instantiate them in C++ where
     // the Swift value is complete, while Swift still calls the original API.
-    const promise = `Promise<${result.getCode('c++')}>`
-    const methods = [
-      `${promise} ${promise}::pending()`,
-      `void ${promise}::reject(std::exception_ptr&&) const`,
-      `void ${promise}::addOnRejectedListener(${promise}::OnRejectedFunc) const`,
+    const cppPromiseType = `Promise<${bridgedResultType.getCode('c++')}>`
+    const cppStateMethodSignatures = [
+      `${cppPromiseType} ${cppPromiseType}::pending()`,
+      `void ${cppPromiseType}::reject(std::exception_ptr&&) const`,
+      `void ${cppPromiseType}::addOnRejectedListener(${cppPromiseType}::OnRejectedFunc) const`,
     ]
-    externDeclarations.push(
-      `namespace margelo::nitro {\n${methods.map((m) => `extern template ${m};`).join('\n')}\n}`
+    cppExternTemplateDeclarations.push(
+      `
+namespace margelo::nitro {
+${cppStateMethodSignatures.map((m) => `extern template ${m};`).join('\n')}
+}
+`.trim()
     )
-    instantiations.push(
-      `namespace margelo::nitro {\n${methods.map((m) => `template ${m};`).join('\n')}\n}`
+    cppTemplateInstantiations.push(
+      `
+namespace margelo::nitro {
+${cppStateMethodSignatures.map((m) => `template ${m};`).join('\n')}
+}
+`.trim()
     )
   }
   let resolveBody: string
-  let listenerBody: string
-  if (result.kind === 'void') {
+  let addOnResolvedListenerBody: string
+  if (bridgedResultType.kind === 'void') {
     resolveBody = 'resolve()'
-    listenerBody = 'addOnResolvedListener(.init { listener(()) })'
-  } else if (result.canImportFromCpp) {
-    resolveBody = `resolve(consuming: ${result.fromSwift('result')})`
-    listenerBody = `addOnResolvedListener(.init { value in\n  listener(${result.toSwift('value')})\n})`
+    addOnResolvedListenerBody = 'addOnResolvedListener(.init { listener(()) })'
+  } else if (bridgedResultType.canImportFromCpp) {
+    resolveBody = `resolve(consuming: ${bridgedResultType.fromSwift('result')})`
+    addOnResolvedListenerBody = `
+addOnResolvedListener(.init { value in
+  listener(${bridgedResultType.toSwift('value')})
+})
+`.trim()
   } else {
-    resolveBody = `withUnsafePointer(to: ${result.fromSwift('result')}) { pointer in\n  bridge.resolve_${swiftClassName}(self, pointer)\n}`
+    resolveBody = `
+withUnsafePointer(to: ${bridgedResultType.fromSwift('result')}) { pointer in
+  bridge.resolve_${swiftClassName}(self, pointer)
+}
+`.trim()
     // Swift drops nullability annotations from std::function template parameters.
-    listenerBody = `bridge.listen_${swiftClassName}(self, .init { pointer in
-  let value = pointer!.load(as: ${result.getCode('swift')}.self)
-  listener(${result.toSwift('value')})
-})`
-    const resolveSignature = `void resolve_${swiftClassName}(const ${swiftClassName}& promise, const void* NON_NULL value)`
-    const listenerSignature = `void listen_${swiftClassName}(const ${swiftClassName}& promise, std::function<void(const void* NON_NULL)> listener)`
-    declarations.push(`${resolveSignature};`, `${listenerSignature};`)
-    implementations.push(
-      `${resolveSignature} {
-  promise.resolve(NitroModulesAppleSwift::copySwiftValue<${result.getCode('c++')}>(value));
-}`,
-      `${listenerSignature} {
-  promise.addOnResolvedListener([listener = std::move(listener)](const ${result.getCode('c++')}& value) {
+    addOnResolvedListenerBody = `
+bridge.listen_${swiftClassName}(self, .init { pointer in
+  let value = pointer!.load(as: ${bridgedResultType.getCode('swift')}.self)
+  listener(${bridgedResultType.toSwift('value')})
+})
+`.trim()
+    const cppResolveSignature = `void resolve_${swiftClassName}(const ${swiftClassName}& promise, const void* NON_NULL value)`
+    const cppListenerSignature = `void listen_${swiftClassName}(const ${swiftClassName}& promise, std::function<void(const void* NON_NULL)> listener)`
+    cppHeaderDeclarations.push(
+      `${cppResolveSignature};`,
+      `${cppListenerSignature};`
+    )
+    cppImplementations.push(
+      `
+${cppResolveSignature} {
+  promise.resolve(NitroModulesAppleSwift::copySwiftValue<${bridgedResultType.getCode('c++')}>(value));
+}
+`.trim(),
+      `
+${cppListenerSignature} {
+  promise.addOnResolvedListener([listener = std::move(listener)](const ${bridgedResultType.getCode('c++')}& value) {
     NitroModulesAppleSwift::withSwiftValue(value, listener);
   });
-}`
+}
+`.trim()
     )
   }
 
-  let resolveFunc: string
-  let resolvedFunc = ''
-  let addOnResolvedListenerFunc: string
+  let resolveFunction: string
+  let resolvedFunction = ''
+  let addOnResolvedListenerFunction: string
   if (promiseType.resultingType.kind === 'void') {
     // It's a void specialization
-    resolveFunc = `
+    resolveFunction = `
 public func resolve(result: ()) {
   ${indent(resolveBody, '  ')}
-}`.trim()
-    addOnResolvedListenerFunc = `
+}
+`.trim()
+    addOnResolvedListenerFunction = `
 public func addOnResolvedListener(_ listener: @escaping @Sendable (()) -> Void) {
-  ${indent(listenerBody, '  ')}
-}`.trim()
-    resolvedFunc = `
+  ${indent(addOnResolvedListenerBody, '  ')}
+}
+`.trim()
+    resolvedFunction = `
 public static func resolved() -> Self {
   let promise = ${swiftClassName}.__pending()
   promise.resolve(result: ())
   return promise
-}`.trim()
+}
+`.trim()
   } else {
-    resolveFunc = `
-public func resolve(result: ${resultingType}) {
+    resolveFunction = `
+public func resolve(result: ${swiftResultType}) {
   ${indent(resolveBody, '  ')}
-}`.trim()
-    addOnResolvedListenerFunc = `
-public func addOnResolvedListener(_ listener: @escaping @Sendable (${resultingType}) -> Void) {
-  ${indent(listenerBody, '  ')}
-}`.trim()
-    resolvedFunc = `
-public static func resolved(with result: ${resultingType}) -> Self {
+}
+`.trim()
+    addOnResolvedListenerFunction = `
+public func addOnResolvedListener(_ listener: @escaping @Sendable (${swiftResultType}) -> Void) {
+  ${indent(addOnResolvedListenerBody, '  ')}
+}
+`.trim()
+    resolvedFunction = `
+public static func resolved(with result: ${swiftResultType}) -> Self {
   let promise = ${swiftClassName}.__pending()
   promise.resolve(result: result)
   return promise
-}`.trim()
+}
+`.trim()
   }
 
-  const code = `
+  const swiftCode = `
 ${createFileMetadataString(`${swiftClassName}.swift`)}
 
-${imports.join('\n')}
+${swiftImports.join('\n')}
 
 public typealias ${swiftClassName} = ${bridgeNamespace}.${swiftClassName}
 
 extension ${swiftClassName}: Promise {
-  public typealias T = ${resultingType}
+  public typealias T = ${swiftResultType}
   private typealias bridge = ${bridgeNamespace}
 
-  ${indent(resolveFunc, '  ')}
+  ${indent(resolveFunction, '  ')}
   public func reject(error: any Error) {
     reject(consuming: error.toCpp())
   }
 
-  ${indent(addOnResolvedListenerFunc, '  ')}
+  ${indent(addOnResolvedListenerFunction, '  ')}
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     addOnRejectedListener(.init { exceptionPtr in
       listener(RuntimeError.from(cppError: exceptionPtr))
@@ -135,12 +168,12 @@ extension ${swiftClassName}: Promise {
 
 extension ${swiftClassName}: @unchecked Sendable {}
 
-extension Promise<${resultingType}> where Self == ${swiftClassName} {
+extension Promise<${swiftResultType}> where Self == ${swiftClassName} {
   public static func pending() -> Self {
     return ${swiftClassName}.__pending()
   }
 
-  ${indent(resolvedFunc, '  ')}
+  ${indent(resolvedFunction, '  ')}
   public static func rejected(with error: any Error) -> Self {
     let promise = ${swiftClassName}.__pending()
     promise.reject(error: error)
@@ -149,7 +182,7 @@ extension Promise<${resultingType}> where Self == ${swiftClassName} {
 
   public static func \`async\`(
     _ priority: TaskPriority? = nil,
-    _ run: sending @escaping @isolated(any) () async throws -> ${resultingType}
+    _ run: sending @escaping @isolated(any) () async throws -> ${swiftResultType}
   ) -> Self {
     let promise = ${swiftClassName}.__pending()
     Task(priority: priority) {
@@ -164,7 +197,7 @@ extension Promise<${resultingType}> where Self == ${swiftClassName} {
 
   public static func parallel(
     _ queue: DispatchQueue = .global(),
-    _ run: @escaping @Sendable () throws -> ${resultingType}
+    _ run: @escaping @Sendable () throws -> ${swiftResultType}
   ) -> Self {
     let promise = ${swiftClassName}.__pending()
     queue.async {
@@ -178,7 +211,7 @@ extension Promise<${resultingType}> where Self == ${swiftClassName} {
   }
 }
 
-extension Promise<${resultingType}> {
+extension Promise<${swiftResultType}> {
   func toCpp() -> ${swiftClassName} {
     if let self = self as? ${swiftClassName} {
       return self
@@ -194,11 +227,11 @@ extension Promise<${resultingType}> {
     }
   }
 }
-  `.trim()
+`.trim()
 
   return [
     {
-      content: code,
+      content: swiftCode,
       language: 'swift',
       name: `${swiftClassName}.swift`,
       platform: 'ios',
@@ -207,10 +240,10 @@ extension Promise<${resultingType}> {
     ...createSwiftInteropFiles(
       swiftClassName,
       type.getRequiredImports('c++'),
-      declarations,
-      implementations,
-      externDeclarations,
-      instantiations
+      cppHeaderDeclarations,
+      cppImplementations,
+      cppExternTemplateDeclarations,
+      cppTemplateInstantiations
     ),
   ]
 }

@@ -28,21 +28,21 @@ function needsOpaqueSignature(type: Type): boolean {
 export function createSwiftHybridObjectCxxBridge(
   spec: HybridObjectSpec
 ): SourceFile[] {
-  const name = getHybridObjectName(spec.name)
-  const module = spec.config.getIosModuleName()
-  const namespace = spec.config.getCxxNamespace('c++')
-  const bridge = getHybridObjectBridgeNames(new HybridObjectType(spec))
-  const bases = spec.baseTypes.map((b) => ({
+  const hybridObjectNames = getHybridObjectName(spec.name)
+  const swiftModuleName = spec.config.getIosModuleName()
+  const cppNamespace = spec.config.getCxxNamespace('c++')
+  const bridgeNames = getHybridObjectBridgeNames(new HybridObjectType(spec))
+  const baseHybridObjects = spec.baseTypes.map((b) => ({
     name: getHybridObjectName(b.name),
     type: new HybridObjectType(b),
   }))
-  const hasBase = bases.length > 0
-  const declarations: string[] = []
-  const implementations: string[] = []
-  const swift: string[] = []
-  const registrations: string[] = []
-  const resultAliases: string[] = []
-  const resultImports: SourceImport[] = [
+  const hasBase = baseHybridObjects.length > 0
+  const cppHeaderDeclarations: string[] = []
+  const cppMethodImplementations: string[] = []
+  const swiftMethodImplementations: string[] = []
+  const cppMethodRegistrations: string[] = []
+  const cppResultAliases: string[] = []
+  const cppResultImports: SourceImport[] = [
     {
       name: 'NitroModulesAppleCxx/Result.hpp',
       language: 'c++',
@@ -50,240 +50,289 @@ export function createSwiftHybridObjectCxxBridge(
     },
   ]
 
-  function add(
+  function addBridgedMethod(
     method: Method,
-    call: string,
-    registration: 'Method' | 'Getter' | 'Setter',
-    throwing: boolean
+    memberName: string,
+    registrationKind: 'Method' | 'Getter' | 'Setter',
+    isThrowing: boolean
   ) {
-    const result = wrapSwiftType(method.returnType)
-    const parameters = method.parameters.map(
+    const swiftResultType = wrapSwiftType(method.returnType)
+    const swiftParameters = method.parameters.map(
       (p) => new Parameter(p.name, wrapSwiftType(p.type))
     )
-    const specialized = new Method(`${method.name}_Swift`, result, parameters)
-    declarations.push(method.getCode('c++', { override: true }))
-    declarations.push(specialized.getCode('c++'))
-    implementations.push(
+    const swiftSpecializedMethod = new Method(
+      `${method.name}_Swift`,
+      swiftResultType,
+      swiftParameters
+    )
+    cppHeaderDeclarations.push(method.getCode('c++', { override: true }))
+    cppHeaderDeclarations.push(swiftSpecializedMethod.getCode('c++'))
+    cppMethodImplementations.push(
       method.getCode(
         'c++',
-        { classDefinitionName: name.HybridTSpecSwift },
+        { classDefinitionName: hybridObjectNames.HybridTSpecSwift },
         `throw std::runtime_error("${spec.name}.${method.name}: direct C++ to Swift conversion is not yet implemented");`
       )
     )
-    const isVoid = method.returnType.kind === 'void'
-    const opaqueParameters = method.parameters.map((p) =>
+    const returnsVoid = method.returnType.kind === 'void'
+    const needsParameterPointers = method.parameters.map((p) =>
       needsOpaqueSignature(p.type)
     )
     // A class reference can cross the result boundary as an owned opaque pointer.
-    const returnsRetainedObject = throwing && result.kind === 'hybrid-object'
+    const returnsRetainedObject =
+      isThrowing && swiftResultType.kind === 'hybrid-object'
     // Swift cannot import Result<T> while a Swift-native T is incomplete.
     // Return Result<void> alongside its value buffer; Core constructs Result<T>.
     const needsResultPointer =
       needsOpaqueSignature(method.returnType) ||
-      (throwing && !result.canImportFromCpp && !returnsRetainedObject)
+      (isThrowing &&
+        !swiftResultType.canImportFromCpp &&
+        !returnsRetainedObject)
     const wrapsResult =
-      throwing || needsResultPointer || opaqueParameters.some(Boolean)
-    let resultPayload = result.getCode('c++')
+      isThrowing || needsResultPointer || needsParameterPointers.some(Boolean)
+    let cppResultPayloadType = swiftResultType.getCode('c++')
     if (returnsRetainedObject) {
-      resultPayload = 'void*'
+      cppResultPayloadType = 'void*'
     } else if (needsResultPointer) {
-      resultPayload = 'void'
+      cppResultPayloadType = 'void'
     }
-    const resultAlias = `Result_${escapeCppName(resultPayload)}`
+    const cppResultAlias = `Result_${escapeCppName(cppResultPayloadType)}`
     if (wrapsResult) {
-      resultAliases.push(`using ${resultAlias} = Result<${resultPayload}>;`)
+      cppResultAliases.push(
+        `using ${cppResultAlias} = Result<${cppResultPayloadType}>;`
+      )
       if (!needsResultPointer && !returnsRetainedObject) {
-        resultImports.push(...result.getRequiredImports('c++'))
+        cppResultImports.push(...swiftResultType.getRequiredImports('c++'))
       }
     }
-    const argumentsCpp = method.parameters.map((p, i) =>
-      opaqueParameters[i] ? `__arg${i}` : p.type.escapedName
+    const cppArguments = method.parameters.map((p, i) =>
+      needsParameterPointers[i]
+        ? `__${p.type.escapedName}Pointer`
+        : p.type.escapedName
     )
-    if (needsResultPointer) argumentsCpp.push('__outResult')
-    let invoke = `_swiftPart.${method.name}(${argumentsCpp.join(', ')})`
+    if (needsResultPointer) cppArguments.push('__outResult')
+    let cppSwiftInvocation = `_swiftPart.${method.name}(${cppArguments.join(', ')})`
     if (needsResultPointer) {
-      invoke = `withSwiftResult<${result.getCode('c++')}>([&](void* __outResult) {
-  return ${invoke};
-})`
+      cppSwiftInvocation = `
+withSwiftResult<${swiftResultType.getCode('c++')}>([&](void* __outResult) {
+  return ${cppSwiftInvocation};
+})
+`.trim()
     }
-    let cppBody: string
-    let resultAccess = '__result.'
-    if (opaqueParameters.some(Boolean)) {
-      let cppResult = `Result<${result.getCode('c++')}>`
-      if (returnsRetainedObject) cppResult = 'Result<void*>'
-      let borrowedCall = `__result.emplace(${invoke});`
+    let cppMethodBody: string
+    let cppResultAccess = '__result.'
+    if (needsParameterPointers.some(Boolean)) {
+      let cppResultType = `Result<${swiftResultType.getCode('c++')}>`
+      if (returnsRetainedObject) cppResultType = 'Result<void*>'
+      let cppBorrowedInvocation = `__result.emplace(${cppSwiftInvocation});`
       for (let i = method.parameters.length - 1; i >= 0; i--) {
-        if (opaqueParameters[i]) {
+        const parameter = method.parameters[i]!
+        if (needsParameterPointers[i]) {
           // Do not unwind C++ exceptions through Swift's borrowed pointer scopes.
-          borrowedCall = `NitroModulesAppleSwift::withSwiftValue(${method.parameters[i]!.type.escapedName}, [&](const void* __arg${i}) {
+          cppBorrowedInvocation = `
+NitroModulesAppleSwift::withSwiftValue(${parameter.type.escapedName}, [&](const void* __${parameter.type.escapedName}Pointer) {
   try {
-    ${indent(borrowedCall, '    ')}
+    ${indent(cppBorrowedInvocation, '    ')}
   } catch (...) {
-    __result.emplace(${cppResult}::withError(std::current_exception()));
+    __result.emplace(${cppResultType}::withError(std::current_exception()));
   }
-});`
+});
+`.trim()
         }
       }
-      cppBody = `std::optional<${cppResult}> __result;\n${borrowedCall}`
-      resultAccess = '__result->'
+      cppMethodBody = `
+std::optional<${cppResultType}> __result;
+${cppBorrowedInvocation}
+`.trim()
+      cppResultAccess = '__result->'
     } else if (wrapsResult) {
-      cppBody = `auto __result = ${invoke};`
+      cppMethodBody = `auto __result = ${cppSwiftInvocation};`
     } else {
-      cppBody = `return ${invoke};`
+      cppMethodBody = `return ${cppSwiftInvocation};`
     }
     if (wrapsResult) {
-      cppBody += `\nif (${resultAccess}hasError()) [[unlikely]] {
-  std::rethrow_exception(${resultAccess}error());
-}`
+      cppMethodBody = `
+${cppMethodBody}
+if (${cppResultAccess}hasError()) [[unlikely]] {
+  std::rethrow_exception(${cppResultAccess}error());
+}
+`.trim()
       if (returnsRetainedObject) {
-        cppBody += `\nreturn ${result.getCode('c++')}::fromUnsafe(${resultAccess}value());`
-      } else if (!isVoid) {
-        cppBody += `\nreturn std::move(${resultAccess}value());`
+        cppMethodBody = `
+${cppMethodBody}
+return ${swiftResultType.getCode('c++')}::fromUnsafe(${cppResultAccess}value());
+`.trim()
+      } else if (!returnsVoid) {
+        cppMethodBody = `
+${cppMethodBody}
+return std::move(${cppResultAccess}value());
+`.trim()
       }
     }
-    implementations.push(
-      specialized.getCode(
+    cppMethodImplementations.push(
+      swiftSpecializedMethod.getCode(
         'c++',
-        { classDefinitionName: name.HybridTSpecSwift },
-        cppBody
+        { classDefinitionName: hybridObjectNames.HybridTSpecSwift },
+        cppMethodBody
       )
     )
-    registrations.push(
-      `prototype.registerHybrid${registration}("${registration === 'Method' ? method.name : call}", &${name.HybridTSpecSwift}::${specialized.name});`
+    cppMethodRegistrations.push(
+      `prototype.registerHybrid${registrationKind}("${registrationKind === 'Method' ? method.name : memberName}", &${hybridObjectNames.HybridTSpecSwift}::${swiftSpecializedMethod.name});`
     )
 
-    const paramsSwift = parameters.map((p, i) =>
-      opaqueParameters[i]
+    const swiftParameterDeclarations = swiftParameters.map((p, i) =>
+      needsParameterPointers[i]
         ? `${p.type.escapedName}: UnsafeRawPointer`
         : p.getCode('swift')
     )
     if (needsResultPointer) {
-      paramsSwift.push('__outResult: UnsafeMutableRawPointer')
+      swiftParameterDeclarations.push('__outResult: UnsafeMutableRawPointer')
     }
-    const swiftValue = (parameter: Parameter, index: number) => {
-      const type = wrapSwiftType(parameter.type)
-      const value = opaqueParameters[index]
-        ? `${parameter.type.escapedName}.load(as: ${type.getCode('swift')}.self)`
-        : parameter.type.escapedName
-      return type.toSwift(value)
-    }
-    const pass = method.parameters
-      .map((p, i) => `${p.name}: ${swiftValue(p, i)}`)
+    const swiftArguments = method.parameters.map((parameter, index) => {
+      const swiftParameterType = wrapSwiftType(parameter.type)
+      let swiftArgument = parameter.type.escapedName
+      if (needsParameterPointers[index]) {
+        swiftArgument = `${swiftArgument}.load(as: ${swiftParameterType.getCode('swift')}.self)`
+      }
+      return swiftParameterType.toSwift(swiftArgument)
+    })
+    const namedSwiftArguments = method.parameters
+      .map((parameter, index) => `${parameter.name}: ${swiftArguments[index]}`)
       .join(', ')
-    let expression: string
-    switch (registration) {
+    let swiftInvocation: string
+    switch (registrationKind) {
       case 'Method': {
         let prefix = ''
-        if (throwing) prefix = 'try '
-        expression = `${prefix}__implementation.${method.name}(${pass})`
+        if (isThrowing) prefix = 'try '
+        swiftInvocation = `${prefix}__implementation.${method.name}(${namedSwiftArguments})`
         break
       }
       case 'Getter':
-        expression = `__implementation.${call}`
+        swiftInvocation = `__implementation.${memberName}`
         break
-      case 'Setter': {
-        const parameter = method.parameters[0]!
-        const value = swiftValue(parameter, 0)
-        expression = `__implementation.${call} = ${value}`
+      case 'Setter':
+        swiftInvocation = `__implementation.${memberName} = ${swiftArguments[0]!}`
         break
-      }
     }
-    let body = expression
-    let swiftReturnType = result.getCode('swift')
-    if (!isVoid) {
-      let value = result.fromSwift('value')
-      if (returnsRetainedObject) value += '.toUnsafe()'
-      body = `let value = ${expression}`
+    let swiftMethodBody = swiftInvocation
+    let swiftReturnType = swiftResultType.getCode('swift')
+    if (!returnsVoid) {
+      let swiftConvertedResult = swiftResultType.fromSwift('value')
+      if (returnsRetainedObject) swiftConvertedResult += '.toUnsafe()'
+      swiftMethodBody = `let value = ${swiftInvocation}`
       if (needsResultPointer) {
-        body += `\n__outResult.assumingMemoryBound(to: ${result.getCode('swift')}.self).initialize(to: ${value})`
+        swiftMethodBody = `
+${swiftMethodBody}
+__outResult.assumingMemoryBound(to: ${swiftResultType.getCode('swift')}.self).initialize(to: ${swiftConvertedResult})
+`.trim()
       } else if (wrapsResult) {
-        body += `\nreturn bridge.${resultAlias}.withValue(${value})`
+        swiftMethodBody = `
+${swiftMethodBody}
+return bridge.${cppResultAlias}.withValue(${swiftConvertedResult})
+`.trim()
       } else {
-        body += `\nreturn ${value}`
+        swiftMethodBody = `
+${swiftMethodBody}
+return ${swiftConvertedResult}
+`.trim()
       }
     }
     if (wrapsResult) {
-      swiftReturnType = `bridge.${resultAlias}`
-      if (isVoid || needsResultPointer) {
-        body += `\nreturn bridge.${resultAlias}.withValue()`
+      swiftReturnType = `bridge.${cppResultAlias}`
+      if (returnsVoid || needsResultPointer) {
+        swiftMethodBody = `
+${swiftMethodBody}
+return bridge.${cppResultAlias}.withValue()
+`.trim()
       }
     }
-    if (throwing) {
-      const onError = `return bridge.${resultAlias}.withError(error.toCpp())`
-      body = `do {\n  ${indent(body, '  ')}\n} catch {\n  ${indent(onError, '  ')}\n}`
+    if (isThrowing) {
+      const swiftCatchBody = `return bridge.${cppResultAlias}.withError(error.toCpp())`
+      swiftMethodBody = `
+do {
+  ${indent(swiftMethodBody, '  ')}
+} catch {
+  ${indent(swiftCatchBody, '  ')}
+}
+`.trim()
     }
-    swift.push(
-      `public final func ${method.name}(${paramsSwift.join(', ')}) -> ${swiftReturnType} {\n  ${indent(body, '  ')}\n}`
+    swiftMethodImplementations.push(
+      `
+public final func ${method.name}(${swiftParameterDeclarations.join(', ')}) -> ${swiftReturnType} {
+  ${indent(swiftMethodBody, '  ')}
+}
+`.trim()
     )
   }
-  declarations.push('// Properties')
-  implementations.push('// Properties')
-  swift.push('// Properties')
+  cppHeaderDeclarations.push('// Properties')
+  cppMethodImplementations.push('// Properties')
+  swiftMethodImplementations.push('// Properties')
   for (const property of spec.properties) {
-    add(property.cppGetter, property.name, 'Getter', false)
+    addBridgedMethod(property.cppGetter, property.name, 'Getter', false)
     if (property.cppSetter)
-      add(property.cppSetter, property.name, 'Setter', false)
+      addBridgedMethod(property.cppSetter, property.name, 'Setter', false)
   }
-  declarations.push('// Methods')
-  implementations.push('// Methods')
-  swift.push('// Methods')
-  for (const method of spec.methods) add(method, method.name, 'Method', true)
+  cppHeaderDeclarations.push('// Methods')
+  cppMethodImplementations.push('// Methods')
+  swiftMethodImplementations.push('// Methods')
+  for (const method of spec.methods)
+    addBridgedMethod(method, method.name, 'Method', true)
 
-  const baseOverrides = bases.map(
-    (
-      base
-    ) => `public override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.type).strong} {
-  let own: bridge.${bridge.strong} = getCxxPart()
+  const swiftBaseOverrides = baseHybridObjects.map((base) =>
+    `
+public override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.type).strong} {
+  let own: bridge.${bridgeNames.strong} = getCxxPart()
   return bridge.upcast_${spec.name}_to_${base.type.hybridObjectName}(own)
-}`
+}
+`.trim()
   )
-  const imports = [...spec.methods, ...spec.properties]
+  const swiftImports = [...spec.methods, ...spec.properties]
     .flatMap((m) => m.getRequiredImports('swift'))
     .map((i) => `import ${i.name}`)
     .filter(isNotDuplicate)
   const swiftCode = `
-${createFileMetadataString(`${name.HybridTSpecCxx}.swift`)}
+${createFileMetadataString(`${hybridObjectNames.HybridTSpecCxx}.swift`)}
 import NitroModulesAppleSwift
 import CxxStdlib
-import ${module}AppleCxx
-${imports.join('\n')}
+import ${swiftModuleName}AppleCxx
+${swiftImports.join('\n')}
 
 /**
- * A class implementation that bridges ${name.HybridTSpec} over to C++.
+ * A class implementation that bridges ${hybridObjectNames.HybridTSpec} over to C++.
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}` : ''} {
+open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects[0]!.name.HybridTSpecCxx}` : ''} {
   /**
    * The Swift <> C++ bridge's namespace (\`${spec.config.getSwiftBridgeNamespace('c++')}\`)
-   * from \`${module}-Swift-Cxx-Bridge.hpp\`.
+   * from \`${swiftModuleName}-Swift-Cxx-Bridge.hpp\`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
   public typealias bridge = ${spec.config.getSwiftBridgeNamespace('swift')}
 
   /**
-   * Holds an instance of the \`${name.HybridTSpec}\` Swift protocol.
+   * Holds an instance of the \`${hybridObjectNames.HybridTSpec}\` Swift protocol.
    */
-  private let __implementation: any ${name.HybridTSpec}
+  private let __implementation: any ${hybridObjectNames.HybridTSpec}
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
    */
-  private var __cxxPart: bridge.${bridge.weak} = .init()
+  private var __cxxPart: bridge.${bridgeNames.weak} = .init()
 
   /**
-   * Create a new \`${name.HybridTSpecCxx}\` that wraps the given \`${name.HybridTSpec}\`.
+   * Create a new \`${hybridObjectNames.HybridTSpecCxx}\` that wraps the given \`${hybridObjectNames.HybridTSpec}\`.
    */
-  public init(_ implementation: any ${name.HybridTSpec}) {
+  public init(_ implementation: any ${hybridObjectNames.HybridTSpec}) {
     self.__implementation = implementation
     ${hasBase ? 'super.init(implementation)' : ''}
   }
 
   /**
-   * Get the actual \`${name.HybridTSpec}\` instance this class wraps.
+   * Get the actual \`${hybridObjectNames.HybridTSpec}\` instance this class wraps.
    */
   @inline(__always)
-  public func get${name.HybridTSpec}() -> any ${name.HybridTSpec} {
+  public func get${hybridObjectNames.HybridTSpec}() -> any ${hybridObjectNames.HybridTSpec} {
     return __implementation
   }
 
@@ -296,34 +345,34 @@ open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}
   }
 
   /**
-   * Casts an unsafe pointer to a \`${name.HybridTSpecCxx}\`.
-   * The pointer has to be a retained opaque \`Unmanaged<${name.HybridTSpecCxx}>\`.
+   * Casts an unsafe pointer to a \`${hybridObjectNames.HybridTSpecCxx}\`.
+   * The pointer has to be a retained opaque \`Unmanaged<${hybridObjectNames.HybridTSpecCxx}>\`.
    * This removes one strong reference from the object!
    */
-  public ${hasBase ? 'override ' : ''}class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> ${name.HybridTSpecCxx} {
-    return Unmanaged<${name.HybridTSpecCxx}>.fromOpaque(pointer).takeRetainedValue()
+  public ${hasBase ? 'override ' : ''}class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> ${hybridObjectNames.HybridTSpecCxx} {
+    return Unmanaged<${hybridObjectNames.HybridTSpecCxx}>.fromOpaque(pointer).takeRetainedValue()
   }
 
   /**
    * Gets (or creates) the C++ part of this Hybrid Object.
    * The C++ part is a \`${new HybridObjectType(spec).getCode('c++')}\`.
    */
-  public func getCxxPart() -> bridge.${bridge.strong} {
+  public func getCxxPart() -> bridge.${bridgeNames.strong} {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
       return cached
     }
-    let value = bridge.${bridge.create}(self.toUnsafe())
-    __cxxPart = bridge.${bridge.weakify}(value)
+    let value = bridge.${bridgeNames.create}(self.toUnsafe())
+    __cxxPart = bridge.${bridgeNames.weakify}(value)
     return value
   }
-  ${indent(baseOverrides.join('\n'), '  ')}
+  ${indent(swiftBaseOverrides.join('\n'), '  ')}
 
   // A static borrowing accessor lets C++ pass a const reference without copying it.
   // TODO: Remove this adapter and call the instance method directly once
   // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
   @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing ${name.HybridTSpecCxx}) -> bridge.${bridge.strong} {
+  public static func getCxxPart(_ value: borrowing ${hybridObjectNames.HybridTSpecCxx}) -> bridge.${bridgeNames.strong} {
     return value.getCxxPart()
   }
 
@@ -340,7 +389,7 @@ open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}
    * Compares this object with the given [other] object for reference equality.
    */
   @inline(__always)
-  public func equals(other: ${name.HybridTSpecCxx}) -> Bool {
+  public func equals(other: ${hybridObjectNames.HybridTSpecCxx}) -> Bool {
     return __implementation === other.__implementation
   }
 
@@ -361,37 +410,39 @@ open class ${name.HybridTSpecCxx}${hasBase ? `: ${bases[0]!.name.HybridTSpecCxx}
     return __implementation.toString()
   }
 
-  ${indent(swift.join('\n\n'), '  ')}
+  ${indent(swiftMethodImplementations.join('\n\n'), '  ')}
 }
-`
-  const cppBases = [
-    `public virtual ${name.HybridTSpec}`,
-    ...bases.map((b) => `public virtual ${b.name.HybridTSpecSwift}`),
+`.trim()
+  const cppBaseClasses = [
+    `public virtual ${hybridObjectNames.HybridTSpec}`,
+    ...baseHybridObjects.map(
+      (b) => `public virtual ${b.name.HybridTSpecSwift}`
+    ),
   ]
-  const ctors = [
-    `HybridObject(${name.HybridTSpec}::TAG)`,
-    ...bases.map((b) => `${b.name.HybridTSpecSwift}(swiftPart)`),
+  const cppConstructorInitializers = [
+    `HybridObject(${hybridObjectNames.HybridTSpec}::TAG)`,
+    ...baseHybridObjects.map((b) => `${b.name.HybridTSpecSwift}(swiftPart)`),
     '_swiftPart(swiftPart)',
   ]
-  const cppClass = `
+  const cppClassDeclaration = `
 /**
- * The C++ part of ${name.HybridTSpecCxx}.swift.
+ * The C++ part of ${hybridObjectNames.HybridTSpecCxx}.swift.
  *
- * ${name.HybridTSpecSwift} accesses the concrete Swift wrapper and registers
+ * ${hybridObjectNames.HybridTSpecSwift} accesses the concrete Swift wrapper and registers
  * its Swift signatures for JS. The base spec keeps the public C++ signatures.
  *
  * Once Swift can inherit from C++ classes, the Swift implementation could
- * inherit ${name.HybridTSpec} directly to simplify this structure.
+ * inherit ${hybridObjectNames.HybridTSpec} directly to simplify this structure.
  */
-class ${name.HybridTSpecSwift}: ${cppBases.join(', ')} {
+class ${hybridObjectNames.HybridTSpecSwift}: ${cppBaseClasses.join(', ')} {
 public:
   // Constructor from a Swift instance
-  explicit ${name.HybridTSpecSwift}(const ${module}::${name.HybridTSpecCxx}& swiftPart):
-    ${indent(ctors.join(',\n'), '    ')} { }
+  explicit ${hybridObjectNames.HybridTSpecSwift}(const ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx}& swiftPart):
+    ${indent(cppConstructorInitializers.join(',\n'), '    ')} { }
 
 public:
   // Get the Swift part
-  ${module}::${name.HybridTSpecCxx}& getSwiftPart() noexcept {
+  ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx}& getSwiftPart() noexcept {
     return _swiftPart;
   }
 
@@ -400,7 +451,7 @@ public:
     return _swiftPart.getMemorySize();
   }
   bool equals(const std::shared_ptr<HybridObject>& other) override {
-    auto value = std::dynamic_pointer_cast<${name.HybridTSpecSwift}>(other);
+    auto value = std::dynamic_pointer_cast<${hybridObjectNames.HybridTSpecSwift}>(other);
     return value && _swiftPart.equals(value->_swiftPart);
   }
   void dispose() override {
@@ -408,89 +459,91 @@ public:
   }
   std::string toString() override;
 
-  ${indent(declarations.join('\n'), '  ')}
+  ${indent(cppHeaderDeclarations.join('\n'), '  ')}
 
 protected:
   void loadHybridMethods() override;
 
 private:
-  ${module}::${name.HybridTSpecCxx} _swiftPart;
+  ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx} _swiftPart;
 };
 `.trim()
-  const cppHeader = `
-${createFileMetadataString(`${name.HybridTSpecSwift}.hpp`)}
+  const cppHeaderCode = `
+${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.hpp`)}
 
 #pragma once
 
-#include "${name.HybridTSpec}.hpp"
-${bases.map((b) => `#include "${b.name.HybridTSpecSwift}.hpp"`).join('\n')}
+#include "${hybridObjectNames.HybridTSpec}.hpp"
+${baseHybridObjects.map((b) => `#include "${b.name.HybridTSpecSwift}.hpp"`).join('\n')}
 
 // This implementation header is consumed only by C++ translation units.
 #include "${getUmbrellaHeaderName()}"
 
-namespace ${namespace} {
+namespace ${cppNamespace} {
 
-  ${indent(cppClass, '  ')}
+  ${indent(cppClassDeclaration, '  ')}
 
-} // namespace ${namespace}
-`
-  const cppImplementation = `std::string ${name.HybridTSpecSwift}::toString() {
+} // namespace ${cppNamespace}
+`.trim()
+  const cppClassImplementation = `
+std::string ${hybridObjectNames.HybridTSpecSwift}::toString() {
   return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
 }
 
-${implementations.join('\n\n')}
+${cppMethodImplementations.join('\n\n')}
 
-void ${name.HybridTSpecSwift}::loadHybridMethods() {
-  ${bases.map((b) => `${b.name.HybridTSpecSwift}::loadHybridMethods();`).join('\n  ')}
-  ${name.HybridTSpec}::loadHybridMethods();
+void ${hybridObjectNames.HybridTSpecSwift}::loadHybridMethods() {
+  ${baseHybridObjects.map((b) => `${b.name.HybridTSpecSwift}::loadHybridMethods();`).join('\n  ')}
+  ${hybridObjectNames.HybridTSpec}::loadHybridMethods();
   registerHybrids(this, [](Prototype& prototype) {
-    ${indent(registrations.join('\n'), '    ')}
+    ${indent(cppMethodRegistrations.join('\n'), '    ')}
   });
-}`
-  const cppCode = `
-${createFileMetadataString(`${name.HybridTSpecSwift}.cpp`)}
+}
+`.trim()
+  const cppImplementationCode = `
+${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.cpp`)}
 
-#include "${name.HybridTSpecSwift}.hpp"
+#include "${hybridObjectNames.HybridTSpecSwift}.hpp"
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
-namespace ${namespace} {
+namespace ${cppNamespace} {
 
-  ${indent(cppImplementation, '  ')}
+  ${indent(cppClassImplementation, '  ')}
 
-} // namespace ${namespace}
-`
-  const resultFiles: SourceFile[] = []
-  if (resultAliases.length > 0) {
-    resultFiles.push(
+} // namespace ${cppNamespace}
+`.trim()
+  const cppResultFiles: SourceFile[] = []
+  if (cppResultAliases.length > 0) {
+    cppResultFiles.push(
       ...createSwiftInteropFiles(
-        `${name.HybridTSpecCxx}Results`,
-        resultImports,
-        resultAliases.filter(isNotDuplicate),
+        `${hybridObjectNames.HybridTSpecCxx}Results`,
+        cppResultImports,
+        cppResultAliases.filter(isNotDuplicate),
         []
       )
     )
   }
   return [
-    ...resultFiles,
+    ...cppResultFiles,
     {
-      name: `${name.HybridTSpecCxx}.swift`,
+      name: `${hybridObjectNames.HybridTSpecCxx}.swift`,
       content: swiftCode,
       language: 'swift',
       platform: 'ios',
       subdirectory: [],
     },
     {
-      name: `${name.HybridTSpecSwift}.hpp`,
-      content: cppHeader,
+      name: `${hybridObjectNames.HybridTSpecSwift}.hpp`,
+      content: cppHeaderCode,
       language: 'c++',
       platform: 'ios',
       subdirectory: [],
     },
     {
-      name: `${name.HybridTSpecSwift}.cpp`,
-      content: cppCode,
+      name: `${hybridObjectNames.HybridTSpecSwift}.cpp`,
+      content: cppImplementationCode,
       language: 'c++',
       platform: 'ios',
       subdirectory: [],

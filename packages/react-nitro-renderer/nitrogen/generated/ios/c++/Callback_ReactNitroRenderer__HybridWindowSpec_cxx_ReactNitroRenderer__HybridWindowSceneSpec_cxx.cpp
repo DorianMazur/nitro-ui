@@ -10,23 +10,23 @@
 
 
 namespace margelo::nitro::renderer::bridge::swift {
-  void callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL arg0, void* NON_NULL result) {
-    NitroModulesAppleSwift::initializeSwiftValue(result, callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0)));
+  void callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL scene_pointer, void* NON_NULL result) {
+    NitroModulesAppleSwift::initializeSwiftValue(result, callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(scene_pointer)));
   }
 
-  Promise<ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL arg0) {
-    return callback.callAsync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
+  Promise<ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL scene_pointer) {
+    return callback.callAsync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(scene_pointer));
   }
 
-  void callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL arg0) {
-    callback.callAndForget(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(arg0));
+  void callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL scene_pointer) {
+    callback.callAndForget(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(scene_pointer));
   }
 
-  Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<void(void* NON_NULL, const void* NON_NULL arg0)> closure) {
-    return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx::make([closure = std::move(closure)](const ReactNitroRenderer::HybridWindowSceneSpec_cxx& arg0) -> ReactNitroRenderer::HybridWindowSpec_cxx {
+  Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<void(void* NON_NULL, const void* NON_NULL scene_pointer)> closure) {
+    return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx::make([closure = std::move(closure)](const ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene_cxx) -> ReactNitroRenderer::HybridWindowSpec_cxx {
       return NitroModulesAppleSwift::makeSwiftValue<ReactNitroRenderer::HybridWindowSpec_cxx>([&](void* result) {
-        NitroModulesAppleSwift::withSwiftValue(arg0, [&](const void* pointer0) {
-          closure(result, pointer0);
+        NitroModulesAppleSwift::withSwiftValue(scene_cxx, [&](const void* scene_pointer) {
+          closure(result, scene_pointer);
         });
       });
     });

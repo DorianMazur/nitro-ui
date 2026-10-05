@@ -9,9 +9,9 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
   override readonly wrappingType: SwiftType
 
   constructor(type: OptionalType) {
-    const inner = wrapSwiftType(type.wrappingType)
-    super(inner)
-    this.wrappingType = inner
+    const wrappingType = wrapSwiftType(type.wrappingType)
+    super(wrappingType)
+    this.wrappingType = wrappingType
   }
 
   get canImportFromCpp(): boolean {

@@ -21,8 +21,8 @@ namespace swift { class String; }
 namespace margelo::nitro::networking::bridge::swift {
   using ::swift::String;
   using Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx = Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>;
-  void callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL arg0);
-  Promise<void> callAsync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL arg0);
-  void callAndForget_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL arg0);
-  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<void(const void* NON_NULL arg0)> closure);
+  void callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL data_pointer);
+  Promise<void> callAsync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL data_pointer);
+  void callAndForget_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL data_pointer);
+  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<void(const void* NON_NULL data_pointer)> closure);
 } // namespace margelo::nitro::networking::bridge::swift

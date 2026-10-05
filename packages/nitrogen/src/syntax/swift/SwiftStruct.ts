@@ -9,93 +9,104 @@ import { wrapSwiftType } from './wrapSwiftType.js'
 export function createSwiftStructBridge(
   swiftType: SwiftStructType
 ): SourceFile[] {
-  const type = swiftType.type
-  const fields = type.properties.map(
+  const structType = swiftType.type
+  const swiftProperties = structType.properties.map(
     (p) => `public var ${p.escapedName}: ${p.getCode('swift')}`
   )
-  const params = type.properties
+  const swiftInitializerParameters = structType.properties
     .map((p) => `${p.escapedName}: ${p.getCode('swift')}`)
     .join(', ')
-  const initializers = type.properties.map(
+  const swiftPropertyInitializers = structType.properties.map(
     (p) => `self.${p.escapedName} = ${p.escapedName}`
   )
-  const interopParams = type.properties
+  const swiftBridgeInitializerParameters = structType.properties
     .map((p) => `_ ${p.escapedName}: ${wrapSwiftType(p).getCode('swift')}`)
     .join(', ')
-  const interopValues = type.properties
+  const swiftBridgeInitializerArguments = structType.properties
     .map((p) => `${p.escapedName}: ${wrapSwiftType(p).toSwift(p.escapedName)}`)
     .join(', ')
-  const accessors = type.properties.map((p) => {
-    const field = wrapSwiftType(p)
-    const body = `return ${field.fromSwift(`self.${p.escapedName}`)}`
-    return `@_spi(NitroCxx)
-public func get${capitalizeName(p.escapedName)}_cxx() -> ${field.getCode('swift')} {
-  ${body}
-}`
+  const swiftBridgeGetters = structType.properties.map((p) => {
+    const swiftPropertyType = wrapSwiftType(p)
+    const swiftGetterBody = `return ${swiftPropertyType.fromSwift(`self.${p.escapedName}`)}`
+    return `
+@_spi(NitroCxx)
+public func get${capitalizeName(p.escapedName)}_cxx() -> ${swiftPropertyType.getCode('swift')} {
+  ${swiftGetterBody}
+}
+`.trim()
   })
-  const imports = type.properties
+  const swiftImports = structType.properties
     .flatMap((p) => p.getRequiredImports('swift'))
     .map((i) => `import ${i.name}`)
   const swiftFile: SourceFile = {
-    name: `${type.structName}.swift`,
+    name: `${structType.structName}.swift`,
     language: 'swift',
     platform: 'ios',
     subdirectory: [],
     content: `
-${createFileMetadataString(`${type.structName}.swift`)}
+${createFileMetadataString(`${structType.structName}.swift`)}
 
 import NitroModulesAppleSwift
 import CxxStdlib
 import ${NitroConfig.current.getIosModuleName()}AppleCxx
-${imports.filter(isNotDuplicate).join('\n')}
+${swiftImports.filter(isNotDuplicate).join('\n')}
 
 @_expose(Cxx)
-public struct ${type.structName} {
-  ${indent(fields.join('\n'), '  ')}
+public struct ${structType.structName} {
+  ${indent(swiftProperties.join('\n'), '  ')}
 
-  public init(${params}) {
-    ${indent(initializers.join('\n'), '    ')}
+  public init(${swiftInitializerParameters}) {
+    ${indent(swiftPropertyInitializers.join('\n'), '    ')}
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(${interopParams}) -> Self {
-    return Self(${interopValues})
+  public static func init_cxx(${swiftBridgeInitializerParameters}) -> Self {
+    return Self(${swiftBridgeInitializerArguments})
   }
 
-  ${indent(accessors.join('\n\n'), '  ')}
+  ${indent(swiftBridgeGetters.join('\n\n'), '  ')}
 }
-`,
+`.trim(),
   }
 
-  const cpp = swiftType.getCode('c++')
-  const cppParams = type.properties.map(
+  const cppStructType = swiftType.getCode('c++')
+  const cppInitializerArguments = structType.properties.map(
     (p) =>
       `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::fromJSI(runtime, object.getProperty(runtime, "${p.name}"))`
   )
-  const fieldsToJSI = type.properties.map((p) => {
-    const field = wrapSwiftType(p)
-    const getter = `get${capitalizeName(p.escapedName)}_cxx`
-    return `object.setProperty(runtime, "${p.name}", JSIConverter<${field.getCode('c++')}>::toJSI(runtime, value.${getter}()));`
+  const cppPropertyConversions = structType.properties.map((p) => {
+    const swiftPropertyType = wrapSwiftType(p)
+    const swiftGetterName = `get${capitalizeName(p.escapedName)}_cxx`
+    return `object.setProperty(runtime, "${p.name}", JSIConverter<${swiftPropertyType.getCode('c++')}>::toJSI(runtime, value.${swiftGetterName}()));`
   })
-  const checks = type.properties.map(
+  const cppPropertyChecks = structType.properties.map(
     (p) =>
       `JSIConverter<${wrapSwiftType(p).getCode('c++')}>::canConvert(runtime, object.getProperty(runtime, "${p.name}"))`
   )
-  const fromJSI = `auto object = value.asObject(runtime);\nreturn ${cpp}::init_cxx(${cppParams.join(', ')});`
-  const toJSI = `jsi::Object object(runtime);\n${fieldsToJSI.join('\n')}\nreturn object;`
-  const canConvert = `if (!value.isObject()) return false;
+  const fromJSIBody = `
+auto object = value.asObject(runtime);
+return ${cppStructType}::init_cxx(${cppInitializerArguments.join(', ')});
+`.trim()
+  const toJSIBody = `
+jsi::Object object(runtime);
+${cppPropertyConversions.join('\n')}
+return object;
+`.trim()
+  const canConvertBody = `
+if (!value.isObject()) return false;
 auto object = value.getObject(runtime);
 if (!isPlainObject(runtime, object)) return false;
-return ${checks.join(' && ')};`
+return ${cppPropertyChecks.join(' && ')};
+`.trim()
   return [
     swiftFile,
     ...createSwiftJSIConverter({
       name: swiftType.name,
-      cppType: cpp,
+      cppType: cppStructType,
       forwardDeclaration: swiftType.forwardDeclaration,
-      fromJSI,
-      toJSI,
-      canConvert,
+      fromJSI: fromJSIBody,
+      toJSI: toJSIBody,
+      canConvert: canConvertBody,
     }),
   ]
 }

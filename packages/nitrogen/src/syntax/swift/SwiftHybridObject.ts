@@ -60,7 +60,8 @@ public ${hasBaseClass ? 'override func' : 'func'} getCxxWrapper() -> ${name.Hybr
     self.cxxWrapper = cxxWrapper
     return cxxWrapper
   }
-}`.trim()
+}
+`.trim()
   )
 
   const requiredImports = extraImports.map((i) => `import ${i.name}`)
@@ -103,7 +104,7 @@ open class ${protocolName}_base${classBaseClasses.length > 0 ? `: ${classBaseCla
  * \`\`\`
  */
 public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_base
-  `
+`.trim()
 
   const swiftBridge = createSwiftHybridObjectCxxBridge(spec)
 

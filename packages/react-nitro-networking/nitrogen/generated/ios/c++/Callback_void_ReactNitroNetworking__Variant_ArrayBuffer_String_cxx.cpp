@@ -10,22 +10,22 @@
 
 
 namespace margelo::nitro::networking::bridge::swift {
-  void callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL arg0) {
-    return callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(arg0));
+  void callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL data_pointer) {
+    return callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(data_pointer));
   }
 
-  Promise<void> callAsync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL arg0) {
-    return callback.callAsync(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(arg0));
+  Promise<void> callAsync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL data_pointer) {
+    return callback.callAsync(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(data_pointer));
   }
 
-  void callAndForget_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL arg0) {
-    callback.callAndForget(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(arg0));
+  void callAndForget_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL data_pointer) {
+    callback.callAndForget(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(data_pointer));
   }
 
-  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<void(const void* NON_NULL arg0)> closure) {
-    return Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx::make([closure = std::move(closure)](const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& arg0) -> void {
-      NitroModulesAppleSwift::withSwiftValue(arg0, [&](const void* pointer0) {
-        closure(pointer0);
+  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<void(const void* NON_NULL data_pointer)> closure) {
+    return Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx::make([closure = std::move(closure)](const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& data_cxx) -> void {
+      NitroModulesAppleSwift::withSwiftValue(data_cxx, [&](const void* data_pointer) {
+        closure(data_pointer);
       });
     });
   }

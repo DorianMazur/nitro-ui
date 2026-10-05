@@ -7,60 +7,60 @@ import type { SourceFile, SourceImport } from '../SourceFile.js'
 
 /** Formats the aliases and adapters owned by a single Swift type. */
 export function createSwiftInteropFiles(
-  name: string,
-  imports: SourceImport[],
-  declarations: string[],
-  implementations: string[],
-  externDeclarations: string[] = [],
-  instantiations: string[] = []
+  typeName: string,
+  cppImports: SourceImport[],
+  cppHeaderDeclarations: string[],
+  cppImplementations: string[],
+  cppExternTemplateDeclarations: string[] = [],
+  cppTemplateInstantiations: string[] = []
 ): SourceFile[] {
-  const namespace = NitroConfig.current.getSwiftBridgeNamespace('c++')
-  const includes = imports
+  const cppNamespace = NitroConfig.current.getSwiftBridgeNamespace('c++')
+  const cppIncludes = cppImports
     .map((i) => includeHeader(i, true))
     .filter(isNotDuplicate)
-  const files: SourceFile[] = [
+  const sourceFiles: SourceFile[] = [
     {
-      name: `${name}.hpp`,
+      name: `${typeName}.hpp`,
       language: 'c++',
       platform: 'ios',
       subdirectory: [],
       directory: 'bridge',
       content: `
-${createFileMetadataString(`${name}.hpp`)}
+${createFileMetadataString(`${typeName}.hpp`)}
 
 #pragma once
 
-${includes.join('\n')}
+${cppIncludes.join('\n')}
 
 namespace swift { class String; }
 
-${externDeclarations.join('\n')}
+${cppExternTemplateDeclarations.join('\n')}
 
-namespace ${namespace} {
+namespace ${cppNamespace} {
   using ::swift::String;
-  ${indent(declarations.join('\n'), '  ')}
-} // namespace ${namespace}
-`,
+  ${indent(cppHeaderDeclarations.join('\n'), '  ')}
+} // namespace ${cppNamespace}
+`.trim(),
     },
   ]
-  if (implementations.length > 0 || instantiations.length > 0) {
-    files.push({
-      name: `${name}.cpp`,
+  if (cppImplementations.length > 0 || cppTemplateInstantiations.length > 0) {
+    sourceFiles.push({
+      name: `${typeName}.cpp`,
       language: 'c++',
       platform: 'ios',
       subdirectory: [],
       content: `
-${createFileMetadataString(`${name}.cpp`)}
+${createFileMetadataString(`${typeName}.cpp`)}
 
 #include "${getUmbrellaHeaderName()}"
 
-${instantiations.join('\n')}
+${cppTemplateInstantiations.join('\n')}
 
-namespace ${namespace} {
-  ${indent(implementations.join('\n\n'), '  ')}
-} // namespace ${namespace}
-`,
+namespace ${cppNamespace} {
+  ${indent(cppImplementations.join('\n\n'), '  ')}
+} // namespace ${cppNamespace}
+`.trim(),
     })
   }
-  return files
+  return sourceFiles
 }

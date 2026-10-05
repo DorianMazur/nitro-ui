@@ -5,45 +5,45 @@ import type { SwiftVariantType } from './types/SwiftVariantType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 
 export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
-  const variant = type.type
-  const typename = variant.getAliasName('swift')
-  const cases = variant.cases
+  const variantType = type.type
+  const swiftEnumName = variantType.getAliasName('swift')
+  const enumCases = variantType.cases
     .map(([label, v]) => {
-      const type = v.getCode('swift')
-      return `case ${label}(${type})`
+      const swiftCaseType = v.getCode('swift')
+      return `case ${label}(${swiftCaseType})`
     })
     .join('\n')
-  const asCases = variant.cases
+  const asTypeCases = variantType.cases
     .map(([label]) => {
       return `case .${label}(let value): return value as? T`
     })
     .join('\n')
 
-  const jsSignature = variant.variants.map((t) => t.kind).join(' | ')
+  const jsSignature = variantType.variants.map((t) => t.kind).join(' | ')
 
-  const extraImports = variant.variants
+  const swiftImports = variantType.variants
     .flatMap((t) => t.getRequiredImports('swift'))
     .map((i) => `import ${i.name}`)
     .filter(isNotDuplicate)
 
-  const code = `
-${createFileMetadataString(`${typename}.swift`)}
+  const swiftCode = `
+${createFileMetadataString(`${swiftEnumName}.swift`)}
 
-${extraImports.join('\n')}
+${swiftImports.join('\n')}
 
 /**
  * A Swift enum with associated values representing a Variant/Union type.
  * JS type: \`${jsSignature}\`
  */
 @frozen
-public enum ${typename} {
-  ${indent(cases, '  ')}
+public enum ${swiftEnumName} {
+  ${indent(enumCases, '  ')}
 }
 
-public extension ${typename} {
+public extension ${swiftEnumName} {
   func asType<T>(_ type: T.Type = T.self) -> T? {
     switch self {
-      ${indent(asCases, '      ')}
+      ${indent(asTypeCases, '      ')}
     }
   }
   func isType<T>(_ type: T.Type = T.self) -> Bool {
@@ -54,24 +54,24 @@ public extension ${typename} {
 // Swift's C++ header cannot export enum cases containing imported C++ values yet.
 // Keep the payload private to Swift until Variant JSI conversion is implemented.
 @_expose(Cxx)
-public struct ${typename}_cxx {
-  let value: ${typename}
+public struct ${swiftEnumName}_cxx {
+  let value: ${swiftEnumName}
 
-  init(_ value: ${typename}) {
+  init(_ value: ${swiftEnumName}) {
     self.value = value
   }
 }
-  `.trim()
+`.trim()
 
   const swiftFile: SourceFile = {
-    content: code,
+    content: swiftCode,
     language: 'swift',
-    name: `${typename}.swift`,
+    name: `${swiftEnumName}.swift`,
     platform: 'ios',
     subdirectory: [],
   }
 
-  const failure =
+  const cppUnsupportedConversionBody =
     'throw std::runtime_error("Variant JSI conversion is not yet implemented");'
   return [
     swiftFile,
@@ -79,9 +79,9 @@ public struct ${typename}_cxx {
       name: type.name,
       cppType: type.getCode('c++'),
       forwardDeclaration: type.forwardDeclaration,
-      fromJSI: failure,
-      toJSI: failure,
-      canConvert: failure,
+      fromJSI: cppUnsupportedConversionBody,
+      toJSI: cppUnsupportedConversionBody,
+      canConvert: cppUnsupportedConversionBody,
     }),
   ]
 }

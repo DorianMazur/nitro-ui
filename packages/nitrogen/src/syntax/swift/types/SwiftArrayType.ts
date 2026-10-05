@@ -9,9 +9,9 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
   override readonly itemType: SwiftType
 
   constructor(type: ArrayType) {
-    const inner = wrapSwiftType(type.itemType)
-    super(inner)
-    this.itemType = inner
+    const itemType = wrapSwiftType(type.itemType)
+    super(itemType)
+    this.itemType = itemType
   }
 
   get canImportFromCpp(): boolean {

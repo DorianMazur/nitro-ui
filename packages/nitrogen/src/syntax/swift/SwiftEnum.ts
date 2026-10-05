@@ -7,14 +7,14 @@ import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 
 export function createSwiftEnumBridge(type: SwiftEnumType): SourceFile[] {
   const enumType = type.type
-  const cases = enumType.enumMembers.map(
+  const enumCases = enumType.enumMembers.map(
     (m) => `case \`${toLowerCamelCase(m.name)}\` = ${m.value}`
   )
   const initializeCases = enumType.enumMembers.map((m) =>
     `
 case "${m.stringValue}":
   self = .${toLowerCamelCase(m.name)}
-    `.trim()
+`.trim()
   )
   const toStringCases = enumType.enumMembers.map((m) =>
     `
@@ -23,7 +23,7 @@ case .${toLowerCamelCase(m.name)}:
 `.trim()
   )
 
-  const code = `
+  const swiftCode = `
 ${createFileMetadataString(`${enumType.enumName}.swift`)}
 
 import ${NitroConfig.current.getIosModuleName()}AppleCxx
@@ -33,7 +33,7 @@ import ${NitroConfig.current.getIosModuleName()}AppleCxx
  */
 @_expose(Cxx)
 public enum ${enumType.enumName}: Int32, Sendable {
-  ${indent(cases.join('\n'), '  ')}
+  ${indent(enumCases.join('\n'), '  ')}
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -62,30 +62,33 @@ public extension ${enumType.enumName} {
     }
   }
 }
-  `.trim()
+`.trim()
 
   const swiftFile: SourceFile = {
-    content: code,
+    content: swiftCode,
     language: 'swift',
     name: `${enumType.enumName}.swift`,
     platform: 'ios',
     subdirectory: [],
   }
 
-  const cpp = type.getCode('c++')
-  const originalCpp = enumType.getCode('c++', { fullyQualified: true })
+  const cppEnumType = type.getCode('c++')
+  const cppBackingEnumType = enumType.getCode('c++', { fullyQualified: true })
+  const fromJSIBody = `
+if (!JSIConverter<${cppBackingEnumType}>::canConvert(runtime, value)) {
+  throw std::invalid_argument("Invalid value for ${enumType.enumName}");
+}
+return ${cppEnumType}::fromRawValue(static_cast<int32_t>(JSIConverter<${cppBackingEnumType}>::fromJSI(runtime, value)));
+`.trim()
   return [
     swiftFile,
     ...createSwiftJSIConverter({
       name: type.name,
-      cppType: cpp,
+      cppType: cppEnumType,
       forwardDeclaration: type.forwardDeclaration,
-      fromJSI: `if (!JSIConverter<${originalCpp}>::canConvert(runtime, value)) {
-  throw std::invalid_argument("Invalid value for ${enumType.enumName}");
-}
-return ${cpp}::fromRawValue(static_cast<int32_t>(JSIConverter<${originalCpp}>::fromJSI(runtime, value)));`,
-      toJSI: `return JSIConverter<${originalCpp}>::toJSI(runtime, static_cast<${originalCpp}>(value.getRawValue()));`,
-      canConvert: `return JSIConverter<${originalCpp}>::canConvert(runtime, value);`,
+      fromJSI: fromJSIBody,
+      toJSI: `return JSIConverter<${cppBackingEnumType}>::toJSI(runtime, static_cast<${cppBackingEnumType}>(value.getRawValue()));`,
+      canConvert: `return JSIConverter<${cppBackingEnumType}>::canConvert(runtime, value);`,
     }),
   ]
 }

@@ -11,9 +11,9 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   override readonly resultingType: SwiftType
 
   constructor(readonly type: PromiseType) {
-    const result = wrapSwiftType(type.resultingType)
-    super(result)
-    this.resultingType = result
+    const resultingType = wrapSwiftType(type.resultingType)
+    super(resultingType)
+    this.resultingType = resultingType
   }
 
   override get specializationName(): string {

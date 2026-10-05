@@ -55,7 +55,7 @@ public static func create${hybridObjectName}() -> ${namespace}.${bridge.strong} 
   let hybridObject = ${swiftClassName}()
   return hybridObject.getCxxWrapper().getCxxPart()
 }
-    `.trim(),
+`.trim(),
     requiredImports: [
       { name: `${HybridTSpecSwift}.hpp`, language: 'c++', space: 'user' },
     ],
@@ -67,6 +67,6 @@ HybridObjectRegistry::registerHybridObjectConstructor(
     return hybridObject;
   }
 );
-      `.trim(),
+`.trim(),
   }
 }

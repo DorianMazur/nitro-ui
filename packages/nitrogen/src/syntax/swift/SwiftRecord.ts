@@ -6,48 +6,50 @@ import type { SwiftRecordType } from './types/SwiftRecordType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 
 export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
-  const name = type.name
-  const key = type.keyType
-  const value = type.valueType
-  const dictionary = type.type.getCode('swift')
-  const imports = type.type
+  const swiftStructName = type.name
+  const swiftKeyType = type.keyType
+  const swiftValueType = type.valueType
+  const swiftDictionaryType = type.type.getCode('swift')
+  const swiftImports = type.type
     .getRequiredImports('swift')
     .map((i) => `import ${i.name}`)
-  imports.push(
+  swiftImports.push(
     'import NitroModulesAppleSwift',
     'import CxxStdlib',
     `import ${NitroConfig.current.getIosModuleName()}AppleCxx`
   )
-  const enumerateBody = `guard let entry = iterator.next() else {
+  const enumerateBody = `
+guard let entry = iterator.next() else {
   return false
 }
-key = ${key.fromSwift('entry.key')}
-value = ${value.fromSwift('entry.value')}
-return true`
+key = ${swiftKeyType.fromSwift('entry.key')}
+value = ${swiftValueType.fromSwift('entry.value')}
+return true
+`.trim()
   const swiftFile: SourceFile = {
-    name: `${name}.swift`,
+    name: `${swiftStructName}.swift`,
     language: 'swift',
     platform: 'ios',
     subdirectory: [],
     content: `
-${createFileMetadataString(`${name}.swift`)}
+${createFileMetadataString(`${swiftStructName}.swift`)}
 
-${imports.filter(isNotDuplicate).join('\n')}
+${swiftImports.filter(isNotDuplicate).join('\n')}
 
 @_expose(Cxx)
-public struct ${name} {
-  private var storage: ${dictionary}
-  public var dictionary: ${dictionary} { storage }
+public struct ${swiftStructName} {
+  private var storage: ${swiftDictionaryType}
+  public var dictionary: ${swiftDictionaryType} { storage }
 
-  public init(_ dictionary: ${dictionary}) {
+  public init(_ dictionary: ${swiftDictionaryType}) {
     self.storage = dictionary
   }
   public init(minimumCapacity: Int) {
     self.storage = .init(minimumCapacity: minimumCapacity)
   }
 
-  public mutating func set(key: ${key.getCode('swift')}, value: ${value.getCode('swift')}) {
-    storage[${key.toSwift('key')}] = ${value.toSwift('value')}
+  public mutating func set(key: ${swiftKeyType.getCode('swift')}, value: ${swiftValueType.getCode('swift')}) {
+    storage[${swiftKeyType.toSwift('key')}] = ${swiftValueType.toSwift('value')}
   }
 
   public func makeCursor() -> Cursor {
@@ -55,32 +57,32 @@ public struct ${name} {
   }
 
   public struct Cursor {
-    private var iterator: ${dictionary}.Iterator
+    private var iterator: ${swiftDictionaryType}.Iterator
 
-    fileprivate init(_ dictionary: ${dictionary}) {
+    fileprivate init(_ dictionary: ${swiftDictionaryType}) {
       self.iterator = dictionary.makeIterator()
     }
 
-    public mutating func next(key: inout ${key.getCode('swift')}, value: inout ${value.getCode('swift')}) -> Bool {
+    public mutating func next(key: inout ${swiftKeyType.getCode('swift')}, value: inout ${swiftValueType.getCode('swift')}) -> Bool {
       ${indent(enumerateBody, '      ')}
     }
   }
 }
-`,
+`.trim(),
   }
-  const converter = `SwiftDictionaryJSIConverter<${type.getCode('c++')}, ${key.getCode('c++')}, ${value.getCode('c++')}>`
+  const cppDictionaryConverter = `SwiftDictionaryJSIConverter<${type.getCode('c++')}, ${swiftKeyType.getCode('c++')}, ${swiftValueType.getCode('c++')}>`
   return [
     swiftFile,
     ...createSwiftJSIConverter({
-      name,
+      name: swiftStructName,
       cppType: type.getCode('c++'),
       forwardDeclaration: type.forwardDeclaration,
       includes: [
         '#include <NitroModulesSwiftBridge/JSIConverter+SwiftDictionary.hpp>',
       ],
-      fromJSI: `return ${converter}::fromJSI(runtime, value);`,
-      toJSI: `return ${converter}::toJSI(runtime, value);`,
-      canConvert: `return ${converter}::canConvert(runtime, value);`,
+      fromJSI: `return ${cppDictionaryConverter}::fromJSI(runtime, value);`,
+      toJSI: `return ${cppDictionaryConverter}::toJSI(runtime, value);`,
+      canConvert: `return ${cppDictionaryConverter}::canConvert(runtime, value);`,
     }),
   ]
 }

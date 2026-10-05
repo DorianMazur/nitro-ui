@@ -6,38 +6,38 @@ import { escapeCppName } from '../helpers.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 
 export function getHybridObjectBridgeNames(type: HybridObjectType) {
-  const strong = escapeCppName(type.getCode('c++'))
-  const weak = escapeCppName(type.getCode('c++', { mode: 'weak' }))
+  const strongPointerAlias = escapeCppName(type.getCode('c++'))
+  const weakPointerAlias = escapeCppName(type.getCode('c++', { mode: 'weak' }))
   return {
-    strong,
-    weak,
-    create: `create_${strong}`,
-    get: `get_${strong}`,
-    weakify: `weakify_${strong}`,
+    strong: strongPointerAlias,
+    weak: weakPointerAlias,
+    create: `create_${strongPointerAlias}`,
+    get: `get_${strongPointerAlias}`,
+    weakify: `weakify_${strongPointerAlias}`,
   }
 }
 
 export function createSwiftHybridObjectConverter(
   type: SwiftHybridObjectType
 ): SourceFile[] {
-  const hybrid = type.type
-  const cpp = type.getCode('c++')
-  const bridge = `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${getHybridObjectBridgeNames(hybrid).get}`
-  const converter = `JSIConverter<${hybrid.getCode('c++', { fullyQualified: true })}>`
-  const fromJSI = `
-auto hybridSpec = ${converter}::fromJSI(runtime, value);
-return ${cpp}::fromUnsafe(${bridge}(hybridSpec));
+  const hybridObjectType = type.type
+  const cppWrapperType = type.getCode('c++')
+  const getCppPartFunction = `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${getHybridObjectBridgeNames(hybridObjectType).get}`
+  const cppHybridObjectConverter = `JSIConverter<${hybridObjectType.getCode('c++', { fullyQualified: true })}>`
+  const fromJSIBody = `
+auto hybridSpec = ${cppHybridObjectConverter}::fromJSI(runtime, value);
+return ${cppWrapperType}::fromUnsafe(${getCppPartFunction}(hybridSpec));
 `.trim()
-  const toJSI = `
-auto hybridSpec = ${cpp}::getCxxPart(value);
-return ${converter}::toJSI(runtime, hybridSpec);
+  const toJSIBody = `
+auto hybridSpec = ${cppWrapperType}::getCxxPart(value);
+return ${cppHybridObjectConverter}::toJSI(runtime, hybridSpec);
 `.trim()
   return createSwiftJSIConverter({
     name: type.name,
-    cppType: cpp,
+    cppType: cppWrapperType,
     forwardDeclaration: type.forwardDeclaration,
-    fromJSI,
-    toJSI,
-    canConvert: `return ${converter}::canConvert(runtime, value);`,
+    fromJSI: fromJSIBody,
+    toJSI: toJSIBody,
+    canConvert: `return ${cppHybridObjectConverter}::canConvert(runtime, value);`,
   })
 }
