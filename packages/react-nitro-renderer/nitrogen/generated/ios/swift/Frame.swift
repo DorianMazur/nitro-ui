@@ -15,7 +15,7 @@ import ReactNitroRendererAppleCxx
 public typealias Frame = margelo.nitro.renderer.Frame
 
 public extension Frame {
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
+  private typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
    * Create a new instance of `Frame`.

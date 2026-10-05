@@ -15,7 +15,7 @@ import ReactNitroRendererAppleCxx
 public typealias ListenerSubscription = margelo.nitro.renderer.ListenerSubscription
 
 public extension ListenerSubscription {
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
+  private typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
    * Create a new instance of `ListenerSubscription`.

@@ -10,10 +10,10 @@ import CxxStdlib
 import Dispatch
 import ReactNitroRendererAppleCxx
 
-public typealias Promise_std__shared_ptr_HybridWindowSpec_ = margelo.nitro.renderer.bridge.swift.Promise_std__shared_ptr_HybridWindowSpec_
+public typealias Promise_std__shared_ptr_HybridWindowSpec_ = margelo.nitro.renderer.swift_bridge.Promise_std__shared_ptr_HybridWindowSpec_
 
 extension Promise_std__shared_ptr_HybridWindowSpec_: Promise<(any HybridWindowSpec)> {
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
+  private typealias bridge = margelo.nitro.renderer.swift_bridge
 
   public func resolve(result: (any HybridWindowSpec)) {
     self.resolve(consuming: { () -> bridge.std__shared_ptr_HybridWindowSpec_ in

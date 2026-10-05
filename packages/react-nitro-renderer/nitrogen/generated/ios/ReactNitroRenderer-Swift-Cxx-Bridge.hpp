@@ -76,7 +76,7 @@ namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
  * as well as helper functions to interact with those C++ types from Swift.
  */
-namespace margelo::nitro::renderer::bridge::swift {
+namespace margelo::nitro::renderer::swift_bridge {
 
   // pragma MARK: std::shared_ptr<HybridViewControllerSpec>
   /**
@@ -326,4 +326,4 @@ namespace margelo::nitro::renderer::bridge::swift {
     return vector;
   }
 
-} // namespace margelo::nitro::renderer::bridge::swift
+} // namespace margelo::nitro::renderer::swift_bridge

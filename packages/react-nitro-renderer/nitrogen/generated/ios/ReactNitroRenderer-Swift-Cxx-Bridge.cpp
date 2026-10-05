@@ -19,7 +19,7 @@
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 #include <NitroModulesCxx/NitroDefines.hpp>
 
-namespace margelo::nitro::renderer::bridge::swift {
+namespace margelo::nitro::renderer::swift_bridge {
 
   // pragma MARK: std::shared_ptr<HybridViewControllerSpec>
   std::shared_ptr<HybridViewControllerSpec> create_std__shared_ptr_HybridViewControllerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
@@ -178,4 +178,4 @@ namespace margelo::nitro::renderer::bridge::swift {
     callback.callAndForget();
   }
 
-} // namespace margelo::nitro::renderer::bridge::swift
+} // namespace margelo::nitro::renderer::swift_bridge

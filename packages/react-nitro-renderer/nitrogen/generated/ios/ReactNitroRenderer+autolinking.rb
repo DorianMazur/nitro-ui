@@ -37,13 +37,20 @@ def add_nitrogen_files(spec)
     # Generated specs
     "nitrogen/generated/shared/**/*.{h,hpp}",
     # Swift to C++ bridging helpers
-    "nitrogen/generated/ios/ReactNitroRenderer-Swift-Cxx-Bridge.hpp"
+    "nitrogen/generated/ios/ReactNitroRenderer-Swift-Cxx-Bridge.hpp",
   ]
 
   current_private_header_files = Array(spec.attributes_hash['private_header_files'])
   spec.private_header_files = current_private_header_files + [
     # iOS specific specs
-    "nitrogen/generated/ios/c++/**/*.{h,hpp}",
+    "nitrogen/generated/ios/c++/HybridApplicationSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/HybridLabelSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/HybridScreenSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/HybridUIManagerSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/HybridViewSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/HybridViewControllerSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/HybridWindowSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/HybridWindowSceneSpecSwift.hpp",
     # Views are framework-specific and should be private
     "nitrogen/generated/shared/**/views/**/*"
   ]

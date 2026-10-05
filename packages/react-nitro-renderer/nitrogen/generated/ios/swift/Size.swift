@@ -15,7 +15,7 @@ import ReactNitroRendererAppleCxx
 public typealias Size = margelo.nitro.renderer.Size
 
 public extension Size {
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
+  private typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
    * Create a new instance of `Size`.

@@ -21,11 +21,11 @@ import ReactNitroRendererAppleCxx
 @_expose(Cxx)
 open class HybridScreenSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::swift_bridge`)
    * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.renderer.bridge.swift
+  public typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
    * Holds an instance of the `HybridScreenSpec` Swift protocol.

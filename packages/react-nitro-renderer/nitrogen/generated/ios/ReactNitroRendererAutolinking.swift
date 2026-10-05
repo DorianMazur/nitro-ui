@@ -12,7 +12,7 @@ import ReactNitroRendererAppleCxx
 //       See: https://github.com/swiftlang/swift/pull/83616
 @_expose(Cxx)
 public final class ReactNitroRendererAutolinking {
-  public typealias bridge = margelo.nitro.renderer.bridge.swift
+  public typealias bridge = margelo.nitro.renderer.swift_bridge
 
   public static func createApplication() -> bridge.std__shared_ptr_HybridApplicationSpec_ {
     let hybridObject = HybridApplication()
