@@ -87,7 +87,7 @@ open class HybridApplicationSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -124,7 +124,7 @@ open class HybridApplicationSpec_cxx {
   }
 
   // Properties
-  
+
 
   // Methods
   @inline(__always)
@@ -141,7 +141,7 @@ open class HybridApplicationSpec_cxx {
       return bridge.create_Result_std__shared_ptr_HybridViewControllerSpec__(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func createWindow(scene: bridge.std__shared_ptr_HybridWindowSceneSpec_, viewController: bridge.std__shared_ptr_HybridViewControllerSpec_) -> bridge.Result_std__shared_ptr_HybridWindowSpec__ {
     do {
@@ -164,7 +164,7 @@ open class HybridApplicationSpec_cxx {
       return bridge.create_Result_std__shared_ptr_HybridWindowSpec__(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func registerRoot(onSceneCreated: bridge.Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.Result_void_ {
     do {
@@ -175,7 +175,7 @@ open class HybridApplicationSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func reloadRuntime() -> bridge.Result_void_ {
     do {

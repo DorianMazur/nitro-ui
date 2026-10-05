@@ -87,7 +87,7 @@ open class HybridTimersSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -124,7 +124,7 @@ open class HybridTimersSpec_cxx {
   }
 
   // Properties
-  
+
 
   // Methods
   @inline(__always)
@@ -138,7 +138,7 @@ open class HybridTimersSpec_cxx {
       return bridge.create_Result_double_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func clearTimeout(id: Double) -> bridge.Result_void_ {
     do {
@@ -149,7 +149,7 @@ open class HybridTimersSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func setInterval(callback: bridge.Callback_void, ms: Double) -> bridge.Result_double_ {
     do {
@@ -161,7 +161,7 @@ open class HybridTimersSpec_cxx {
       return bridge.create_Result_double_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func clearInterval(id: Double) -> bridge.Result_void_ {
     do {

@@ -30,7 +30,7 @@ namespace margelo::nitro::core::bridge::swift {
   void callAndForget_Callback_void_double(const Callback_void_double& callback, double timestamp) {
     callback.callAndForget(timestamp);
   }
-  
+
   // pragma MARK: std::shared_ptr<HybridAnimationFrameSchedulerSpec>
   std::shared_ptr<HybridAnimationFrameSchedulerSpec> create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx swiftPart = ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -46,7 +46,7 @@ namespace margelo::nitro::core::bridge::swift {
     ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
-  
+
   // pragma MARK: std::shared_ptr<HybridLoggerSpec>
   std::shared_ptr<HybridLoggerSpec> create_std__shared_ptr_HybridLoggerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroCore::HybridLoggerSpec_cxx swiftPart = ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -62,7 +62,7 @@ namespace margelo::nitro::core::bridge::swift {
     ReactNitroCore::HybridLoggerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
-  
+
   // pragma MARK: std::shared_ptr<HybridPerformanceSpec>
   std::shared_ptr<HybridPerformanceSpec> create_std__shared_ptr_HybridPerformanceSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroCore::HybridPerformanceSpec_cxx swiftPart = ReactNitroCore::HybridPerformanceSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -78,7 +78,7 @@ namespace margelo::nitro::core::bridge::swift {
     ReactNitroCore::HybridPerformanceSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
-  
+
   // pragma MARK: Callback<void()>
   Callback_void create_Callback_void(std::function<void()> closure) {
     return Callback_void::make(std::move(closure));
@@ -92,7 +92,7 @@ namespace margelo::nitro::core::bridge::swift {
   void callAndForget_Callback_void(const Callback_void& callback) {
     callback.callAndForget();
   }
-  
+
   // pragma MARK: std::shared_ptr<HybridTimersSpec>
   std::shared_ptr<HybridTimersSpec> create_std__shared_ptr_HybridTimersSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroCore::HybridTimersSpec_cxx swiftPart = ReactNitroCore::HybridTimersSpec_cxx::fromUnsafe(swiftUnsafePointer);

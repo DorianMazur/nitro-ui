@@ -87,7 +87,7 @@ open class HybridScreenSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -130,14 +130,14 @@ open class HybridScreenSpec_cxx {
       return self.__implementation.size
     }
   }
-  
+
   public final var displayScale: Double {
     @inline(__always)
     get {
       return self.__implementation.displayScale
     }
   }
-  
+
   public final var brightness: Double {
     @inline(__always)
     get {
@@ -146,5 +146,5 @@ open class HybridScreenSpec_cxx {
   }
 
   // Methods
-  
+
 }

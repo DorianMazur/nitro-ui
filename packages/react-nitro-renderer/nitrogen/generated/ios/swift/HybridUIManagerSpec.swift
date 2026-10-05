@@ -10,7 +10,7 @@ import NitroModulesAppleSwift
 /// See ``HybridUIManagerSpec``
 public protocol HybridUIManagerSpec_protocol: HybridObject {
   // Properties
-  
+
 
   // Methods
   func createView() throws -> (any HybridViewSpec)

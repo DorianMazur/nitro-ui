@@ -21,7 +21,7 @@ public final class ReactNitroCoreAutolinking {
       return __cxxWrapped.getCxxPart()
     }()
   }
-  
+
   public static func createPerformance() -> bridge.std__shared_ptr_HybridPerformanceSpec_ {
     let hybridObject = HybridPerformance()
     return { () -> bridge.std__shared_ptr_HybridPerformanceSpec_ in
@@ -29,7 +29,7 @@ public final class ReactNitroCoreAutolinking {
       return __cxxWrapped.getCxxPart()
     }()
   }
-  
+
   public static func createTimers() -> bridge.std__shared_ptr_HybridTimersSpec_ {
     let hybridObject = HybridTimers()
     return { () -> bridge.std__shared_ptr_HybridTimersSpec_ in
@@ -37,7 +37,7 @@ public final class ReactNitroCoreAutolinking {
       return __cxxWrapped.getCxxPart()
     }()
   }
-  
+
   public static func createAnimationFrameScheduler() -> bridge.std__shared_ptr_HybridAnimationFrameSchedulerSpec_ {
     let hybridObject = HybridAnimationFrameScheduler()
     return { () -> bridge.std__shared_ptr_HybridAnimationFrameSchedulerSpec_ in

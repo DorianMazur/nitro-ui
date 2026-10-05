@@ -87,7 +87,7 @@ open class HybridUIManagerSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -124,7 +124,7 @@ open class HybridUIManagerSpec_cxx {
   }
 
   // Properties
-  
+
 
   // Methods
   @inline(__always)
@@ -141,7 +141,7 @@ open class HybridUIManagerSpec_cxx {
       return bridge.create_Result_std__shared_ptr_HybridViewSpec__(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func createLabel() -> bridge.Result_std__shared_ptr_HybridLabelSpec__ {
     do {

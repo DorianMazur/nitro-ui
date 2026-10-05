@@ -10,7 +10,7 @@ import NitroModulesAppleSwift
 /// See ``HybridNetworkingSpec``
 public protocol HybridNetworkingSpec_protocol: HybridObject {
   // Properties
-  
+
 
   // Methods
   func fetch(url: String) throws -> any Promise<(any HybridResponseSpec)>

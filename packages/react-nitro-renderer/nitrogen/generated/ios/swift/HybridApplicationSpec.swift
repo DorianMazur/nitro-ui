@@ -10,7 +10,7 @@ import NitroModulesAppleSwift
 /// See ``HybridApplicationSpec``
 public protocol HybridApplicationSpec_protocol: HybridObject {
   // Properties
-  
+
 
   // Methods
   func createViewController() throws -> (any HybridViewControllerSpec)

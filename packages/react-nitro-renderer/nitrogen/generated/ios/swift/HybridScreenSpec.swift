@@ -15,7 +15,7 @@ public protocol HybridScreenSpec_protocol: HybridObject {
   var brightness: Double { get }
 
   // Methods
-  
+
 }
 
 public extension HybridScreenSpec_protocol {

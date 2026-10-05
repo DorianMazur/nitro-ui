@@ -69,7 +69,7 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    
+
 
   private:
     ReactNitroRenderer::HybridWindowSceneSpec_cxx _swiftPart;

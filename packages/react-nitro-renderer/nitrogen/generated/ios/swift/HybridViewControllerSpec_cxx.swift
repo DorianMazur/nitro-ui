@@ -87,7 +87,7 @@ open class HybridViewControllerSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -149,7 +149,7 @@ open class HybridViewControllerSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func dismiss(animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void_ {
     do {
@@ -160,7 +160,7 @@ open class HybridViewControllerSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func removeAllChildren() -> bridge.Result_void_ {
     do {
@@ -171,7 +171,7 @@ open class HybridViewControllerSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func addOnKeyPressedListener(key: std.string, modifiers: bridge.std__vector_ModifierKey_, onPress: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
     do {

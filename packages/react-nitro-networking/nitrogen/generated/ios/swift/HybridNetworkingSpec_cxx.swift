@@ -87,7 +87,7 @@ open class HybridNetworkingSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -124,7 +124,7 @@ open class HybridNetworkingSpec_cxx {
   }
 
   // Properties
-  
+
 
   // Methods
   @inline(__always)
@@ -138,7 +138,7 @@ open class HybridNetworkingSpec_cxx {
       return bridge.create_Result_Promise_std__shared_ptr_HybridResponseSpec___(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func createWebSocket(url: std.string) -> bridge.Result_std__shared_ptr_HybridWebSocketSpec__ {
     do {

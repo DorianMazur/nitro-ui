@@ -10,7 +10,7 @@ import NitroModulesAppleSwift
 /// See ``HybridWebSocketSpec``
 public protocol HybridWebSocketSpec_protocol: HybridObject {
   // Properties
-  
+
 
   // Methods
   func send(data: Variant_ArrayBuffer_String) throws -> any Promise<Void>

@@ -87,7 +87,7 @@ open class HybridViewSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -130,7 +130,7 @@ open class HybridViewSpec_cxx {
       return self.__implementation.yogaNodePtr
     }
   }
-  
+
   public final var backgroundColor: bridge.std__optional_double_ {
     @inline(__always)
     get {
@@ -156,7 +156,7 @@ open class HybridViewSpec_cxx {
       return bridge.create_Result_Frame_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func setFrame(frame: Frame) -> bridge.Result_void_ {
     do {
@@ -167,7 +167,7 @@ open class HybridViewSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func setBackgroundColor(color: Double) -> bridge.Result_void_ {
     do {
@@ -178,7 +178,7 @@ open class HybridViewSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func appendChild(child: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
     do {
@@ -193,7 +193,7 @@ open class HybridViewSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func insertBefore(child: bridge.std__shared_ptr_HybridViewSpec_, beforeChild: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
     do {
@@ -212,7 +212,7 @@ open class HybridViewSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func removeChild(child: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void_ {
     do {

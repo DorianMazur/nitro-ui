@@ -10,7 +10,7 @@ import NitroModulesAppleSwift
 /// See ``HybridAnimationFrameSchedulerSpec``
 public protocol HybridAnimationFrameSchedulerSpec_protocol: HybridObject {
   // Properties
-  
+
 
   // Methods
   func requestAnimationFrame(callback: any Callback<(/* timestamp */ Double), Void>) throws -> Double

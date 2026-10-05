@@ -55,17 +55,17 @@ namespace margelo::nitro::networking::bridge::swift {
   using std__shared_ptr_HybridResponseSpec_ = std::shared_ptr<HybridResponseSpec>;
   std::shared_ptr<HybridResponseSpec> create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
   void* NON_NULL get_std__shared_ptr_HybridResponseSpec_(std__shared_ptr_HybridResponseSpec_ cppType);
-  
+
   // pragma MARK: std::weak_ptr<HybridResponseSpec>
   using std__weak_ptr_HybridResponseSpec_ = std::weak_ptr<HybridResponseSpec>;
   inline std__weak_ptr_HybridResponseSpec_ weakify_std__shared_ptr_HybridResponseSpec_(const std::shared_ptr<HybridResponseSpec>& strong) noexcept { return strong; }
-  
+
   // pragma MARK: Promise<std::shared_ptr<HybridResponseSpec>>
   /**
    * Specialized version of `Promise<std::shared_ptr<HybridResponseSpec>>`.
    */
   using Promise_std__shared_ptr_HybridResponseSpec_ = Promise<std::shared_ptr<HybridResponseSpec>>;
-  
+
   // pragma MARK: std::shared_ptr<HybridWebSocketSpec>
   /**
    * Specialized version of `std::shared_ptr<HybridWebSocketSpec>`.
@@ -73,11 +73,11 @@ namespace margelo::nitro::networking::bridge::swift {
   using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
   std::shared_ptr<HybridWebSocketSpec> create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
   void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(std__shared_ptr_HybridWebSocketSpec_ cppType);
-  
+
   // pragma MARK: std::weak_ptr<HybridWebSocketSpec>
   using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
   inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std::shared_ptr<HybridWebSocketSpec>& strong) noexcept { return strong; }
-  
+
   // pragma MARK: std::shared_ptr<HybridNetworkingSpec>
   /**
    * Specialized version of `std::shared_ptr<HybridNetworkingSpec>`.
@@ -85,11 +85,11 @@ namespace margelo::nitro::networking::bridge::swift {
   using std__shared_ptr_HybridNetworkingSpec_ = std::shared_ptr<HybridNetworkingSpec>;
   std::shared_ptr<HybridNetworkingSpec> create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
   void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(std__shared_ptr_HybridNetworkingSpec_ cppType);
-  
+
   // pragma MARK: std::weak_ptr<HybridNetworkingSpec>
   using std__weak_ptr_HybridNetworkingSpec_ = std::weak_ptr<HybridNetworkingSpec>;
   inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std::shared_ptr<HybridNetworkingSpec>& strong) noexcept { return strong; }
-  
+
   // pragma MARK: Result<Promise<std::shared_ptr<HybridResponseSpec>>>
   using Result_Promise_std__shared_ptr_HybridResponseSpec___ = Result<Promise<std::shared_ptr<HybridResponseSpec>>>;
   inline Result_Promise_std__shared_ptr_HybridResponseSpec___ create_Result_Promise_std__shared_ptr_HybridResponseSpec___(Promise<std::shared_ptr<HybridResponseSpec>> value) noexcept {
@@ -98,7 +98,7 @@ namespace margelo::nitro::networking::bridge::swift {
   inline Result_Promise_std__shared_ptr_HybridResponseSpec___ create_Result_Promise_std__shared_ptr_HybridResponseSpec___(const std::exception_ptr& error) noexcept {
     return Result<Promise<std::shared_ptr<HybridResponseSpec>>>::withError(error);
   }
-  
+
   // pragma MARK: Result<std::shared_ptr<HybridWebSocketSpec>>
   using Result_std__shared_ptr_HybridWebSocketSpec__ = Result<std::shared_ptr<HybridWebSocketSpec>>;
   inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(std::shared_ptr<HybridWebSocketSpec> value) noexcept {
@@ -107,7 +107,7 @@ namespace margelo::nitro::networking::bridge::swift {
   inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<HybridWebSocketSpec>>::withError(error);
   }
-  
+
   // pragma MARK: std::unordered_map<std::string, std::string>
   /**
    * Specialized version of `std::unordered_map<std::string, std::string>`.
@@ -132,19 +132,19 @@ namespace margelo::nitro::networking::bridge::swift {
   inline void emplace_std__unordered_map_std__string__std__string_(std__unordered_map_std__string__std__string_& map, const std::string& key, const std::string& value) noexcept {
     map.emplace(key, value);
   }
-  
+
   // pragma MARK: Promise<ArrayBuffer>
   /**
    * Specialized version of `Promise<ArrayBuffer>`.
    */
   using Promise_ArrayBuffer = Promise<ArrayBuffer>;
-  
+
   // pragma MARK: Promise<std::string>
   /**
    * Specialized version of `Promise<std::string>`.
    */
   using Promise_std__string = Promise<std::string>;
-  
+
   // pragma MARK: Result<Promise<ArrayBuffer>>
   using Result_Promise_ArrayBuffer__ = Result<Promise<ArrayBuffer>>;
   inline Result_Promise_ArrayBuffer__ create_Result_Promise_ArrayBuffer__(Promise<ArrayBuffer> value) noexcept {
@@ -153,7 +153,7 @@ namespace margelo::nitro::networking::bridge::swift {
   inline Result_Promise_ArrayBuffer__ create_Result_Promise_ArrayBuffer__(const std::exception_ptr& error) noexcept {
     return Result<Promise<ArrayBuffer>>::withError(error);
   }
-  
+
   // pragma MARK: Result<Promise<std::string>>
   using Result_Promise_std__string__ = Result<Promise<std::string>>;
   inline Result_Promise_std__string__ create_Result_Promise_std__string__(Promise<std::string> value) noexcept {
@@ -162,13 +162,13 @@ namespace margelo::nitro::networking::bridge::swift {
   inline Result_Promise_std__string__ create_Result_Promise_std__string__(const std::exception_ptr& error) noexcept {
     return Result<Promise<std::string>>::withError(error);
   }
-  
+
   // pragma MARK: Promise<void>
   /**
    * Specialized version of `Promise<void>`.
    */
   using Promise_void = Promise<void>;
-  
+
   // pragma MARK: std::variant<ArrayBuffer, std::string>
   /**
    * Wrapper struct for `std::variant<ArrayBuffer, std::string>`.
@@ -197,40 +197,40 @@ namespace margelo::nitro::networking::bridge::swift {
   inline std__variant_ArrayBuffer__std__string_ create_std__variant_ArrayBuffer__std__string_(const std::string& value) noexcept {
     return std__variant_ArrayBuffer__std__string_(value);
   }
-  
+
   // pragma MARK: Callback<void()>
   /**
    * Specialized version of `Callback<void()>`.
    */
   using Callback_void = Callback<void()>;
-  
+
   Callback_void create_Callback_void(std::function<void()> closure);
   void callSync_Callback_void(const Callback_void& callback);
   Promise<void> callAsync_Callback_void(const Callback_void& callback);
   void callAndForget_Callback_void(const Callback_void& callback);
-  
+
   // pragma MARK: Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>
   /**
    * Specialized version of `Callback<void(const std::variant<ArrayBuffer, std::string>&)>`.
    */
   using Callback_void_std__variant_ArrayBuffer__std__string_ = Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>;
-  
+
   Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_)> closure);
   void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
   Promise<void> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
   void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
-  
+
   // pragma MARK: Callback<void(const std::exception_ptr& /* error */)>
   /**
    * Specialized version of `Callback<void(const std::exception_ptr&)>`.
    */
   using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr& /* error */)>;
-  
+
   Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<void(std::exception_ptr)> closure);
   void callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error);
   Promise<void> callAsync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error);
   void callAndForget_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error);
-  
+
   // pragma MARK: Result<Promise<void>>
   using Result_Promise_void__ = Result<Promise<void>>;
   inline Result_Promise_void__ create_Result_Promise_void__(Promise<void> value) noexcept {
@@ -239,7 +239,7 @@ namespace margelo::nitro::networking::bridge::swift {
   inline Result_Promise_void__ create_Result_Promise_void__(const std::exception_ptr& error) noexcept {
     return Result<Promise<void>>::withError(error);
   }
-  
+
   // pragma MARK: Result<void>
   using Result_void_ = Result<void>;
   inline Result_void_ create_Result_void_() noexcept {
@@ -248,7 +248,7 @@ namespace margelo::nitro::networking::bridge::swift {
   inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
     return Result<void>::withError(error);
   }
-  
+
   // pragma MARK: Result<ListenerSubscription>
   using Result_ListenerSubscription_ = Result<ListenerSubscription>;
   inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(ListenerSubscription value) noexcept {

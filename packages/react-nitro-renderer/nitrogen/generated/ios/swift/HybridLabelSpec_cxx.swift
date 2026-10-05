@@ -152,5 +152,5 @@ open class HybridLabelSpec_cxx : HybridViewSpec_cxx {
   }
 
   // Methods
-  
+
 }

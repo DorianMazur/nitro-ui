@@ -71,7 +71,7 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    
+
 
   private:
     ReactNitroRenderer::HybridLabelSpec_cxx _swiftPart;

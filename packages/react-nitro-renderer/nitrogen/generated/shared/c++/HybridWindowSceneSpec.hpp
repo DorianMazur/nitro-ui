@@ -51,7 +51,7 @@ namespace margelo::nitro::renderer {
 
     public:
       // Methods
-      
+
 
     protected:
       // Hybrid Setup

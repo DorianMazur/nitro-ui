@@ -63,7 +63,7 @@ namespace margelo::nitro::core {
 
   public:
     // Properties
-    
+
 
   public:
     // Methods

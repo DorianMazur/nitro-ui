@@ -87,7 +87,7 @@ open class HybridLoggerSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -124,7 +124,7 @@ open class HybridLoggerSpec_cxx {
   }
 
   // Properties
-  
+
 
   // Methods
   @inline(__always)
@@ -137,7 +137,7 @@ open class HybridLoggerSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func info(message: std.string) -> bridge.Result_void_ {
     do {
@@ -148,7 +148,7 @@ open class HybridLoggerSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func warn(message: std.string) -> bridge.Result_void_ {
     do {
@@ -159,7 +159,7 @@ open class HybridLoggerSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func error(message: std.string) -> bridge.Result_void_ {
     do {

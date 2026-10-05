@@ -70,7 +70,7 @@ namespace margelo::nitro::networking {
 
   public:
     // Properties
-    
+
 
   public:
     // Methods

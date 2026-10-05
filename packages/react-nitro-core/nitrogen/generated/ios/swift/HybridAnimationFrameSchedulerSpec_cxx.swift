@@ -87,7 +87,7 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -124,7 +124,7 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
   }
 
   // Properties
-  
+
 
   // Methods
   @inline(__always)
@@ -138,7 +138,7 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
       return bridge.create_Result_double_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func cancelAnimationFrame(id: Double) -> bridge.Result_void_ {
     do {

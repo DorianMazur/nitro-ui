@@ -87,7 +87,7 @@ open class HybridWebSocketSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -124,7 +124,7 @@ open class HybridWebSocketSpec_cxx {
   }
 
   // Properties
-  
+
 
   // Methods
   @inline(__always)
@@ -150,7 +150,7 @@ open class HybridWebSocketSpec_cxx {
       return bridge.create_Result_Promise_void__(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func close() -> bridge.Result_void_ {
     do {
@@ -161,7 +161,7 @@ open class HybridWebSocketSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func addOnOpenedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
     do {
@@ -173,7 +173,7 @@ open class HybridWebSocketSpec_cxx {
       return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func addOnMessageReceivedListener(listener: bridge.Callback_void_std__variant_ArrayBuffer__std__string_) -> bridge.Result_ListenerSubscription_ {
     do {
@@ -185,7 +185,7 @@ open class HybridWebSocketSpec_cxx {
       return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func addOnClosedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
     do {
@@ -197,7 +197,7 @@ open class HybridWebSocketSpec_cxx {
       return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func addOnErrorListener(listener: bridge.Callback_void_std__exception_ptr) -> bridge.Result_ListenerSubscription_ {
     do {

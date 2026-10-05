@@ -87,7 +87,7 @@ open class HybridResponseSpec_cxx {
     }
   }
 
-  
+
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -136,49 +136,49 @@ open class HybridResponseSpec_cxx {
       }()
     }
   }
-  
+
   public final var status: Double {
     @inline(__always)
     get {
       return self.__implementation.status
     }
   }
-  
+
   public final var ok: Bool {
     @inline(__always)
     get {
       return self.__implementation.ok
     }
   }
-  
+
   public final var statusText: std.string {
     @inline(__always)
     get {
       return std.string(self.__implementation.statusText)
     }
   }
-  
+
   public final var url: std.string {
     @inline(__always)
     get {
       return std.string(self.__implementation.url)
     }
   }
-  
+
   public final var redirected: Bool {
     @inline(__always)
     get {
       return self.__implementation.redirected
     }
   }
-  
+
   public final var type: Int32 {
     @inline(__always)
     get {
       return self.__implementation.type.rawValue
     }
   }
-  
+
   public final var bodyUsed: Bool {
     @inline(__always)
     get {
@@ -198,7 +198,7 @@ open class HybridResponseSpec_cxx {
       return bridge.create_Result_Promise_ArrayBuffer__(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func json() -> bridge.Result_Promise_std__string__ {
     do {
@@ -210,7 +210,7 @@ open class HybridResponseSpec_cxx {
       return bridge.create_Result_Promise_std__string__(__exceptionPtr)
     }
   }
-  
+
   @inline(__always)
   public final func text() -> bridge.Result_Promise_std__string__ {
     do {
