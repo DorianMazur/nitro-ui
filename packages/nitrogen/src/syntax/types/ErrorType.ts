@@ -21,7 +21,7 @@ export class ErrorType implements Type {
       case 'c++':
         return `std::exception_ptr`
       case 'swift':
-        return `Error`
+        return `any Error`
       case 'kotlin':
         return `Throwable`
       default:
