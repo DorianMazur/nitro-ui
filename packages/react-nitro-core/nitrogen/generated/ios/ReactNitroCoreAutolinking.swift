@@ -12,7 +12,7 @@ import ReactNitroCoreAppleCxx
 //       See: https://github.com/swiftlang/swift/pull/83616
 @_expose(Cxx)
 public final class ReactNitroCoreAutolinking {
-  public typealias bridge = margelo.nitro.core.bridge.swift
+  public typealias bridge = margelo.nitro.core.swift_bridge
 
   public static func createLogger() -> bridge.std__shared_ptr_HybridLoggerSpec_ {
     let hybridObject = HybridLogger()

@@ -15,7 +15,7 @@
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 #include <NitroModulesCxx/NitroDefines.hpp>
 
-namespace margelo::nitro::core::bridge::swift {
+namespace margelo::nitro::core::swift_bridge {
 
   // pragma MARK: Callback<void(double /* timestamp */)>
   Callback_void_double create_Callback_void_double(std::function<void(double)> closure) {
@@ -109,4 +109,4 @@ namespace margelo::nitro::core::bridge::swift {
     return swiftPart.toUnsafe();
   }
 
-} // namespace margelo::nitro::core::bridge::swift
+} // namespace margelo::nitro::core::swift_bridge

@@ -44,7 +44,7 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
  * as well as helper functions to interact with those C++ types from Swift.
  */
-namespace margelo::nitro::core::bridge::swift {
+namespace margelo::nitro::core::swift_bridge {
 
   // pragma MARK: Callback<void(double /* timestamp */)>
   /**
@@ -140,4 +140,4 @@ namespace margelo::nitro::core::bridge::swift {
   using std__weak_ptr_HybridTimersSpec_ = std::weak_ptr<HybridTimersSpec>;
   inline std__weak_ptr_HybridTimersSpec_ weakify_std__shared_ptr_HybridTimersSpec_(const std::shared_ptr<HybridTimersSpec>& strong) noexcept { return strong; }
 
-} // namespace margelo::nitro::core::bridge::swift
+} // namespace margelo::nitro::core::swift_bridge
