@@ -4,28 +4,23 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroNetworkingAppleCxx
+import NitroModulesAppleSwift
 
 /**
  * A class implementation that bridges HybridResponseSpec over to C++.
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
- *
- * Also, some Swift types need to be bridged with special handling:
- * - Enums need to be wrapped in Structs, otherwise they cannot be accessed bi-directionally (Swift bug: https://github.com/swiftlang/swift/issues/75330)
- * - Other HybridObjects need to be wrapped/unwrapped from the Swift TCxx wrapper
- * - Throwing methods need to be wrapped with a Result<T, Error> type, as exceptions cannot be propagated to C++
  */
 @_expose(Cxx)
 open class HybridResponseSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::bridge::swift`)
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::swift_bridge`)
    * from `ReactNitroNetworking-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.networking.bridge.swift
+  public typealias bridge = margelo.nitro.networking.swift_bridge
 
   /**
    * Holds an instance of the `HybridResponseSpec` Swift protocol.
@@ -35,16 +30,14 @@ open class HybridResponseSpec_cxx {
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
    */
-  private var __cxxPart: bridge.std__weak_ptr_HybridResponseSpec_
+  private var __cxxPart: bridge.std__weak_ptr_HybridResponseSpec_ = .init()
 
   /**
    * Create a new `HybridResponseSpec_cxx` that wraps the given `HybridResponseSpec`.
-   * All properties and methods bridge to C++ types.
    */
   public init(_ implementation: any HybridResponseSpec) {
     self.__implementation = implementation
-    self.__cxxPart = .init()
-    /* no base class */
+
   }
 
   /**
@@ -77,17 +70,23 @@ open class HybridResponseSpec_cxx {
    * The C++ part is a `std::shared_ptr<HybridResponseSpec>`.
    */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridResponseSpec_ {
-    let cachedCxxPart = self.__cxxPart.lock()
-    if cachedCxxPart.use_count() > 0 {
-      return cachedCxxPart
-    } else {
-      let newCxxPart = bridge.create_std__shared_ptr_HybridResponseSpec_(self.toUnsafe())
-      __cxxPart = bridge.weakify_std__shared_ptr_HybridResponseSpec_(newCxxPart)
-      return newCxxPart
+    let cached = __cxxPart.lock()
+    if cached.use_count() > 0 {
+      return cached
     }
+    let value = bridge.create_std__shared_ptr_HybridResponseSpec_(self.toUnsafe())
+    __cxxPart = bridge.weakify_std__shared_ptr_HybridResponseSpec_(value)
+    return value
   }
 
 
+  // A static borrowing accessor lets C++ pass a const reference without copying it.
+  // TODO: Remove this adapter and call the instance method directly once
+  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
+  @_spi(NitroCxx)
+  public static func getCxxPart(_ value: borrowing HybridResponseSpec_cxx) -> bridge.std__shared_ptr_HybridResponseSpec_ {
+    return value.getCxxPart()
+  }
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -95,7 +94,7 @@ open class HybridResponseSpec_cxx {
    */
   @inline(__always)
   public var memorySize: Int {
-    return MemoryHelper.getSizeOf(self.__implementation) + self.__implementation.memorySize
+    return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
   /**
@@ -103,7 +102,7 @@ open class HybridResponseSpec_cxx {
    */
   @inline(__always)
   public func equals(other: HybridResponseSpec_cxx) -> Bool {
-    return self.__implementation === other.__implementation
+    return __implementation === other.__implementation
   }
 
   /**
@@ -112,7 +111,7 @@ open class HybridResponseSpec_cxx {
    */
   @inline(__always)
   public func dispose() {
-    self.__implementation.dispose()
+    __implementation.dispose()
   }
 
   /**
@@ -120,106 +119,77 @@ open class HybridResponseSpec_cxx {
    */
   @inline(__always)
   public func toString() -> String {
-    return self.__implementation.toString()
+    return __implementation.toString()
   }
 
   // Properties
-  public final var headers: bridge.std__unordered_map_std__string__std__string_ {
-    @inline(__always)
-    get {
-      return { () -> bridge.std__unordered_map_std__string__std__string_ in
-        var __map = bridge.create_std__unordered_map_std__string__std__string_(self.__implementation.headers.count)
-        for (__k, __v) in self.__implementation.headers {
-          bridge.emplace_std__unordered_map_std__string__std__string_(&__map, std.string(__k), std.string(__v))
-        }
-        return __map
-      }()
-    }
+
+  public final func getHeaders() -> Record_swift__String_swift__String {
+    let value = __implementation.headers
+    return Record_swift__String_swift__String(value)
   }
 
-  public final var status: Double {
-    @inline(__always)
-    get {
-      return self.__implementation.status
-    }
+  public final func getStatus() -> Double {
+    let value = __implementation.status
+    return value
   }
 
-  public final var ok: Bool {
-    @inline(__always)
-    get {
-      return self.__implementation.ok
-    }
+  public final func getOk() -> Bool {
+    let value = __implementation.ok
+    return value
   }
 
-  public final var statusText: std.string {
-    @inline(__always)
-    get {
-      return std.string(self.__implementation.statusText)
-    }
+  public final func getStatusText() -> String {
+    let value = __implementation.statusText
+    return value
   }
 
-  public final var url: std.string {
-    @inline(__always)
-    get {
-      return std.string(self.__implementation.url)
-    }
+  public final func getUrl() -> String {
+    let value = __implementation.url
+    return value
   }
 
-  public final var redirected: Bool {
-    @inline(__always)
-    get {
-      return self.__implementation.redirected
-    }
+  public final func getRedirected() -> Bool {
+    let value = __implementation.redirected
+    return value
   }
 
-  public final var type: Int32 {
-    @inline(__always)
-    get {
-      return self.__implementation.type.rawValue
-    }
+  public final func getType() -> ResponseType {
+    let value = __implementation.type
+    return value
   }
 
-  public final var bodyUsed: Bool {
-    @inline(__always)
-    get {
-      return self.__implementation.bodyUsed
-    }
+  public final func getBodyUsed() -> Bool {
+    let value = __implementation.bodyUsed
+    return value
   }
 
   // Methods
-  @inline(__always)
-  public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer__ {
+
+  public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer_ {
     do {
-      let __result = try self.__implementation.arrayBuffer()
-      let __resultCpp = __result.toCpp()
-      return bridge.create_Result_Promise_ArrayBuffer__(consume __resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Promise_ArrayBuffer__(__exceptionPtr)
+      let value = try __implementation.arrayBuffer()
+      return bridge.Result_Promise_ArrayBuffer_.withValue(value.toCpp())
+    } catch {
+      return bridge.Result_Promise_ArrayBuffer_.withError(error.toCpp())
     }
   }
 
-  @inline(__always)
-  public final func json() -> bridge.Result_Promise_std__string__ {
+  public final func json() -> bridge.Result_Promise_swift__String_ {
     do {
-      let __result = try self.__implementation.json()
-      let __resultCpp = __result.toCpp()
-      return bridge.create_Result_Promise_std__string__(consume __resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Promise_std__string__(__exceptionPtr)
+      let value = try __implementation.json()
+      return bridge.Result_Promise_swift__String_.withValue(value.toCpp())
+    } catch {
+      return bridge.Result_Promise_swift__String_.withError(error.toCpp())
     }
   }
 
-  @inline(__always)
-  public final func text() -> bridge.Result_Promise_std__string__ {
+  public final func text() -> bridge.Result_Promise_swift__String_ {
     do {
-      let __result = try self.__implementation.text()
-      let __resultCpp = __result.toCpp()
-      return bridge.create_Result_Promise_std__string__(consume __resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Promise_std__string__(__exceptionPtr)
+      let value = try __implementation.text()
+      return bridge.Result_Promise_swift__String_.withValue(value.toCpp())
+    } catch {
+      return bridge.Result_Promise_swift__String_.withError(error.toCpp())
     }
   }
 }

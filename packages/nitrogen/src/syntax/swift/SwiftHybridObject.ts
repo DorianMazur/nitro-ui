@@ -1,12 +1,16 @@
+import { wrapSwiftType } from './wrapSwiftType.js'
 import { indent } from '../../utils.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import type { SourceFile } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
-import { createSwiftHybridObjectCxxBridge } from './LegacySwiftHybridObjectBridge.js'
+import { createSwiftHybridObjectCxxBridge } from './SwiftHybridObjectBridge.js'
 
-export function createSwiftHybridObject(spec: HybridObjectSpec): SourceFile[] {
+export function createSwiftHybridObject(
+  spec: HybridObjectSpec
+): SourceFile[] {
+  const hybridObjectType = new HybridObjectType(spec)
   const name = getHybridObjectName(spec.name)
   const protocolName = name.HybridTSpec
   const properties = spec.properties.map((p) => p.getCode('swift')).join('\n')
@@ -14,9 +18,7 @@ export function createSwiftHybridObject(spec: HybridObjectSpec): SourceFile[] {
   const extraImports = [
     ...spec.properties.flatMap((p) => p.getRequiredImports('swift')),
     ...spec.methods.flatMap((m) => m.getRequiredImports('swift')),
-    ...spec.baseTypes.flatMap((b) =>
-      new HybridObjectType(b).getRequiredImports('swift')
-    ),
+    ...hybridObjectType.baseTypes.flatMap((b) => b.getRequiredImports('swift')),
   ]
 
   const protocolBaseClasses = ['HybridObject']
@@ -38,7 +40,9 @@ export function createSwiftHybridObject(spec: HybridObjectSpec): SourceFile[] {
 
   const hasBaseClass = classBaseClasses.length > 0
   const baseMembers: string[] = []
-  baseMembers.push(`private weak var cxxWrapper: ${name.HybridTSpecCxx}? = nil`)
+  baseMembers.push(
+    `private weak var cxxWrapper: ${name.HybridTSpecCxx}? = nil`
+  )
   if (hasBaseClass) {
     baseMembers.push(`public override init() { super.init() }`)
   } else {
@@ -59,7 +63,8 @@ public ${hasBaseClass ? 'override func' : 'func'} getCxxWrapper() -> ${name.Hybr
     self.cxxWrapper = cxxWrapper
     return cxxWrapper
   }
-}`.trim()
+}
+`.trim()
   )
 
   const requiredImports = extraImports.map((i) => `import ${i.name}`)
@@ -102,7 +107,7 @@ open class ${protocolName}_base${classBaseClasses.length > 0 ? `: ${classBaseCla
  * \`\`\`
  */
 public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_base
-  `
+`.trim()
 
   const swiftBridge = createSwiftHybridObjectCxxBridge(spec)
 
@@ -115,6 +120,16 @@ public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_ba
     platform: 'ios',
   })
   files.push(...swiftBridge)
+  const types = [
+    ...spec.properties.map((p) => p.type),
+    ...spec.methods.flatMap((m) => [
+      m.returnType,
+      ...m.parameters.map((p) => p.type),
+    ]),
+    hybridObjectType,
+  ]
+  const swiftTypes = types.map(wrapSwiftType)
+  files.push(...swiftTypes.flatMap((type) => type.getExtraFiles()))
 
   if (spec.isHybridView) {
     throw new Error("HybridViews aren't supported yet!")

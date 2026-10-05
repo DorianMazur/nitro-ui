@@ -6,36 +6,73 @@
 ///
 
 #include "HybridLoggerSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <optional>
 
 namespace margelo::nitro::core {
 
-// Properties
+  std::string HybridLoggerSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+  }
 
+  // Properties
 
-// Methods
-void HybridLoggerSpecSwift::debug(const std::string& message) {
-  auto __result = _swiftPart.debug(message);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+  // Methods
+
+  void HybridLoggerSpecSwift::debug(const std::string& message) {
+    throw std::runtime_error("Logger.debug: direct C++ to Swift conversion is not yet implemented");
   }
-}
-void HybridLoggerSpecSwift::info(const std::string& message) {
-  auto __result = _swiftPart.info(message);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+
+  void HybridLoggerSpecSwift::debug_Swift(const swift::String& message) {
+    auto __result = _swiftPart.debug(message);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
   }
-}
-void HybridLoggerSpecSwift::warn(const std::string& message) {
-  auto __result = _swiftPart.warn(message);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+
+  void HybridLoggerSpecSwift::info(const std::string& message) {
+    throw std::runtime_error("Logger.info: direct C++ to Swift conversion is not yet implemented");
   }
-}
-void HybridLoggerSpecSwift::error(const std::string& message) {
-  auto __result = _swiftPart.error(message);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+
+  void HybridLoggerSpecSwift::info_Swift(const swift::String& message) {
+    auto __result = _swiftPart.info(message);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
   }
-}
+
+  void HybridLoggerSpecSwift::warn(const std::string& message) {
+    throw std::runtime_error("Logger.warn: direct C++ to Swift conversion is not yet implemented");
+  }
+
+  void HybridLoggerSpecSwift::warn_Swift(const swift::String& message) {
+    auto __result = _swiftPart.warn(message);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridLoggerSpecSwift::error(const std::string& message) {
+    throw std::runtime_error("Logger.error: direct C++ to Swift conversion is not yet implemented");
+  }
+
+  void HybridLoggerSpecSwift::error_Swift(const swift::String& message) {
+    auto __result = _swiftPart.error(message);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridLoggerSpecSwift::loadHybridMethods() {
+
+    HybridLoggerSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("debug", &HybridLoggerSpecSwift::debug_Swift);
+      prototype.registerHybridMethod("info", &HybridLoggerSpecSwift::info_Swift);
+      prototype.registerHybridMethod("warn", &HybridLoggerSpecSwift::warn_Swift);
+      prototype.registerHybridMethod("error", &HybridLoggerSpecSwift::error_Swift);
+    });
+  }
 
 } // namespace margelo::nitro::core

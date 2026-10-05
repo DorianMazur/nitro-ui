@@ -44,7 +44,10 @@ export function generatePlatformFiles(
   }
 }
 
-function getHybridObjectSpec(type: Type, language: Language): HybridObjectSpec {
+function getHybridObjectSpec(
+  type: Type,
+  language: Language
+): HybridObjectSpec {
   const config = getHybridObjectNitroModuleConfig(type) ?? NitroConfig.current
 
   if (isHybridView(type)) {
@@ -124,7 +127,9 @@ function getHybridObjectSpec(type: Type, language: Language): HybridObjectSpec {
       )
     } else if (Node.isMethodSignature(declaration)) {
       const returnType = declaration.getReturnType()
-      const isOptional = returnType.getUnionTypes().some((t) => t.isUndefined())
+      const isOptional = returnType
+        .getUnionTypes()
+        .some((t) => t.isUndefined())
       const methodReturnType = createType(
         language,
         returnType,

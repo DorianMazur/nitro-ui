@@ -9,20 +9,8 @@
 
 #include "HybridNetworkingSpec.hpp"
 
-// Forward declaration of `HybridNetworkingSpec_cxx` to properly resolve imports.
-namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 
-// Forward declaration of `HybridResponseSpec` to properly resolve imports.
-namespace margelo::nitro::networking { class HybridResponseSpec; }
-// Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
-namespace margelo::nitro::networking { class HybridWebSocketSpec; }
-
-#include <memory>
-#include "HybridResponseSpec.hpp"
-#include <NitroModulesCxx/Promise.hpp>
-#include <string>
-#include "HybridWebSocketSpec.hpp"
-
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::networking {
@@ -30,12 +18,11 @@ namespace margelo::nitro::networking {
   /**
    * The C++ part of HybridNetworkingSpec_cxx.swift.
    *
-   * HybridNetworkingSpecSwift (C++) accesses HybridNetworkingSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
+   * HybridNetworkingSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
    *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridNetworkingSpec_cxx can directly inherit from the C++ class HybridNetworkingSpec
-   * to simplify the whole structure and memory management.
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridNetworkingSpec directly to simplify this structure.
    */
   class HybridNetworkingSpecSwift: public virtual HybridNetworkingSpec {
   public:
@@ -46,35 +33,32 @@ namespace margelo::nitro::networking {
 
   public:
     // Get the Swift part
-    inline ReactNitroNetworking::HybridNetworkingSpec_cxx& getSwiftPart() noexcept {
+    ReactNitroNetworking::HybridNetworkingSpec_cxx& getSwiftPart() noexcept {
       return _swiftPart;
     }
 
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
       return _swiftPart.getMemorySize();
     }
     bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridNetworkingSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
+      auto value = std::dynamic_pointer_cast<HybridNetworkingSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
     }
-    void dispose() noexcept override {
+    void dispose() override {
       _swiftPart.dispose();
     }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
+    std::string toString() override;
 
-  public:
     // Properties
-
-
-  public:
     // Methods
     Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url) override;
+    Promise<ReactNitroNetworking::HybridResponseSpec_cxx> fetch_Swift(const swift::String& url);
     std::shared_ptr<HybridWebSocketSpec> createWebSocket(const std::string& url) override;
+    ReactNitroNetworking::HybridWebSocketSpec_cxx createWebSocket_Swift(const swift::String& url);
+
+  protected:
+    void loadHybridMethods() override;
 
   private:
     ReactNitroNetworking::HybridNetworkingSpec_cxx _swiftPart;

@@ -4,28 +4,23 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroNetworkingAppleCxx
+import NitroModulesAppleSwift
 
 /**
  * A class implementation that bridges HybridWebSocketSpec over to C++.
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
- *
- * Also, some Swift types need to be bridged with special handling:
- * - Enums need to be wrapped in Structs, otherwise they cannot be accessed bi-directionally (Swift bug: https://github.com/swiftlang/swift/issues/75330)
- * - Other HybridObjects need to be wrapped/unwrapped from the Swift TCxx wrapper
- * - Throwing methods need to be wrapped with a Result<T, Error> type, as exceptions cannot be propagated to C++
  */
 @_expose(Cxx)
 open class HybridWebSocketSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::bridge::swift`)
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::swift_bridge`)
    * from `ReactNitroNetworking-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.networking.bridge.swift
+  public typealias bridge = margelo.nitro.networking.swift_bridge
 
   /**
    * Holds an instance of the `HybridWebSocketSpec` Swift protocol.
@@ -35,16 +30,14 @@ open class HybridWebSocketSpec_cxx {
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
    */
-  private var __cxxPart: bridge.std__weak_ptr_HybridWebSocketSpec_
+  private var __cxxPart: bridge.std__weak_ptr_HybridWebSocketSpec_ = .init()
 
   /**
    * Create a new `HybridWebSocketSpec_cxx` that wraps the given `HybridWebSocketSpec`.
-   * All properties and methods bridge to C++ types.
    */
   public init(_ implementation: any HybridWebSocketSpec) {
     self.__implementation = implementation
-    self.__cxxPart = .init()
-    /* no base class */
+
   }
 
   /**
@@ -77,17 +70,23 @@ open class HybridWebSocketSpec_cxx {
    * The C++ part is a `std::shared_ptr<HybridWebSocketSpec>`.
    */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridWebSocketSpec_ {
-    let cachedCxxPart = self.__cxxPart.lock()
-    if cachedCxxPart.use_count() > 0 {
-      return cachedCxxPart
-    } else {
-      let newCxxPart = bridge.create_std__shared_ptr_HybridWebSocketSpec_(self.toUnsafe())
-      __cxxPart = bridge.weakify_std__shared_ptr_HybridWebSocketSpec_(newCxxPart)
-      return newCxxPart
+    let cached = __cxxPart.lock()
+    if cached.use_count() > 0 {
+      return cached
     }
+    let value = bridge.create_std__shared_ptr_HybridWebSocketSpec_(self.toUnsafe())
+    __cxxPart = bridge.weakify_std__shared_ptr_HybridWebSocketSpec_(value)
+    return value
   }
 
 
+  // A static borrowing accessor lets C++ pass a const reference without copying it.
+  // TODO: Remove this adapter and call the instance method directly once
+  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
+  @_spi(NitroCxx)
+  public static func getCxxPart(_ value: borrowing HybridWebSocketSpec_cxx) -> bridge.std__shared_ptr_HybridWebSocketSpec_ {
+    return value.getCxxPart()
+  }
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -95,7 +94,7 @@ open class HybridWebSocketSpec_cxx {
    */
   @inline(__always)
   public var memorySize: Int {
-    return MemoryHelper.getSizeOf(self.__implementation) + self.__implementation.memorySize
+    return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
   /**
@@ -103,7 +102,7 @@ open class HybridWebSocketSpec_cxx {
    */
   @inline(__always)
   public func equals(other: HybridWebSocketSpec_cxx) -> Bool {
-    return self.__implementation === other.__implementation
+    return __implementation === other.__implementation
   }
 
   /**
@@ -112,7 +111,7 @@ open class HybridWebSocketSpec_cxx {
    */
   @inline(__always)
   public func dispose() {
-    self.__implementation.dispose()
+    __implementation.dispose()
   }
 
   /**
@@ -120,93 +119,68 @@ open class HybridWebSocketSpec_cxx {
    */
   @inline(__always)
   public func toString() -> String {
-    return self.__implementation.toString()
+    return __implementation.toString()
   }
 
   // Properties
 
-
   // Methods
-  @inline(__always)
-  public final func send(data: bridge.std__variant_ArrayBuffer__std__string_) -> bridge.Result_Promise_void__ {
+
+  public final func send(data: Variant_ArrayBuffer_String_cxx) -> bridge.Result_Promise_void_ {
     do {
-      let __result = try self.__implementation.send(data: { () -> Variant_ArrayBuffer_String in
-        let __variant = data
-        switch __variant.index() {
-          case 0:
-            let __actual = __variant.get_0()
-            return .first(__actual)
-          case 1:
-            let __actual = __variant.get_1()
-            return .second(String(__actual))
-          default:
-            fatalError("Variant can never have index \(__variant.index())!")
-        }
-      }())
-      let __resultCpp = __result.toCpp()
-      return bridge.create_Result_Promise_void__(consume __resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_Promise_void__(__exceptionPtr)
+      let value = try __implementation.send(data: data.value)
+      return bridge.Result_Promise_void_.withValue(value.toCpp())
+    } catch {
+      return bridge.Result_Promise_void_.withError(error.toCpp())
     }
   }
 
-  @inline(__always)
-  public final func close() -> bridge.Result_void_ {
+  public final func close() -> bridge.Result_void {
     do {
-      try self.__implementation.close()
-      return bridge.create_Result_void_()
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      try __implementation.close()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  @inline(__always)
-  public final func addOnOpenedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnOpenedListener(listener: margelo.nitro.networking.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
-      let __result = try self.__implementation.addOnOpenedListener(listener: listener)
-      let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      let value = try __implementation.addOnOpenedListener(listener: listener)
+      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  @inline(__always)
-  public final func addOnMessageReceivedListener(listener: bridge.Callback_void_std__variant_ArrayBuffer__std__string_) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnMessageReceivedListener(listener: margelo.nitro.networking.swift_bridge.Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
-      let __result = try self.__implementation.addOnMessageReceivedListener(listener: listener)
-      let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      let value = try __implementation.addOnMessageReceivedListener(listener: listener)
+      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  @inline(__always)
-  public final func addOnClosedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnClosedListener(listener: margelo.nitro.networking.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
-      let __result = try self.__implementation.addOnClosedListener(listener: listener)
-      let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      let value = try __implementation.addOnClosedListener(listener: listener)
+      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  @inline(__always)
-  public final func addOnErrorListener(listener: bridge.Callback_void_std__exception_ptr) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnErrorListener(listener: margelo.nitro.networking.swift_bridge.Callback_void_std__exception_ptr, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
-      let __result = try self.__implementation.addOnErrorListener(listener: listener)
-      let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
-    } catch (let __error) {
-      let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
+      let value = try __implementation.addOnErrorListener(listener: listener)
+      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

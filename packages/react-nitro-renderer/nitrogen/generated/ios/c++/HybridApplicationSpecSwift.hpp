@@ -9,23 +9,8 @@
 
 #include "HybridApplicationSpec.hpp"
 
-// Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
 
-// Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
-// Forward declaration of `HybridWindowSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridWindowSpec; }
-// Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
-
-#include <memory>
-#include "HybridViewControllerSpec.hpp"
-#include "HybridWindowSpec.hpp"
-#include "HybridWindowSceneSpec.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include <functional>
-
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
@@ -33,12 +18,11 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridApplicationSpec_cxx.swift.
    *
-   * HybridApplicationSpecSwift (C++) accesses HybridApplicationSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
+   * HybridApplicationSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
    *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridApplicationSpec_cxx can directly inherit from the C++ class HybridApplicationSpec
-   * to simplify the whole structure and memory management.
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridApplicationSpec directly to simplify this structure.
    */
   class HybridApplicationSpecSwift: public virtual HybridApplicationSpec {
   public:
@@ -49,37 +33,36 @@ namespace margelo::nitro::renderer {
 
   public:
     // Get the Swift part
-    inline ReactNitroRenderer::HybridApplicationSpec_cxx& getSwiftPart() noexcept {
+    ReactNitroRenderer::HybridApplicationSpec_cxx& getSwiftPart() noexcept {
       return _swiftPart;
     }
 
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
       return _swiftPart.getMemorySize();
     }
     bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridApplicationSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
+      auto value = std::dynamic_pointer_cast<HybridApplicationSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
     }
-    void dispose() noexcept override {
+    void dispose() override {
       _swiftPart.dispose();
     }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
+    std::string toString() override;
 
-  public:
     // Properties
-
-
-  public:
     // Methods
     std::shared_ptr<HybridViewControllerSpec> createViewController() override;
+    ReactNitroRenderer::HybridViewControllerSpec_cxx createViewController_Swift();
     std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) override;
+    ReactNitroRenderer::HybridWindowSpec_cxx createWindow_Swift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene, const ReactNitroRenderer::HybridViewControllerSpec_cxx& viewController);
     void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) override;
+    void registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated);
     void reloadRuntime() override;
+    void reloadRuntime_Swift();
+
+  protected:
+    void loadHybridMethods() override;
 
   private:
     ReactNitroRenderer::HybridApplicationSpec_cxx _swiftPart;

@@ -9,23 +9,22 @@ import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroNetworkingAppleCxx
 
-/**
- * Represents an instance of `ListenerSubscription`, backed by a C++ struct.
- */
-public typealias ListenerSubscription = margelo.nitro.networking.ListenerSubscription
 
-public extension ListenerSubscription {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+@_expose(Cxx)
+public struct ListenerSubscription {
+  public let remove: any Callback<(), Void>
 
-  /**
-   * Create a new instance of `ListenerSubscription`.
-   */
-  init(remove: any Callback<(), Void>) {
-    self.init(remove.toCpp())
+  public init(remove: any Callback<(), Void>) {
+    self.remove = remove
   }
 
-  @inline(__always)
-  var remove: any Callback<(), Void> {
-    return self.__remove
+  @_spi(NitroCxx)
+  public static func init_cxx(_ remove: margelo.nitro.networking.swift_bridge.Callback_void) -> Self {
+    return Self(remove: remove)
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getRemove_cxx() -> margelo.nitro.networking.swift_bridge.Callback_void {
+    return self.remove.toCpp()
   }
 }

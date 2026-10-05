@@ -4,28 +4,23 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-
 import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroRendererAppleCxx
 
+
 /**
  * A class implementation that bridges HybridScreenSpec over to C++.
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
- *
- * Also, some Swift types need to be bridged with special handling:
- * - Enums need to be wrapped in Structs, otherwise they cannot be accessed bi-directionally (Swift bug: https://github.com/swiftlang/swift/issues/75330)
- * - Other HybridObjects need to be wrapped/unwrapped from the Swift TCxx wrapper
- * - Throwing methods need to be wrapped with a Result<T, Error> type, as exceptions cannot be propagated to C++
  */
 @_expose(Cxx)
 open class HybridScreenSpec_cxx {
   /**
-   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)
+   * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::swift_bridge`)
    * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
-  public typealias bridge = margelo.nitro.renderer.bridge.swift
+  public typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
    * Holds an instance of the `HybridScreenSpec` Swift protocol.
@@ -35,16 +30,14 @@ open class HybridScreenSpec_cxx {
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
    */
-  private var __cxxPart: bridge.std__weak_ptr_HybridScreenSpec_
+  private var __cxxPart: bridge.std__weak_ptr_HybridScreenSpec_ = .init()
 
   /**
    * Create a new `HybridScreenSpec_cxx` that wraps the given `HybridScreenSpec`.
-   * All properties and methods bridge to C++ types.
    */
   public init(_ implementation: any HybridScreenSpec) {
     self.__implementation = implementation
-    self.__cxxPart = .init()
-    /* no base class */
+
   }
 
   /**
@@ -77,17 +70,23 @@ open class HybridScreenSpec_cxx {
    * The C++ part is a `std::shared_ptr<HybridScreenSpec>`.
    */
   public func getCxxPart() -> bridge.std__shared_ptr_HybridScreenSpec_ {
-    let cachedCxxPart = self.__cxxPart.lock()
-    if cachedCxxPart.use_count() > 0 {
-      return cachedCxxPart
-    } else {
-      let newCxxPart = bridge.create_std__shared_ptr_HybridScreenSpec_(self.toUnsafe())
-      __cxxPart = bridge.weakify_std__shared_ptr_HybridScreenSpec_(newCxxPart)
-      return newCxxPart
+    let cached = __cxxPart.lock()
+    if cached.use_count() > 0 {
+      return cached
     }
+    let value = bridge.create_std__shared_ptr_HybridScreenSpec_(self.toUnsafe())
+    __cxxPart = bridge.weakify_std__shared_ptr_HybridScreenSpec_(value)
+    return value
   }
 
 
+  // A static borrowing accessor lets C++ pass a const reference without copying it.
+  // TODO: Remove this adapter and call the instance method directly once
+  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
+  @_spi(NitroCxx)
+  public static func getCxxPart(_ value: borrowing HybridScreenSpec_cxx) -> bridge.std__shared_ptr_HybridScreenSpec_ {
+    return value.getCxxPart()
+  }
 
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
@@ -95,7 +94,7 @@ open class HybridScreenSpec_cxx {
    */
   @inline(__always)
   public var memorySize: Int {
-    return MemoryHelper.getSizeOf(self.__implementation) + self.__implementation.memorySize
+    return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
   /**
@@ -103,7 +102,7 @@ open class HybridScreenSpec_cxx {
    */
   @inline(__always)
   public func equals(other: HybridScreenSpec_cxx) -> Bool {
-    return self.__implementation === other.__implementation
+    return __implementation === other.__implementation
   }
 
   /**
@@ -112,7 +111,7 @@ open class HybridScreenSpec_cxx {
    */
   @inline(__always)
   public func dispose() {
-    self.__implementation.dispose()
+    __implementation.dispose()
   }
 
   /**
@@ -120,31 +119,25 @@ open class HybridScreenSpec_cxx {
    */
   @inline(__always)
   public func toString() -> String {
-    return self.__implementation.toString()
+    return __implementation.toString()
   }
 
   // Properties
-  public final var size: Size {
-    @inline(__always)
-    get {
-      return self.__implementation.size
-    }
+
+  public final func getSize() -> Size {
+    let value = __implementation.size
+    return value
   }
 
-  public final var displayScale: Double {
-    @inline(__always)
-    get {
-      return self.__implementation.displayScale
-    }
+  public final func getDisplayScale() -> Double {
+    let value = __implementation.displayScale
+    return value
   }
 
-  public final var brightness: Double {
-    @inline(__always)
-    get {
-      return self.__implementation.brightness
-    }
+  public final func getBrightness() -> Double {
+    let value = __implementation.brightness
+    return value
   }
 
   // Methods
-
 }

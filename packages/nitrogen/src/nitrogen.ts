@@ -85,15 +85,14 @@ export async function runNitrogen({
     )
     Logger.error(
       `❌  Nitrogen didn't find any spec files in ${chalk.underline(searchDir)}! ` +
-      `To create a Nitro Module, create a TypeScript file with the "${chalk.underline('.nitro.ts')}" suffix ` +
-      'and export an interface that extends HybridObject<T>.'
+        `To create a Nitro Module, create a TypeScript file with the "${chalk.underline('.nitro.ts')}" suffix ` +
+        'and export an interface that extends HybridObject<T>.'
     )
     process.exit()
   }
 
   const usedPlatforms: Platform[] = []
   const filesAfter: string[] = []
-  const writtenFiles: SourceFile[] = []
 
   for (const sourceFile of project.getSourceFiles()) {
     Logger.info(`⏳  Parsing ${sourceFile.getBaseName()}...`)
@@ -123,7 +122,7 @@ export async function runNitrogen({
         if (platforms.length === 0) {
           throw new Error(
             `${typeName} does not declare any platforms in HybridObject<T> - nothing can be generated. ` +
-            `For example, to generate a C++ HybridObject, use \`interface ${typeName} extends HybridObject<{ ios: 'c++', android: 'c++' }> { ... }\``
+              `For example, to generate a C++ HybridObject, use \`interface ${typeName} extends HybridObject<{ ios: 'c++', android: 'c++' }> { ... }\``
           )
         }
 
@@ -169,7 +168,6 @@ export async function runNitrogen({
             )
             const actualPath = await writeFile(basePath, file)
             filesAfter.push(actualPath)
-            writtenFiles.push(file)
           }
         }
 
@@ -204,7 +202,9 @@ export async function runNitrogen({
     autolinkingFiles.push(createIOSAutolinking())
   }
   if (usedPlatforms.includes('android')) {
-    throw new Error("Android is not implemented yet! Remove it from platforms")
+    throw new Error(
+      'Android is not implemented yet! Remove it from platforms'
+    )
   }
 
   for (const autolinking of autolinkingFiles) {
@@ -223,7 +223,8 @@ export async function runNitrogen({
 
   try {
     // write a .gitattributes file
-    const markAsGenerated = NitroConfig.current.getGitAttributesGeneratedFlag()
+    const markAsGenerated =
+      NitroConfig.current.getGitAttributesGeneratedFlag()
     const file = await createGitAttributes(markAsGenerated, outputDirectory)
     filesAfter.push(file)
   } catch {

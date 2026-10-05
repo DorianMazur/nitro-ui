@@ -1,9 +1,8 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
-import { indent } from '../../utils.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import type { SourceImport } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
-import { SwiftCxxBridgedType } from './SwiftCxxBridgedType.js'
+import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
 
 interface Props {
   /**
@@ -47,15 +46,16 @@ export function createSwiftHybridObjectRegistration({
     [],
     NitroConfig.current
   )
-  const bridge = new SwiftCxxBridgedType(type)
+  const bridge = getHybridObjectBridgeNames(type)
+  const namespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
 
   return {
     swiftRegistrationMethods: `
-public static func create${hybridObjectName}() -> ${bridge.getTypeCode('swift')} {
+public static func create${hybridObjectName}() -> ${namespace}.${bridge.strong} {
   let hybridObject = ${swiftClassName}()
-  return ${indent(bridge.parseFromSwiftToCpp('hybridObject', 'swift'), '  ')}
+  return hybridObject.getCxxWrapper().getCxxPart()
 }
-    `.trim(),
+`.trim(),
     requiredImports: [
       { name: `${HybridTSpecSwift}.hpp`, language: 'c++', space: 'user' },
     ],
@@ -67,6 +67,6 @@ HybridObjectRegistry::registerHybridObjectConstructor(
     return hybridObject;
   }
 );
-      `.trim(),
+`.trim(),
   }
 }

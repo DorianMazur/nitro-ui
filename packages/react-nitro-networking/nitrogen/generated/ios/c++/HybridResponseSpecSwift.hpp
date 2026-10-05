@@ -9,18 +9,8 @@
 
 #include "HybridResponseSpec.hpp"
 
-// Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
-namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 
-// Forward declaration of `ResponseType` to properly resolve imports.
-namespace margelo::nitro::networking { enum class ResponseType; }
-
-#include <string>
-#include <unordered_map>
-#include "ResponseType.hpp"
-#include <NitroModulesCxx/ArrayBuffer.hpp>
-#include <NitroModulesCxx/Promise.hpp>
-
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::networking {
@@ -28,12 +18,11 @@ namespace margelo::nitro::networking {
   /**
    * The C++ part of HybridResponseSpec_cxx.swift.
    *
-   * HybridResponseSpecSwift (C++) accesses HybridResponseSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
+   * HybridResponseSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
    *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridResponseSpec_cxx can directly inherit from the C++ class HybridResponseSpec
-   * to simplify the whole structure and memory management.
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridResponseSpec directly to simplify this structure.
    */
   class HybridResponseSpecSwift: public virtual HybridResponseSpec {
   public:
@@ -44,43 +33,50 @@ namespace margelo::nitro::networking {
 
   public:
     // Get the Swift part
-    inline ReactNitroNetworking::HybridResponseSpec_cxx& getSwiftPart() noexcept {
+    ReactNitroNetworking::HybridResponseSpec_cxx& getSwiftPart() noexcept {
       return _swiftPart;
     }
 
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
       return _swiftPart.getMemorySize();
     }
     bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridResponseSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
+      auto value = std::dynamic_pointer_cast<HybridResponseSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
     }
-    void dispose() noexcept override {
+    void dispose() override {
       _swiftPart.dispose();
     }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
+    std::string toString() override;
 
-  public:
     // Properties
-    std::unordered_map<std::string, std::string> getHeaders() noexcept override;
-    double getStatus() noexcept override;
-    bool getOk() noexcept override;
-    std::string getStatusText() noexcept override;
-    std::string getUrl() noexcept override;
-    bool getRedirected() noexcept override;
-    ResponseType getType() noexcept override;
-    bool getBodyUsed() noexcept override;
-
-  public:
+    std::unordered_map<std::string, std::string> getHeaders() override;
+    ReactNitroNetworking::Record_swift__String_swift__String getHeaders_Swift();
+    double getStatus() override;
+    double getStatus_Swift();
+    bool getOk() override;
+    bool getOk_Swift();
+    std::string getStatusText() override;
+    swift::String getStatusText_Swift();
+    std::string getUrl() override;
+    swift::String getUrl_Swift();
+    bool getRedirected() override;
+    bool getRedirected_Swift();
+    ResponseType getType() override;
+    ReactNitroNetworking::ResponseType getType_Swift();
+    bool getBodyUsed() override;
+    bool getBodyUsed_Swift();
     // Methods
     Promise<ArrayBuffer> arrayBuffer() override;
+    Promise<ArrayBuffer> arrayBuffer_Swift();
     Promise<std::string> json() override;
+    Promise<swift::String> json_Swift();
     Promise<std::string> text() override;
+    Promise<swift::String> text_Swift();
+
+  protected:
+    void loadHybridMethods() override;
 
   private:
     ReactNitroNetworking::HybridResponseSpec_cxx _swiftPart;

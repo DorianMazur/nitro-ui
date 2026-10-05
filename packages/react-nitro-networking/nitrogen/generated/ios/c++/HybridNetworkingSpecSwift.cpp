@@ -6,28 +6,51 @@
 ///
 
 #include "HybridNetworkingSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <optional>
 
 namespace margelo::nitro::networking {
 
-// Properties
-
-
-// Methods
-Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch(const std::string& url) {
-  auto __result = _swiftPart.fetch(url);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+  std::string HybridNetworkingSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
   }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-std::shared_ptr<HybridWebSocketSpec> HybridNetworkingSpecSwift::createWebSocket(const std::string& url) {
-  auto __result = _swiftPart.createWebSocket(url);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+
+  // Properties
+
+  // Methods
+
+  Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch(const std::string& url) {
+    throw std::runtime_error("Networking.fetch: direct C++ to Swift conversion is not yet implemented");
   }
-  auto __value = std::move(__result.value());
-  return __value;
-}
+
+  Promise<ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::fetch_Swift(const swift::String& url) {
+    auto __result = _swiftPart.fetch(url);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  std::shared_ptr<HybridWebSocketSpec> HybridNetworkingSpecSwift::createWebSocket(const std::string& url) {
+    throw std::runtime_error("Networking.createWebSocket: direct C++ to Swift conversion is not yet implemented");
+  }
+
+  ReactNitroNetworking::HybridWebSocketSpec_cxx HybridNetworkingSpecSwift::createWebSocket_Swift(const swift::String& url) {
+    auto __result = _swiftPart.createWebSocket(url);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  void HybridNetworkingSpecSwift::loadHybridMethods() {
+
+    HybridNetworkingSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
+      prototype.registerHybridMethod("createWebSocket", &HybridNetworkingSpecSwift::createWebSocket_Swift);
+    });
+  }
 
 } // namespace margelo::nitro::networking

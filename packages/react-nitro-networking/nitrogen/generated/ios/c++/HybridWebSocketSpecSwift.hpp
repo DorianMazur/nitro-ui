@@ -9,21 +9,8 @@
 
 #include "HybridWebSocketSpec.hpp"
 
-// Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
-namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 
-// Forward declaration of `ListenerSubscription` to properly resolve imports.
-namespace margelo::nitro::networking { struct ListenerSubscription; }
-
-#include <NitroModulesCxx/Promise.hpp>
-#include <NitroModulesCxx/ArrayBuffer.hpp>
-#include <string>
-#include <variant>
-#include "ListenerSubscription.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include <functional>
-#include <exception>
-
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::networking {
@@ -31,12 +18,11 @@ namespace margelo::nitro::networking {
   /**
    * The C++ part of HybridWebSocketSpec_cxx.swift.
    *
-   * HybridWebSocketSpecSwift (C++) accesses HybridWebSocketSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
+   * HybridWebSocketSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
    *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridWebSocketSpec_cxx can directly inherit from the C++ class HybridWebSocketSpec
-   * to simplify the whole structure and memory management.
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridWebSocketSpec directly to simplify this structure.
    */
   class HybridWebSocketSpecSwift: public virtual HybridWebSocketSpec {
   public:
@@ -47,39 +33,40 @@ namespace margelo::nitro::networking {
 
   public:
     // Get the Swift part
-    inline ReactNitroNetworking::HybridWebSocketSpec_cxx& getSwiftPart() noexcept {
+    ReactNitroNetworking::HybridWebSocketSpec_cxx& getSwiftPart() noexcept {
       return _swiftPart;
     }
 
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
       return _swiftPart.getMemorySize();
     }
     bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridWebSocketSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
+      auto value = std::dynamic_pointer_cast<HybridWebSocketSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
     }
-    void dispose() noexcept override {
+    void dispose() override {
       _swiftPart.dispose();
     }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
+    std::string toString() override;
 
-  public:
     // Properties
-
-
-  public:
     // Methods
     Promise<void> send(const std::variant<ArrayBuffer, std::string>& data) override;
+    Promise<void> send_Swift(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& data);
     void close() override;
+    void close_Swift();
     ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) override;
+    ReactNitroNetworking::ListenerSubscription addOnOpenedListener_Swift(const Callback<void()>& listener);
     ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) override;
+    ReactNitroNetworking::ListenerSubscription addOnMessageReceivedListener_Swift(const Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>& listener);
     ListenerSubscription addOnClosedListener(const Callback<void()>& listener) override;
+    ReactNitroNetworking::ListenerSubscription addOnClosedListener_Swift(const Callback<void()>& listener);
     ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) override;
+    ReactNitroNetworking::ListenerSubscription addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener);
+
+  protected:
+    void loadHybridMethods() override;
 
   private:
     ReactNitroNetworking::HybridWebSocketSpec_cxx _swiftPart;

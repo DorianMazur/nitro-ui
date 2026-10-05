@@ -6,26 +6,50 @@
 ///
 
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <optional>
 
 namespace margelo::nitro::core {
 
-// Properties
-
-
-// Methods
-double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) {
-  auto __result = _swiftPart.requestAnimationFrame(callback);
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+  std::string HybridAnimationFrameSchedulerSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
   }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame(double id) {
-  auto __result = _swiftPart.cancelAnimationFrame(std::forward<decltype(id)>(id));
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+
+  // Properties
+
+  // Methods
+
+  double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) {
+    throw std::runtime_error("AnimationFrameScheduler.requestAnimationFrame: direct C++ to Swift conversion is not yet implemented");
   }
-}
+
+  double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift(const Callback<void(double)>& callback) {
+    auto __result = _swiftPart.requestAnimationFrame(callback);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame(double id) {
+    throw std::runtime_error("AnimationFrameScheduler.cancelAnimationFrame: direct C++ to Swift conversion is not yet implemented");
+  }
+
+  void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift(double id) {
+    auto __result = _swiftPart.cancelAnimationFrame(id);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridAnimationFrameSchedulerSpecSwift::loadHybridMethods() {
+
+    HybridAnimationFrameSchedulerSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("requestAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift);
+      prototype.registerHybridMethod("cancelAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift);
+    });
+  }
 
 } // namespace margelo::nitro::core
