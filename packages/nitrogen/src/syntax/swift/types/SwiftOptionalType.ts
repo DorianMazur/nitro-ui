@@ -1,0 +1,81 @@
+import type { CppHelper } from '../../c++/CppHelper.js'
+import type { Language } from '../../../getPlatformSpecs.js'
+import type { SourceFile, SourceImport } from '../../SourceFile.js'
+import { OptionalType } from '../../types/OptionalType.js'
+import type { GetCodeOptions } from '../../types/Type.js'
+import { wrapSwiftType } from '../wrapSwiftType.js'
+import type { SwiftType } from './SwiftType.js'
+
+export class SwiftOptionalType extends OptionalType implements SwiftType {
+  override readonly wrappingType: SwiftType
+
+  constructor(type: OptionalType) {
+    const wrappingType = wrapSwiftType(type.wrappingType)
+    super(wrappingType)
+    this.wrappingType = wrappingType
+  }
+
+  get canExportToCpp(): boolean {
+    return this.wrappingType.canExportToCpp
+  }
+  get isReferenceType(): boolean {
+    return false
+  }
+
+  get canImportFromCpp(): boolean {
+    // TODO: Import swift::Optional directly once Swift supports round-tripping it:
+    // https://github.com/swiftlang/swift/issues/76024
+    return false
+  }
+  get needsSwiftConversion(): boolean {
+    return this.wrappingType.needsSwiftConversion
+  }
+  fromSwift(value: string): string {
+    if (this.needsSwiftConversion) {
+      return `${value}.map { ${this.wrappingType.fromSwift('$0')} }`
+    }
+    return value
+  }
+  toSwift(value: string): string {
+    if (this.needsSwiftConversion) {
+      return `${value}.map { ${this.wrappingType.toSwift('$0')} }`
+    }
+    return value
+  }
+
+  override getCode(language: Language, options?: GetCodeOptions): string {
+    switch (language) {
+      case 'c++':
+        return `swift::Optional<${this.wrappingType.getCode(language, options)}>`
+      default:
+        return super.getCode(language, options)
+    }
+  }
+
+  override getExtraFiles(): SourceFile[] {
+    return this.wrappingType.getExtraFiles()
+  }
+
+  get requiredCppHelpers(): CppHelper[] {
+    return this.wrappingType.requiredCppHelpers
+  }
+
+  override getRequiredImports(
+    language: Language,
+    context: 'header' | 'implementation' = 'implementation'
+  ): SourceImport[] {
+    if (language !== 'c++') return super.getRequiredImports(language)
+    const imports: SourceImport[] = this.wrappingType.getRequiredImports(
+      'c++',
+      context
+    )
+    if (context === 'implementation') {
+      imports.push({
+        language: 'c++',
+        name: 'NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp',
+        space: 'system',
+      })
+    }
+    return imports
+  }
+}
