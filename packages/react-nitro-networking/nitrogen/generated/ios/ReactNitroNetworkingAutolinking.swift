@@ -14,11 +14,8 @@ import ReactNitroNetworkingAppleCxx
 public final class ReactNitroNetworkingAutolinking {
   public typealias bridge = margelo.nitro.networking.swift_bridge
 
-  public static func createNetworking() -> bridge.std__shared_ptr_HybridNetworkingSpec_ {
+  public static func createNetworking() -> margelo.nitro.networking.swift_bridge.std__shared_ptr_HybridNetworkingSpec_ {
     let hybridObject = HybridNetworking()
-    return { () -> bridge.std__shared_ptr_HybridNetworkingSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject.getCxxWrapper().getCxxPart()
   }
 }
