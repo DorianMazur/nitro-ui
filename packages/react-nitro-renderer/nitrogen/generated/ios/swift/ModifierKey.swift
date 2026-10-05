@@ -8,9 +8,19 @@
 import ReactNitroRendererAppleCxx
 
 /**
- * Represents the JS union `ModifierKey`, backed by a C++ enum.
+ * Represents the JS union `ModifierKey`.
  */
-public typealias ModifierKey = margelo.nitro.renderer.ModifierKey
+@_expose(Cxx)
+public enum ModifierKey: Int32, Sendable {
+  case `command` = 0
+  case `alternate` = 1
+  case `control` = 2
+  case `shift` = 3
+
+  public static func fromRawValue(_ value: Int32) -> Self {
+    return Self(rawValue: value)!
+  }
+}
 
 public extension ModifierKey {
   /**

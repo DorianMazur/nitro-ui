@@ -44,6 +44,7 @@ def add_nitrogen_files(spec)
   spec.private_header_files = current_private_header_files + [
     # iOS specific specs
     "nitrogen/generated/ios/c++/HybridApplicationSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+HybridViewControllerSpec_cxx.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+HybridWindowSpec_cxx.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+HybridWindowSceneSpec_cxx.hpp",
     "nitrogen/generated/ios/c++/HybridLabelSpecSwift.hpp",
@@ -57,6 +58,8 @@ def add_nitrogen_files(spec)
     "nitrogen/generated/ios/c++/HybridViewSpecSwift.hpp",
     "nitrogen/generated/ios/c++/JSIConverter+Frame.hpp",
     "nitrogen/generated/ios/c++/HybridViewControllerSpecSwift.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+ListenerSubscription.hpp",
+    "nitrogen/generated/ios/c++/JSIConverter+ModifierKey.hpp",
     "nitrogen/generated/ios/c++/HybridWindowSpecSwift.hpp",
     "nitrogen/generated/ios/c++/HybridWindowSceneSpecSwift.hpp",
     # Views are framework-specific and should be private
