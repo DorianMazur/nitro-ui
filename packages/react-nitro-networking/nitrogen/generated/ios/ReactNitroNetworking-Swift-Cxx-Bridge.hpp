@@ -10,6 +10,34 @@
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 
+// Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
+
+namespace margelo::nitro::networking::swift_bridge {
+  using Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ = Result<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>;
+  using Result_void_ = Result<void*>;
+} // namespace margelo::nitro::networking::swift_bridge
+
+#include <NitroModulesCxx/Promise.hpp>
+
+// Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
+
+namespace margelo::nitro {
+extern template Promise<ReactNitroNetworking::HybridResponseSpec_cxx> Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::pending();
+extern template void Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::reject(std::exception_ptr&&) const;
+extern template void Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::addOnRejectedListener(Promise<ReactNitroNetworking::HybridResponseSpec_cxx>::OnRejectedFunc) const;
+}
+
+namespace margelo::nitro::networking::swift_bridge {
+  using Promise_ReactNitroNetworking__HybridResponseSpec_cxx = Promise<ReactNitroNetworking::HybridResponseSpec_cxx>;
+  void resolve_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, const void* NON_NULL value);
+  void listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
+} // namespace margelo::nitro::networking::swift_bridge
+
+#include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModulesCxx/Promise.hpp>
+
 namespace margelo::nitro::networking::swift_bridge {
   using Result_Promise_void_ = Result<Promise<void>>;
   using Result_void = Result<void>;
@@ -316,15 +344,6 @@ namespace margelo::nitro::networking::swift_bridge {
   }
   inline Result_Promise_void__ create_Result_Promise_void__(const std::exception_ptr& error) noexcept {
     return Result<Promise<void>>::withError(error);
-  }
-
-  // pragma MARK: Result<void>
-  using Result_void_ = Result<void>;
-  inline Result_void_ create_Result_void_() noexcept {
-    return Result<void>::withValue();
-  }
-  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
-    return Result<void>::withError(error);
   }
 
   // pragma MARK: Result<ListenerSubscription>
