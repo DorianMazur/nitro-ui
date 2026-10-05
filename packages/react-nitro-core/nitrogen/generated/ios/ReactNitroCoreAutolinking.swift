@@ -14,35 +14,23 @@ import ReactNitroCoreAppleCxx
 public final class ReactNitroCoreAutolinking {
   public typealias bridge = margelo.nitro.core.swift_bridge
 
-  public static func createLogger() -> bridge.std__shared_ptr_HybridLoggerSpec_ {
+  public static func createLogger() -> margelo.nitro.core.swift_bridge.std__shared_ptr_HybridLoggerSpec_ {
     let hybridObject = HybridLogger()
-    return { () -> bridge.std__shared_ptr_HybridLoggerSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject.getCxxWrapper().getCxxPart()
   }
 
-  public static func createPerformance() -> bridge.std__shared_ptr_HybridPerformanceSpec_ {
+  public static func createPerformance() -> margelo.nitro.core.swift_bridge.std__shared_ptr_HybridPerformanceSpec_ {
     let hybridObject = HybridPerformance()
-    return { () -> bridge.std__shared_ptr_HybridPerformanceSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject.getCxxWrapper().getCxxPart()
   }
 
-  public static func createTimers() -> bridge.std__shared_ptr_HybridTimersSpec_ {
+  public static func createTimers() -> margelo.nitro.core.swift_bridge.std__shared_ptr_HybridTimersSpec_ {
     let hybridObject = HybridTimers()
-    return { () -> bridge.std__shared_ptr_HybridTimersSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject.getCxxWrapper().getCxxPart()
   }
 
-  public static func createAnimationFrameScheduler() -> bridge.std__shared_ptr_HybridAnimationFrameSchedulerSpec_ {
+  public static func createAnimationFrameScheduler() -> margelo.nitro.core.swift_bridge.std__shared_ptr_HybridAnimationFrameSchedulerSpec_ {
     let hybridObject = HybridAnimationFrameScheduler()
-    return { () -> bridge.std__shared_ptr_HybridAnimationFrameSchedulerSpec_ in
-      let __cxxWrapped = hybridObject.getCxxWrapper()
-      return __cxxWrapped.getCxxPart()
-    }()
+    return hybridObject.getCxxWrapper().getCxxPart()
   }
 }
