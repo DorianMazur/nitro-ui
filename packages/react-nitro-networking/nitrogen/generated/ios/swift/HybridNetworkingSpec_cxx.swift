@@ -138,7 +138,7 @@ open class HybridNetworkingSpec_cxx {
   public final func createWebSocket(url: String) -> bridge.Result_void_ {
     do {
       let value = try __implementation.createWebSocket(url: url)
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(Unmanaged.passRetained(value.getCxxWrapper()).toOpaque())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

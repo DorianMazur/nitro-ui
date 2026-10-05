@@ -42,7 +42,7 @@ export function wrapSwiftType(type: Type): SwiftType {
     case 'void':
       return new SwiftVoidType()
     case 'unsafe-void-pointer':
-      return new SwiftUnsafeVoidPointerType()
+      return getTypeAs(type, SwiftUnsafeVoidPointerType)
     case 'enum':
       return new SwiftEnumType(getTypeAs(type, EnumType))
     case 'callback':

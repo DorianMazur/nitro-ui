@@ -28,7 +28,7 @@ export function createSwiftHybridObjectConverter(
   const cppHybridObjectConverter = `JSIConverter<${hybridObjectType.getCode('c++', { fullyQualified: true })}>`
   const fromJSIBody = `
 auto hybridSpec = ${cppHybridObjectConverter}::fromJSI(runtime, value);
-return ${cppWrapperType}::fromUnsafe(${getSwiftPartFunction}(hybridSpec));
+return ${type.pointer.takeRetained(`${getSwiftPartFunction}(hybridSpec)`, 'c++')};
 `.trim()
   // TODO: Call value.getCxxPart() once borrowing class methods export as const:
   // https://github.com/swiftlang/swift/pull/92862

@@ -129,7 +129,7 @@ open class HybridApplicationSpec_cxx {
   public final func createViewController() -> bridge.Result_void_ {
     do {
       let value = try __implementation.createViewController()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(Unmanaged.passRetained(value.getCxxWrapper()).toOpaque())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }
@@ -138,7 +138,7 @@ open class HybridApplicationSpec_cxx {
   public final func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
     do {
       let value = try __implementation.createWindow(scene: scene.getHybridWindowSceneSpec(), viewController: viewController.getHybridViewControllerSpec())
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(Unmanaged.passRetained(value.getCxxWrapper()).toOpaque())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

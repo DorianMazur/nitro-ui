@@ -7,14 +7,19 @@ import { PromiseType } from '../../types/PromiseType.js'
 import { createSwiftPromiseBridge } from '../SwiftPromise.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import type { SwiftType } from './SwiftType.js'
+import { SwiftBorrowedPointerType } from './SwiftBorrowedPointerType.js'
 
 export class SwiftPromiseType extends PromiseType implements SwiftType {
   override readonly resultingType: SwiftType
+  readonly resultPointer: SwiftBorrowedPointerType | undefined
 
   constructor(readonly type: PromiseType) {
     const resultingType = wrapSwiftType(type.resultingType)
     super(resultingType)
     this.resultingType = resultingType
+    this.resultPointer = resultingType.canImportFromCpp
+      ? undefined
+      : new SwiftBorrowedPointerType(resultingType)
   }
 
   override get specializationName(): string {
@@ -88,14 +93,15 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
         },
       },
     ]
-    if (this.resultingType.canImportFromCpp) return helpers
+    const pointer = this.resultPointer
+    if (pointer == null) return helpers
 
     const imports = this.getRequiredImports('c++', 'implementation')
     const createSignature = `${alias} create_${alias}()`
     const rejectSignature = `void reject_${alias}(const ${alias}& promise, std::exception_ptr error)`
     const rejectedSignature = `void listenRejected_${alias}(const ${alias}& promise, std::function<void(const std::exception_ptr&)> listener)`
-    const resolveSignature = `void resolve_${alias}(const ${alias}& promise, const void* NON_NULL value)`
-    const listenSignature = `void listen_${alias}(const ${alias}& promise, std::function<void(const void* NON_NULL)> listener)`
+    const resolveSignature = `void resolve_${alias}(const ${alias}& promise, ${pointer.getCode('c++')} NON_NULL value)`
+    const listenSignature = `void listen_${alias}(const ${alias}& promise, std::function<void(${pointer.getCode('c++')} NON_NULL)> listener)`
     const payload = this.resultingType.getCode('c++')
     helpers.push(
       {
@@ -122,20 +128,24 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
       {
         header: { code: `${resolveSignature};`, requiredImports: [] },
         implementation: {
-          code: `${resolveSignature} {
-  promise.resolve(NitroModulesAppleSwift::copySwiftValue<${payload}>(value));
-}`,
+          code: `
+${resolveSignature} {
+  promise.resolve(${pointer.copyValue('value', 'c++')});
+}
+`.trim(),
           requiredImports: imports,
         },
       },
       {
         header: { code: `${listenSignature};`, requiredImports: [] },
         implementation: {
-          code: `${listenSignature} {
+          code: `
+${listenSignature} {
   promise.addOnResolvedListener([listener = std::move(listener)](const ${payload}& value) {
-    NitroModulesAppleSwift::withSwiftValue(value, listener);
+    ${pointer.withCppPointer('value', 'listener')};
   });
-}`,
+}
+`.trim(),
           requiredImports: imports,
         },
       }

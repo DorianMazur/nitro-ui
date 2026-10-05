@@ -9,6 +9,7 @@ import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
 import type { SourceFile } from '../SourceFile.js'
 
 import { createSwiftHybridMethod } from './SwiftHybridMethod.js'
+import { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
 
 export function createSwiftHybridObjectCxxBridge(
   spec: HybridObjectSpec
@@ -17,6 +18,8 @@ export function createSwiftHybridObjectCxxBridge(
   const swiftModuleName = spec.config.getIosModuleName()
   const cppNamespace = spec.config.getCxxNamespace('c++')
   const type = new HybridObjectType(spec)
+  const swiftType = new SwiftHybridObjectType(type)
+  const pointer = swiftType.pointer
   const bridgeNames = getHybridObjectBridgeNames(type)
   const baseHybridObjects = type.baseTypes.map((base) => ({
     name: getHybridObjectName(base.hybridObjectName),
@@ -122,7 +125,7 @@ open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects
    * This acquires one additional strong reference on the object!
    */
   public ${hasBase ? 'override ' : ''}func toUnsafe() -> UnsafeMutableRawPointer {
-    return Unmanaged.passRetained(self).toOpaque()
+    return ${pointer.retain('self', 'swift')}
   }
 
   /**
@@ -131,7 +134,7 @@ open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects
    * This removes one strong reference from the object!
    */
   public ${hasBase ? 'override ' : ''}class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> ${hybridObjectNames.HybridTSpecCxx} {
-    return Unmanaged<${hybridObjectNames.HybridTSpecCxx}>.fromOpaque(pointer).takeRetainedValue()
+    return ${pointer.takeRetained('pointer', 'swift')}
   }
 
   /**

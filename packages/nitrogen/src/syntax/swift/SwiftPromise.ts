@@ -43,7 +43,8 @@ addOnResolvedListener(.init { () -> Void in
 `.trim()
   } else {
     // Resolve a payload, either directly or through borrowed Swift storage.
-    if (bridgedResultType.canImportFromCpp) {
+    const pointer = type.resultPointer
+    if (pointer == null) {
       resolveBody = `resolve(consuming: ${bridgedResultType.fromSwift('result')})`
       addOnResolvedListenerBody = `
 addOnResolvedListener(.init { (value: ${bridgedResultType.getCode('swift')}) -> Void in
@@ -51,15 +52,16 @@ addOnResolvedListener(.init { (value: ${bridgedResultType.getCode('swift')}) -> 
 })
 `.trim()
     } else {
-      resolveBody = `
-withUnsafePointer(to: ${bridgedResultType.fromSwift('result')}) { (pointer: UnsafePointer<${bridgedResultType.getCode('swift')}>) -> Void in
-  bridge.resolve_${swiftClassName}(self, pointer)
-}
-`.trim()
+      resolveBody = pointer.withPointer(
+        'result',
+        'pointer',
+        'Void',
+        `bridge.resolve_${swiftClassName}(self, pointer)`
+      )
       // Swift drops nullability annotations from std::function template parameters.
       addOnResolvedListenerBody = `
-bridge.listen_${swiftClassName}(self, .init { (pointer: UnsafeRawPointer?) -> Void in
-  let value = pointer!.load(as: ${bridgedResultType.getCode('swift')}.self)
+bridge.listen_${swiftClassName}(self, .init { (pointer: ${pointer.getCode('swift')}?) -> Void in
+  let value = ${pointer.copyValue('pointer!', 'swift')}
   listener(${bridgedResultType.toSwift('value')})
 })
 `.trim()

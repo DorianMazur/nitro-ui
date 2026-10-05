@@ -12,12 +12,14 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
 import type { SwiftType } from './SwiftType.js'
+import { SwiftRetainedPointerType } from './SwiftRetainedPointerType.js'
 
 export class SwiftHybridObjectType
   extends HybridObjectType
   implements SwiftType
 {
   override readonly baseTypes: SwiftHybridObjectType[]
+  readonly pointer: SwiftRetainedPointerType
 
   constructor(readonly type: HybridObjectType) {
     const baseTypes = type.baseTypes.map(
@@ -30,6 +32,7 @@ export class SwiftHybridObjectType
       type.sourceConfig
     )
     this.baseTypes = baseTypes
+    this.pointer = new SwiftRetainedPointerType(this)
   }
 
   get name(): string {
@@ -105,6 +108,7 @@ export class SwiftHybridObjectType
     return imports
   }
   private createCppHelpers(): CppHelper[] {
+    const pointer = this.pointer
     const type = this.type
     const bridge = getHybridObjectBridgeNames(type)
     const names = getHybridObjectName(type.hybridObjectName)
@@ -138,11 +142,12 @@ export class SwiftHybridObjectType
         'c++',
         names.HybridTSpecSwift
       )
-      const wrapper = `${this.moduleName}::${names.HybridTSpecCxx}`
-      createBody = `return std::make_shared<${implementation}>(${wrapper}::fromUnsafe(pointer));`
-      getBody = `auto wrapper = std::dynamic_pointer_cast<${implementation}>(value);
+      createBody = `return std::make_shared<${implementation}>(${pointer.takeRetained('pointer', 'c++')});`
+      getBody = `
+auto wrapper = std::dynamic_pointer_cast<${implementation}>(value);
 if (!wrapper) throw std::runtime_error("${names.HybridTSpec} is not implemented in Swift");
-return wrapper->getSwiftPart().toUnsafe();`
+return ${pointer.retain('wrapper->getSwiftPart()', 'c++')};
+`.trim()
       implementationImports = [
         {
           language: 'c++',
@@ -173,14 +178,22 @@ return wrapper->getSwiftPart().toUnsafe();`
       {
         header: { code: `${createSignature};`, requiredImports: [] },
         implementation: {
-          code: `${createSignature} {\n  ${indent(createBody, '  ')}\n}`,
+          code: `
+${createSignature} {
+  ${indent(createBody, '  ')}
+}
+`.trim(),
           requiredImports: implementationImports,
         },
       },
       {
         header: { code: `${getSignature};`, requiredImports: [] },
         implementation: {
-          code: `${getSignature} {\n  ${indent(getBody, '  ')}\n}`,
+          code: `
+${getSignature} {
+  ${indent(getBody, '  ')}
+}
+`.trim(),
           requiredImports: implementationImports,
         },
       },

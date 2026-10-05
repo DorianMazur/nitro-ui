@@ -4,7 +4,9 @@ import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import { Method } from '../Method.js'
 import { Parameter } from '../Parameter.js'
 import { SwiftResultType } from './types/SwiftResultType.js'
-import { SwiftUnsafeVoidPointerType } from './types/SwiftUnsafeVoidPointerType.js'
+import { SwiftRetainedPointerType } from './types/SwiftRetainedPointerType.js'
+import { SwiftBorrowedPointerType } from './types/SwiftBorrowedPointerType.js'
+import { SwiftOutPointerType } from './types/SwiftOutPointerType.js'
 import { SwiftVoidType } from './types/SwiftVoidType.js'
 import { addKnownType } from '../createType.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
@@ -42,30 +44,30 @@ export function createSwiftHybridMethod(
     ),
   ]
   const returnsVoid = method.returnType.kind === 'void'
-  const needsParameterPointers = swiftParameterTypes.map(
-    (type) => !type.canExportToCpp
+  const parameterPointers = swiftParameterTypes.map((type) =>
+    type.canExportToCpp ? undefined : new SwiftBorrowedPointerType(type)
   )
   // A class reference can cross the result boundary as an owned opaque pointer.
-  const returnsRetainedObject = isThrowing && swiftResultType.isReferenceType
+  const retainedResult =
+    isThrowing && swiftResultType.isReferenceType
+      ? new SwiftRetainedPointerType(swiftResultType)
+      : undefined
   // Swift cannot import Result<T> while a Swift-native T is incomplete.
   // Return Result<void> alongside its value buffer; Core constructs Result<T>.
-  const needsResultPointer =
+  const resultPointer =
     !swiftResultType.canExportToCpp ||
     (isThrowing &&
       !swiftResultType.canImportFromCpp &&
-      !returnsRetainedObject)
+      retainedResult == null)
+      ? new SwiftOutPointerType(swiftResultType)
+      : undefined
   const wrapsResult =
     isThrowing ||
-    needsResultPointer ||
-    needsParameterPointers.some(
-      (needsParameterPointer) => needsParameterPointer
-    )
+    resultPointer != null ||
+    parameterPointers.some((p) => p != null)
   const resultType = new SwiftResultType(
-    returnsRetainedObject
-      ? new SwiftUnsafeVoidPointerType()
-      : needsResultPointer
-        ? new SwiftVoidType()
-        : swiftResultType
+    retainedResult ??
+      (resultPointer != null ? new SwiftVoidType() : swiftResultType)
   )
   const cppResultAlias = resultType.specializationName
   if (wrapsResult)
@@ -75,13 +77,13 @@ export function createSwiftHybridMethod(
       'swift'
     )
   const cppArguments = method.parameters.map((p, i) =>
-    needsParameterPointers[i]
+    parameterPointers[i]
       ? `__${p.type.escapedName}Pointer`
       : p.type.escapedName
   )
-  if (needsResultPointer) cppArguments.push('__outResult')
+  if (resultPointer) cppArguments.push('__outResult')
   let cppSwiftInvocation = `_swiftPart.${method.name}(${cppArguments.join(', ')})`
-  if (needsResultPointer) {
+  if (resultPointer) {
     cppSwiftInvocation = `
 withSwiftResult<${swiftResultType.getCode('c++')}>([&](void* __outResult) {
   return ${cppSwiftInvocation};
@@ -90,28 +92,28 @@ withSwiftResult<${swiftResultType.getCode('c++')}>([&](void* __outResult) {
   }
   let cppMethodBody: string
   let cppResultAccess = '__result.'
-  if (
-    needsParameterPointers.some(
-      (needsParameterPointer) => needsParameterPointer
-    )
-  ) {
-    const cppResultType = returnsRetainedObject
+  if (parameterPointers.some((p) => p != null)) {
+    const cppResultType = retainedResult
       ? resultType.getCode('c++')
       : `Result<${swiftResultType.getCode('c++')}>`
     let cppBorrowedInvocation = `__result.emplace(${cppSwiftInvocation});`
-    for (let i = method.parameters.length - 1; i >= 0; i--) {
-      const parameter = method.parameters[i]!
-      if (needsParameterPointers[i]) {
+    const borrowedParameters = method.parameters.map((parameter, index) => ({
+      parameter,
+      pointer: parameterPointers[index],
+    }))
+    for (const { parameter, pointer } of borrowedParameters.toReversed()) {
+      if (pointer != null) {
         // Do not unwind C++ exceptions through Swift's borrowed pointer scopes.
-        cppBorrowedInvocation = `
-NitroModulesAppleSwift::withSwiftValue(${parameter.type.escapedName}, [&](const void* __${parameter.type.escapedName}Pointer) {
+        const consumer = `
+[&](${pointer.getCode('c++')} __${parameter.type.escapedName}Pointer) {
   try {
     ${indent(cppBorrowedInvocation, '    ')}
   } catch (...) {
     __result.emplace(${cppResultType}::withError(std::current_exception()));
   }
-});
+}
 `.trim()
+        cppBorrowedInvocation = `${pointer.withCppPointer(parameter.type.escapedName, consumer)};`
       }
     }
     cppMethodBody = `
@@ -131,10 +133,10 @@ if (${cppResultAccess}hasError()) [[unlikely]] {
   std::rethrow_exception(${cppResultAccess}error());
 }
 `.trim()
-    if (returnsRetainedObject) {
+    if (retainedResult) {
       cppMethodBody = `
 ${cppMethodBody}
-return ${swiftResultType.getCode('c++')}::fromUnsafe(${cppResultAccess}value());
+return ${retainedResult.takeRetained(`${cppResultAccess}value()`, 'c++')};
 `.trim()
     } else if (!returnsVoid) {
       cppMethodBody = `
@@ -161,21 +163,22 @@ return std::move(${cppResultAccess}value());
     `prototype.${registrationMethod}("${registrationName}", &${hybridObjectNames.HybridTSpecSwift}::${swiftSpecializedMethod.name});`,
   ]
 
-  const swiftParameterDeclarations = swiftParameters.map((p, i) =>
-    needsParameterPointers[i]
-      ? `${p.type.escapedName}: UnsafeRawPointer`
+  const swiftParameterDeclarations = swiftParameters.map((p, i) => {
+    const pointer = parameterPointers[i]
+    return pointer != null
+      ? `${p.type.escapedName}: ${pointer.getCode('swift')}`
       : p.getCode('swift')
-  )
-  if (needsResultPointer) {
-    swiftParameterDeclarations.push('__outResult: UnsafeMutableRawPointer')
+  })
+  if (resultPointer != null) {
+    swiftParameterDeclarations.push(
+      `__outResult: ${resultPointer.getCode('swift')}`
+    )
   }
   const swiftArguments = method.parameters.map((parameter, index) => {
-    const swiftParameterType = swiftParameterTypes[index]!
-    let swiftArgument = parameter.type.escapedName
-    if (needsParameterPointers[index]) {
-      swiftArgument = `${swiftArgument}.load(as: ${swiftParameterType.getCode('swift')}.self)`
-    }
-    return swiftParameterType.toSwift(swiftArgument)
+    const pointer = parameterPointers[index]
+    return pointer != null
+      ? pointer.toSwift(parameter.type.escapedName)
+      : swiftParameterTypes[index]!.toSwift(parameter.type.escapedName)
   })
   const namedSwiftArguments = method.parameters
     .map((parameter, index) => `${parameter.name}: ${swiftArguments[index]}`)
@@ -197,13 +200,14 @@ return std::move(${cppResultAccess}value());
   let swiftMethodBody = swiftInvocation
   let swiftReturnType = swiftResultType.getCode('swift')
   if (!returnsVoid) {
-    let swiftConvertedResult = swiftResultType.fromSwift('value')
-    if (returnsRetainedObject) swiftConvertedResult += '.toUnsafe()'
+    const swiftConvertedResult = (
+      retainedResult ?? swiftResultType
+    ).fromSwift('value')
     swiftMethodBody = `let value = ${swiftInvocation}`
-    if (needsResultPointer) {
+    if (resultPointer) {
       swiftMethodBody = `
 ${swiftMethodBody}
-__outResult.assumingMemoryBound(to: ${swiftResultType.getCode('swift')}.self).initialize(to: ${swiftConvertedResult})
+${resultPointer.initialize('__outResult', swiftConvertedResult, 'swift')}
 `.trim()
     } else if (wrapsResult) {
       swiftMethodBody = `
@@ -219,7 +223,7 @@ return ${swiftConvertedResult}
   }
   if (wrapsResult) {
     swiftReturnType = `bridge.${cppResultAlias}`
-    if (returnsVoid || needsResultPointer) {
+    if (returnsVoid || resultPointer) {
       swiftMethodBody = `
 ${swiftMethodBody}
 return bridge.${cppResultAlias}.withValue()

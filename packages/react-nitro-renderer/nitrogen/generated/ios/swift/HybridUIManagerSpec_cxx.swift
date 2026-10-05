@@ -129,7 +129,7 @@ open class HybridUIManagerSpec_cxx {
   public final func createView() -> bridge.Result_void_ {
     do {
       let value = try __implementation.createView()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(Unmanaged.passRetained(value.getCxxWrapper()).toOpaque())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }
@@ -138,7 +138,7 @@ open class HybridUIManagerSpec_cxx {
   public final func createLabel() -> bridge.Result_void_ {
     do {
       let value = try __implementation.createLabel()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(Unmanaged.passRetained(value.getCxxWrapper()).toOpaque())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }
