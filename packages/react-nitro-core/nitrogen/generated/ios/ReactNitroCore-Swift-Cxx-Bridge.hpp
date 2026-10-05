@@ -10,6 +10,12 @@
 #include <NitroModulesCxx/Callback.hpp>
 
 namespace margelo::nitro::core::swift_bridge {
+  using Callback_void_double = Callback<void(double)>;
+} // namespace margelo::nitro::core::swift_bridge
+
+#include <NitroModulesCxx/Callback.hpp>
+
+namespace margelo::nitro::core::swift_bridge {
   using Callback_void = Callback<void()>;
 } // namespace margelo::nitro::core::swift_bridge
 
