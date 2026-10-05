@@ -5,6 +5,7 @@ import { NamedWrappingType } from '../types/NamedWrappingType.js'
 import { OptionalType } from '../types/OptionalType.js'
 import { RecordType } from '../types/RecordType.js'
 import { StructType } from '../types/StructType.js'
+import { VariantType } from '../types/VariantType.js'
 import type { Type } from '../types/Type.js'
 import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
 import { SwiftArrayType } from './types/SwiftArrayType.js'
@@ -14,6 +15,7 @@ import { SwiftOptionalType } from './types/SwiftOptionalType.js'
 import { SwiftRecordType } from './types/SwiftRecordType.js'
 import { SwiftStringType } from './types/SwiftStringType.js'
 import { SwiftStructType } from './types/SwiftStructType.js'
+import { SwiftVariantType } from './types/SwiftVariantType.js'
 import { SwiftDirectType } from './types/SwiftDirectType.js'
 import type { SwiftType } from './types/SwiftType.js'
 
@@ -44,6 +46,8 @@ export function wrapSwiftType(type: Type): SwiftType {
       return new SwiftErrorType()
     case 'struct':
       return new SwiftStructType(getTypeAs(type, StructType))
+    case 'variant':
+      return new SwiftVariantType(getTypeAs(type, VariantType))
     default:
       throw new Error(`Swift interop for ${type.kind} is not yet implemented`)
   }
