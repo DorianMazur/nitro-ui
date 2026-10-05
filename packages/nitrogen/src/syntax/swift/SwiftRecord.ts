@@ -14,6 +14,7 @@ export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
     .getRequiredImports('swift')
     .map((i) => `import ${i.name}`)
   swiftImports.push(
+    'import NitroModulesAppleCxx',
     'import NitroModulesAppleSwift',
     'import CxxStdlib',
     `import ${NitroConfig.current.getIosModuleName()}AppleCxx`
@@ -54,6 +55,19 @@ public struct ${swiftStructName} {
 
   public borrowing func makeCursor() -> Cursor {
     return Cursor(storage)
+  }
+
+  public borrowing func forEach(_ consumer: margelo.nitro.SwiftDictionaryConsumer) {
+    for entry in storage {
+      let key = ${swiftKeyType.fromSwift('entry.key')}
+      let value = ${swiftValueType.fromSwift('entry.value')}
+      let shouldContinue = withUnsafePointer(to: key) { keyPointer in
+        withUnsafePointer(to: value) { valuePointer in
+          consumer.call(keyPointer, valuePointer)
+        }
+      }
+      if !shouldContinue { break }
+    }
   }
 
   public struct Cursor {

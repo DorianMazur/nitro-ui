@@ -5,6 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+import NitroModulesAppleCxx
 import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroNetworkingAppleCxx
@@ -27,6 +28,19 @@ public struct Record_swift__String_swift__String {
 
   public borrowing func makeCursor() -> Cursor {
     return Cursor(storage)
+  }
+
+  public borrowing func forEach(_ consumer: margelo.nitro.SwiftDictionaryConsumer) {
+    for entry in storage {
+      let key = entry.key
+      let value = entry.value
+      let shouldContinue = withUnsafePointer(to: key) { keyPointer in
+        withUnsafePointer(to: value) { valuePointer in
+          consumer.call(keyPointer, valuePointer)
+        }
+      }
+      if !shouldContinue { break }
+    }
   }
 
   public struct Cursor {

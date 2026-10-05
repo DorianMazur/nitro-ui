@@ -32,6 +32,7 @@ ${createFileMetadataString(filename, '///')}
 // Private C++ implementation includes. Never import this umbrella from Swift.
 // Include Swift defined types
 #include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
+#include <NitroModulesAppleCxx/SwiftDictionaryConsumer.hpp>
 #include <NitroModulesAppleCxx/SwiftValueCallbacks.hpp>
 #include "NitroModulesAppleSwift-Swift.h"
 #if __has_include("${moduleName}-Swift.h")
