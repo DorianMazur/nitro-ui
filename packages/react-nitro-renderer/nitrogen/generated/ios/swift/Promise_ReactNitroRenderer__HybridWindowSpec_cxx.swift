@@ -17,7 +17,7 @@ extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: Promise {
   private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func resolve(result: (any HybridWindowSpec)) {
-    withUnsafePointer(to: result.getCxxWrapper()) { pointer in
+    withUnsafePointer(to: result.getCxxWrapper()) { (pointer: UnsafePointer<HybridWindowSpec_cxx>) -> Void in
       bridge.resolve_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, pointer)
     }
   }
@@ -26,13 +26,13 @@ extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: Promise {
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridWindowSpec)) -> Void) {
-    bridge.listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, .init { pointer in
+    bridge.listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, .init { (pointer: UnsafeRawPointer?) -> Void in
       let value = pointer!.load(as: HybridWindowSpec_cxx.self)
       listener(value.getHybridWindowSpec())
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    addOnRejectedListener(.init { exceptionPtr in
+    addOnRejectedListener(.init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -61,7 +61,7 @@ extension Promise<(any HybridWindowSpec)> where Self == Promise_ReactNitroRender
     _ run: sending @escaping @isolated(any) () async throws -> (any HybridWindowSpec)
   ) -> Self {
     let promise = Promise_ReactNitroRenderer__HybridWindowSpec_cxx.__pending()
-    Task(priority: priority) {
+    Task(priority: priority) { () async -> Void in
       do {
         promise.resolve(result: try await run())
       } catch {
@@ -76,7 +76,7 @@ extension Promise<(any HybridWindowSpec)> where Self == Promise_ReactNitroRender
     _ run: @escaping @Sendable () throws -> (any HybridWindowSpec)
   ) -> Self {
     let promise = Promise_ReactNitroRenderer__HybridWindowSpec_cxx.__pending()
-    queue.async {
+    queue.async { () -> Void in
       do {
         promise.resolve(result: try run())
       } catch {
@@ -93,10 +93,10 @@ extension Promise<(any HybridWindowSpec)> {
       return self
     } else {
       let promise = Promise_ReactNitroRenderer__HybridWindowSpec_cxx.__pending()
-      self.addOnResolvedListener { result in
+      self.addOnResolvedListener { (result: (any HybridWindowSpec)) -> Void in
         promise.resolve(result: result)
       }
-      self.addOnRejectedListener { error in
+      self.addOnRejectedListener { (error: any Error) -> Void in
         promise.reject(error: error)
       }
       return promise

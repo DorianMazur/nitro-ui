@@ -27,7 +27,7 @@ extension Callback_void_double: Callback {
     __callAndForget(arguments)
   }
   public init(_ closure: @escaping (Double) -> Return) {
-    self = Self.make(.init { timestamp_cxx in
+    self = Self.make(.init { (timestamp_cxx: Double) -> Void in
       closure(timestamp_cxx)
     })
   }
@@ -38,7 +38,7 @@ extension Callback<(Double), Void> {
     if let value = self as? Callback_void_double {
       return value
     }
-    return Callback_void_double { timestamp_swift in
+    return Callback_void_double { (timestamp_swift: Double) -> Void in
       self.callSync((timestamp_swift))
     }
   }

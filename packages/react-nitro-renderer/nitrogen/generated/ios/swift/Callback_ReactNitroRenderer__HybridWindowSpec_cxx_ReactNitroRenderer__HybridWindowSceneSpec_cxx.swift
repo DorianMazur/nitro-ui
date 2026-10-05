@@ -18,8 +18,8 @@ extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__
   private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func callSync(_ arguments: Arguments) -> Return {
-    return withUnsafePointer(to: arguments.getCxxWrapper()) { scene_pointer in
-      return withUnsafeTemporaryAllocation(of: HybridWindowSpec_cxx.self, capacity: 1) { result in
+    return withUnsafePointer(to: arguments.getCxxWrapper()) { (scene_pointer: UnsafePointer<HybridWindowSceneSpec_cxx>) -> Return in
+      return withUnsafeTemporaryAllocation(of: HybridWindowSpec_cxx.self, capacity: 1) { (result: UnsafeMutableBufferPointer<HybridWindowSpec_cxx>) -> Return in
         bridge.callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(self, scene_pointer, result.baseAddress!)
         let value = result.baseAddress!.move()
         return value.getHybridWindowSpec()
@@ -27,17 +27,17 @@ extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__
     }
   }
   public func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return withUnsafePointer(to: arguments.getCxxWrapper()) { scene_pointer in
+    return withUnsafePointer(to: arguments.getCxxWrapper()) { (scene_pointer: UnsafePointer<HybridWindowSceneSpec_cxx>) -> AsyncResult in
       return bridge.callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(self, scene_pointer)
     }
   }
   public func callAndForget(_ arguments: Arguments) {
-    return withUnsafePointer(to: arguments.getCxxWrapper()) { scene_pointer in
+    return withUnsafePointer(to: arguments.getCxxWrapper()) { (scene_pointer: UnsafePointer<HybridWindowSceneSpec_cxx>) -> Void in
       bridge.callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(self, scene_pointer)
     }
   }
   public init(_ closure: @escaping ((any HybridWindowSceneSpec)) -> Return) {
-    self = bridge.create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(.init { result, scene_pointer in
+    self = bridge.create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(.init { (result: UnsafeMutableRawPointer?, scene_pointer: UnsafeRawPointer?) -> Void in
       let value = closure(scene_pointer!.load(as: HybridWindowSceneSpec_cxx.self).getHybridWindowSceneSpec()).getCxxWrapper()
       result!.assumingMemoryBound(to: HybridWindowSpec_cxx.self).initialize(to: value)
     })
@@ -49,7 +49,7 @@ extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
     if let value = self as? Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx {
       return value
     }
-    return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx { scene_swift in
+    return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx { (scene_swift: (any HybridWindowSceneSpec)) -> (any HybridWindowSpec) in
       self.callSync((scene_swift))
     }
   }

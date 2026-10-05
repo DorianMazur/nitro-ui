@@ -45,8 +45,9 @@ export function createSwiftCallbackBridge(
     callAsyncBody = `return __callAsync(${swiftCallArguments})`
     callAndForgetBody = `__callAndForget(${swiftCallArguments})`
 
-    const closureParameterNames = type.parameters.map(
-      (parameter) => `${parameter.escapedName}_cxx`
+    const closureParameterDeclarations = type.parameters.map(
+      (parameter) =>
+        `${parameter.escapedName}_cxx: ${parameter.getCode('swift')}`
     )
     const closureArguments = type.parameters.map((parameter) =>
       parameter.toSwift(`${parameter.escapedName}_cxx`)
@@ -54,12 +55,8 @@ export function createSwiftCallbackBridge(
     const closureInvocation = `closure(${closureArguments.join(', ')})`
     let closureBody = type.returnType.fromSwift(closureInvocation)
     if (!isVoid) closureBody = `return ${closureBody}`
-    let closureParameterClause = ''
-    if (closureParameterNames.length > 0) {
-      closureParameterClause = `${closureParameterNames.join(', ')} in`
-    }
     initializerBody = `
-self = Self.make(.init { ${closureParameterClause}
+self = Self.make(.init { (${closureParameterDeclarations.join(', ')}) -> ${swiftBridgedReturnType} in
   ${indent(closureBody, '  ')}
 })
 `.trim()
@@ -113,7 +110,7 @@ ${callSyncSignature} {
         'result.baseAddress!',
       ]
       callSyncBody = `
-return withUnsafeTemporaryAllocation(of: ${swiftBridgedReturnType}.self, capacity: 1) { result in
+return withUnsafeTemporaryAllocation(of: ${swiftBridgedReturnType}.self, capacity: 1) { (result: UnsafeMutableBufferPointer<${swiftBridgedReturnType}>) -> Return in
   bridge.callSync_${swiftClassName}(${callSyncArguments.join(', ')})
   let value = result.baseAddress!.move()
   return ${type.returnType.toSwift('value')}
@@ -158,17 +155,17 @@ ${callAndForgetSignature} {
     for (const { parameter, argument } of swiftArguments.toReversed()) {
       if (parameter.canImportFromCpp) continue
       callSyncBody = `
-return withUnsafePointer(to: ${argument}) { ${parameter.escapedName}_pointer in
+return withUnsafePointer(to: ${argument}) { (${parameter.escapedName}_pointer: UnsafePointer<${parameter.getCode('swift')}>) -> Return in
   ${indent(callSyncBody, '  ')}
 }
 `.trim()
       callAsyncBody = `
-return withUnsafePointer(to: ${argument}) { ${parameter.escapedName}_pointer in
+return withUnsafePointer(to: ${argument}) { (${parameter.escapedName}_pointer: UnsafePointer<${parameter.getCode('swift')}>) -> AsyncResult in
   ${indent(callAsyncBody, '  ')}
 }
 `.trim()
       callAndForgetBody = `
-return withUnsafePointer(to: ${argument}) { ${parameter.escapedName}_pointer in
+return withUnsafePointer(to: ${argument}) { (${parameter.escapedName}_pointer: UnsafePointer<${parameter.getCode('swift')}>) -> Void in
   ${indent(callAndForgetBody, '  ')}
 }
 `.trim()
@@ -177,13 +174,15 @@ return withUnsafePointer(to: ${argument}) { ${parameter.escapedName}_pointer in
     const cppClosureParameterDeclarations: string[] = []
     const cppClosureArguments: string[] = []
     const swiftClosureArguments: string[] = []
-    const swiftClosureParameterNames: string[] = []
+    const swiftClosureParameterDeclarations: string[] = []
     let cppClosureReturnType = cppReturnType
+    let swiftClosureReturnType = swiftBridgedReturnType
     if (needsResultPointer) {
       cppClosureReturnType = 'void'
+      swiftClosureReturnType = 'Void'
       cppClosureParameterDeclarations.push('void* NON_NULL')
       cppClosureArguments.push('result')
-      swiftClosureParameterNames.push('result')
+      swiftClosureParameterDeclarations.push('result: UnsafeMutableRawPointer?')
     }
     for (const [index, parameter] of type.parameters.entries()) {
       cppClosureParameterDeclarations.push(
@@ -191,13 +190,17 @@ return withUnsafePointer(to: ${argument}) { ${parameter.escapedName}_pointer in
       )
       if (parameter.canImportFromCpp) {
         cppClosureArguments.push(`${parameter.escapedName}_cxx`)
-        swiftClosureParameterNames.push(`${parameter.escapedName}_cxx`)
+        swiftClosureParameterDeclarations.push(
+          `${parameter.escapedName}_cxx: ${parameter.getCode('swift')}`
+        )
         swiftClosureArguments.push(
           parameter.toSwift(`${parameter.escapedName}_cxx`)
         )
       } else {
         cppClosureArguments.push(`${parameter.escapedName}_pointer`)
-        swiftClosureParameterNames.push(`${parameter.escapedName}_pointer`)
+        swiftClosureParameterDeclarations.push(
+          `${parameter.escapedName}_pointer: UnsafeRawPointer?`
+        )
         // Swift drops nullability from std::function template parameters.
         swiftClosureArguments.push(
           parameter.toSwift(
@@ -256,7 +259,7 @@ result!.assumingMemoryBound(to: ${swiftBridgedReturnType}.self).initialize(to: v
       swiftClosureBody = `return ${swiftClosureBody}`
     }
     initializerBody = `
-self = bridge.create_${swiftClassName}(.init { ${swiftClosureParameterNames.join(', ')} in
+self = bridge.create_${swiftClassName}(.init { (${swiftClosureParameterDeclarations.join(', ')}) -> ${swiftClosureReturnType} in
   ${indent(swiftClosureBody, '  ')}
 })
 `.trim()
@@ -265,10 +268,10 @@ self = bridge.create_${swiftClassName}(.init { ${swiftClosureParameterNames.join
   const swiftClosureParameterNames = type.parameters.map(
     (parameter) => `${parameter.escapedName}_swift`
   )
-  let swiftClosureParameterClause = ''
-  if (swiftClosureParameterNames.length > 0) {
-    swiftClosureParameterClause = `${swiftClosureParameterNames.join(', ')} in`
-  }
+  const swiftClosureParameterDeclarations = type.type.parameters.map(
+    (parameter) =>
+      `${parameter.escapedName}_swift: ${parameter.getCode('swift')}`
+  )
   const swiftCode = `
 ${createFileMetadataString(`${swiftClassName}.swift`)}
 
@@ -303,7 +306,7 @@ extension Callback<(${swiftParameterTypes.join(', ')}), ${swiftReturnType}> {
     if let value = self as? ${swiftClassName} {
       return value
     }
-    return ${swiftClassName} { ${swiftClosureParameterClause}
+    return ${swiftClassName} { (${swiftClosureParameterDeclarations.join(', ')}) -> ${swiftReturnType} in
       self.callSync((${swiftClosureParameterNames.join(', ')}))
     }
   }

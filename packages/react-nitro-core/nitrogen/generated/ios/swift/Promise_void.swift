@@ -24,10 +24,12 @@ extension Promise_void: Promise {
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable (()) -> Void) {
-    addOnResolvedListener(.init { listener(()) })
+    addOnResolvedListener(.init { () -> Void in
+      listener(())
+    })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    addOnRejectedListener(.init { exceptionPtr in
+    addOnRejectedListener(.init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -56,7 +58,7 @@ extension Promise<Void> where Self == Promise_void {
     _ run: sending @escaping @isolated(any) () async throws -> Void
   ) -> Self {
     let promise = Promise_void.__pending()
-    Task(priority: priority) {
+    Task(priority: priority) { () async -> Void in
       do {
         promise.resolve(result: try await run())
       } catch {
@@ -71,7 +73,7 @@ extension Promise<Void> where Self == Promise_void {
     _ run: @escaping @Sendable () throws -> Void
   ) -> Self {
     let promise = Promise_void.__pending()
-    queue.async {
+    queue.async { () -> Void in
       do {
         promise.resolve(result: try run())
       } catch {
@@ -88,10 +90,10 @@ extension Promise<Void> {
       return self
     } else {
       let promise = Promise_void.__pending()
-      self.addOnResolvedListener { result in
+      self.addOnResolvedListener { (result: Void) -> Void in
         promise.resolve(result: result)
       }
-      self.addOnRejectedListener { error in
+      self.addOnRejectedListener { (error: any Error) -> Void in
         promise.reject(error: error)
       }
       return promise

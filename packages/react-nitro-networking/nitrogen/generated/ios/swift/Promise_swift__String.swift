@@ -17,7 +17,7 @@ extension Promise_swift__String: Promise {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func resolve(result: String) {
-    withUnsafePointer(to: result) { pointer in
+    withUnsafePointer(to: result) { (pointer: UnsafePointer<String>) -> Void in
       bridge.resolve_Promise_swift__String(self, pointer)
     }
   }
@@ -26,13 +26,13 @@ extension Promise_swift__String: Promise {
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable (String) -> Void) {
-    bridge.listen_Promise_swift__String(self, .init { pointer in
+    bridge.listen_Promise_swift__String(self, .init { (pointer: UnsafeRawPointer?) -> Void in
       let value = pointer!.load(as: String.self)
       listener(value)
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    addOnRejectedListener(.init { exceptionPtr in
+    addOnRejectedListener(.init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -61,7 +61,7 @@ extension Promise<String> where Self == Promise_swift__String {
     _ run: sending @escaping @isolated(any) () async throws -> String
   ) -> Self {
     let promise = Promise_swift__String.__pending()
-    Task(priority: priority) {
+    Task(priority: priority) { () async -> Void in
       do {
         promise.resolve(result: try await run())
       } catch {
@@ -76,7 +76,7 @@ extension Promise<String> where Self == Promise_swift__String {
     _ run: @escaping @Sendable () throws -> String
   ) -> Self {
     let promise = Promise_swift__String.__pending()
-    queue.async {
+    queue.async { () -> Void in
       do {
         promise.resolve(result: try run())
       } catch {
@@ -93,10 +93,10 @@ extension Promise<String> {
       return self
     } else {
       let promise = Promise_swift__String.__pending()
-      self.addOnResolvedListener { result in
+      self.addOnResolvedListener { (result: String) -> Void in
         promise.resolve(result: result)
       }
-      self.addOnRejectedListener { error in
+      self.addOnRejectedListener { (error: any Error) -> Void in
         promise.reject(error: error)
       }
       return promise

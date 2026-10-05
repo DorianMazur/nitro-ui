@@ -24,12 +24,12 @@ extension Promise_ArrayBuffer: Promise {
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable (ArrayBuffer) -> Void) {
-    addOnResolvedListener(.init { value in
+    addOnResolvedListener(.init { (value: ArrayBuffer) -> Void in
       listener(value)
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    addOnRejectedListener(.init { exceptionPtr in
+    addOnRejectedListener(.init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -58,7 +58,7 @@ extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
     _ run: sending @escaping @isolated(any) () async throws -> ArrayBuffer
   ) -> Self {
     let promise = Promise_ArrayBuffer.__pending()
-    Task(priority: priority) {
+    Task(priority: priority) { () async -> Void in
       do {
         promise.resolve(result: try await run())
       } catch {
@@ -73,7 +73,7 @@ extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
     _ run: @escaping @Sendable () throws -> ArrayBuffer
   ) -> Self {
     let promise = Promise_ArrayBuffer.__pending()
-    queue.async {
+    queue.async { () -> Void in
       do {
         promise.resolve(result: try run())
       } catch {
@@ -90,10 +90,10 @@ extension Promise<ArrayBuffer> {
       return self
     } else {
       let promise = Promise_ArrayBuffer.__pending()
-      self.addOnResolvedListener { result in
+      self.addOnResolvedListener { (result: ArrayBuffer) -> Void in
         promise.resolve(result: result)
       }
-      self.addOnRejectedListener { error in
+      self.addOnRejectedListener { (error: any Error) -> Void in
         promise.reject(error: error)
       }
       return promise

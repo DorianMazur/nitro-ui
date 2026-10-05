@@ -27,7 +27,7 @@ extension Callback_void: Callback {
     __callAndForget()
   }
   public init(_ closure: @escaping () -> Return) {
-    self = Self.make(.init {
+    self = Self.make(.init { () -> Void in
       closure()
     })
   }
@@ -38,7 +38,7 @@ extension Callback<(), Void> {
     if let value = self as? Callback_void {
       return value
     }
-    return Callback_void {
+    return Callback_void { () -> Void in
       self.callSync(())
     }
   }

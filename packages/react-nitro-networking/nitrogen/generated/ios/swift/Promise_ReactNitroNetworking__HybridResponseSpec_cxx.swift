@@ -17,7 +17,7 @@ extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func resolve(result: (any HybridResponseSpec)) {
-    withUnsafePointer(to: result.getCxxWrapper()) { pointer in
+    withUnsafePointer(to: result.getCxxWrapper()) { (pointer: UnsafePointer<HybridResponseSpec_cxx>) -> Void in
       bridge.resolve_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, pointer)
     }
   }
@@ -26,13 +26,13 @@ extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridResponseSpec)) -> Void) {
-    bridge.listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, .init { pointer in
+    bridge.listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, .init { (pointer: UnsafeRawPointer?) -> Void in
       let value = pointer!.load(as: HybridResponseSpec_cxx.self)
       listener(value.getHybridResponseSpec())
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    addOnRejectedListener(.init { exceptionPtr in
+    addOnRejectedListener(.init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -61,7 +61,7 @@ extension Promise<(any HybridResponseSpec)> where Self == Promise_ReactNitroNetw
     _ run: sending @escaping @isolated(any) () async throws -> (any HybridResponseSpec)
   ) -> Self {
     let promise = Promise_ReactNitroNetworking__HybridResponseSpec_cxx.__pending()
-    Task(priority: priority) {
+    Task(priority: priority) { () async -> Void in
       do {
         promise.resolve(result: try await run())
       } catch {
@@ -76,7 +76,7 @@ extension Promise<(any HybridResponseSpec)> where Self == Promise_ReactNitroNetw
     _ run: @escaping @Sendable () throws -> (any HybridResponseSpec)
   ) -> Self {
     let promise = Promise_ReactNitroNetworking__HybridResponseSpec_cxx.__pending()
-    queue.async {
+    queue.async { () -> Void in
       do {
         promise.resolve(result: try run())
       } catch {
@@ -93,10 +93,10 @@ extension Promise<(any HybridResponseSpec)> {
       return self
     } else {
       let promise = Promise_ReactNitroNetworking__HybridResponseSpec_cxx.__pending()
-      self.addOnResolvedListener { result in
+      self.addOnResolvedListener { (result: (any HybridResponseSpec)) -> Void in
         promise.resolve(result: result)
       }
-      self.addOnRejectedListener { error in
+      self.addOnRejectedListener { (error: any Error) -> Void in
         promise.reject(error: error)
       }
       return promise

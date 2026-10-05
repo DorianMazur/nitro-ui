@@ -27,7 +27,7 @@ extension Callback_void_std__exception_ptr: Callback {
     __callAndForget(arguments.toCpp())
   }
   public init(_ closure: @escaping (Error) -> Return) {
-    self = Self.make(.init { error_cxx in
+    self = Self.make(.init { (error_cxx: std.exception_ptr) -> Void in
       closure(RuntimeError.from(cppError: error_cxx))
     })
   }
@@ -38,7 +38,7 @@ extension Callback<(Error), Void> {
     if let value = self as? Callback_void_std__exception_ptr {
       return value
     }
-    return Callback_void_std__exception_ptr { error_swift in
+    return Callback_void_std__exception_ptr { (error_swift: Error) -> Void in
       self.callSync((error_swift))
     }
   }

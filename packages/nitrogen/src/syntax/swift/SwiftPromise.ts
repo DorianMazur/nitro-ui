@@ -57,23 +57,27 @@ ${cppStateMethodSignatures.map((m) => `template ${m};`).join('\n')}
   let addOnResolvedListenerBody: string
   if (bridgedResultType.kind === 'void') {
     resolveBody = 'resolve()'
-    addOnResolvedListenerBody = 'addOnResolvedListener(.init { listener(()) })'
+    addOnResolvedListenerBody = `
+addOnResolvedListener(.init { () -> Void in
+  listener(())
+})
+`.trim()
   } else if (bridgedResultType.canImportFromCpp) {
     resolveBody = `resolve(consuming: ${bridgedResultType.fromSwift('result')})`
     addOnResolvedListenerBody = `
-addOnResolvedListener(.init { value in
+addOnResolvedListener(.init { (value: ${bridgedResultType.getCode('swift')}) -> Void in
   listener(${bridgedResultType.toSwift('value')})
 })
 `.trim()
   } else {
     resolveBody = `
-withUnsafePointer(to: ${bridgedResultType.fromSwift('result')}) { pointer in
+withUnsafePointer(to: ${bridgedResultType.fromSwift('result')}) { (pointer: UnsafePointer<${bridgedResultType.getCode('swift')}>) -> Void in
   bridge.resolve_${swiftClassName}(self, pointer)
 }
 `.trim()
     // Swift drops nullability annotations from std::function template parameters.
     addOnResolvedListenerBody = `
-bridge.listen_${swiftClassName}(self, .init { pointer in
+bridge.listen_${swiftClassName}(self, .init { (pointer: UnsafeRawPointer?) -> Void in
   let value = pointer!.load(as: ${bridgedResultType.getCode('swift')}.self)
   listener(${bridgedResultType.toSwift('value')})
 })
@@ -160,7 +164,7 @@ extension ${swiftClassName}: Promise {
 
   ${indent(addOnResolvedListenerFunction, '  ')}
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    addOnRejectedListener(.init { exceptionPtr in
+    addOnRejectedListener(.init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -185,7 +189,7 @@ extension Promise<${swiftResultType}> where Self == ${swiftClassName} {
     _ run: sending @escaping @isolated(any) () async throws -> ${swiftResultType}
   ) -> Self {
     let promise = ${swiftClassName}.__pending()
-    Task(priority: priority) {
+    Task(priority: priority) { () async -> Void in
       do {
         promise.resolve(result: try await run())
       } catch {
@@ -200,7 +204,7 @@ extension Promise<${swiftResultType}> where Self == ${swiftClassName} {
     _ run: @escaping @Sendable () throws -> ${swiftResultType}
   ) -> Self {
     let promise = ${swiftClassName}.__pending()
-    queue.async {
+    queue.async { () -> Void in
       do {
         promise.resolve(result: try run())
       } catch {
@@ -217,10 +221,10 @@ extension Promise<${swiftResultType}> {
       return self
     } else {
       let promise = ${swiftClassName}.__pending()
-      self.addOnResolvedListener { result in
+      self.addOnResolvedListener { (result: ${swiftResultType}) -> Void in
         promise.resolve(result: result)
       }
-      self.addOnRejectedListener { error in
+      self.addOnRejectedListener { (error: any Error) -> Void in
         promise.reject(error: error)
       }
       return promise

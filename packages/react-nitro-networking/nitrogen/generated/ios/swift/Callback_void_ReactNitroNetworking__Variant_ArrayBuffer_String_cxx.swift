@@ -18,22 +18,22 @@ extension Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx: Ca
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: Arguments) -> Return {
-    return withUnsafePointer(to: Variant_ArrayBuffer_String_cxx(arguments)) { data_pointer in
+    return withUnsafePointer(to: Variant_ArrayBuffer_String_cxx(arguments)) { (data_pointer: UnsafePointer<Variant_ArrayBuffer_String_cxx>) -> Return in
       return bridge.callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(self, data_pointer)
     }
   }
   public func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return withUnsafePointer(to: Variant_ArrayBuffer_String_cxx(arguments)) { data_pointer in
+    return withUnsafePointer(to: Variant_ArrayBuffer_String_cxx(arguments)) { (data_pointer: UnsafePointer<Variant_ArrayBuffer_String_cxx>) -> AsyncResult in
       return bridge.callAsync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(self, data_pointer)
     }
   }
   public func callAndForget(_ arguments: Arguments) {
-    return withUnsafePointer(to: Variant_ArrayBuffer_String_cxx(arguments)) { data_pointer in
+    return withUnsafePointer(to: Variant_ArrayBuffer_String_cxx(arguments)) { (data_pointer: UnsafePointer<Variant_ArrayBuffer_String_cxx>) -> Void in
       bridge.callAndForget_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(self, data_pointer)
     }
   }
   public init(_ closure: @escaping (Variant_ArrayBuffer_String) -> Return) {
-    self = bridge.create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(.init { data_pointer in
+    self = bridge.create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(.init { (data_pointer: UnsafeRawPointer?) -> Void in
       closure(data_pointer!.load(as: Variant_ArrayBuffer_String_cxx.self).value)
     })
   }
@@ -44,7 +44,7 @@ extension Callback<(Variant_ArrayBuffer_String), Void> {
     if let value = self as? Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx {
       return value
     }
-    return Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx { data_swift in
+    return Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx { (data_swift: Variant_ArrayBuffer_String) -> Void in
       self.callSync((data_swift))
     }
   }
