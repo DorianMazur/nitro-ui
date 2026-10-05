@@ -6,28 +6,51 @@
 ///
 
 #include "HybridUIManagerSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <optional>
 
 namespace margelo::nitro::renderer {
 
-// Properties
-
-
-// Methods
-std::shared_ptr<HybridViewSpec> HybridUIManagerSpecSwift::createView() {
-  auto __result = _swiftPart.createView();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+  std::string HybridUIManagerSpecSwift::toString() {
+    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
   }
-  auto __value = std::move(__result.value());
-  return __value;
-}
-std::shared_ptr<HybridLabelSpec> HybridUIManagerSpecSwift::createLabel() {
-  auto __result = _swiftPart.createLabel();
-  if (__result.hasError()) [[unlikely]] {
-    std::rethrow_exception(__result.error());
+
+  // Properties
+
+  // Methods
+
+  std::shared_ptr<HybridViewSpec> HybridUIManagerSpecSwift::createView() {
+    throw std::runtime_error("UIManager.createView: direct C++ to Swift conversion is not yet implemented");
   }
-  auto __value = std::move(__result.value());
-  return __value;
-}
+
+  ReactNitroRenderer::HybridViewSpec_cxx HybridUIManagerSpecSwift::createView_Swift() {
+    auto __result = _swiftPart.createView();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  std::shared_ptr<HybridLabelSpec> HybridUIManagerSpecSwift::createLabel() {
+    throw std::runtime_error("UIManager.createLabel: direct C++ to Swift conversion is not yet implemented");
+  }
+
+  ReactNitroRenderer::HybridLabelSpec_cxx HybridUIManagerSpecSwift::createLabel_Swift() {
+    auto __result = _swiftPart.createLabel();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  void HybridUIManagerSpecSwift::loadHybridMethods() {
+
+    HybridUIManagerSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("createView", &HybridUIManagerSpecSwift::createView_Swift);
+      prototype.registerHybridMethod("createLabel", &HybridUIManagerSpecSwift::createLabel_Swift);
+    });
+  }
 
 } // namespace margelo::nitro::renderer

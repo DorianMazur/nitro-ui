@@ -136,39 +136,39 @@ open class HybridViewControllerSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func present(other: bridge.std__shared_ptr_HybridViewControllerSpec_, animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void_ {
+  public final func present(other: bridge.std__shared_ptr_HybridViewControllerSpec_, animated: Bool, completion: bridge.Callback_void) -> bridge.LegacyResult_void_ {
     do {
       try self.__implementation.present(other: { () -> any HybridViewControllerSpec in
         let __unsafePointer = bridge.get_std__shared_ptr_HybridViewControllerSpec_(other)
         let __instance = HybridViewControllerSpec_cxx.fromUnsafe(pointer: __unsafePointer)
         return __instance.getHybridViewControllerSpec()
       }(), animated: animated, completion: completion)
-      return bridge.create_Result_void_()
+      return bridge.create_LegacyResult_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return bridge.create_LegacyResult_void_(__exceptionPtr)
     }
   }
 
   @inline(__always)
-  public final func dismiss(animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void_ {
+  public final func dismiss(animated: Bool, completion: bridge.Callback_void) -> bridge.LegacyResult_void_ {
     do {
       try self.__implementation.dismiss(animated: animated, completion: completion)
-      return bridge.create_Result_void_()
+      return bridge.create_LegacyResult_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return bridge.create_LegacyResult_void_(__exceptionPtr)
     }
   }
 
   @inline(__always)
-  public final func removeAllChildren() -> bridge.Result_void_ {
+  public final func removeAllChildren() -> bridge.LegacyResult_void_ {
     do {
       try self.__implementation.removeAllChildren()
-      return bridge.create_Result_void_()
+      return bridge.create_LegacyResult_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return bridge.create_LegacyResult_void_(__exceptionPtr)
     }
   }
 

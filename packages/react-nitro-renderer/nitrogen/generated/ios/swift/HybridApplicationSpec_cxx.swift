@@ -166,24 +166,24 @@ open class HybridApplicationSpec_cxx {
   }
 
   @inline(__always)
-  public final func registerRoot(onSceneCreated: bridge.Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.Result_void_ {
+  public final func registerRoot(onSceneCreated: bridge.Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.LegacyResult_void_ {
     do {
       try self.__implementation.registerRoot(onSceneCreated: onSceneCreated)
-      return bridge.create_Result_void_()
+      return bridge.create_LegacyResult_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return bridge.create_LegacyResult_void_(__exceptionPtr)
     }
   }
 
   @inline(__always)
-  public final func reloadRuntime() -> bridge.Result_void_ {
+  public final func reloadRuntime() -> bridge.LegacyResult_void_ {
     do {
       try self.__implementation.reloadRuntime()
-      return bridge.create_Result_void_()
+      return bridge.create_LegacyResult_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_void_(__exceptionPtr)
+      return bridge.create_LegacyResult_void_(__exceptionPtr)
     }
   }
 }

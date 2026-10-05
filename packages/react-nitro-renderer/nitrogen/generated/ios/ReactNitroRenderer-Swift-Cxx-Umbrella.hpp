@@ -100,6 +100,7 @@ namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 #include "c++/JSIConverter+Frame.hpp"
 #include "c++/JSIConverter+HybridLabelSpec_cxx.hpp"
 #include "c++/JSIConverter+HybridScreenSpec_cxx.hpp"
+#include "c++/JSIConverter+HybridUIManagerSpec_cxx.hpp"
 #include "c++/JSIConverter+HybridViewSpec_cxx.hpp"
 #include "c++/JSIConverter+HybridWindowSceneSpec_cxx.hpp"
 #include "c++/JSIConverter+HybridWindowSpec_cxx.hpp"

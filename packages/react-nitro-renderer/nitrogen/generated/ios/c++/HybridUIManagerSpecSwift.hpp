@@ -9,18 +9,8 @@
 
 #include "HybridUIManagerSpec.hpp"
 
-// Forward declaration of `HybridUIManagerSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
 
-// Forward declaration of `HybridViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpec; }
-// Forward declaration of `HybridLabelSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridLabelSpec; }
-
-#include <memory>
-#include "HybridViewSpec.hpp"
-#include "HybridLabelSpec.hpp"
-
+// This implementation header is consumed only by C++ translation units.
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
 namespace margelo::nitro::renderer {
@@ -28,12 +18,11 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridUIManagerSpec_cxx.swift.
    *
-   * HybridUIManagerSpecSwift (C++) accesses HybridUIManagerSpec_cxx (Swift), and might
-   * contain some additional bridging code for C++ <> Swift interop.
+   * HybridUIManagerSpecSwift accesses the concrete Swift wrapper and registers
+   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
    *
-   * Since this obviously introduces an overhead, I hope at some point in
-   * the future, HybridUIManagerSpec_cxx can directly inherit from the C++ class HybridUIManagerSpec
-   * to simplify the whole structure and memory management.
+   * Once Swift can inherit from C++ classes, the Swift implementation could
+   * inherit HybridUIManagerSpec directly to simplify this structure.
    */
   class HybridUIManagerSpecSwift: public virtual HybridUIManagerSpec {
   public:
@@ -44,35 +33,32 @@ namespace margelo::nitro::renderer {
 
   public:
     // Get the Swift part
-    inline ReactNitroRenderer::HybridUIManagerSpec_cxx& getSwiftPart() noexcept {
+    ReactNitroRenderer::HybridUIManagerSpec_cxx& getSwiftPart() noexcept {
       return _swiftPart;
     }
 
-  public:
-    inline size_t getExternalMemorySize() noexcept override {
+    // HybridObject overrides
+    size_t getExternalMemorySize() noexcept override {
       return _swiftPart.getMemorySize();
     }
     bool equals(const std::shared_ptr<HybridObject>& other) override {
-      if (auto otherCast = std::dynamic_pointer_cast<HybridUIManagerSpecSwift>(other)) {
-        return _swiftPart.equals(otherCast->_swiftPart);
-      }
-      return false;
+      auto value = std::dynamic_pointer_cast<HybridUIManagerSpecSwift>(other);
+      return value && _swiftPart.equals(value->_swiftPart);
     }
-    void dispose() noexcept override {
+    void dispose() override {
       _swiftPart.dispose();
     }
-    std::string toString() override {
-      return _swiftPart.toString();
-    }
+    std::string toString() override;
 
-  public:
     // Properties
-
-
-  public:
     // Methods
     std::shared_ptr<HybridViewSpec> createView() override;
+    ReactNitroRenderer::HybridViewSpec_cxx createView_Swift();
     std::shared_ptr<HybridLabelSpec> createLabel() override;
+    ReactNitroRenderer::HybridLabelSpec_cxx createLabel_Swift();
+
+  protected:
+    void loadHybridMethods() override;
 
   private:
     ReactNitroRenderer::HybridUIManagerSpec_cxx _swiftPart;

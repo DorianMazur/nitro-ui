@@ -7,6 +7,12 @@
 
 #pragma once
 
+#include <NitroModulesAppleCxx/Result.hpp>
+
+namespace margelo::nitro::renderer::swift_bridge {
+  using Result_void_ = Result<void*>;
+} // namespace margelo::nitro::renderer::swift_bridge
+
 
 #include <NitroModulesAppleCxx/Result.hpp>
 
@@ -191,11 +197,11 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
 
   // pragma MARK: Result<void>
-  using Result_void_ = Result<void>;
-  inline Result_void_ create_Result_void_() noexcept {
+  using LegacyResult_void_ = Result<void>;
+  inline LegacyResult_void_ create_LegacyResult_void_() noexcept {
     return Result<void>::withValue();
   }
-  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
+  inline LegacyResult_void_ create_LegacyResult_void_(const std::exception_ptr& error) noexcept {
     return Result<void>::withError(error);
   }
 
