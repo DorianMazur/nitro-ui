@@ -7,6 +7,12 @@
 
 #pragma once
 
+#include <NitroModulesCxx/Promise.hpp>
+
+namespace margelo::nitro::networking::swift_bridge {
+  using Promise_void = Promise<void>;
+} // namespace margelo::nitro::networking::swift_bridge
+
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridNetworkingSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridNetworkingSpec; }
