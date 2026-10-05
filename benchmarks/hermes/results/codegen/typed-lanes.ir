@@ -1,4 +1,4 @@
-function global(): undefined 
+function global(): undefined
 %BB0:
   %0 = CreateFunctionInst (:object) empty: any, empty: any, %getHighestPriorityLanes(): functionCode
   %1 = CreateFunctionInst (:object) empty: any, empty: any, %lanesToEventPriority(): functionCode
@@ -86,4 +86,3 @@ function lanesToEventPriority(lanes: number): number [typed]
   %15 = PhiInst (:number) 32: number, %BB5, 268435456: number, %BB3
         BranchInst %BB4
 function_end
-

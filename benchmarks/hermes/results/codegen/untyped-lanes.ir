@@ -1,4 +1,4 @@
-function global(): undefined 
+function global(): undefined
 %BB0:
   %0 = CreateFunctionInst (:object) empty: any, empty: any, %getHighestPriorityLanes(): functionCode
   %1 = CreateFunctionInst (:object) empty: any, empty: any, %lanesToEventPriority(): functionCode
@@ -10,7 +10,7 @@ function global(): undefined
        ReturnInst undefined: undefined
 function_end
 
-function getHighestPriorityLanes(lanes: any): any 
+function getHighestPriorityLanes(lanes: any): any
 %BB0:
   %0 = LoadParamInst (:any) %lanes: any
   %1 = BinaryAndInst (:number) %0: any, 42: number
@@ -62,7 +62,7 @@ function getHighestPriorityLanes(lanes: any): any
         ReturnInst %0: any
 function_end
 
-function lanesToEventPriority(lanes: any): number 
+function lanesToEventPriority(lanes: any): number
 %BB0:
   %0 = LoadParamInst (:any) %lanes: any
   %1 = UnaryMinusInst (:number|bigint) %0: any
@@ -88,4 +88,3 @@ function lanesToEventPriority(lanes: any): number
   %15 = PhiInst (:number) 32: number, %BB5, 268435456: number, %BB3
         BranchInst %BB4
 function_end
-
