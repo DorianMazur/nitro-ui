@@ -1,0 +1,201 @@
+import { NitroConfig } from '../../../config/NitroConfig.js'
+import { indent } from '../../../utils.js'
+import type { CppHelper } from '../../c++/CppHelper.js'
+import type { SourceFile } from '../../SourceFile.js'
+import { getHybridObjectName } from '../../getHybridObjectName.js'
+import { HybridObjectType } from '../../types/HybridObjectType.js'
+import {
+  createSwiftHybridObjectConverter,
+  getHybridObjectBridgeNames,
+} from '../SwiftHybridObjectHelpers.js'
+import type { Language } from '../../../getPlatformSpecs.js'
+import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
+import type { SourceImport } from '../../SourceFile.js'
+import type { SwiftType } from './SwiftType.js'
+
+export class SwiftHybridObjectType
+  extends HybridObjectType
+  implements SwiftType
+{
+  override readonly baseTypes: SwiftHybridObjectType[]
+
+  constructor(readonly type: HybridObjectType) {
+    const baseTypes = type.baseTypes.map(
+      (base) => new SwiftHybridObjectType(base)
+    )
+    super(
+      type.hybridObjectName,
+      type.implementationLanguage,
+      baseTypes,
+      type.sourceConfig
+    )
+    this.baseTypes = baseTypes
+  }
+
+  get name(): string {
+    return getHybridObjectName(this.type.hybridObjectName).HybridTSpecCxx
+  }
+  get moduleName(): string {
+    return this.type.sourceConfig.getIosModuleName()
+  }
+  get needsSwiftConversion(): boolean {
+    return true
+  }
+  fromSwift(value: string): string {
+    return `${value}.getCxxWrapper()`
+  }
+  toSwift(value: string): string {
+    return `${value}.get${getHybridObjectName(this.type.hybridObjectName).HybridTSpec}()`
+  }
+
+  override getExtraFiles(): SourceFile[] {
+    return createSwiftHybridObjectConverter(this)
+  }
+
+  get canExportToCpp(): boolean {
+    return true
+  }
+  get isReferenceType(): boolean {
+    return true
+  }
+
+  readonly canImportFromCpp = false
+  get forwardDeclaration(): string {
+    return getForwardDeclaration('class', this.name, this.moduleName)
+  }
+
+  override getCode(language: Language): string {
+    switch (language) {
+      case 'c++':
+        return `${this.moduleName}::${this.name}`
+      case 'swift':
+        return this.name
+      default:
+        return super.getCode(language)
+    }
+  }
+
+  get requiredCppHelpers(): CppHelper[] {
+    return [
+      ...this.baseTypes.flatMap((base) => base.requiredCppHelpers),
+      ...this.createCppHelpers(),
+    ]
+  }
+
+  override getRequiredImports(
+    language: Language,
+    context: 'header' | 'implementation' = 'implementation'
+  ): SourceImport[] {
+    if (language !== 'c++') return super.getRequiredImports(language)
+    const imports: SourceImport[] = [
+      {
+        language: 'c++',
+        name: `${this.moduleName}-Swift.h`,
+        space: 'user',
+        forwardDeclaration: this.forwardDeclaration,
+      },
+    ]
+    if (context === 'implementation') {
+      imports.push(...this.type.getRequiredImports('c++'), {
+        language: 'c++',
+        name: `JSIConverter+${this.name}.hpp`,
+        space: 'user',
+      })
+    }
+    return imports
+  }
+  private createCppHelpers(): CppHelper[] {
+    const type = this.type
+    const bridge = getHybridObjectBridgeNames(type)
+    const names = getHybridObjectName(type.hybridObjectName)
+    const headerImports = type.getRequiredImports('c++')
+    const createSignature = `${bridge.strong} ${bridge.create}(void* NON_NULL pointer)`
+    const getSignature = `void* NON_NULL ${bridge.get}(const ${bridge.strong}& value)`
+    let createBody: string
+    let getBody: string
+    let implementationImports: SourceImport[]
+    if (type.sourceConfig.isExternalConfig) {
+      const namespace = type.sourceConfig.getSwiftBridgeNamespace('c++')
+      const localNames = getHybridObjectBridgeNames(
+        new HybridObjectType(
+          type.hybridObjectName,
+          type.implementationLanguage,
+          [],
+          NitroConfig.current
+        )
+      )
+      createBody = `return ${namespace}::${localNames.create}(pointer);`
+      getBody = `return ${namespace}::${localNames.get}(value);`
+      implementationImports = [
+        {
+          language: 'c++',
+          space: 'system',
+          name: `${type.sourceConfig.getIosModuleName()}/${type.sourceConfig.getSwiftBridgeHeaderName()}.hpp`,
+        },
+      ]
+    } else {
+      const implementation = type.sourceConfig.getCxxNamespace(
+        'c++',
+        names.HybridTSpecSwift
+      )
+      const wrapper = `${this.moduleName}::${names.HybridTSpecCxx}`
+      createBody = `return std::make_shared<${implementation}>(${wrapper}::fromUnsafe(pointer));`
+      getBody = `auto wrapper = std::dynamic_pointer_cast<${implementation}>(value);
+if (!wrapper) throw std::runtime_error("${names.HybridTSpec} is not implemented in Swift");
+return wrapper->getSwiftPart().toUnsafe();`
+      implementationImports = [
+        {
+          language: 'c++',
+          space: 'user',
+          name: `${names.HybridTSpecSwift}.hpp`,
+        },
+      ]
+    }
+    return [
+      {
+        header: {
+          code: `using ${bridge.strong} = ${type.getCode('c++')};`,
+          requiredImports: headerImports,
+        },
+      },
+      {
+        header: {
+          code: `using ${bridge.weak} = ${type.getCode('c++', { mode: 'weak' })};`,
+          requiredImports: headerImports,
+        },
+      },
+      {
+        header: {
+          code: `inline ${bridge.weak} ${bridge.weakify}(const ${bridge.strong}& value) { return value; }`,
+          requiredImports: [],
+        },
+      },
+      {
+        header: { code: `${createSignature};`, requiredImports: [] },
+        implementation: {
+          code: `${createSignature} {\n  ${indent(createBody, '  ')}\n}`,
+          requiredImports: implementationImports,
+        },
+      },
+      {
+        header: { code: `${getSignature};`, requiredImports: [] },
+        implementation: {
+          code: `${getSignature} {\n  ${indent(getBody, '  ')}\n}`,
+          requiredImports: implementationImports,
+        },
+      },
+      ...type.baseTypes.map(
+        (base): CppHelper => ({
+          header: {
+            code: `inline ${base.getCode('c++')} upcast_${type.hybridObjectName}_to_${base.hybridObjectName}(const ${bridge.strong}& value) { return value; }`,
+            // A shared_ptr upcast needs the derived and base class definitions.
+            requiredImports: [
+              ...headerImports,
+              ...base.getRequiredImports('c++'),
+            ].map((i) => ({ ...i, forwardDeclaration: undefined })),
+          },
+        })
+      ),
+    ]
+  }
+}

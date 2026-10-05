@@ -1,0 +1,48 @@
+import { NitroConfig } from '../../config/NitroConfig.js'
+import type { SourceFile } from '../SourceFile.js'
+import type { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
+import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
+import { escapeCppName } from '../helpers.js'
+import { HybridObjectType } from '../types/HybridObjectType.js'
+
+export function getHybridObjectBridgeNames(type: HybridObjectType) {
+  const strongPointerAlias = escapeCppName(type.getCode('c++'))
+  const weakPointerAlias = escapeCppName(
+    type.getCode('c++', { mode: 'weak' })
+  )
+  return {
+    strong: strongPointerAlias,
+    weak: weakPointerAlias,
+    create: `create_${strongPointerAlias}`,
+    get: `get_${strongPointerAlias}`,
+    weakify: `weakify_${strongPointerAlias}`,
+  }
+}
+
+export function createSwiftHybridObjectConverter(
+  type: SwiftHybridObjectType
+): SourceFile[] {
+  const hybridObjectType = type.type
+  const cppWrapperType = type.getCode('c++')
+  const getSwiftPartFunction = `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${getHybridObjectBridgeNames(hybridObjectType).get}`
+  const cppHybridObjectConverter = `JSIConverter<${hybridObjectType.getCode('c++', { fullyQualified: true })}>`
+  const fromJSIBody = `
+auto hybridSpec = ${cppHybridObjectConverter}::fromJSI(runtime, value);
+return ${cppWrapperType}::fromUnsafe(${getSwiftPartFunction}(hybridSpec));
+`.trim()
+  // TODO: Call value.getCxxPart() once borrowing class methods export as const:
+  // https://github.com/swiftlang/swift/pull/92862
+  const toJSIBody = `
+auto hybridSpec = ${cppWrapperType}::getCxxPart(value);
+return ${cppHybridObjectConverter}::toJSI(runtime, hybridSpec);
+`.trim()
+  return createSwiftJSIConverter({
+    name: type.name,
+    cppType: cppWrapperType,
+    forwardDeclaration: type.forwardDeclaration,
+    includes: [],
+    fromJSI: fromJSIBody,
+    toJSI: toJSIBody,
+    canConvert: `return ${cppHybridObjectConverter}::canConvert(runtime, value);`,
+  })
+}
