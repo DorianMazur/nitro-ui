@@ -1,6 +1,7 @@
 import { NamedWrappingType } from '../types/NamedWrappingType.js'
 import type { Type } from '../types/Type.js'
 import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
+import { SwiftErrorType } from './types/SwiftErrorType.js'
 import { SwiftStringType } from './types/SwiftStringType.js'
 import { SwiftDirectType } from './types/SwiftDirectType.js'
 import type { SwiftType } from './types/SwiftType.js'
@@ -20,6 +21,8 @@ export function wrapSwiftType(type: Type): SwiftType {
       return new SwiftStringType()
     case 'any-json':
       return new SwiftAnyJSONType()
+    case 'error':
+      return new SwiftErrorType()
     default:
       throw new Error(`Swift interop for ${type.kind} is not yet implemented`)
   }
