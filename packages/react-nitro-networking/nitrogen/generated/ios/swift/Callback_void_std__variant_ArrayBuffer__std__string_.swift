@@ -9,10 +9,10 @@ import NitroModulesAppleSwift
 import CxxStdlib
 import ReactNitroNetworkingAppleCxx
 
-public typealias Callback_void_std__variant_ArrayBuffer__std__string_ = margelo.nitro.networking.bridge.swift.Callback_void_std__variant_ArrayBuffer__std__string_
+public typealias Callback_void_std__variant_ArrayBuffer__std__string_ = margelo.nitro.networking.swift_bridge.Callback_void_std__variant_ArrayBuffer__std__string_
 
 extension Callback_void_std__variant_ArrayBuffer__std__string_: Callback<(Variant_ArrayBuffer_String), Void> {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func callSync(_ arguments: (Variant_ArrayBuffer_String)) -> Void {
     bridge.callSync_Callback_void_std__variant_ArrayBuffer__std__string_(self, { () -> bridge.std__variant_ArrayBuffer__std__string_ in
@@ -68,7 +68,7 @@ extension Callback_void_std__variant_ArrayBuffer__std__string_: Callback<(Varian
 }
 
 extension Callback<(Variant_ArrayBuffer_String), Void> {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   func toCpp() -> Callback_void_std__variant_ArrayBuffer__std__string_ {
     if let self = self as? Callback_void_std__variant_ArrayBuffer__std__string_ {

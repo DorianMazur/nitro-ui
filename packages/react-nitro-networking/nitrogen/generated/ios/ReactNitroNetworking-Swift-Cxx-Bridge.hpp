@@ -46,7 +46,7 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
  * as well as helper functions to interact with those C++ types from Swift.
  */
-namespace margelo::nitro::networking::bridge::swift {
+namespace margelo::nitro::networking::swift_bridge {
 
   // pragma MARK: std::shared_ptr<HybridResponseSpec>
   /**
@@ -215,10 +215,10 @@ namespace margelo::nitro::networking::bridge::swift {
    */
   using Callback_void_std__variant_ArrayBuffer__std__string_ = Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>;
 
-  Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_)> closure);
-  void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
-  Promise<void> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
-  void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
+  Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(margelo::nitro::networking::swift_bridge::std__variant_ArrayBuffer__std__string_)> closure);
+  void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::swift_bridge::std__variant_ArrayBuffer__std__string_ data);
+  Promise<void> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::swift_bridge::std__variant_ArrayBuffer__std__string_ data);
+  void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::swift_bridge::std__variant_ArrayBuffer__std__string_ data);
 
   // pragma MARK: Callback<void(const std::exception_ptr& /* error */)>
   /**
@@ -258,4 +258,4 @@ namespace margelo::nitro::networking::bridge::swift {
     return Result<ListenerSubscription>::withError(error);
   }
 
-} // namespace margelo::nitro::networking::bridge::swift
+} // namespace margelo::nitro::networking::swift_bridge

@@ -10,10 +10,10 @@ import CxxStdlib
 import Dispatch
 import ReactNitroNetworkingAppleCxx
 
-public typealias Promise_std__string = margelo.nitro.networking.bridge.swift.Promise_std__string
+public typealias Promise_std__string = margelo.nitro.networking.swift_bridge.Promise_std__string
 
 extension Promise_std__string: Promise<String> {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func resolve(result: String) {
     self.resolve(consuming: std.string(result))

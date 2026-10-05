@@ -10,10 +10,10 @@ import CxxStdlib
 import Dispatch
 import ReactNitroNetworkingAppleCxx
 
-public typealias Promise_void = margelo.nitro.networking.bridge.swift.Promise_void
+public typealias Promise_void = margelo.nitro.networking.swift_bridge.Promise_void
 
 extension Promise_void: Promise<Void> {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func resolve(result: ()) {
     self.resolve()

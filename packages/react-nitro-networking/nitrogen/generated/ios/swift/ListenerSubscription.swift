@@ -15,7 +15,7 @@ import ReactNitroNetworkingAppleCxx
 public typealias ListenerSubscription = margelo.nitro.networking.ListenerSubscription
 
 public extension ListenerSubscription {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   /**
    * Create a new instance of `ListenerSubscription`.

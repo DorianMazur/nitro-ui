@@ -10,10 +10,10 @@ import CxxStdlib
 import Dispatch
 import ReactNitroNetworkingAppleCxx
 
-public typealias Promise_std__shared_ptr_HybridResponseSpec_ = margelo.nitro.networking.bridge.swift.Promise_std__shared_ptr_HybridResponseSpec_
+public typealias Promise_std__shared_ptr_HybridResponseSpec_ = margelo.nitro.networking.swift_bridge.Promise_std__shared_ptr_HybridResponseSpec_
 
 extension Promise_std__shared_ptr_HybridResponseSpec_: Promise<(any HybridResponseSpec)> {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func resolve(result: (any HybridResponseSpec)) {
     self.resolve(consuming: { () -> bridge.std__shared_ptr_HybridResponseSpec_ in

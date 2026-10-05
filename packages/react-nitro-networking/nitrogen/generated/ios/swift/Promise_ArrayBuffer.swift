@@ -10,10 +10,10 @@ import CxxStdlib
 import Dispatch
 import ReactNitroNetworkingAppleCxx
 
-public typealias Promise_ArrayBuffer = margelo.nitro.networking.bridge.swift.Promise_ArrayBuffer
+public typealias Promise_ArrayBuffer = margelo.nitro.networking.swift_bridge.Promise_ArrayBuffer
 
 extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func resolve(result: ArrayBuffer) {
     self.resolve(consuming: result)
