@@ -7,6 +7,33 @@
 
 #pragma once
 
+#include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesCxx/Promise.hpp>
+
+namespace swift { class String; }
+
+namespace margelo::nitro::networking::swift_bridge {
+  using Result_Promise_ArrayBuffer_ = Result<Promise<ArrayBuffer>>;
+  using Result_Promise_swift__String_ = Result<Promise<swift::String>>;
+} // namespace margelo::nitro::networking::swift_bridge
+
+#include <NitroModulesCxx/Promise.hpp>
+
+namespace swift { class String; }
+
+namespace margelo::nitro {
+extern template Promise<swift::String> Promise<swift::String>::pending();
+extern template void Promise<swift::String>::reject(std::exception_ptr&&) const;
+extern template void Promise<swift::String>::addOnRejectedListener(Promise<swift::String>::OnRejectedFunc) const;
+}
+
+namespace margelo::nitro::networking::swift_bridge {
+  using Promise_swift__String = Promise<swift::String>;
+  void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value);
+  void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener);
+} // namespace margelo::nitro::networking::swift_bridge
+
 #include <NitroModulesCxx/Callback.hpp>
 
 // Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
