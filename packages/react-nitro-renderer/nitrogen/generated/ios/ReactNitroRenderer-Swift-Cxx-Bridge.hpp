@@ -7,6 +7,13 @@
 
 #pragma once
 
+#include <NitroModulesAppleCxx/Result.hpp>
+
+namespace margelo::nitro::renderer::swift_bridge {
+  using Result_void = Result<void>;
+} // namespace margelo::nitro::renderer::swift_bridge
+
+
 
 #include <NitroModulesAppleCxx/Result.hpp>
 

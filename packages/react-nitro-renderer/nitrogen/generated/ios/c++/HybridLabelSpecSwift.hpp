@@ -73,6 +73,12 @@ namespace margelo::nitro::renderer {
     // Methods
 
 
+  protected:
+    void loadHybridMethods() override {
+      HybridLabelSpec::loadHybridMethods();
+      HybridViewSpecSwift::loadHybridMethods();
+    }
+
   private:
     ReactNitroRenderer::HybridLabelSpec_cxx _swiftPart;
   };
