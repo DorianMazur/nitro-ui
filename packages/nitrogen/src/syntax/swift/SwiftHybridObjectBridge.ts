@@ -1,0 +1,321 @@
+import { indent } from '../../utils.js'
+import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
+import { getHybridObjectName } from '../getHybridObjectName.js'
+import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
+import type { HybridObjectSpec } from '../HybridObjectSpec.js'
+import type { Method } from '../Method.js'
+import { HybridObjectType } from '../types/HybridObjectType.js'
+import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
+import type { SourceFile } from '../SourceFile.js'
+
+import { createSwiftHybridMethod } from './SwiftHybridMethod.js'
+
+export function createSwiftHybridObjectCxxBridge(
+  spec: HybridObjectSpec
+): SourceFile[] {
+  const hybridObjectNames = getHybridObjectName(spec.name)
+  const swiftModuleName = spec.config.getIosModuleName()
+  const cppNamespace = spec.config.getCxxNamespace('c++')
+  const type = new HybridObjectType(spec)
+  const bridgeNames = getHybridObjectBridgeNames(type)
+  const baseHybridObjects = type.baseTypes.map((base) => ({
+    name: getHybridObjectName(base.hybridObjectName),
+    type: base,
+  }))
+  const hasBase = baseHybridObjects.length > 0
+  const cppHeaderDeclarations: string[] = []
+  const cppMethodImplementations: string[] = []
+  const swiftMethodImplementations: string[] = []
+  const cppMethodRegistrations: string[] = []
+  function addBridgedMethod(
+    method: Method,
+    memberName: string,
+    registrationKind: 'method' | 'getter' | 'setter',
+    isThrowing: boolean
+  ) {
+    const lowered = createSwiftHybridMethod(
+      spec,
+      method,
+      memberName,
+      registrationKind,
+      isThrowing
+    )
+    cppHeaderDeclarations.push(...lowered.cppHeaderDeclarations)
+    cppMethodImplementations.push(...lowered.cppMethodImplementations)
+    swiftMethodImplementations.push(...lowered.swiftMethodImplementations)
+    cppMethodRegistrations.push(...lowered.cppMethodRegistrations)
+  }
+  cppHeaderDeclarations.push('// Properties')
+  cppMethodImplementations.push('// Properties')
+  swiftMethodImplementations.push('// Properties')
+  for (const property of spec.properties) {
+    addBridgedMethod(property.cppGetter, property.name, 'getter', false)
+    if (property.cppSetter)
+      addBridgedMethod(property.cppSetter, property.name, 'setter', false)
+  }
+  cppHeaderDeclarations.push('// Methods')
+  cppMethodImplementations.push('// Methods')
+  swiftMethodImplementations.push('// Methods')
+  for (const method of spec.methods)
+    addBridgedMethod(method, method.name, 'method', true)
+
+  const swiftBaseOverrides = baseHybridObjects.map((base) =>
+    `
+public override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.type).strong} {
+  let own: bridge.${bridgeNames.strong} = getCxxPart()
+  return bridge.upcast_${spec.name}_to_${base.type.hybridObjectName}(own)
+}
+`.trim()
+  )
+  const swiftImports = [...spec.methods, ...spec.properties]
+    .flatMap((m) => m.getRequiredImports('swift'))
+    .map((i) => `import ${i.name}`)
+    .filter(isNotDuplicate)
+  const swiftCode = `
+${createFileMetadataString(`${hybridObjectNames.HybridTSpecCxx}.swift`)}
+import NitroModulesAppleSwift
+import CxxStdlib
+import ${swiftModuleName}AppleCxx
+${swiftImports.join('\n')}
+
+/**
+ * A class implementation that bridges ${hybridObjectNames.HybridTSpec} over to C++.
+ * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
+ */
+@_expose(Cxx)
+open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects[0]!.name.HybridTSpecCxx}` : ''} {
+  /**
+   * The Swift <> C++ bridge's namespace (\`${spec.config.getSwiftBridgeNamespace('c++')}\`)
+   * from \`${swiftModuleName}-Swift-Cxx-Bridge.hpp\`.
+   * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
+   */
+  public typealias bridge = ${spec.config.getSwiftBridgeNamespace('swift')}
+
+  /**
+   * Holds an instance of the \`${hybridObjectNames.HybridTSpec}\` Swift protocol.
+   */
+  private let __implementation: any ${hybridObjectNames.HybridTSpec}
+
+  /**
+   * Holds a weak pointer to the C++ class that wraps the Swift class.
+   */
+  private var __cxxPart: bridge.${bridgeNames.weak} = .init()
+
+  /**
+   * Create a new \`${hybridObjectNames.HybridTSpecCxx}\` that wraps the given \`${hybridObjectNames.HybridTSpec}\`.
+   */
+  public init(_ implementation: any ${hybridObjectNames.HybridTSpec}) {
+    self.__implementation = implementation
+    ${hasBase ? 'super.init(implementation)' : ''}
+  }
+
+  /**
+   * Get the actual \`${hybridObjectNames.HybridTSpec}\` instance this class wraps.
+   */
+  @inline(__always)
+  public func get${hybridObjectNames.HybridTSpec}() -> any ${hybridObjectNames.HybridTSpec} {
+    return __implementation
+  }
+
+  /**
+   * Casts this instance to a retained unsafe raw pointer.
+   * This acquires one additional strong reference on the object!
+   */
+  public ${hasBase ? 'override ' : ''}func toUnsafe() -> UnsafeMutableRawPointer {
+    return Unmanaged.passRetained(self).toOpaque()
+  }
+
+  /**
+   * Casts an unsafe pointer to a \`${hybridObjectNames.HybridTSpecCxx}\`.
+   * The pointer has to be a retained opaque \`Unmanaged<${hybridObjectNames.HybridTSpecCxx}>\`.
+   * This removes one strong reference from the object!
+   */
+  public ${hasBase ? 'override ' : ''}class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> ${hybridObjectNames.HybridTSpecCxx} {
+    return Unmanaged<${hybridObjectNames.HybridTSpecCxx}>.fromOpaque(pointer).takeRetainedValue()
+  }
+
+  /**
+   * Gets (or creates) the C++ part of this Hybrid Object.
+   * The C++ part is a \`${type.getCode('c++')}\`.
+   */
+  public func getCxxPart() -> bridge.${bridgeNames.strong} {
+    let cached = __cxxPart.lock()
+    if cached.use_count() > 0 {
+      return cached
+    }
+    let value = bridge.${bridgeNames.create}(self.toUnsafe())
+    __cxxPart = bridge.${bridgeNames.weakify}(value)
+    return value
+  }
+  ${indent(swiftBaseOverrides.join('\n'), '  ')}
+
+  // A static borrowing accessor lets C++ pass a const reference without copying it.
+  // TODO: Remove this adapter and call the instance method directly once
+  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
+  @_spi(NitroCxx)
+  public static func getCxxPart(_ value: borrowing ${hybridObjectNames.HybridTSpecCxx}) -> bridge.${bridgeNames.strong} {
+    return value.getCxxPart()
+  }
+
+  /**
+   * Get the memory size of the Swift class (plus size of any other allocations)
+   * so the JS VM can properly track it and garbage-collect the JS object if needed.
+   */
+  @inline(__always)
+  public ${hasBase ? 'override ' : ''}var memorySize: Int {
+    return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
+  }
+
+  /**
+   * Compares this object with the given [other] object for reference equality.
+   */
+  @inline(__always)
+  public func equals(other: ${hybridObjectNames.HybridTSpecCxx}) -> Bool {
+    return __implementation === other.__implementation
+  }
+
+  /**
+   * Call dispose() on the Swift class.
+   * This _may_ be called manually from JS.
+   */
+  @inline(__always)
+  public ${hasBase ? 'override ' : ''}func dispose() {
+    __implementation.dispose()
+  }
+
+  /**
+   * Call toString() on the Swift class.
+   */
+  @inline(__always)
+  public ${hasBase ? 'override ' : ''}func toString() -> String {
+    return __implementation.toString()
+  }
+
+  ${indent(swiftMethodImplementations.join('\n\n'), '  ')}
+}
+`.trim()
+  const cppBaseClasses = [
+    `public virtual ${hybridObjectNames.HybridTSpec}`,
+    ...baseHybridObjects.map(
+      (b) => `public virtual ${b.name.HybridTSpecSwift}`
+    ),
+  ]
+  const cppConstructorInitializers = [
+    `HybridObject(${hybridObjectNames.HybridTSpec}::TAG)`,
+    ...baseHybridObjects.map((b) => `${b.name.HybridTSpecSwift}(swiftPart)`),
+    '_swiftPart(swiftPart)',
+  ]
+  const cppClassDeclaration = `
+/**
+ * The C++ part of ${hybridObjectNames.HybridTSpecCxx}.swift.
+ *
+ * ${hybridObjectNames.HybridTSpecSwift} accesses the concrete Swift wrapper and registers
+ * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+ *
+ * Once Swift can inherit from C++ classes, the Swift implementation could
+ * inherit ${hybridObjectNames.HybridTSpec} directly to simplify this structure.
+ */
+class ${hybridObjectNames.HybridTSpecSwift}: ${cppBaseClasses.join(', ')} {
+public:
+  // Constructor from a Swift instance
+  explicit ${hybridObjectNames.HybridTSpecSwift}(const ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx}& swiftPart):
+    ${indent(cppConstructorInitializers.join(',\n'), '    ')} { }
+
+public:
+  // Get the Swift part
+  ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx}& getSwiftPart() noexcept {
+    return _swiftPart;
+  }
+
+  // HybridObject overrides
+  size_t getExternalMemorySize() noexcept override {
+    return _swiftPart.getMemorySize();
+  }
+  bool equals(const std::shared_ptr<HybridObject>& other) override {
+    auto value = std::dynamic_pointer_cast<${hybridObjectNames.HybridTSpecSwift}>(other);
+    return value && _swiftPart.equals(value->_swiftPart);
+  }
+  void dispose() override {
+    _swiftPart.dispose();
+  }
+  std::string toString() override;
+
+  ${indent(cppHeaderDeclarations.join('\n'), '  ')}
+
+protected:
+  void loadHybridMethods() override;
+
+private:
+  ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx} _swiftPart;
+};
+`.trim()
+  const cppHeaderCode = `
+${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.hpp`)}
+
+#pragma once
+
+#include "${hybridObjectNames.HybridTSpec}.hpp"
+${baseHybridObjects.map((b) => `#include "${b.name.HybridTSpecSwift}.hpp"`).join('\n')}
+
+// This implementation header is consumed only by C++ translation units.
+#include "${getUmbrellaHeaderName()}"
+
+namespace ${cppNamespace} {
+
+  ${indent(cppClassDeclaration, '  ')}
+
+} // namespace ${cppNamespace}
+`.trim()
+  const cppClassImplementation = `
+std::string ${hybridObjectNames.HybridTSpecSwift}::toString() {
+  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+}
+
+${cppMethodImplementations.join('\n\n')}
+
+void ${hybridObjectNames.HybridTSpecSwift}::loadHybridMethods() {
+  ${baseHybridObjects.map((b) => `${b.name.HybridTSpecSwift}::loadHybridMethods();`).join('\n  ')}
+  ${hybridObjectNames.HybridTSpec}::loadHybridMethods();
+  registerHybrids(this, [](Prototype& prototype) {
+    ${indent(cppMethodRegistrations.join('\n'), '    ')}
+  });
+}
+`.trim()
+  const cppImplementationCode = `
+${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.cpp`)}
+
+#include "${hybridObjectNames.HybridTSpecSwift}.hpp"
+#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <optional>
+
+namespace ${cppNamespace} {
+
+  ${indent(cppClassImplementation, '  ')}
+
+} // namespace ${cppNamespace}
+`.trim()
+  return [
+    {
+      name: `${hybridObjectNames.HybridTSpecCxx}.swift`,
+      content: swiftCode,
+      language: 'swift',
+      platform: 'ios',
+      subdirectory: [],
+    },
+    {
+      name: `${hybridObjectNames.HybridTSpecSwift}.hpp`,
+      content: cppHeaderCode,
+      language: 'c++',
+      platform: 'ios',
+      subdirectory: [],
+    },
+    {
+      name: `${hybridObjectNames.HybridTSpecSwift}.cpp`,
+      content: cppImplementationCode,
+      language: 'c++',
+      platform: 'ios',
+      subdirectory: [],
+    },
+  ]
+}
