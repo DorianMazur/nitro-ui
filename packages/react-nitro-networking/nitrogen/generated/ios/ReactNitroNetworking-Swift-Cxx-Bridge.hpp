@@ -7,6 +7,12 @@
 
 #pragma once
 
+#include <NitroModulesCxx/Callback.hpp>
+
+namespace margelo::nitro::networking::swift_bridge {
+  using Callback_void = Callback<void()>;
+} // namespace margelo::nitro::networking::swift_bridge
+
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 
