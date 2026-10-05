@@ -23,60 +23,74 @@ export class EnumType implements Type {
 
   constructor(enumName: string, enumDeclaration: EnumDeclaration)
   constructor(enumName: string, union: TSMorphType<ts.UnionType>)
+  constructor(type: EnumType)
   constructor(
-    enumName: string,
-    declaration: EnumDeclaration | TSMorphType<ts.UnionType>
+    ...args:
+      | [
+          enumName: string,
+          declaration: EnumDeclaration | TSMorphType<ts.UnionType>,
+        ]
+      | [type: EnumType]
   ) {
-    this.enumName = enumName
-    if (declaration instanceof EnumDeclaration) {
-      // It's a JS enum { ... }
-      this.jsType = 'enum'
-      this.enumMembers = declaration.getMembers().map<EnumMember>((m) => {
-        const name = m.getSymbolOrThrow().getEscapedName()
-        const value = m.getValue()
-        if (typeof value !== 'number') {
-          throw new Error(
-            `Enum member ${enumName}.${name} is ${value} (${typeof value}), which cannot be represented in C++ enums.\n` +
-              `Each enum member must be a number! If you want to use strings, use TypeScript unions ("a" | "b") instead!`
-          )
-        }
-        return {
-          name: escapeCppName(name).toUpperCase(),
-          value: value,
-          stringValue: name,
-        }
-      })
-      this.declarationFile = createCppEnum(enumName, this.enumMembers)
+    if (args.length === 1) {
+      const [type] = args
+      this.enumName = type.enumName
+      this.enumMembers = type.enumMembers
+      this.jsType = type.jsType
+      this.declarationFile = type.declarationFile
     } else {
-      // It's a TS union '..' | '..'
-      this.jsType = 'union'
-      this.enumMembers = declaration
-        .getNonNullableType()
-        .getUnionTypes()
-        .map((t, i) => {
-          if (t.isStringLiteral()) {
-            const literalValue = t.getLiteralValueOrThrow()
-            if (typeof literalValue !== 'string')
-              throw new Error(
-                `${enumName}: Value "${literalValue}" is not a string - it is ${typeof literalValue}!`
-              )
-            return {
-              name: escapeCppName(literalValue).toUpperCase(),
-              value: i,
-              stringValue: literalValue,
-            }
-          } else {
+      const [enumName, declaration] = args
+      this.enumName = enumName
+      if (declaration instanceof EnumDeclaration) {
+        // It's a JS enum { ... }
+        this.jsType = 'enum'
+        this.enumMembers = declaration.getMembers().map<EnumMember>((m) => {
+          const name = m.getSymbolOrThrow().getEscapedName()
+          const value = m.getValue()
+          if (typeof value !== 'number') {
             throw new Error(
-              `${enumName}: Value "${t.getText()}" is not a string literal - it cannot be represented in a C++ enum!`
+              `Enum member ${enumName}.${name} is ${value} (${typeof value}), which cannot be represented in C++ enums.\n` +
+                `Each enum member must be a number! If you want to use strings, use TypeScript unions ("a" | "b") instead!`
             )
           }
+          return {
+            name: escapeCppName(name).toUpperCase(),
+            value: value,
+            stringValue: name,
+          }
         })
-      this.declarationFile = createCppUnion(enumName, this.enumMembers)
-    }
-    if (this.enumName.startsWith('__')) {
-      throw new Error(
-        `Enum name cannot start with two underscores (__) as this is reserved syntax for Nitrogen! (In ${this.enumName}: ${this.enumMembers.map((m) => m.name).join(' | ')})`
-      )
+        this.declarationFile = createCppEnum(enumName, this.enumMembers)
+      } else {
+        // It's a TS union '..' | '..'
+        this.jsType = 'union'
+        this.enumMembers = declaration
+          .getNonNullableType()
+          .getUnionTypes()
+          .map((t, i) => {
+            if (t.isStringLiteral()) {
+              const literalValue = t.getLiteralValueOrThrow()
+              if (typeof literalValue !== 'string')
+                throw new Error(
+                  `${enumName}: Value "${literalValue}" is not a string - it is ${typeof literalValue}!`
+                )
+              return {
+                name: escapeCppName(literalValue).toUpperCase(),
+                value: i,
+                stringValue: literalValue,
+              }
+            } else {
+              throw new Error(
+                `${enumName}: Value "${t.getText()}" is not a string literal - it cannot be represented in a C++ enum!`
+              )
+            }
+          })
+        this.declarationFile = createCppUnion(enumName, this.enumMembers)
+      }
+      if (this.enumName.startsWith('__')) {
+        throw new Error(
+          `Enum name cannot start with two underscores (__) as this is reserved syntax for Nitrogen! (In ${this.enumName}: ${this.enumMembers.map((m) => m.name).join(' | ')})`
+        )
+      }
     }
   }
 
@@ -92,7 +106,10 @@ export class EnumType implements Type {
     return true
   }
 
-  getCode(language: Language, { fullyQualified }: GetCodeOptions = {}): string {
+  getCode(
+    language: Language,
+    { fullyQualified }: GetCodeOptions = {}
+  ): string {
     switch (language) {
       case 'c++':
         if (fullyQualified) {

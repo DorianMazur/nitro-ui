@@ -1,10 +1,12 @@
 import { ArrayType } from '../types/ArrayType.js'
+import { EnumType } from '../types/EnumType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { NamedWrappingType } from '../types/NamedWrappingType.js'
 import { OptionalType } from '../types/OptionalType.js'
 import type { Type } from '../types/Type.js'
 import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
 import { SwiftArrayType } from './types/SwiftArrayType.js'
+import { SwiftEnumType } from './types/SwiftEnumType.js'
 import { SwiftErrorType } from './types/SwiftErrorType.js'
 import { SwiftOptionalType } from './types/SwiftOptionalType.js'
 import { SwiftStringType } from './types/SwiftStringType.js'
@@ -22,6 +24,8 @@ export function wrapSwiftType(type: Type): SwiftType {
     case 'array-buffer':
     case 'null':
       return new SwiftDirectType(type)
+    case 'enum':
+      return new SwiftEnumType(getTypeAs(type, EnumType))
     case 'string':
       return new SwiftStringType()
     case 'array':
