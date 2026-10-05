@@ -164,10 +164,9 @@ private:
 };
   
   
-// Keep these definitions outside the class so they are not implicitly inline.
-// Generated bridges use extern template declarations and instantiate them in C++
-// after the Swift payload is complete. Swift can then import Promise<T> without
-// instantiating State (and std::variant<T>) while T is still forward-declared.
+// Keep these definitions out of line so importing Promise<T> does not require
+// a complete T. Swift bridges call payload-dependent methods from C++ after
+// the generated Swift header has defined the payload.
 template <typename TResult>
 Promise<TResult> Promise<TResult>::pending() {
   return Promise<TResult>();
