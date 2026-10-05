@@ -7,6 +7,13 @@
 
 #pragma once
 
+#include <exception>
+#include <NitroModulesCxx/Callback.hpp>
+
+namespace margelo::nitro::networking::swift_bridge {
+  using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;
+} // namespace margelo::nitro::networking::swift_bridge
+
 #include <NitroModulesCxx/Callback.hpp>
 
 namespace margelo::nitro::networking::swift_bridge {
