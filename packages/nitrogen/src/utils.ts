@@ -1,7 +1,6 @@
 import type { SourceFile } from './syntax/SourceFile.js'
 import path from 'path'
 import fs from 'fs'
-import type { SwiftCxxHelper } from './syntax/swift/SwiftCxxTypeHelper.js'
 import type { Type } from 'ts-morph'
 import { isNotDuplicate } from './syntax/helpers.js'
 import { readUserConfig } from './config/getConfig.js'
@@ -90,17 +89,6 @@ export function deduplicateFiles(files: SourceFile[]): SourceFile[] {
     }
   }
   return [...map.values()]
-}
-
-export function filterDuplicateHelperBridges(
-  bridge: SwiftCxxHelper,
-  i: number,
-  array: SwiftCxxHelper[]
-): boolean {
-  const otherIndex = array.findIndex(
-    (f2) => bridge.specializationName === f2.specializationName
-  )
-  return otherIndex === i
 }
 
 export function toLowerCamelCase(string: string): string {
