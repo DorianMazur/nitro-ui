@@ -1,3 +1,4 @@
+import { indent } from '../../../utils.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
@@ -7,23 +8,23 @@ import { PromiseType } from '../../types/PromiseType.js'
 import { createSwiftPromiseBridge } from '../SwiftPromise.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import type { SwiftType } from './SwiftType.js'
+import { SwiftCallType } from './SwiftCallType.js'
 import { SwiftBorrowedPointerType } from './SwiftBorrowedPointerType.js'
 
 export class SwiftPromiseType extends PromiseType implements SwiftType {
-  override readonly resultingType: SwiftType
-  readonly resultPointer: SwiftBorrowedPointerType | undefined
+  override readonly resultingType: SwiftCallType
 
   constructor(readonly type: PromiseType) {
-    const resultingType = wrapSwiftType(type.resultingType)
+    const valueType = wrapSwiftType(type.resultingType)
+    const resultingType = valueType.canImportFromCpp
+      ? new SwiftCallType(valueType)
+      : new SwiftBorrowedPointerType(valueType)
     super(resultingType)
     this.resultingType = resultingType
-    this.resultPointer = resultingType.canImportFromCpp
-      ? undefined
-      : new SwiftBorrowedPointerType(resultingType)
   }
 
   override get specializationName(): string {
-    return `Promise_${escapeCppName(this.resultingType.getCode('c++'))}`
+    return `Promise_${escapeCppName(this.resultingType.valueType.getCode('c++'))}`
   }
   get canExportToCpp(): boolean {
     return true
@@ -47,7 +48,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   override getCode(language: Language): string {
     switch (language) {
       case 'c++':
-        return `Promise<${this.resultingType.getCode('c++')}>`
+        return `Promise<${this.resultingType.valueType.getCode('c++')}>`
       case 'swift':
         return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.specializationName}`
       default:
@@ -93,16 +94,16 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
         },
       },
     ]
-    const pointer = this.resultPointer
-    if (pointer == null) return helpers
+    const result = this.resultingType
+    if (!result.needsAdapter) return helpers
 
     const imports = this.getRequiredImports('c++', 'implementation')
     const createSignature = `${alias} create_${alias}()`
     const rejectSignature = `void reject_${alias}(const ${alias}& promise, std::exception_ptr error)`
     const rejectedSignature = `void listenRejected_${alias}(const ${alias}& promise, std::function<void(const std::exception_ptr&)> listener)`
-    const resolveSignature = `void resolve_${alias}(const ${alias}& promise, ${pointer.getCode('c++')} NON_NULL value)`
-    const listenSignature = `void listen_${alias}(const ${alias}& promise, std::function<void(${pointer.getCode('c++')} NON_NULL)> listener)`
-    const payload = this.resultingType.getCode('c++')
+    const resolveSignature = `void resolve_${alias}(const ${alias}& promise, ${result.getParameterCode('c++', 'value')})`
+    const listenSignature = `void listen_${alias}(const ${alias}& promise, std::function<void(${result.getParameterCode('c++', '')})> listener)`
+    const payload = this.resultingType.valueType.getCode('c++')
     helpers.push(
       {
         header: { code: `${createSignature};`, requiredImports: [] },
@@ -130,7 +131,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
         implementation: {
           code: `
 ${resolveSignature} {
-  promise.resolve(${pointer.copyValue('value', 'c++')});
+  promise.resolve(${result.toCpp('value')});
 }
 `.trim(),
           requiredImports: imports,
@@ -142,7 +143,14 @@ ${resolveSignature} {
           code: `
 ${listenSignature} {
   promise.addOnResolvedListener([listener = std::move(listener)](const ${payload}& value) {
-    ${pointer.withCppPointer('value', 'listener')};
+    ${indent(
+      result.withCppArgument(
+        'value',
+        'pointer',
+        (argument) => `listener(${argument});`
+      ),
+      '    '
+    )}
   });
 }
 `.trim(),

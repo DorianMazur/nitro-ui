@@ -29,7 +29,7 @@ namespace margelo::nitro::renderer {
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(__result.value());
+    return ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(std::move(__result.value()));
   }
 
   std::shared_ptr<HybridWindowSpec> HybridApplicationSpecSwift::createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) {
@@ -41,7 +41,7 @@ namespace margelo::nitro::renderer {
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridWindowSpec_cxx::fromUnsafe(__result.value());
+    return ReactNitroRenderer::HybridWindowSpec_cxx::fromUnsafe(std::move(__result.value()));
   }
 
   void HybridApplicationSpecSwift::registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) {

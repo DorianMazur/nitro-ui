@@ -1,3 +1,4 @@
+import { withSwiftArguments } from './SwiftArguments.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
@@ -15,115 +16,51 @@ export function createSwiftCallbackBridge(
     parameter.getCode('swift')
   )
   const swiftReturnType = type.type.returnType.getCode('swift')
-  const swiftBridgedReturnType = type.returnType.getCode('swift')
-  const isVoid = type.returnType.kind === 'void'
-  const resultPointer = type.resultPointer
-  const needsResultPointer = resultPointer != null
   const needsAdapter = type.needsAdapter
-  const swiftArguments = type.parameters.map((parameter, index) => {
-    let argument = `arguments.${index}`
-    if (type.parameters.length === 1) argument = 'arguments'
-    return { parameter, pointer: type.parameterPointers[index], argument }
-  })
-  let callSyncBody: string
-  let callAsyncBody: string
-  let callAndForgetBody: string
-  let initializerBody: string
-  if (!needsAdapter) {
-    // Swift can call the C++ specialization directly.
-    const swiftCallArguments = swiftArguments
-      .map(({ parameter, argument }) => parameter.fromSwift(argument))
-      .join(', ')
-    const callSync = `__callSync(${swiftCallArguments})`
-    callSyncBody = `return ${type.returnType.toSwift(callSync)}`
-    callAsyncBody = `return __callAsync(${swiftCallArguments})`
-    callAndForgetBody = `__callAndForget(${swiftCallArguments})`
+  const swiftArguments = type.parameters.map((parameter, index) => ({
+    type: parameter.type,
+    name: parameter.escapedName,
+    value: type.parameters.length === 1 ? 'arguments' : `arguments.${index}`,
+  }))
+  const call = (name: string, args: string[]): string => {
+    if (needsAdapter)
+      return `bridge.${name}_${swiftClassName}(${['self', ...args].join(', ')})`
+    return `__${name}(${args.join(', ')})`
+  }
+  const callSyncBody = withSwiftArguments(swiftArguments, 'Return', (args) =>
+    type.returnType.callSwift('Return', (extra) =>
+      call('callSync', [...args, ...extra])
+    )
+  )
+  const callAsyncBody = withSwiftArguments(
+    swiftArguments,
+    'AsyncResult',
+    (args) => `return ${call('callAsync', args)}`
+  )
+  const callAndForgetBody = withSwiftArguments(swiftArguments, 'Void', (args) =>
+    call('callAndForget', args)
+  )
 
-    const closureParameterDeclarations = type.parameters.map(
-      (parameter) => `${parameter.escapedName}: ${parameter.getCode('swift')}`
-    )
-    const closureArguments = type.parameters.map((parameter) =>
-      parameter.toSwift(`${parameter.escapedName}`)
-    )
-    const closureInvocation = `closure(${closureArguments.join(', ')})`
-    let closureBody = type.returnType.fromSwift(closureInvocation)
-    if (!isVoid) closureBody = `return ${closureBody}`
-    initializerBody = `
-self = Self.make(.init { (${closureParameterDeclarations.join(', ')}) -> ${swiftBridgedReturnType} in
+  // Swift drops nullability annotations inside std::function specializations.
+  const closureParameters = [
+    ...type.returnType.getExtraParameters('swift', 'result', true),
+    ...type.parameters.map((p) =>
+      p.type.getParameterCode('swift', p.escapedName, true)
+    ),
+  ]
+  const closureArguments = type.parameters.map((p) =>
+    p.type.toSwift(p.escapedName, true)
+  )
+  const closureBody = type.returnType.returnSwift(
+    `closure(${closureArguments.join(', ')})`,
+    'result!'
+  )
+  const factory = needsAdapter ? `bridge.create_${swiftClassName}` : 'Self.make'
+  const initializerBody = `
+self = ${factory}(.init { (${closureParameters.join(', ')}) -> ${type.returnType.returnType.getCode('swift')} in
   ${indent(closureBody, '  ')}
 })
 `.trim()
-  } else {
-    // Swift-native values cross the C++ adapter signatures through borrowed pointers.
-    const swiftAdapterArguments = [
-      'self',
-      ...swiftArguments.map(({ parameter, pointer, argument }) => {
-        if (pointer == null) return parameter.fromSwift(argument)
-        return `${parameter.escapedName}`
-      }),
-    ]
-
-    if (resultPointer != null) {
-      callSyncBody = `return ${resultPointer.withStorage(
-        'result',
-        'Return',
-        (pointer) => {
-          const callSyncArguments = [...swiftAdapterArguments, pointer]
-          return `bridge.callSync_${swiftClassName}(${callSyncArguments.join(', ')})`
-        }
-      )}`
-    } else {
-      const callSync = `bridge.callSync_${swiftClassName}(${swiftAdapterArguments.join(', ')})`
-      callSyncBody = `return ${type.returnType.toSwift(callSync)}`
-    }
-
-    callAsyncBody = `return bridge.callAsync_${swiftClassName}(${swiftAdapterArguments.join(', ')})`
-    callAndForgetBody = `bridge.callAndForget_${swiftClassName}(${swiftAdapterArguments.join(', ')})`
-
-    // Each pointer borrows its argument for this invocation only.
-    for (const {
-      parameter,
-      pointer,
-      argument,
-    } of swiftArguments.toReversed()) {
-      if (pointer == null) continue
-      callSyncBody = `return ${pointer.withPointer(argument, parameter.escapedName, 'Return', callSyncBody)}`
-      callAsyncBody = `return ${pointer.withPointer(argument, parameter.escapedName, 'AsyncResult', callAsyncBody)}`
-      callAndForgetBody = `return ${pointer.withPointer(argument, parameter.escapedName, 'Void', callAndForgetBody)}`
-    }
-
-    const swiftClosureArguments = type.parameters.map(
-      (p, i) =>
-        type.parameterPointers[i]?.toSwift(`${p.escapedName}!`) ??
-        p.toSwift(p.escapedName)
-    )
-    const swiftClosureParameterDeclarations = type.parameters.map((p, i) => {
-      const pointer = type.parameterPointers[i]
-      return `${p.escapedName}: ${pointer != null ? `${pointer.getCode('swift')}?` : p.getCode('swift')}`
-    })
-    const swiftClosureReturnType = needsResultPointer
-      ? 'Void'
-      : swiftBridgedReturnType
-    if (resultPointer != null)
-      swiftClosureParameterDeclarations.unshift(
-        `result: ${resultPointer.getCode('swift')}?`
-      )
-    const swiftClosureInvocation = `closure(${swiftClosureArguments.join(', ')})`
-    let swiftClosureBody = type.returnType.fromSwift(swiftClosureInvocation)
-    if (resultPointer != null) {
-      swiftClosureBody = `
-let value = ${swiftClosureBody}
-${resultPointer.initialize('result!', 'value', 'swift')}
-`.trim()
-    } else if (!isVoid) {
-      swiftClosureBody = `return ${swiftClosureBody}`
-    }
-    initializerBody = `
-self = bridge.create_${swiftClassName}(.init { (${swiftClosureParameterDeclarations.join(', ')}) -> ${swiftClosureReturnType} in
-  ${indent(swiftClosureBody, '  ')}
-})
-`.trim()
-  }
 
   const swiftClosureParameterNames = type.parameters.map(
     (parameter) => `${parameter.escapedName}`

@@ -43,7 +43,9 @@ namespace margelo::nitro::networking::swift_bridge {
 
   void listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const ReactNitroNetworking::HybridResponseSpec_cxx& value) {
-      NitroModulesAppleSwift::withSwiftValue(value, listener);
+      NitroModulesAppleSwift::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
     });
   }
 
@@ -79,7 +81,9 @@ namespace margelo::nitro::networking::swift_bridge {
 
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const swift::String& value) {
-      NitroModulesAppleSwift::withSwiftValue(value, listener);
+      NitroModulesAppleSwift::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
     });
   }
 

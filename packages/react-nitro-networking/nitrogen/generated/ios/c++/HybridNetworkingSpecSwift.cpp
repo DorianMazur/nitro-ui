@@ -41,7 +41,7 @@ namespace margelo::nitro::networking {
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(__result.value());
+    return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(std::move(__result.value()));
   }
 
   void HybridNetworkingSpecSwift::loadHybridMethods() {

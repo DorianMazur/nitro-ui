@@ -17,7 +17,7 @@ extension Promise_swift__String: Promise {
   private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func resolve(result: String) {
-    withUnsafePointer(to: result) { (pointer: UnsafePointer<String>) -> Void in
+    return withUnsafePointer(to: result) { (pointer: UnsafePointer<String>) -> Void in
       bridge.resolve_Promise_swift__String(self, pointer)
     }
   }
@@ -26,9 +26,8 @@ extension Promise_swift__String: Promise {
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable (String) -> Void) {
-    bridge.listen_Promise_swift__String(self, .init { (pointer: UnsafeRawPointer?) -> Void in
-      let value = pointer!.load(as: String.self)
-      listener(value)
+    bridge.listen_Promise_swift__String(self, .init { (value: UnsafeRawPointer?) -> Void in
+      listener(value!.load(as: String.self))
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {

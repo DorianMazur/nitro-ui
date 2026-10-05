@@ -4,9 +4,7 @@ import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftPromiseType } from './types/SwiftPromiseType.js'
 
-export function createSwiftPromiseBridge(
-  type: SwiftPromiseType
-): SourceFile[] {
+export function createSwiftPromiseBridge(type: SwiftPromiseType): SourceFile[] {
   const promiseType = type.type
   const swiftClassName = type.specializationName
   const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
@@ -22,18 +20,18 @@ export function createSwiftPromiseBridge(
 
   const swiftResultType = promiseType.resultingType.getCode('swift')
   const bridgedResultType = type.resultingType
-  const pendingCall = bridgedResultType.canImportFromCpp
+  const pendingCall = !bridgedResultType.needsAdapter
     ? `${swiftClassName}.__pending()`
     : `${bridgeNamespace}.create_${swiftClassName}()`
-  const rejectCall = bridgedResultType.canImportFromCpp
+  const rejectCall = !bridgedResultType.needsAdapter
     ? 'reject(consuming: error.toCpp())'
     : `bridge.reject_${swiftClassName}(self, error.toCpp())`
-  const rejectedListenerCall = bridgedResultType.canImportFromCpp
+  const rejectedListenerCall = !bridgedResultType.needsAdapter
     ? 'addOnRejectedListener('
     : `bridge.listenRejected_${swiftClassName}(self, `
   let resolveBody: string
   let addOnResolvedListenerBody: string
-  if (bridgedResultType.kind === 'void') {
+  if (bridgedResultType.valueType.kind === 'void') {
     // Resolve without a payload.
     resolveBody = 'resolve()'
     addOnResolvedListenerBody = `
@@ -42,30 +40,23 @@ addOnResolvedListener(.init { () -> Void in
 })
 `.trim()
   } else {
-    // Resolve a payload, either directly or through borrowed Swift storage.
-    const pointer = type.resultPointer
-    if (pointer == null) {
-      resolveBody = `resolve(consuming: ${bridgedResultType.fromSwift('result')})`
-      addOnResolvedListenerBody = `
-addOnResolvedListener(.init { (value: ${bridgedResultType.getCode('swift')}) -> Void in
-  listener(${bridgedResultType.toSwift('value')})
+    resolveBody = bridgedResultType.withSwiftArgument(
+      'result',
+      'pointer',
+      'Void',
+      (argument) =>
+        bridgedResultType.needsAdapter
+          ? `bridge.resolve_${swiftClassName}(self, ${argument})`
+          : `resolve(consuming: ${argument})`
+    )
+    const listen = bridgedResultType.needsAdapter
+      ? `bridge.listen_${swiftClassName}(self, `
+      : 'addOnResolvedListener('
+    addOnResolvedListenerBody = `
+${listen}.init { (${bridgedResultType.getParameterCode('swift', 'value', true)}) -> Void in
+  listener(${bridgedResultType.toSwift('value', true)})
 })
 `.trim()
-    } else {
-      resolveBody = pointer.withPointer(
-        'result',
-        'pointer',
-        'Void',
-        `bridge.resolve_${swiftClassName}(self, pointer)`
-      )
-      // Swift drops nullability annotations from std::function template parameters.
-      addOnResolvedListenerBody = `
-bridge.listen_${swiftClassName}(self, .init { (pointer: ${pointer.getCode('swift')}?) -> Void in
-  let value = ${pointer.copyValue('pointer!', 'swift')}
-  listener(${bridgedResultType.toSwift('value')})
-})
-`.trim()
-    }
   }
 
   let resolveFunction: string

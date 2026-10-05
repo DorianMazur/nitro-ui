@@ -7,7 +7,9 @@ import { SwiftResultType } from './types/SwiftResultType.js'
 import { SwiftRetainedPointerType } from './types/SwiftRetainedPointerType.js'
 import { SwiftBorrowedPointerType } from './types/SwiftBorrowedPointerType.js'
 import { SwiftOutPointerType } from './types/SwiftOutPointerType.js'
-import { SwiftVoidType } from './types/SwiftVoidType.js'
+import { SwiftCallType } from './types/SwiftCallType.js'
+import { NamedWrappingType } from '../types/NamedWrappingType.js'
+import { withCppArguments } from './SwiftArguments.js'
 import { addKnownType } from '../createType.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 
@@ -19,17 +21,30 @@ export function createSwiftHybridMethod(
   isThrowing: boolean
 ) {
   const hybridObjectNames = getHybridObjectName(spec.name)
-  const swiftResultType = wrapSwiftType(method.returnType)
-  const swiftParameterTypes = method.parameters.map((p) =>
-    wrapSwiftType(p.type)
-  )
-  const swiftParameters = method.parameters.map(
-    (p, index) => new Parameter(p.name, swiftParameterTypes[index]!)
-  )
+  const valueType = wrapSwiftType(method.returnType)
+  let returnType: SwiftCallType
+  if (isThrowing && valueType.isReferenceType) {
+    returnType = new SwiftRetainedPointerType(valueType)
+  } else if (
+    !valueType.canExportToCpp ||
+    (isThrowing && !valueType.canImportFromCpp)
+  ) {
+    // Result<T> cannot be imported while a Swift-native T is incomplete.
+    returnType = new SwiftOutPointerType(valueType)
+  } else {
+    returnType = new SwiftCallType(valueType)
+  }
+  const parameters = method.parameters.map((p) => {
+    const value = wrapSwiftType(p.type)
+    const type = value.canExportToCpp
+      ? new SwiftCallType(value)
+      : new SwiftBorrowedPointerType(value)
+    return new NamedWrappingType(p.name, type)
+  })
   const swiftSpecializedMethod = new Method(
     `${method.name}_Swift`,
-    swiftResultType,
-    swiftParameters
+    returnType.valueType,
+    parameters.map((p) => new Parameter(p.name, p.type.valueType))
   )
   const cppHeaderDeclarations = [
     method.getCode('c++', { override: true }),
@@ -44,31 +59,10 @@ export function createSwiftHybridMethod(
     ),
   ]
   const returnsVoid = method.returnType.kind === 'void'
-  const parameterPointers = swiftParameterTypes.map((type) =>
-    type.canExportToCpp ? undefined : new SwiftBorrowedPointerType(type)
-  )
-  // A class reference can cross the result boundary as an owned opaque pointer.
-  const retainedResult =
-    isThrowing && swiftResultType.isReferenceType
-      ? new SwiftRetainedPointerType(swiftResultType)
-      : undefined
-  // Swift cannot import Result<T> while a Swift-native T is incomplete.
-  // Return Result<void> alongside its value buffer; Core constructs Result<T>.
-  const resultPointer =
-    !swiftResultType.canExportToCpp ||
-    (isThrowing &&
-      !swiftResultType.canImportFromCpp &&
-      retainedResult == null)
-      ? new SwiftOutPointerType(swiftResultType)
-      : undefined
+  const hasScopedArguments = parameters.some((p) => p.type.needsScope)
   const wrapsResult =
-    isThrowing ||
-    resultPointer != null ||
-    parameterPointers.some((p) => p != null)
-  const resultType = new SwiftResultType(
-    retainedResult ??
-      (resultPointer != null ? new SwiftVoidType() : swiftResultType)
-  )
+    isThrowing || returnType.needsAdapter || hasScopedArguments
+  const resultType = new SwiftResultType(returnType.returnType)
   const cppResultAlias = resultType.specializationName
   if (wrapsResult)
     addKnownType(
@@ -76,72 +70,43 @@ export function createSwiftHybridMethod(
       resultType,
       'swift'
     )
-  const cppArguments = method.parameters.map((p, i) =>
-    parameterPointers[i]
-      ? `__${p.type.escapedName}Pointer`
-      : p.type.escapedName
+  const cppResultType = `Result<${returnType.cppResultType.getCode('c++')}>`
+  const cppMethodBody = withCppArguments(
+    parameters.map((p) => ({
+      type: p.type,
+      name: `__${p.escapedName}Pointer`,
+      value: p.escapedName,
+    })),
+    (args) => {
+      const invocation = returnType.callCpp(
+        (extra) =>
+          `_swiftPart.${method.name}(${[...args, ...extra].join(', ')})`
+      )
+      if (hasScopedArguments) return `__result.emplace(${invocation});`
+      if (wrapsResult) return `auto __result = ${invocation};`
+      return `return ${invocation};`
+    },
+    `__result.emplace(${cppResultType}::withError(std::current_exception()));`
   )
-  if (resultPointer) cppArguments.push('__outResult')
-  let cppSwiftInvocation = `_swiftPart.${method.name}(${cppArguments.join(', ')})`
-  if (resultPointer) {
-    cppSwiftInvocation = `
-withSwiftResult<${swiftResultType.getCode('c++')}>([&](void* __outResult) {
-  return ${cppSwiftInvocation};
-})
-`.trim()
-  }
-  let cppMethodBody: string
-  let cppResultAccess = '__result.'
-  if (parameterPointers.some((p) => p != null)) {
-    const cppResultType = retainedResult
-      ? resultType.getCode('c++')
-      : `Result<${swiftResultType.getCode('c++')}>`
-    let cppBorrowedInvocation = `__result.emplace(${cppSwiftInvocation});`
-    const borrowedParameters = method.parameters.map((parameter, index) => ({
-      parameter,
-      pointer: parameterPointers[index],
-    }))
-    for (const { parameter, pointer } of borrowedParameters.toReversed()) {
-      if (pointer != null) {
-        // Do not unwind C++ exceptions through Swift's borrowed pointer scopes.
-        const consumer = `
-[&](${pointer.getCode('c++')} __${parameter.type.escapedName}Pointer) {
-  try {
-    ${indent(cppBorrowedInvocation, '    ')}
-  } catch (...) {
-    __result.emplace(${cppResultType}::withError(std::current_exception()));
-  }
-}
-`.trim()
-        cppBorrowedInvocation = `${pointer.withCppPointer(parameter.type.escapedName, consumer)};`
-      }
-    }
-    cppMethodBody = `
+  let body = cppMethodBody
+  const resultAccess = hasScopedArguments ? '__result->' : '__result.'
+  if (hasScopedArguments) {
+    body = `
 std::optional<${cppResultType}> __result;
-${cppBorrowedInvocation}
+${body}
 `.trim()
-    cppResultAccess = '__result->'
-  } else if (wrapsResult) {
-    cppMethodBody = `auto __result = ${cppSwiftInvocation};`
-  } else {
-    cppMethodBody = `return ${cppSwiftInvocation};`
   }
   if (wrapsResult) {
-    cppMethodBody = `
-${cppMethodBody}
-if (${cppResultAccess}hasError()) [[unlikely]] {
-  std::rethrow_exception(${cppResultAccess}error());
+    body = `
+${body}
+if (${resultAccess}hasError()) [[unlikely]] {
+  std::rethrow_exception(${resultAccess}error());
 }
 `.trim()
-    if (retainedResult) {
-      cppMethodBody = `
-${cppMethodBody}
-return ${retainedResult.takeRetained(`${cppResultAccess}value()`, 'c++')};
-`.trim()
-    } else if (!returnsVoid) {
-      cppMethodBody = `
-${cppMethodBody}
-return std::move(${cppResultAccess}value());
+    if (!returnsVoid) {
+      body = `
+${body}
+return ${returnType.toCpp(`std::move(${resultAccess}value())`)};
 `.trim()
     }
   }
@@ -149,7 +114,7 @@ return std::move(${cppResultAccess}value());
     swiftSpecializedMethod.getCode(
       'c++',
       { classDefinitionName: hybridObjectNames.HybridTSpecSwift },
-      cppMethodBody
+      body
     )
   )
   const registrationMethod = {
@@ -163,25 +128,13 @@ return std::move(${cppResultAccess}value());
     `prototype.${registrationMethod}("${registrationName}", &${hybridObjectNames.HybridTSpecSwift}::${swiftSpecializedMethod.name});`,
   ]
 
-  const swiftParameterDeclarations = swiftParameters.map((p, i) => {
-    const pointer = parameterPointers[i]
-    return pointer != null
-      ? `${p.type.escapedName}: ${pointer.getCode('swift')}`
-      : p.getCode('swift')
-  })
-  if (resultPointer != null) {
-    swiftParameterDeclarations.push(
-      `__outResult: ${resultPointer.getCode('swift')}`
-    )
-  }
-  const swiftArguments = method.parameters.map((parameter, index) => {
-    const pointer = parameterPointers[index]
-    return pointer != null
-      ? pointer.toSwift(parameter.type.escapedName)
-      : swiftParameterTypes[index]!.toSwift(parameter.type.escapedName)
-  })
-  const namedSwiftArguments = method.parameters
-    .map((parameter, index) => `${parameter.name}: ${swiftArguments[index]}`)
+  const swiftParameterDeclarations = [
+    ...parameters.map((p) => p.type.getParameterCode('swift', p.escapedName)),
+    ...returnType.getExtraParameters('swift', '__outResult'),
+  ]
+  const swiftArguments = parameters.map((p) => p.type.toSwift(p.escapedName))
+  const namedSwiftArguments = parameters
+    .map((p, index) => `${p.name}: ${swiftArguments[index]}`)
     .join(', ')
   let swiftInvocation: string
   switch (registrationKind) {
@@ -197,39 +150,14 @@ return std::move(${cppResultAccess}value());
       swiftInvocation = `__implementation.${memberName} = ${swiftArguments[0]!}`
       break
   }
-  let swiftMethodBody = swiftInvocation
-  let swiftReturnType = swiftResultType.getCode('swift')
-  if (!returnsVoid) {
-    const swiftConvertedResult = (
-      retainedResult ?? swiftResultType
-    ).fromSwift('value')
-    swiftMethodBody = `let value = ${swiftInvocation}`
-    if (resultPointer) {
-      swiftMethodBody = `
-${swiftMethodBody}
-${resultPointer.initialize('__outResult', swiftConvertedResult, 'swift')}
-`.trim()
-    } else if (wrapsResult) {
-      swiftMethodBody = `
-${swiftMethodBody}
-return bridge.${cppResultAlias}.withValue(${swiftConvertedResult})
-`.trim()
-    } else {
-      swiftMethodBody = `
-${swiftMethodBody}
-return ${swiftConvertedResult}
-`.trim()
-    }
-  }
-  if (wrapsResult) {
-    swiftReturnType = `bridge.${cppResultAlias}`
-    if (returnsVoid || resultPointer) {
-      swiftMethodBody = `
-${swiftMethodBody}
-return bridge.${cppResultAlias}.withValue()
-`.trim()
-    }
-  }
+  const swiftReturnType = wrapsResult
+    ? `bridge.${cppResultAlias}`
+    : returnType.returnType.getCode('swift')
+  let swiftMethodBody = returnType.returnSwift(
+    swiftInvocation,
+    '__outResult',
+    wrapsResult ? `bridge.${cppResultAlias}` : undefined
+  )
   if (isThrowing) {
     const swiftCatchBody = `return bridge.${cppResultAlias}.withError(error.toCpp())`
     swiftMethodBody = `

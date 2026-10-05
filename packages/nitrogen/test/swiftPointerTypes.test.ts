@@ -11,6 +11,12 @@ import { SwiftOutPointerType } from '../src/syntax/swift/types/SwiftOutPointerTy
 import { SwiftRetainedPointerType } from '../src/syntax/swift/types/SwiftRetainedPointerType.js'
 import { SwiftStringType } from '../src/syntax/swift/types/SwiftStringType.js'
 import { wrapSwiftType } from '../src/syntax/swift/wrapSwiftType.js'
+import { withSwiftArguments } from '../src/syntax/swift/SwiftArguments.js'
+import { SwiftCallbackType } from '../src/syntax/swift/types/SwiftCallbackType.js'
+import { CallbackType } from '../src/syntax/types/CallbackType.js'
+import { NamedWrappingType } from '../src/syntax/types/NamedWrappingType.js'
+import { NumberType } from '../src/syntax/types/NumberType.js'
+import { StringType } from '../src/syntax/types/StringType.js'
 import { indent } from '../src/utils.js'
 
 const config = new NitroConfig(
@@ -36,6 +42,32 @@ test('type dispatch preserves the pointee and ownership', () => {
   expect(hybrid.pointer.pointee).toBe(hybrid)
 })
 
+test('lowering callback arguments preserves its C++ value signature', () => {
+  const callback = new SwiftCallbackType(
+    new CallbackType(new StringType(), [
+      new NamedWrappingType('count', new NumberType()),
+      new NamedWrappingType('text', new StringType()),
+    ])
+  )
+  expect(callback.getCode('c++')).toBe(
+    'Callback<swift::String(double, const swift::String&)>'
+  )
+  expect(callback.specializationName).toBe(
+    'Callback_swift__String_double_swift__String'
+  )
+  expect(callback.asyncResult.getCode('c++')).toBe('Promise<swift::String>')
+  expect(callback.parameters[0]!.type.getParameterCode('c++', 'count')).toBe(
+    'double count'
+  )
+  expect(callback.parameters[1]!.type.getParameterCode('c++', 'text')).toBe(
+    'const void* NON_NULL text'
+  )
+  expect(callback.returnType.returnType.getCode('c++')).toBe('void')
+  expect(callback.returnType.getExtraParameters('c++', 'result')).toEqual([
+    'void* NON_NULL result',
+  ])
+})
+
 const swiftc = Bun.which('swiftc')
 test.skipIf(swiftc == null)(
   'generated pointers preserve object identity and balance ownership',
@@ -43,25 +75,37 @@ test.skipIf(swiftc == null)(
     const retained = hybrid.pointer
     const borrowed = new SwiftBorrowedPointerType(hybrid)
     const output = new SwiftOutPointerType(hybrid)
-    const borrowBody = borrowed.withPointer(
+    const borrowBody = borrowed.withSwiftArgument(
       'value',
       'pointer',
       'TestObject',
-      `
-let raw = UnsafeRawPointer(pointer)
+      (pointer) =>
+        `
+let raw = UnsafeRawPointer(${pointer})
 let copy = ${borrowed.toSwift('raw')}
 precondition(copy === value)
 return copy
 `.trim()
     )
-    const initializeBody = output.withStorage(
-      'result',
+    const initializeBody = output.callSwift(
       'TestObject',
-      (pointer) =>
-        output.initialize(
-          `UnsafeMutableRawPointer(${pointer})`,
-          hybrid.fromSwift('value'),
-          'swift'
+      ([pointer]) =>
+        `initializeOutput(UnsafeMutableRawPointer(${pointer}), value)`
+    )
+    const nestedBody = withSwiftArguments(
+      [
+        { type: borrowed, name: 'first', value: 'value' },
+        { type: borrowed, name: 'second', value: 'value' },
+      ],
+      'TestObject',
+      ([first, second]) =>
+        output.callSwift('TestObject', ([result]) =>
+          `
+let firstValue = ${borrowed.toSwift(`UnsafeRawPointer(${first})`)}
+let secondValue = ${borrowed.toSwift(`UnsafeRawPointer(${second})`)}
+precondition(firstValue === secondValue)
+initializeOutput(UnsafeMutableRawPointer(${result}), firstValue)
+`.trim()
         )
     )
     const source = `
@@ -85,16 +129,22 @@ final class HybridTestSpec_cxx {
 }
 
 func retain(_ value: TestObject) -> UnsafeMutableRawPointer {
-  return ${retained.fromSwift('value')}
+  ${indent(retained.returnSwift('value', ''), '  ')}
 }
 func consume(_ pointer: UnsafeMutableRawPointer) -> TestObject {
   return ${retained.toSwift('pointer')}
 }
 func borrow(_ value: TestObject) -> TestObject {
-  return ${indent(borrowBody, '  ')}
+  ${indent(borrowBody, '  ')}
+}
+func initializeOutput(_ pointer: UnsafeMutableRawPointer, _ input: TestObject) {
+  ${indent(output.returnSwift('input', 'pointer'), '  ')}
+}
+func nested(_ value: TestObject) -> TestObject {
+  ${indent(nestedBody, '  ')}
 }
 func initialize(_ value: TestObject) -> TestObject {
-  return ${indent(initializeBody, '  ')}
+  ${indent(initializeBody, '  ')}
 }
 
 func checkRetained() {
@@ -123,6 +173,7 @@ for _ in 0..<100 {
   checkRetained()
   checkStorage(borrow)
   checkStorage(initialize)
+  checkStorage(nested)
   precondition(liveObjects == 0 && liveWrappers == 0)
 }
 print("Ownership checks passed")

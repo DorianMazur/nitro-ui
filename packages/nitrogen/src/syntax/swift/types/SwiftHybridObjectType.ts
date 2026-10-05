@@ -113,8 +113,8 @@ export class SwiftHybridObjectType
     const bridge = getHybridObjectBridgeNames(type)
     const names = getHybridObjectName(type.hybridObjectName)
     const headerImports = type.getRequiredImports('c++')
-    const createSignature = `${bridge.strong} ${bridge.create}(void* NON_NULL pointer)`
-    const getSignature = `void* NON_NULL ${bridge.get}(const ${bridge.strong}& value)`
+    const createSignature = `${bridge.strong} ${bridge.create}(${pointer.getParameterCode('c++', 'pointer')})`
+    const getSignature = `${pointer.getCode('c++')} NON_NULL ${bridge.get}(const ${bridge.strong}& value)`
     let createBody: string
     let getBody: string
     let implementationImports: SourceImport[]

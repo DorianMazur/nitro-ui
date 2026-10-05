@@ -17,7 +17,7 @@ extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
   private typealias bridge = margelo.nitro.networking.swift_bridge
 
   public func resolve(result: (any HybridResponseSpec)) {
-    withUnsafePointer(to: result.getCxxWrapper()) { (pointer: UnsafePointer<HybridResponseSpec_cxx>) -> Void in
+    return withUnsafePointer(to: result.getCxxWrapper()) { (pointer: UnsafePointer<HybridResponseSpec_cxx>) -> Void in
       bridge.resolve_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, pointer)
     }
   }
@@ -26,9 +26,8 @@ extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridResponseSpec)) -> Void) {
-    bridge.listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, .init { (pointer: UnsafeRawPointer?) -> Void in
-      let value = pointer!.load(as: HybridResponseSpec_cxx.self)
-      listener(value.getHybridResponseSpec())
+    bridge.listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, .init { (value: UnsafeRawPointer?) -> Void in
+      listener(value!.load(as: HybridResponseSpec_cxx.self).getHybridResponseSpec())
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {

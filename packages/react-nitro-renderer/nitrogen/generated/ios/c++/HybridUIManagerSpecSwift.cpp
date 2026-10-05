@@ -29,7 +29,7 @@ namespace margelo::nitro::renderer {
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value());
+    return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(std::move(__result.value()));
   }
 
   std::shared_ptr<HybridLabelSpec> HybridUIManagerSpecSwift::createLabel() {
@@ -41,7 +41,7 @@ namespace margelo::nitro::renderer {
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
+    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(std::move(__result.value()));
   }
 
   void HybridUIManagerSpecSwift::loadHybridMethods() {

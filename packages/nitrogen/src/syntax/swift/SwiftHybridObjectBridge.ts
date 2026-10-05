@@ -124,7 +124,7 @@ open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects
    * Casts this instance to a retained unsafe raw pointer.
    * This acquires one additional strong reference on the object!
    */
-  public ${hasBase ? 'override ' : ''}func toUnsafe() -> UnsafeMutableRawPointer {
+  public ${hasBase ? 'override ' : ''}func toUnsafe() -> ${pointer.getCode('swift')} {
     return ${pointer.retain('self', 'swift')}
   }
 
@@ -133,7 +133,7 @@ open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects
    * The pointer has to be a retained opaque \`Unmanaged<${hybridObjectNames.HybridTSpecCxx}>\`.
    * This removes one strong reference from the object!
    */
-  public ${hasBase ? 'override ' : ''}class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> ${hybridObjectNames.HybridTSpecCxx} {
+  public ${hasBase ? 'override ' : ''}class func fromUnsafe(pointer: ${pointer.getCode('swift')}) -> ${hybridObjectNames.HybridTSpecCxx} {
     return ${pointer.takeRetained('pointer', 'swift')}
   }
 

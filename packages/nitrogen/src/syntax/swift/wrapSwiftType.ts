@@ -1,3 +1,4 @@
+import { SwiftRetainedPointerType } from './types/SwiftRetainedPointerType.js'
 import { SwiftResultType } from './types/SwiftResultType.js'
 import { ArrayType } from '../types/ArrayType.js'
 import { CallbackType } from '../types/CallbackType.js'
@@ -29,6 +30,7 @@ import { SwiftVoidType } from './types/SwiftVoidType.js'
 import type { SwiftType } from './types/SwiftType.js'
 
 export function wrapSwiftType(type: Type): SwiftType {
+  if (type instanceof SwiftRetainedPointerType) return type
   if (type instanceof SwiftResultType) return type
   if (type instanceof NamedWrappingType) return wrapSwiftType(type.type)
   switch (type.kind) {
