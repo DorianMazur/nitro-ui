@@ -1,5 +1,6 @@
 import { NamedWrappingType } from '../types/NamedWrappingType.js'
 import type { Type } from '../types/Type.js'
+import { SwiftStringType } from './types/SwiftStringType.js'
 import { SwiftDirectType } from './types/SwiftDirectType.js'
 import type { SwiftType } from './types/SwiftType.js'
 
@@ -14,6 +15,8 @@ export function wrapSwiftType(type: Type): SwiftType {
     case 'array-buffer':
     case 'null':
       return new SwiftDirectType(type)
+    case 'string':
+      return new SwiftStringType()
     default:
       throw new Error(`Swift interop for ${type.kind} is not yet implemented`)
   }
