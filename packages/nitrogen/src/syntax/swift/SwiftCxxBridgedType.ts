@@ -1,20 +1,16 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent } from '../../utils.js'
-import type { BridgedType } from '../BridgedType.js'
 import {
   getHybridObjectName,
   type HybridObjectName,
 } from '../getHybridObjectName.js'
-import type { SourceFile, SourceImport } from '../SourceFile.js'
+import type { SourceImport } from '../SourceFile.js'
 import { ArrayType } from '../types/ArrayType.js'
 import { EnumType } from '../types/EnumType.js'
-import { CallbackType } from '../types/CallbackType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { OptionalType } from '../types/OptionalType.js'
-import { PromiseType } from '../types/PromiseType.js'
 import { RecordType } from '../types/RecordType.js'
-import { StructType } from '../types/StructType.js'
 import { TupleType } from '../types/TupleType.js'
 import type { Type } from '../types/Type.js'
 import { VariantType } from '../types/VariantType.js'
@@ -23,17 +19,11 @@ import {
   createSwiftCxxHelpers,
   type SwiftCxxHelper,
 } from './SwiftCxxTypeHelper.js'
-import { createSwiftEnumBridge } from './LegacySwiftEnum.js'
-import { createSwiftStructBridge } from './LegacySwiftStruct.js'
-import { createSwiftVariant } from './LegacySwiftVariant.js'
-import { createSwiftCallbackBridge } from './LegacySwiftCallback.js'
 import type { Language } from '../../getPlatformSpecs.js'
-import { createSwiftPromiseBridge } from './LegacySwiftPromise.js'
-import { createSwiftRecordBridge } from './LegacySwiftRecord.js'
 
 // TODO: Remove enum bridge once Swift fixes bidirectional enums crashing the `-Swift.h` header.
 
-export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
+export class SwiftCxxBridgedType {
   readonly type: Type
   private readonly isBridgingToDirectCppTarget: boolean
 
@@ -139,75 +129,6 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
     })
 
     return imports
-  }
-
-  getExtraFiles(): SourceFile[] {
-    const files: SourceFile[] = []
-
-    switch (this.type.kind) {
-      case 'struct': {
-        const struct = getTypeAs(this.type, StructType)
-        const extensionFile = createSwiftStructBridge(struct)
-        files.push(extensionFile)
-        extensionFile.referencedTypes.forEach((t) => {
-          const bridge = new SwiftCxxBridgedType(t)
-          files.push(...bridge.getExtraFiles())
-        })
-        break
-      }
-      case 'record': {
-        const record = getTypeAs(this.type, RecordType)
-        const extensionFiles = createSwiftRecordBridge(record)
-        files.push(...extensionFiles)
-        const referencedTypes = extensionFiles.flatMap((f) => f.referencedTypes)
-        referencedTypes.forEach((t) => {
-          const bridge = new SwiftCxxBridgedType(t)
-          files.push(...bridge.getExtraFiles())
-        })
-        break
-      }
-      case 'enum': {
-        const enumType = getTypeAs(this.type, EnumType)
-        const extensionFile = createSwiftEnumBridge(enumType)
-        files.push(extensionFile)
-        break
-      }
-      case 'callback': {
-        const callbackType = getTypeAs(this.type, CallbackType)
-        const extensionFile = createSwiftCallbackBridge(callbackType)
-        files.push(extensionFile)
-        extensionFile.referencedTypes.forEach((t) => {
-          const bridge = new SwiftCxxBridgedType(t)
-          files.push(...bridge.getExtraFiles())
-        })
-        break
-      }
-      case 'promise': {
-        const promiseType = getTypeAs(this.type, PromiseType)
-        const extensionFile = createSwiftPromiseBridge(promiseType)
-        files.push(extensionFile)
-        break
-      }
-      case 'variant': {
-        const variant = getTypeAs(this.type, VariantType)
-        const file = createSwiftVariant(variant)
-        files.push(file)
-        break
-      }
-    }
-
-    // Recursively look into referenced types (e.g. the `T` of a `optional<T>`, or `T` of a `T[]`)
-    const referencedTypes = getReferencedTypes(this.type)
-    referencedTypes.forEach((t) => {
-      if (t === this.type) {
-        // break a recursion - we already know this type
-        return
-      }
-      const bridged = new SwiftCxxBridgedType(t)
-      files.push(...bridged.getExtraFiles())
-    })
-
-    return files
   }
 
   getTypeCode(language: 'swift' | 'c++'): string {
