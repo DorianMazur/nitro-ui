@@ -41,7 +41,7 @@ static inline swift::Array<ElementType> makeSwiftArray(size_t length, Generator&
         if constexpr (isPrimitive) {
           std::construct_at(static_cast<ElementType*>(data) + initialized, element);
         } else {
-          NitroModulesAppleSwift::initializeSwiftValue<ElementType>(static_cast<char*>(data) + initialized * stride, element);
+          NitroModulesAppleSwift::initializeSwiftValue(static_cast<char*>(data) + initialized * stride, element);
         }
       }
     } catch (...) {

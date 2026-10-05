@@ -13,6 +13,13 @@ public func initializeSwiftValue<T>(_ destination: UnsafeMutableRawPointer, _ va
   destination.assumingMemoryBound(to: T.self).initialize(to: copy value)
 }
 
+/// Initializes Swift-owned storage that is uninitialized and aligned for String.
+/// The concrete overload avoids generic metadata and value-witness copies.
+@_expose(Cxx)
+public func initializeSwiftValue(_ destination: UnsafeMutableRawPointer, _ value: borrowing String) {
+  destination.assumingMemoryBound(to: String.self).initialize(to: copy value)
+}
+
 /// Borrows a value's Swift representation for the duration of the consumer call.
 @_expose(Cxx)
 public func withSwiftValue<T>(_ value: borrowing T, _ consumer: margelo.nitro.SwiftValueConsumer) {
