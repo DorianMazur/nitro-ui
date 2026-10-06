@@ -28,8 +28,14 @@ export class RecordType implements Type {
   }
 
   getCode(language: Language, options?: GetCodeOptions): string {
-    const keyCode = this.keyType.getCode(language, options)
-    const valueCode = this.valueType.getCode(language, options)
+    const keyCode = this.keyType.getCode(language, {
+      ...options,
+      context: 'type-argument',
+    })
+    const valueCode = this.valueType.getCode(language, {
+      ...options,
+      context: 'type-argument',
+    })
 
     switch (language) {
       case 'c++':

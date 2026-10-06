@@ -8,6 +8,7 @@
 
 #include <NitroModulesCxx/Callback.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <memory>
 #include <NitroModulesCxx/Promise.hpp>
 #include "HybridLabelSpec.hpp"
@@ -88,6 +89,8 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_HybridApplicationSpec_ create_std__shared_ptr_HybridApplicationSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridApplicationSpec_(const std__shared_ptr_HybridApplicationSpec_& value);
   using Result_void_ = Result<void*>;
+  using InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx = InlineCallback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>;
+  void call_InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0, void* NON_NULL result);
   using Result_void = Result<void>;
   using std__shared_ptr_HybridViewSpec_ = std::shared_ptr<HybridViewSpec>;
   using std__weak_ptr_HybridViewSpec_ = std::weak_ptr<HybridViewSpec>;
@@ -112,4 +115,5 @@ namespace margelo::nitro::renderer::swift_bridge {
   void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value);
   using Promise_void = Promise<void>;
   using Callback_void = Callback<void()>;
+  using InlineCallback_void = InlineCallback<void()>;
 } // namespace margelo::nitro::renderer::swift_bridge

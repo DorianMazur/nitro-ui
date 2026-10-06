@@ -19,6 +19,7 @@
 #include "JSIConverter+Variant_ArrayBuffer_String.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <optional>
+#include <NitroModulesCxx/InlineCallback.hpp>
 
 namespace margelo::nitro::networking::swift_bridge {
   std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer) {
@@ -101,5 +102,9 @@ namespace margelo::nitro::networking::swift_bridge {
         closure(param0);
       });
     });
+  }
+
+  void call_InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0) {
+    return callback.call(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(param0));
   }
 } // namespace margelo::nitro::networking::swift_bridge

@@ -45,3 +45,4 @@
 #include <NitroModulesCxx/Callback.hpp>
 #include "JSIConverter+ListenerSubscription.hpp"
 #include <exception>
+#include <NitroModulesCxx/InlineCallback.hpp>

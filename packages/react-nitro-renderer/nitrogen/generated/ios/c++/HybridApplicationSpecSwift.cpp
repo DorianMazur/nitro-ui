@@ -48,7 +48,7 @@ namespace margelo::nitro::renderer {
     throw std::runtime_error("Application.registerRoot: direct C++ to Swift conversion is not yet implemented");
   }
 
-  void HybridApplicationSpecSwift::registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated) {
+  void HybridApplicationSpecSwift::registerRoot_Swift(const InlineCallback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated) {
     auto __result = _swiftPart.registerRoot(onSceneCreated);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

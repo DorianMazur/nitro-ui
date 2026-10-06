@@ -29,7 +29,10 @@ export class OptionalType implements Type {
   }
 
   getCode(language: Language, options?: GetCodeOptions): string {
-    const wrapping = this.wrappingType.getCode(language, options)
+    const wrapping = this.wrappingType.getCode(language, {
+      ...options,
+      context: 'type-argument',
+    })
     switch (language) {
       case 'c++':
         return `std::optional<${wrapping}>`

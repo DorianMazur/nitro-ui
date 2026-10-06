@@ -18,6 +18,7 @@
 #include <NitroModulesCxx/Callback.hpp>
 #include <optional>
 #include "HybridApplicationSpecSwift.hpp"
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include "HybridViewSpecSwift.hpp"
 #include "HybridLabelSpecSwift.hpp"
 #include "HybridScreenSpecSwift.hpp"
@@ -100,6 +101,10 @@ namespace margelo::nitro::renderer::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridApplicationSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridApplicationSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  void call_InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0, void* NON_NULL result) {
+    NitroModulesAppleSwift::initializeSwiftValue(result, callback.call(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(param0)));
   }
 
   std__shared_ptr_HybridViewSpec_ create_std__shared_ptr_HybridViewSpec_(void* NON_NULL pointer) {

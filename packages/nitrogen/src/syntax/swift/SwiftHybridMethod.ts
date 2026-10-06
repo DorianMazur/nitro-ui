@@ -8,6 +8,7 @@ import { SwiftUnsafeVoidPointerType } from './types/SwiftUnsafeVoidPointerType.j
 import { SwiftVoidType } from './types/SwiftVoidType.js'
 import { addKnownType } from '../createType.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
+import { SwiftInlineCallbackType } from './types/SwiftInlineCallbackType.js'
 
 export function createSwiftHybridMethod(
   spec: HybridObjectSpec,
@@ -17,10 +18,21 @@ export function createSwiftHybridMethod(
   isThrowing: boolean
 ) {
   const hybridObjectNames = getHybridObjectName(spec.name)
-  const swiftResultType = wrapSwiftType(method.returnType)
+  const swiftResultType = wrapSwiftType(method.returnType, 'return')
   const swiftParameterTypes = method.parameters.map((p) =>
-    wrapSwiftType(p.type)
+    wrapSwiftType(
+      p.type,
+      registrationKind === 'method' ? 'parameter' : 'property'
+    )
   )
+  for (const type of swiftParameterTypes) {
+    if (type instanceof SwiftInlineCallbackType)
+      addKnownType(
+        `swift-inline-callback:${type.specializationName}`,
+        type,
+        'swift'
+      )
+  }
   const swiftParameters = method.parameters.map(
     (p, index) => new Parameter(p.name, swiftParameterTypes[index]!)
   )

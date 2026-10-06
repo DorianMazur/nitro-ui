@@ -120,15 +120,14 @@ public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_ba
     platform: 'ios',
   })
   files.push(...swiftBridge)
-  const types = [
-    ...spec.properties.map((p) => p.type),
+  const swiftTypes = [
+    ...spec.properties.map((p) => wrapSwiftType(p.type, 'property')),
     ...spec.methods.flatMap((m) => [
-      m.returnType,
-      ...m.parameters.map((p) => p.type),
+      wrapSwiftType(m.returnType, 'return'),
+      ...m.parameters.map((p) => wrapSwiftType(p.type, 'parameter')),
     ]),
-    hybridObjectType,
+    wrapSwiftType(hybridObjectType),
   ]
-  const swiftTypes = types.map(wrapSwiftType)
   files.push(...swiftTypes.flatMap((type) => type.getExtraFiles()))
 
   if (spec.isHybridView) {

@@ -26,3 +26,23 @@ npx nitrogen
 ## Usage
 
 See the [Nitrogen documentation](https://nitro.margelo.com/docs/concepts/nitrogen) for more information.
+
+## Swift callback parameters
+
+Direct callback parameters use `borrowing some InlineCallback<Arguments, Return> & ~Copyable & ~Escapable` in Swift. Call them synchronously within the native method:
+
+```swift
+func transform(callback: borrowing some InlineCallback<Double, Double> & ~Copyable & ~Escapable) throws -> Double {
+  return callback(42)
+}
+```
+
+Call `.escape()` before storing a callback or capturing it in an escaping closure. The returned `Callback` supports `callSync`, `callAsync`, and `callAndForget`:
+
+```swift
+func listen(callback: borrowing some InlineCallback<(), Void> & ~Copyable & ~Escapable) throws {
+  self.listener = callback.escape()
+}
+```
+
+Callback properties, return values, and callbacks inside optionals or collections keep their escaped `Callback` representation.

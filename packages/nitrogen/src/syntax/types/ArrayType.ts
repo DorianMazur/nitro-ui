@@ -22,7 +22,10 @@ export class ArrayType implements Type {
   }
 
   getCode(language: Language, options?: GetCodeOptions): string {
-    const itemCode = this.itemType.getCode(language, options)
+    const itemCode = this.itemType.getCode(language, {
+      ...options,
+      context: 'type-argument',
+    })
 
     switch (language) {
       case 'c++':

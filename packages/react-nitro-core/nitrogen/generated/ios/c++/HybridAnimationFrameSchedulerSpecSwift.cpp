@@ -24,7 +24,7 @@ namespace margelo::nitro::core {
     throw std::runtime_error("AnimationFrameScheduler.requestAnimationFrame: direct C++ to Swift conversion is not yet implemented");
   }
 
-  double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift(const Callback<void(double)>& callback) {
+  double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift(const InlineCallback<void(double)>& callback) {
     auto __result = _swiftPart.requestAnimationFrame(callback);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

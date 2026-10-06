@@ -31,6 +31,7 @@
 #include <memory>
 #include "HybridAnimationFrameSchedulerSpec.hpp"
 #include "JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include "NitroModulesAppleSwift-Swift.h"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>

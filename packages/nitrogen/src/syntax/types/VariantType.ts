@@ -55,7 +55,9 @@ export class VariantType implements Type {
 
   getAliasName(language: Language, options?: GetCodeOptions): string {
     if (this.aliasName == null) {
-      const variants = this.variants.map((v) => v.getCode(language, options))
+      const variants = this.variants.map((v) =>
+        v.getCode(language, { ...options, context: 'type-argument' })
+      )
       return escapeCppName(`Variant_${variants.join('_')}`)
     }
     return this.aliasName
@@ -63,7 +65,7 @@ export class VariantType implements Type {
 
   getCode(language: Language, options?: GetCodeOptions): string {
     const types = this.variants
-      .map((v) => v.getCode(language, options))
+      .map((v) => v.getCode(language, { ...options, context: 'type-argument' }))
       .filter(isNotDuplicate)
 
     switch (language) {

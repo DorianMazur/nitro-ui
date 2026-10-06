@@ -11,6 +11,7 @@
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Callback.hpp>
 #include <exception>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <memory>
 
 // Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
@@ -78,4 +79,8 @@ namespace margelo::nitro::networking::swift_bridge {
   using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;
   using Result_Promise_void_ = Result<Promise<void>>;
   using Result_void = Result<void>;
+  using InlineCallback_void = InlineCallback<void()>;
+  using InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx = InlineCallback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>;
+  void call_InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0);
+  using InlineCallback_void_std__exception_ptr = InlineCallback<void(const std::exception_ptr&)>;
 } // namespace margelo::nitro::networking::swift_bridge

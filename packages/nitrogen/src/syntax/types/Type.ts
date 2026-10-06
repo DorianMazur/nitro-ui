@@ -28,7 +28,16 @@ export type TypeKind =
   | 'unsafe-void-pointer'
   | 'swift-result'
 
+export type TypeContext =
+  | 'value'
+  | 'parameter'
+  | 'return'
+  | 'property'
+  | 'type-argument'
+
 export interface GetCodeOptions {
+  /** The immediate use of this type. Containers give their children a type-argument context. */
+  context?: TypeContext
   /**
    * Specifies whether the name (e.g. a C++ class name)
    * should use the fully qualified namespace name prefix.

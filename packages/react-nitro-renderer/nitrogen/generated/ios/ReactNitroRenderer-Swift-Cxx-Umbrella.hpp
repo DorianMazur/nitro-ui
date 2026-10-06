@@ -38,6 +38,7 @@
 #include "HybridApplicationSpec.hpp"
 #include "JSIConverter+HybridApplicationSpec_cxx.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include "NitroModulesAppleSwift-Swift.h"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>

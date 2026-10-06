@@ -11,7 +11,9 @@ import { wrapSwiftType } from '../syntax/swift/wrapSwiftType.js'
 interface IOSAutolinking extends Autolinking {}
 
 export function createIOSAutolinking(): IOSAutolinking {
-  const swiftTypes = getAllKnownTypes('swift').map(wrapSwiftType)
+  const swiftTypes = getAllKnownTypes('swift').map((type) =>
+    wrapSwiftType(type)
+  )
   const swiftCxxBridge = createSwiftCxxBridge(swiftTypes)
   const swiftUmbrellaHeader = createSwiftUmbrellaHeader(swiftTypes)
   const hybridObjectInitializer = createHybridObjectIntializer()

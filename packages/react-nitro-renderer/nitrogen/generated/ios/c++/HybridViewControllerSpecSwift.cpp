@@ -32,7 +32,7 @@ namespace margelo::nitro::renderer {
     throw std::runtime_error("ViewController.present: direct C++ to Swift conversion is not yet implemented");
   }
 
-  void HybridViewControllerSpecSwift::present_Swift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {
+  void HybridViewControllerSpecSwift::present_Swift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const InlineCallback<void()>& completion) {
     auto __result = _swiftPart.present(other, animated, completion);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -43,7 +43,7 @@ namespace margelo::nitro::renderer {
     throw std::runtime_error("ViewController.dismiss: direct C++ to Swift conversion is not yet implemented");
   }
 
-  void HybridViewControllerSpecSwift::dismiss_Swift(bool animated, const Callback<void()>& completion) {
+  void HybridViewControllerSpecSwift::dismiss_Swift(bool animated, const InlineCallback<void()>& completion) {
     auto __result = _swiftPart.dismiss(animated, completion);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -65,7 +65,7 @@ namespace margelo::nitro::renderer {
     throw std::runtime_error("ViewController.addOnKeyPressedListener: direct C++ to Swift conversion is not yet implemented");
   }
 
-  ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {
+  ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const InlineCallback<void()>& onPress) {
     auto __result = withSwiftResult<ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
       return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __outResult);
     });

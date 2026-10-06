@@ -13,7 +13,7 @@ public protocol HybridAnimationFrameSchedulerSpec_protocol: HybridObject {
 
 
   // Methods
-  func requestAnimationFrame(callback: any Callback<(/* timestamp */ Double), Void>) throws -> Double
+  func requestAnimationFrame(callback: borrowing some InlineCallback<(/* timestamp */ Double), Void> & ~Copyable & ~Escapable) throws -> Double
   func cancelAnimationFrame(id: Double) throws -> Void
 }
 

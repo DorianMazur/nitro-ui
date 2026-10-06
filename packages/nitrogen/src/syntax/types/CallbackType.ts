@@ -47,39 +47,46 @@ export class CallbackType implements Type {
 
   getCode(language: Language, options: GetCallbackCodeOptions = {}): string {
     const includeNameInfo = options.includeNameInfo ?? true
+    const nestedOptions: GetCallbackCodeOptions = {
+      ...options,
+      context: 'type-argument',
+    }
     switch (language) {
       case 'c++': {
         const params = this.parameters
           .map((p) => {
-            const type = p.getCode('c++', options)
+            const type = p.getCode('c++', nestedOptions)
             const code = p.canBePassedByReference ? toReferenceType(type) : type
             if (includeNameInfo) return `${code} /* ${p.name} */`
             else return code
           })
           .join(', ')
-        const returnType = this.returnType.getCode(language, options)
+        const returnType = this.returnType.getCode(language, nestedOptions)
         return `Callback<${returnType}(${params})>`
       }
       case 'swift': {
         const params = this.parameters
           .map((p) => {
             if (includeNameInfo)
-              return `/* ${p.escapedName} */ ${p.getCode(language, options)}`
-            else return p.getCode(language, options)
+              return `/* ${p.escapedName} */ ${p.getCode(language, nestedOptions)}`
+            else return p.getCode(language, nestedOptions)
           })
           .join(', ')
-        const returnType = this.returnType.getCode(language, options)
+        const returnType = this.returnType.getCode(language, nestedOptions)
+        if (options.context === 'parameter') {
+          return `borrowing some InlineCallback<(${params}), ${returnType}> & ~Copyable & ~Escapable`
+        }
         return `any Callback<(${params}), ${returnType}>`
       }
       case 'kotlin': {
         const params = this.parameters
           .map((p) => {
             if (includeNameInfo)
-              return `${p.escapedName}: ${p.getCode(language, options)}`
-            else return p.getCode(language, options)
+              return `${p.escapedName}: ${p.getCode(language, nestedOptions)}`
+            else return p.getCode(language, nestedOptions)
           })
           .join(', ')
-        const returnType = this.returnType.getCode(language, options)
+        const returnType = this.returnType.getCode(language, nestedOptions)
         return `(${params}) -> ${returnType}`
       }
       default:

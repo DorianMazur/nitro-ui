@@ -10,7 +10,7 @@ final class HybridAnimationFrameScheduler: HybridAnimationFrameSchedulerSpec {
   private var nextId: Double = 1
   private var displayLink: AnimationFrameDisplayLink?
   
-  func requestAnimationFrame(callback: any Callback<(Double), Void>) throws -> Double {
+  func requestAnimationFrame(callback: borrowing some InlineCallback<(Double), Void> & ~Copyable & ~Escapable) throws -> Double {
     lock.lock()
     defer { lock.unlock() }
 
@@ -24,7 +24,7 @@ final class HybridAnimationFrameScheduler: HybridAnimationFrameSchedulerSpec {
     }
     let id = nextId
     nextId += 1
-    callbacks[id] = callback
+    callbacks[id] = callback.escape()
     return id
   }
 

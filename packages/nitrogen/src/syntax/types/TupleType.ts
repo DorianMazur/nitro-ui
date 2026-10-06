@@ -22,7 +22,9 @@ export class TupleType implements Type {
   }
 
   getCode(language: Language, options?: GetCodeOptions): string {
-    const types = this.itemTypes.map((t) => t.getCode(language, options))
+    const types = this.itemTypes.map((t) =>
+      t.getCode(language, { ...options, context: 'type-argument' })
+    )
 
     switch (language) {
       case 'c++':

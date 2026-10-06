@@ -126,7 +126,7 @@ open class HybridTimersSpec_cxx {
 
   // Methods
 
-  public final func setTimeout(callback: margelo.nitro.core.swift_bridge.Callback_void, ms: Double) -> bridge.Result_double {
+  public final func setTimeout(callback: borrowing margelo.nitro.core.swift_bridge.InlineCallback_void, ms: Double) -> bridge.Result_double {
     do {
       let value = try __implementation.setTimeout(callback: callback, ms: ms)
       return bridge.Result_double.withValue(value)
@@ -144,7 +144,7 @@ open class HybridTimersSpec_cxx {
     }
   }
 
-  public final func setInterval(callback: margelo.nitro.core.swift_bridge.Callback_void, ms: Double) -> bridge.Result_double {
+  public final func setInterval(callback: borrowing margelo.nitro.core.swift_bridge.InlineCallback_void, ms: Double) -> bridge.Result_double {
     do {
       let value = try __implementation.setInterval(callback: callback, ms: ms)
       return bridge.Result_double.withValue(value)

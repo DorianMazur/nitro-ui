@@ -7,6 +7,7 @@
 #pragma once
 
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <memory>
@@ -37,6 +38,7 @@ namespace margelo::nitro::core::swift_bridge {
   inline std__weak_ptr_HybridAnimationFrameSchedulerSpec_ weakify_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value) { return value; }
   std__shared_ptr_HybridAnimationFrameSchedulerSpec_ create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value);
+  using InlineCallback_void_double = InlineCallback<void(double)>;
   using Result_double = Result<double>;
   using Result_void = Result<void>;
   using std__shared_ptr_HybridLoggerSpec_ = std::shared_ptr<HybridLoggerSpec>;
@@ -55,4 +57,5 @@ namespace margelo::nitro::core::swift_bridge {
   inline std__weak_ptr_HybridTimersSpec_ weakify_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value) { return value; }
   std__shared_ptr_HybridTimersSpec_ create_std__shared_ptr_HybridTimersSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value);
+  using InlineCallback_void = InlineCallback<void()>;
 } // namespace margelo::nitro::core::swift_bridge

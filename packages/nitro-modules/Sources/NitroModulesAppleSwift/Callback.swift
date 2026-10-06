@@ -16,10 +16,13 @@ import NitroModulesCxx
 public protocol InlineCallback<Arguments, Return>: ~Copyable, ~Escapable {
   associatedtype Arguments
   associatedtype Return
+  associatedtype Escaped: Callback<Arguments, Return>
 
   func callAsFunction(_ arguments: Arguments) -> Return
+  /// Retain this callback so it can be stored or dispatched after this call returns.
+  func escape() -> Escaped
 }
-public extension InlineCallback {
+public extension InlineCallback where Self: ~Copyable & ~Escapable {
   func callAsFunction<each A>(_ args: repeat each A) -> Return where Arguments == (repeat each A) {
     return callAsFunction((repeat each args))
   }

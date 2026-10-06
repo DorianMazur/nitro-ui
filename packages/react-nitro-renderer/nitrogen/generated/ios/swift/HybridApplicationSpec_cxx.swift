@@ -144,7 +144,7 @@ open class HybridApplicationSpec_cxx {
     }
   }
 
-  public final func registerRoot(onSceneCreated: margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
+  public final func registerRoot(onSceneCreated: borrowing margelo.nitro.renderer.swift_bridge.InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.registerRoot(onSceneCreated: onSceneCreated)
       return bridge.Result_void.withValue()

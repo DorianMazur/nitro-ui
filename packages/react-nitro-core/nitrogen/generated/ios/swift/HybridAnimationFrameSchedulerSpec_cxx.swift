@@ -126,7 +126,7 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
 
   // Methods
 
-  public final func requestAnimationFrame(callback: margelo.nitro.core.swift_bridge.Callback_void_double) -> bridge.Result_double {
+  public final func requestAnimationFrame(callback: borrowing margelo.nitro.core.swift_bridge.InlineCallback_void_double) -> bridge.Result_double {
     do {
       let value = try __implementation.requestAnimationFrame(callback: callback)
       return bridge.Result_double.withValue(value)

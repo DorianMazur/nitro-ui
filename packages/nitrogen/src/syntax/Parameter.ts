@@ -58,16 +58,16 @@ export class Parameter implements CodeNode {
     const name = escapeCppName(this.name)
     switch (language) {
       case 'c++':
-        let cppType = this.type.getCode('c++')
+        let cppType = this.type.getCode('c++', { context: 'parameter' })
         if (this.type.canBePassedByReference) {
           // T -> const T&
           cppType = toReferenceType(cppType)
         }
         return `${cppType} ${name}`
       case 'swift':
-        return `${name}: ${this.type.getCode('swift')}`
+        return `${name}: ${this.type.getCode('swift', { context: 'parameter' })}`
       case 'kotlin':
-        return `${name}: ${this.type.getCode('kotlin')}`
+        return `${name}: ${this.type.getCode('kotlin', { context: 'parameter' })}`
       default:
         throw new Error(
           `Language ${language} is not yet supported for parameters!`

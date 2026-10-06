@@ -66,7 +66,10 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
     switch (language) {
       case 'c++': {
         const parameters = this.parameters.map((p) => {
-          const cppParameterType = p.getCode('c++', options)
+          const cppParameterType = p.getCode('c++', {
+            ...options,
+            context: 'type-argument',
+          })
           if (p.canBePassedByReference) return `const ${cppParameterType}&`
           return cppParameterType
         })

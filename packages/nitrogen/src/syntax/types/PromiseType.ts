@@ -26,7 +26,10 @@ export class PromiseType implements Type {
   }
 
   getCode(language: Language, options?: GetCodeOptions): string {
-    const resultingCode = this.resultingType.getCode(language, options)
+    const resultingCode = this.resultingType.getCode(language, {
+      ...options,
+      context: 'type-argument',
+    })
     switch (language) {
       case 'c++':
         return `Promise<${resultingCode}>`

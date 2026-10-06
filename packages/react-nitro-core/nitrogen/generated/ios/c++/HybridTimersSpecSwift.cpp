@@ -24,7 +24,7 @@ namespace margelo::nitro::core {
     throw std::runtime_error("Timers.setTimeout: direct C++ to Swift conversion is not yet implemented");
   }
 
-  double HybridTimersSpecSwift::setTimeout_Swift(const Callback<void()>& callback, double ms) {
+  double HybridTimersSpecSwift::setTimeout_Swift(const InlineCallback<void()>& callback, double ms) {
     auto __result = _swiftPart.setTimeout(callback, ms);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -47,7 +47,7 @@ namespace margelo::nitro::core {
     throw std::runtime_error("Timers.setInterval: direct C++ to Swift conversion is not yet implemented");
   }
 
-  double HybridTimersSpecSwift::setInterval_Swift(const Callback<void()>& callback, double ms) {
+  double HybridTimersSpecSwift::setInterval_Swift(const InlineCallback<void()>& callback, double ms) {
     auto __result = _swiftPart.setInterval(callback, ms);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

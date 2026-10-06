@@ -15,7 +15,7 @@ public protocol HybridApplicationSpec_protocol: HybridObject {
   // Methods
   func createViewController() throws -> (any HybridViewControllerSpec)
   func createWindow(scene: (any HybridWindowSceneSpec), viewController: (any HybridViewControllerSpec)) throws -> (any HybridWindowSpec)
-  func registerRoot(onSceneCreated: any Callback<(/* scene */ (any HybridWindowSceneSpec)), (any HybridWindowSpec)>) throws -> Void
+  func registerRoot(onSceneCreated: borrowing some InlineCallback<(/* scene */ (any HybridWindowSceneSpec)), (any HybridWindowSpec)> & ~Copyable & ~Escapable) throws -> Void
   func reloadRuntime() throws -> Void
 }
 
