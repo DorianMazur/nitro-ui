@@ -1,8 +1,9 @@
 import { indent } from '../../utils.js'
-import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
+import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftVariantType } from './types/SwiftVariantType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
+import { createSwiftImports } from './SwiftImports.js'
 
 export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
   const variantType = type.type
@@ -21,15 +22,16 @@ export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
 
   const jsSignature = variantType.variants.map((t) => t.kind).join(' | ')
 
-  const swiftImports = variantType.variants
-    .flatMap((t) => t.getRequiredImports('swift'))
-    .map((i) => `import ${i.name}`)
-    .filter(isNotDuplicate)
+  const swiftImports = createSwiftImports(
+    variantType.variants
+      .flatMap((t) => t.getRequiredImports('swift'))
+      .map((i) => i.name)
+  )
 
   const swiftCode = `
 ${createFileMetadataString(`${swiftEnumName}.swift`)}
 
-${swiftImports.join('\n')}
+${swiftImports}
 
 /**
  * A Swift enum with associated values representing a Variant/Union type.

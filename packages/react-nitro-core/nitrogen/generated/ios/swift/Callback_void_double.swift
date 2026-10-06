@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroCoreAppleCxx
+public import NitroModulesAppleSwift
+public import ReactNitroCoreAppleCxx
+internal import CxxStdlib
 
 public typealias Callback_void_double = margelo.nitro.core.swift_bridge.Callback_void_double
 

@@ -4,10 +4,9 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroCoreAppleCxx
-
+public import ReactNitroCoreAppleCxx
+internal import NitroModulesAppleSwift
+internal import CxxStdlib
 
 /**
  * A class implementation that bridges HybridPerformanceSpec over to C++.

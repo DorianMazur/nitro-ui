@@ -99,6 +99,15 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
     language: Language,
     context: 'header' | 'implementation' = 'implementation'
   ): SourceImport[] {
+    if (language === 'swift') {
+      return [
+        {
+          language: 'swift',
+          name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
+          space: 'system',
+        },
+      ]
+    }
     if (language !== 'c++') return super.getRequiredImports(language)
     return [
       ...this.returnType.getRequiredImports('c++', context),

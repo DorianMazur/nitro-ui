@@ -243,7 +243,17 @@ public final func ${method.name}(${swiftParameterDeclarations.join(', ')}) -> ${
 }
 `.trim(),
   ]
+  const publicSwiftTypes = [
+    ...swiftParameterTypes.filter((_, index) => !needsParameterPointers[index]),
+    wrapsResult ? resultType : swiftResultType,
+  ]
   return {
+    publicSwiftImports: publicSwiftTypes.flatMap((type) =>
+      type.getRequiredImports('swift')
+    ),
+    internalSwiftImports: [swiftResultType, ...swiftParameterTypes].flatMap(
+      (type) => type.getRequiredImports('swift')
+    ),
     cppHeaderDeclarations,
     cppMethodImplementations,
     swiftMethodImplementations,

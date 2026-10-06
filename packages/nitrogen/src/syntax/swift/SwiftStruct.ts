@@ -1,9 +1,9 @@
-import { NitroConfig } from '../../config/NitroConfig.js'
 import { capitalizeName, indent } from '../../utils.js'
-import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
+import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftStructType } from './types/SwiftStructType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
+import { createSwiftImports } from './SwiftImports.js'
 
 export function createSwiftStructBridge(
   swiftType: SwiftStructType
@@ -33,9 +33,12 @@ public borrowing func get${capitalizeName(p.escapedName)}_cxx() -> ${p.getCode('
 }
 `.trim()
   })
-  const swiftImports = structType.properties
-    .flatMap((p) => p.getRequiredImports('swift'))
-    .map((i) => `import ${i.name}`)
+  const swiftImports = createSwiftImports(
+    [...structType.properties, ...swiftType.properties]
+      .flatMap((p) => p.getRequiredImports('swift'))
+      .map((i) => i.name),
+    ['NitroModulesAppleSwift', 'CxxStdlib']
+  )
   const swiftFile: SourceFile = {
     name: `${structType.structName}.swift`,
     language: 'swift',
@@ -44,10 +47,7 @@ public borrowing func get${capitalizeName(p.escapedName)}_cxx() -> ${p.getCode('
     content: `
 ${createFileMetadataString(`${structType.structName}.swift`)}
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import ${NitroConfig.current.getIosModuleName()}AppleCxx
-${swiftImports.filter(isNotDuplicate).join('\n')}
+${swiftImports}
 
 @_expose(Cxx)
 public struct ${structType.structName} {

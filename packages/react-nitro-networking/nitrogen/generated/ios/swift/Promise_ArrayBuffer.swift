@@ -5,10 +5,10 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import Dispatch
-import ReactNitroNetworkingAppleCxx
+public import NitroModulesAppleSwift
+public import Dispatch
+public import ReactNitroNetworkingAppleCxx
+internal import CxxStdlib
 
 public typealias Promise_ArrayBuffer = margelo.nitro.networking.swift_bridge.Promise_ArrayBuffer
 

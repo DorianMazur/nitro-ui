@@ -110,6 +110,12 @@ export class CallbackType implements Type {
         name: 'functional',
         space: 'system',
       })
+    } else if (language === 'swift') {
+      imports.push({
+        language: 'swift',
+        name: 'NitroModulesAppleSwift',
+        space: 'system',
+      })
     }
     return imports
   }

@@ -5,8 +5,8 @@
 //  Created by Marc Rousavy on 16.09.26.
 //
 
-import UIKit
-import ReactNitroRenderer
+internal import UIKit
+internal import ReactNitroRenderer
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?

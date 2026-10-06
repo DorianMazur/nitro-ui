@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroNetworkingAppleCxx
+public import NitroModulesAppleSwift
+public import ReactNitroNetworkingAppleCxx
+internal import CxxStdlib
 
 public typealias Callback_void_std__exception_ptr = margelo.nitro.networking.swift_bridge.Callback_void_std__exception_ptr
 

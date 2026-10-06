@@ -1,11 +1,12 @@
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { indent } from '../../utils.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
-import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
+import { createFileMetadataString } from '../helpers.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import type { SourceFile } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createSwiftHybridObjectCxxBridge } from './SwiftHybridObjectBridge.js'
+import { createSwiftImports } from './SwiftImports.js'
 
 export function createSwiftHybridObject(
   spec: HybridObjectSpec
@@ -67,14 +68,15 @@ public ${hasBaseClass ? 'override func' : 'func'} getCxxWrapper() -> ${name.Hybr
 `.trim()
   )
 
-  const requiredImports = extraImports.map((i) => `import ${i.name}`)
-  requiredImports.push('import NitroModulesAppleSwift')
-  const imports = requiredImports.filter(isNotDuplicate)
+  const imports = createSwiftImports([
+    'NitroModulesAppleSwift',
+    ...extraImports.map((i) => i.name),
+  ])
 
   const protocolCode = `
 ${createFileMetadataString(`${protocolName}.swift`)}
 
-${imports.join('\n')}
+${imports}
 
 /// See \`\`${protocolName}\`\`
 public protocol ${protocolName}_protocol: ${protocolBaseClasses.join(', ')} {

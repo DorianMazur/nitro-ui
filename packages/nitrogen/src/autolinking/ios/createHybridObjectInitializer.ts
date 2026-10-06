@@ -104,8 +104,8 @@ namespace ${namespace} {
   const swiftCode = `
 ${createFileMetadataString(`${autolinkingClassName}.swift`)}
 
-import NitroModulesAppleSwift
-import ${NitroConfig.current.getIosModuleName()}AppleCxx
+internal import NitroModulesAppleSwift
+public import ${NitroConfig.current.getIosModuleName()}AppleCxx
 
 // TODO: Use empty enums once Swift supports exporting them as namespaces
 //       See: https://github.com/swiftlang/swift/pull/83616

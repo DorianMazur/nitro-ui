@@ -3,6 +3,7 @@ import { indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftCallbackType } from './types/SwiftCallbackType.js'
+import { createSwiftImports } from './SwiftImports.js'
 
 export function createSwiftCallbackBridge(
   type: SwiftCallbackType
@@ -143,12 +144,18 @@ self = bridge.create_${swiftClassName}(.init { (${swiftClosureParameterDeclarati
   const swiftClosureParameterDeclarations = type.type.parameters.map(
     (parameter, index) => `param${index}: ${parameter.getCode('swift')}`
   )
+  const swiftImports = createSwiftImports(
+    [
+      'NitroModulesAppleSwift',
+      `${NitroConfig.current.getIosModuleName()}AppleCxx`,
+      ...type.type.getRequiredImports('swift').map((i) => i.name),
+    ],
+    ['CxxStdlib']
+  )
   const swiftCode = `
 ${createFileMetadataString(`${swiftClassName}.swift`)}
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import ${NitroConfig.current.getIosModuleName()}AppleCxx
+${swiftImports}
 
 public typealias ${swiftClassName} = ${bridgeNamespace}.${swiftClassName}
 

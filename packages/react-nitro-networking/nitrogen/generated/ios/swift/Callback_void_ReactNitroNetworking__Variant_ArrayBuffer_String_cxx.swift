@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroNetworkingAppleCxx
+public import NitroModulesAppleSwift
+public import ReactNitroNetworkingAppleCxx
+internal import CxxStdlib
 
 public typealias Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx = margelo.nitro.networking.swift_bridge.Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx
 

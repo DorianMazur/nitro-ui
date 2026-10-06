@@ -68,6 +68,15 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     language: Language,
     context: 'header' | 'implementation' = 'implementation'
   ): SourceImport[] {
+    if (language === 'swift') {
+      return [
+        {
+          language: 'swift',
+          name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
+          space: 'system',
+        },
+      ]
+    }
     if (language !== 'c++') return super.getRequiredImports(language)
     return [
       ...this.resultingType.getRequiredImports('c++', context),

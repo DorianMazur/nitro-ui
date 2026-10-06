@@ -1,12 +1,13 @@
 import { indent } from '../../utils.js'
 import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
-import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
+import { createFileMetadataString } from '../helpers.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import type { Method } from '../Method.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
-import type { SourceFile } from '../SourceFile.js'
+import type { SourceFile, SourceImport } from '../SourceFile.js'
+import { createSwiftImports } from './SwiftImports.js'
 
 import { createSwiftHybridMethod } from './SwiftHybridMethod.js'
 
@@ -26,6 +27,8 @@ export function createSwiftHybridObjectCxxBridge(
   const cppHeaderDeclarations: string[] = []
   const cppMethodImplementations: string[] = []
   const swiftMethodImplementations: string[] = []
+  const publicSwiftImports: SourceImport[] = []
+  const internalSwiftImports: SourceImport[] = []
   const cppMethodRegistrations: string[] = []
   function addBridgedMethod(
     method: Method,
@@ -43,6 +46,8 @@ export function createSwiftHybridObjectCxxBridge(
     cppHeaderDeclarations.push(...lowered.cppHeaderDeclarations)
     cppMethodImplementations.push(...lowered.cppMethodImplementations)
     swiftMethodImplementations.push(...lowered.swiftMethodImplementations)
+    publicSwiftImports.push(...lowered.publicSwiftImports)
+    internalSwiftImports.push(...lowered.internalSwiftImports)
     cppMethodRegistrations.push(...lowered.cppMethodRegistrations)
   }
   cppHeaderDeclarations.push('// Properties')
@@ -67,16 +72,26 @@ public override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.ty
 }
 `.trim()
   )
-  const swiftImports = [...spec.methods, ...spec.properties]
-    .flatMap((m) => m.getRequiredImports('swift'))
-    .map((i) => `import ${i.name}`)
-    .filter(isNotDuplicate)
+  const swiftImports = createSwiftImports(
+    [
+      `${swiftModuleName}AppleCxx`,
+      ...publicSwiftImports.map((i) => i.name),
+      ...type.baseTypes
+        .flatMap((base) => base.getRequiredImports('swift'))
+        .map((i) => i.name),
+    ],
+    [
+      'NitroModulesAppleSwift',
+      'CxxStdlib',
+      ...internalSwiftImports.map((i) => i.name),
+      ...[...spec.methods, ...spec.properties]
+        .flatMap((m) => m.getRequiredImports('swift'))
+        .map((i) => i.name),
+    ]
+  )
   const swiftCode = `
 ${createFileMetadataString(`${hybridObjectNames.HybridTSpecCxx}.swift`)}
-import NitroModulesAppleSwift
-import CxxStdlib
-import ${swiftModuleName}AppleCxx
-${swiftImports.join('\n')}
+${swiftImports}
 
 /**
  * A class implementation that bridges ${hybridObjectNames.HybridTSpec} over to C++.

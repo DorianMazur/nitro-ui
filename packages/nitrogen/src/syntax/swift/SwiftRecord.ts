@@ -1,22 +1,22 @@
-import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent } from '../../utils.js'
-import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
+import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftRecordType } from './types/SwiftRecordType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
+import { createSwiftImports } from './SwiftImports.js'
 
 export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
   const swiftStructName = type.name
   const swiftKeyType = type.keyType
   const swiftValueType = type.valueType
   const swiftDictionaryType = type.type.getCode('swift')
-  const swiftImports = type.type
-    .getRequiredImports('swift')
-    .map((i) => `import ${i.name}`)
-  swiftImports.push(
-    'import NitroModulesAppleSwift',
-    'import CxxStdlib',
-    `import ${NitroConfig.current.getIosModuleName()}AppleCxx`
+  const swiftImports = createSwiftImports(
+    [
+      ...type.type.getRequiredImports('swift').map((i) => i.name),
+      ...swiftKeyType.getRequiredImports('swift').map((i) => i.name),
+      ...swiftValueType.getRequiredImports('swift').map((i) => i.name),
+    ],
+    ['NitroModulesAppleSwift', 'CxxStdlib']
   )
   const enumerateBody = `
 guard let entry = iterator.next() else {
@@ -34,7 +34,7 @@ return true
     content: `
 ${createFileMetadataString(`${swiftStructName}.swift`)}
 
-${swiftImports.filter(isNotDuplicate).join('\n')}
+${swiftImports}
 
 @_expose(Cxx)
 public struct ${swiftStructName} {
