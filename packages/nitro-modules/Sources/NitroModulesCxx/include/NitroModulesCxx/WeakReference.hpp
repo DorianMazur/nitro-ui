@@ -9,9 +9,9 @@
 
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/ReferenceState.hpp>
-#include <atomic>
 #include <cstddef>
-#include <mutex>
+#include <memory>
+#include <utility>
 
 namespace margelo::nitro {
 
@@ -29,63 +29,20 @@ private:
   explicit WeakReference(const BorrowingReference<T>& ref);
 
 public:
-  WeakReference() : _value(nullptr), _state(nullptr) {}
+  WeakReference() = default;
 
-  WeakReference(const WeakReference& ref) : _value(ref._value), _state(ref._state) {
-    if (_state != nullptr) {
-      // increment ref count after copy
-      _state->weakRefCount++;
-    }
-  }
+  WeakReference(const WeakReference&) = default;
+  WeakReference& operator=(const WeakReference&) = default;
 
-  WeakReference(WeakReference&& ref) : _value(ref._value), _state(ref._state) {
-    // Remove state from other WeakReference after moving since it's now stale data
-    ref._value = nullptr;
-    ref._state = nullptr;
-  }
+  WeakReference(WeakReference&& ref) noexcept : _value(std::exchange(ref._value, nullptr)), _state(std::move(ref._state)) {}
 
   WeakReference& operator=(WeakReference&& ref) noexcept {
     if (this == &ref)
       return *this;
 
-    if (_state != nullptr) {
-      _state->weakRefCount--;
-      maybeDestroy();
-    }
-
-    _value = ref._value;
-    _state = ref._state;
-    ref._value = nullptr;
-    ref._state = nullptr;
-
+    _value = std::exchange(ref._value, nullptr);
+    _state = std::move(ref._state);
     return *this;
-  }
-
-  WeakReference& operator=(const WeakReference& ref) {
-    if (this == &ref)
-      return *this;
-
-    if (_state != nullptr) {
-      // destroy previous pointer
-      _state->weakRefCount--;
-      maybeDestroy();
-    }
-
-    _value = ref._value;
-    _state = ref._state;
-    if (_state != nullptr) {
-      // increment new pointer
-      _state->weakRefCount++;
-    }
-
-    return *this;
-  }
-
-  ~WeakReference() {
-    if (_state != nullptr) {
-      _state->weakRefCount--;
-      maybeDestroy();
-    }
   }
 
   /**
@@ -98,22 +55,8 @@ public:
   friend class BorrowingReference<T>;
 
 private:
-  void maybeDestroy() {
-    if (_state->strongRefCount == 0 && _state->weakRefCount == 0) {
-      // free the full memory if there are no more references at all
-      if (!_state->isDeleted) [[unlikely]] {
-        std::string typeName = TypeInfo::getFriendlyTypename<T>(true);
-        throw std::runtime_error("WeakReference<" + typeName + "> encountered a stale `_value` - BorrowingReference<" + typeName +
-                                 "> should've already deleted this!");
-      }
-      delete _state;
-      _state = nullptr;
-    }
-  }
-
-private:
-  T* NULLABLE _value;
-  ReferenceState* NON_NULL _state;
+  T* NULLABLE _value = nullptr;
+  std::weak_ptr<ReferenceState> _state;
 };
 
 } // namespace margelo::nitro

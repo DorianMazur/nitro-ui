@@ -61,6 +61,14 @@ let package = Package(
                 .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
             ]
         ),
+        .executableTarget(
+            name: "NitroReferenceTests",
+            dependencies: ["NitroModulesCxx", "NitroModulesAppleCxx"],
+            path: "Tests/NitroReferenceTests",
+            cxxSettings: [
+                .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
+            ]
+        ),
     ],
     cxxLanguageStandard: .cxx20
 )

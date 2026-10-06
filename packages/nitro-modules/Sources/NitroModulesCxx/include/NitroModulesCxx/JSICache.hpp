@@ -10,6 +10,7 @@
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/WeakReference.hpp>
+#include <algorithm>
 #include <jsi/jsi.h>
 #include <memory>
 #include <mutex>
@@ -85,33 +86,34 @@ public:
 
 public:
   BorrowingReference<jsi::Value> makeShared(jsi::Value&& value) {
-    BorrowingReference<jsi::Value> owning(new jsi::Value(std::move(value)));
-    _strongCache->_valueCache.push_back(owning.weak());
-    return owning;
+    return makeShared(_strongCache->_valueCache, std::move(value));
   }
   BorrowingReference<jsi::Object> makeShared(jsi::Object&& value) {
-    BorrowingReference<jsi::Object> owning(new jsi::Object(std::move(value)));
-    _strongCache->_objectCache.push_back(owning.weak());
-    return owning;
+    return makeShared(_strongCache->_objectCache, std::move(value));
   }
   BorrowingReference<jsi::Function> makeShared(jsi::Function&& value) {
-    BorrowingReference<jsi::Function> owning(new jsi::Function(std::move(value)));
-    _strongCache->_functionCache.push_back(owning.weak());
-    return owning;
+    return makeShared(_strongCache->_functionCache, std::move(value));
   }
   BorrowingReference<jsi::WeakObject> makeShared(jsi::WeakObject&& value) {
-    BorrowingReference<jsi::WeakObject> owning(new jsi::WeakObject(std::move(value)));
-    _strongCache->_weakObjectCache.push_back(owning.weak());
-    return owning;
+    return makeShared(_strongCache->_weakObjectCache, std::move(value));
   }
   BorrowingReference<jsi::PropNameID> makeShared(jsi::PropNameID&& value) {
-    BorrowingReference<jsi::PropNameID> owning(new jsi::PropNameID(std::move(value)));
-    _strongCache->_propNameIDCache.push_back(owning.weak());
-    return owning;
+    return makeShared(_strongCache->_propNameIDCache, std::move(value));
   }
   BorrowingReference<jsi::ArrayBuffer> makeShared(jsi::ArrayBuffer&& value) {
-    BorrowingReference<jsi::ArrayBuffer> owning(new jsi::ArrayBuffer(std::move(value)));
-    _strongCache->_arrayBufferCache.push_back(owning.weak());
+    return makeShared(_strongCache->_arrayBufferCache, std::move(value));
+  }
+
+private:
+  template <typename T>
+  static BorrowingReference<T> makeShared(std::vector<WeakReference<T>>& cache, T&& value) {
+    if (cache.size() == cache.capacity()) [[unlikely]] {
+      std::erase_if(cache, [](const WeakReference<T>& reference) { return reference.lock() == nullptr; });
+      // Leave room for as many new entries as live ones, so pruning stays amortized O(1).
+      cache.reserve(std::max(size_t(32), cache.size() * 2));
+    }
+    BorrowingReference<T> owning(new T(std::move(value)));
+    cache.push_back(owning.weak());
     return owning;
   }
 

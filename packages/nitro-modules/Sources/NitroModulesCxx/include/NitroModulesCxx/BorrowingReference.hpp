@@ -11,9 +11,9 @@
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/ReferenceState.hpp>
 #include <NitroModulesCxx/WeakReference.hpp>
-#include <atomic>
 #include <cstddef>
-#include <mutex>
+#include <memory>
+#include <utility>
 
 namespace margelo::nitro {
 
@@ -31,75 +31,29 @@ namespace margelo::nitro {
 template <typename T>
 class BorrowingReference final {
 public:
-  BorrowingReference() : _value(nullptr), _state(nullptr) {}
+  BorrowingReference() = default;
 
-  explicit BorrowingReference(T* NULLABLE value) : _value(value), _state(new ReferenceState()) {}
+  explicit BorrowingReference(T* NULLABLE value) : _value(value), _state(std::make_shared<ReferenceState>(std::unique_ptr<T>(value))) {}
 
-  BorrowingReference(const BorrowingReference& ref) : _value(ref._value), _state(ref._state) {
-    if (_state != nullptr) {
-      // increment ref count after copy
-      _state->strongRefCount++;
-    }
-  }
+  BorrowingReference(const BorrowingReference&) = default;
+  BorrowingReference& operator=(const BorrowingReference&) = default;
 
-  BorrowingReference(BorrowingReference&& ref) noexcept : _value(ref._value), _state(ref._state) {
-    ref._value = nullptr;
-    ref._state = nullptr;
-  }
+  BorrowingReference(BorrowingReference&& ref) noexcept : _value(std::exchange(ref._value, nullptr)), _state(std::move(ref._state)) {}
 
-  BorrowingReference& operator=(const BorrowingReference& ref) {
+  BorrowingReference& operator=(BorrowingReference&& ref) noexcept {
     if (this == &ref)
       return *this;
 
-    if (_state != nullptr) {
-      // destroy previous pointer
-      bool shouldDestroy = _state->decrementStrongRefCount();
-      if (shouldDestroy) {
-        forceDestroyValue();
-      }
-      maybeDestroyState();
-    }
-
-    _value = ref._value;
-    _state = ref._state;
-    if (_state != nullptr) {
-      // increment new pointer
-      _state->strongRefCount++;
-    }
-
+    _value = std::exchange(ref._value, nullptr);
+    _state = std::move(ref._state);
     return *this;
   }
 
 private:
-  // WeakReference<T> -> BorrowingReference<T> Lock-constructor
-  explicit BorrowingReference(const WeakReference<T>& ref) : _value(ref._value), _state(ref._state) {
-    _state->strongRefCount++;
-  }
-
-private:
-  // BorrowingReference<C> -> BorrowingReference<T> Cast-constructor
-  template <typename OldT>
-  BorrowingReference(T* NULLABLE value, const BorrowingReference<OldT>& originalRef) : _value(value), _state(originalRef._state) {
-    _state->strongRefCount++;
-  }
+  BorrowingReference(T* NULLABLE value, std::shared_ptr<ReferenceState> state) : _value(value), _state(std::move(state)) {}
 
   template <typename C>
   friend class BorrowingReference;
-
-public:
-  ~BorrowingReference() {
-    if (_state == nullptr) {
-      // we are just a dangling nullptr.
-      return;
-    }
-
-    // decrement strong ref count on destroy
-    bool shouldDestroy = _state->decrementStrongRefCount();
-    if (shouldDestroy) {
-      forceDestroyValue();
-    }
-    maybeDestroyState();
-  }
 
 public:
   /**
@@ -107,7 +61,7 @@ public:
    */
   template <typename C>
   BorrowingReference<C> as() {
-    return BorrowingReference<C>(static_cast<C*>(_value), *this);
+    return BorrowingReference<C>(static_cast<C*>(_value), _state);
   }
 
 public:
@@ -116,7 +70,7 @@ public:
    */
   [[nodiscard]]
   inline bool hasValue() const {
-    return _value != nullptr && !_state->isDeleted;
+    return _value != nullptr && !_state->isDeleted();
   }
 
   /**
@@ -132,9 +86,10 @@ public:
    * This can even be called if there are still multiple strong references to the value.
    */
   void destroy() {
-    std::unique_lock lock(_state->mutex);
-
-    forceDestroyValue();
+    if (_state != nullptr) {
+      _state->destroy();
+      _value = nullptr;
+    }
   }
 
 public:
@@ -191,31 +146,12 @@ public:
     return _value != other._value;
   }
 
-private:
-  void maybeDestroyState() {
-    if (_state->strongRefCount == 0 && _state->weakRefCount == 0) {
-      // free the full memory if there are no more references at all
-      delete _state;
-      _state = nullptr;
-    }
-  }
-
-  void forceDestroyValue() {
-    if (_state->isDeleted) [[unlikely]] {
-      // it has already been destroyed.
-      return;
-    }
-    delete _value;
-    _value = nullptr;
-    _state->isDeleted = true;
-  }
-
 public:
   friend class WeakReference<T>;
 
 private:
-  T* NULLABLE _value;
-  ReferenceState* NON_NULL _state;
+  T* NULLABLE _value = nullptr;
+  std::shared_ptr<ReferenceState> _state;
 };
 
 } // namespace margelo::nitro
