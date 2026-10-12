@@ -5,9 +5,9 @@
 //  Created by Marc Rousavy on 16.09.26.
 //
 
-internal import ReactNitroRuntime
-internal import ReactNitroRenderer
-internal import UIKit
+import ReactNitroRuntime
+import ReactNitroRenderer
+import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDelegate {
