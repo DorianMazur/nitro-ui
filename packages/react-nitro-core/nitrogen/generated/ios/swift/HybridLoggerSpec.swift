@@ -13,10 +13,10 @@ public protocol HybridLoggerSpec_protocol: HybridObject {
 
 
   // Methods
-  func debug(message: String) throws -> Void
-  func info(message: String) throws -> Void
-  func warn(message: String) throws -> Void
-  func error(message: String) throws -> Void
+  func debug(message: borrowing String) throws -> Void
+  func info(message: borrowing String) throws -> Void
+  func warn(message: borrowing String) throws -> Void
+  func error(message: borrowing String) throws -> Void
 }
 
 public extension HybridLoggerSpec_protocol {

@@ -38,8 +38,10 @@ export class RecordType implements Type {
         const type = `std::unordered_map<${keyCode}, ${valueCode}>`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return `Dictionary<${keyCode}, ${valueCode}>`
+      case 'swift': {
+        const type = `Dictionary<${keyCode}, ${valueCode}>`
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       case 'kotlin':
         return `Map<${keyCode}, ${valueCode}>`
       default:

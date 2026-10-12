@@ -56,7 +56,9 @@ export class StructType implements Type {
         return context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
-        return this.structName
+        return context === 'parameter'
+          ? `borrowing ${this.structName}`
+          : this.structName
       case 'kotlin':
         return this.structName
       default:

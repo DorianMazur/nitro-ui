@@ -18,8 +18,10 @@ export class ErrorType implements Type {
         const type = `std::exception_ptr`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return `any Error`
+      case 'swift': {
+        const type = `any Error`
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       case 'kotlin':
         return `Throwable`
       default:

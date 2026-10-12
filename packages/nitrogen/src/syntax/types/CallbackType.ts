@@ -76,7 +76,8 @@ export class CallbackType implements Type {
           ...options,
           context: 'type-argument',
         })
-        return `any Callback<(${params}), ${returnType}>`
+        const type = `any Callback<(${params}), ${returnType}>`
+        return options.context === 'parameter' ? `borrowing ${type}` : type
       }
       case 'kotlin': {
         const params = this.parameters

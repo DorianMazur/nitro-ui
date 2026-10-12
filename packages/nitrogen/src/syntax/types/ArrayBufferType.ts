@@ -16,8 +16,10 @@ export class ArrayBufferType implements Type {
         const type = 'ArrayBuffer'
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return 'ArrayBuffer'
+      case 'swift': {
+        const type = 'ArrayBuffer'
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       case 'kotlin':
         return 'ArrayBuffer'
       default:

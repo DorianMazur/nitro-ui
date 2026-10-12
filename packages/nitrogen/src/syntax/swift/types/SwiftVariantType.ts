@@ -59,8 +59,10 @@ export class SwiftVariantType extends VariantType implements SwiftType {
         const type = `${this.moduleName}::${this.name}_cxx`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return `${this.name}_cxx`
+      case 'swift': {
+        const type = `${this.name}_cxx`
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       default:
         return super.getCode(language, options)
     }

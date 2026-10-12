@@ -70,7 +70,10 @@ export class VariantType implements Type {
         const type = `std::variant<${types.join(', ')}>`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
+      case 'swift': {
+        const type = this.getAliasName(language, options)
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       case 'kotlin':
         return this.getAliasName(language, options)
       default:

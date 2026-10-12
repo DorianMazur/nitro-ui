@@ -54,6 +54,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
+        // Boxing this C++ value as a Swift existential requires ownership.
         return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.specializationName}`
       default:
         return super.getCode(language, options)

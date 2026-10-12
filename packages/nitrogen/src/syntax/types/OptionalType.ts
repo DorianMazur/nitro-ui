@@ -34,12 +34,15 @@ export class OptionalType implements Type {
         const type = `std::optional<${wrapping}>`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
+      case 'swift': {
+        let type: string
         if (this.needsBraces) {
-          return `(${wrapping})?`
+          type = `(${wrapping})?`
         } else {
-          return `${wrapping}?`
+          type = `${wrapping}?`
         }
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       case 'kotlin':
         if (this.needsBraces) {
           return `(${wrapping})?`

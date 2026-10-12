@@ -145,7 +145,7 @@ open class HybridViewSpec_cxx {
     }
   }
 
-  public final func setFrame(frame: Frame) -> bridge.Result_void {
+  public final func setFrame(frame: borrowing Frame) -> bridge.Result_void {
     do {
       try __implementation.setFrame(frame: frame)
       return bridge.Result_void.withValue()
@@ -163,7 +163,7 @@ open class HybridViewSpec_cxx {
     }
   }
 
-  public final func appendChild(child: HybridViewSpec_cxx) -> bridge.Result_void {
+  public final func appendChild(child: borrowing HybridViewSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.appendChild(child: child.getHybridViewSpec())
       return bridge.Result_void.withValue()
@@ -172,7 +172,7 @@ open class HybridViewSpec_cxx {
     }
   }
 
-  public final func insertBefore(child: HybridViewSpec_cxx, beforeChild: HybridViewSpec_cxx) -> bridge.Result_void {
+  public final func insertBefore(child: borrowing HybridViewSpec_cxx, beforeChild: borrowing HybridViewSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.insertBefore(child: child.getHybridViewSpec(), beforeChild: beforeChild.getHybridViewSpec())
       return bridge.Result_void.withValue()
@@ -181,7 +181,7 @@ open class HybridViewSpec_cxx {
     }
   }
 
-  public final func removeChild(child: HybridViewSpec_cxx) -> bridge.Result_void {
+  public final func removeChild(child: borrowing HybridViewSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.removeChild(child: child.getHybridViewSpec())
       return bridge.Result_void.withValue()

@@ -178,11 +178,17 @@ return std::move(${cppResultAccess}value());
     `prototype.${registrationMethod}("${registrationName}", &${hybridObjectNames.HybridTSpecSwift}::${swiftSpecializedMethod.name});`,
   ]
 
-  const swiftParameterDeclarations = swiftParameters.map((p, i) =>
-    needsParameterPointers[i]
-      ? `${p.type.escapedName}: UnsafeRawPointer`
-      : p.getCode('swift')
-  )
+  const swiftParameterDeclarations = swiftParameters.map((p, i) => {
+    if (needsParameterPointers[i]) {
+      return `${p.type.escapedName}: UnsafeRawPointer`
+    }
+    if (registrationKind === 'setter') {
+      // Assigning a property consumes its value, so the setter needs ownership.
+      const type = p.type.getCode('swift', { context: 'property' })
+      return `${p.type.escapedName}: ${type}`
+    }
+    return p.getCode('swift')
+  })
   if (needsResultPointer) {
     swiftParameterDeclarations.push('__outResult: UnsafeMutableRawPointer')
   }

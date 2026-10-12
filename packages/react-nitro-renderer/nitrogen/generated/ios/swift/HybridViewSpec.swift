@@ -15,11 +15,11 @@ public protocol HybridViewSpec_protocol: HybridObject {
 
   // Methods
   func getFrame() throws -> Frame
-  func setFrame(frame: Frame) throws -> Void
+  func setFrame(frame: borrowing Frame) throws -> Void
   func setBackgroundColor(color: Double) throws -> Void
-  func appendChild(child: (any HybridViewSpec)) throws -> Void
-  func insertBefore(child: (any HybridViewSpec), beforeChild: (any HybridViewSpec)) throws -> Void
-  func removeChild(child: (any HybridViewSpec)) throws -> Void
+  func appendChild(child: borrowing (any HybridViewSpec)) throws -> Void
+  func insertBefore(child: borrowing (any HybridViewSpec), beforeChild: borrowing (any HybridViewSpec)) throws -> Void
+  func removeChild(child: borrowing (any HybridViewSpec)) throws -> Void
 }
 
 public extension HybridViewSpec_protocol {

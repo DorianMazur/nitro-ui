@@ -92,7 +92,8 @@ export class HybridObjectType implements Type {
         return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift': {
-        return `(any ${name.HybridTSpec})`
+        const type = `(any ${name.HybridTSpec})`
+        return options.context === 'parameter' ? `borrowing ${type}` : type
       }
       case 'kotlin': {
         if (fullyQualified) {

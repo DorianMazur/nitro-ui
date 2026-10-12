@@ -26,8 +26,10 @@ export class TupleType implements Type {
         const type = `std::tuple<${types.join(', ')}>`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return `(${types.join(', ')})`
+      case 'swift': {
+        const type = `(${types.join(', ')})`
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       default:
         throw new Error(
           `Language ${language} is not yet supported for TupleType!`

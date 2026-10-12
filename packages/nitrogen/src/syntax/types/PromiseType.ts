@@ -32,8 +32,10 @@ export class PromiseType implements Type {
         const type = `Promise<${resultingCode}>`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return `any Promise<${resultingCode}>`
+      case 'swift': {
+        const type = `any Promise<${resultingCode}>`
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       case 'kotlin':
         return `Promise<${resultingCode}>`
       default:

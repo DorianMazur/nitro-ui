@@ -13,10 +13,10 @@ public protocol HybridViewControllerSpec_protocol: HybridObject {
   var view: (any HybridViewSpec) { get }
 
   // Methods
-  func present(other: (any HybridViewControllerSpec), animated: Bool, completion: any Callback<(), Void>) throws -> Void
-  func dismiss(animated: Bool, completion: any Callback<(), Void>) throws -> Void
+  func present(other: borrowing (any HybridViewControllerSpec), animated: Bool, completion: borrowing any Callback<(), Void>) throws -> Void
+  func dismiss(animated: Bool, completion: borrowing any Callback<(), Void>) throws -> Void
   func removeAllChildren() throws -> Void
-  func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: any Callback<(), Void>) throws -> ListenerSubscription
+  func addOnKeyPressedListener(key: borrowing String, modifiers: borrowing [ModifierKey], onPress: borrowing any Callback<(), Void>) throws -> ListenerSubscription
 }
 
 public extension HybridViewControllerSpec_protocol {

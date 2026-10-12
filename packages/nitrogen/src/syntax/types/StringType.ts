@@ -16,8 +16,10 @@ export class StringType implements Type {
         const type = 'std::string'
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return 'String'
+      case 'swift': {
+        const type = 'String'
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       case 'kotlin':
         return 'String'
       default:

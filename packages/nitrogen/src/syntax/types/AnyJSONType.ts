@@ -16,8 +16,10 @@ export class AnyJSONType implements Type {
         const type = 'AnyJSON'
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return 'AnyJSON'
+      case 'swift': {
+        const type = 'AnyJSON'
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       default:
         throw new Error(
           `Language ${language} is not yet supported for AnyJSONType!`

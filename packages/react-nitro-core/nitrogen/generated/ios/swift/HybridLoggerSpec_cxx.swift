@@ -125,7 +125,7 @@ open class HybridLoggerSpec_cxx {
 
   // Methods
 
-  public final func debug(message: String) -> bridge.Result_void {
+  public final func debug(message: borrowing String) -> bridge.Result_void {
     do {
       try __implementation.debug(message: message)
       return bridge.Result_void.withValue()
@@ -134,7 +134,7 @@ open class HybridLoggerSpec_cxx {
     }
   }
 
-  public final func info(message: String) -> bridge.Result_void {
+  public final func info(message: borrowing String) -> bridge.Result_void {
     do {
       try __implementation.info(message: message)
       return bridge.Result_void.withValue()
@@ -143,7 +143,7 @@ open class HybridLoggerSpec_cxx {
     }
   }
 
-  public final func warn(message: String) -> bridge.Result_void {
+  public final func warn(message: borrowing String) -> bridge.Result_void {
     do {
       try __implementation.warn(message: message)
       return bridge.Result_void.withValue()
@@ -152,7 +152,7 @@ open class HybridLoggerSpec_cxx {
     }
   }
 
-  public final func error(message: String) -> bridge.Result_void {
+  public final func error(message: borrowing String) -> bridge.Result_void {
     do {
       try __implementation.error(message: message)
       return bridge.Result_void.withValue()

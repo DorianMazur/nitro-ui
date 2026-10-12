@@ -29,8 +29,10 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
 
   override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
-      case 'swift':
-        return 'std.exception_ptr'
+      case 'swift': {
+        const type = 'std.exception_ptr'
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       default:
         return super.getCode(language, options)
     }

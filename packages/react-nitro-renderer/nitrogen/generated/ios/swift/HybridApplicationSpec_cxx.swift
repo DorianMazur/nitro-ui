@@ -134,7 +134,7 @@ open class HybridApplicationSpec_cxx {
     }
   }
 
-  public final func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
+  public final func createWindow(scene: borrowing HybridWindowSceneSpec_cxx, viewController: borrowing HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
     do {
       let value = try __implementation.createWindow(scene: scene.getHybridWindowSceneSpec(), viewController: viewController.getHybridViewControllerSpec())
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())

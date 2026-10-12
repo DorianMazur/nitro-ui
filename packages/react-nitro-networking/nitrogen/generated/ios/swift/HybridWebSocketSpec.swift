@@ -13,12 +13,12 @@ public protocol HybridWebSocketSpec_protocol: HybridObject {
 
 
   // Methods
-  func send(data: Variant_ArrayBuffer_String) throws -> any Promise<Void>
+  func send(data: borrowing Variant_ArrayBuffer_String) throws -> any Promise<Void>
   func close() throws -> Void
-  func addOnOpenedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
-  func addOnMessageReceivedListener(listener: any Callback<(/* data */ Variant_ArrayBuffer_String), Void>) throws -> ListenerSubscription
-  func addOnClosedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
-  func addOnErrorListener(listener: any Callback<(/* error */ any Error), Void>) throws -> ListenerSubscription
+  func addOnOpenedListener(listener: borrowing any Callback<(), Void>) throws -> ListenerSubscription
+  func addOnMessageReceivedListener(listener: borrowing any Callback<(/* data */ Variant_ArrayBuffer_String), Void>) throws -> ListenerSubscription
+  func addOnClosedListener(listener: borrowing any Callback<(), Void>) throws -> ListenerSubscription
+  func addOnErrorListener(listener: borrowing any Callback<(/* error */ any Error), Void>) throws -> ListenerSubscription
 }
 
 public extension HybridWebSocketSpec_protocol {

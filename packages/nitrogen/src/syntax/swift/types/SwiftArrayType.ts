@@ -54,8 +54,10 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
         const type = `swift::Array<${itemCode}>`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return `[${itemCode}]`
+      case 'swift': {
+        const type = `[${itemCode}]`
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       default:
         return super.getCode(language, options)
     }

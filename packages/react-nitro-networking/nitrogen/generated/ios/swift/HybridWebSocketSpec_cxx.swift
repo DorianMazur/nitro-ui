@@ -125,7 +125,7 @@ open class HybridWebSocketSpec_cxx {
 
   // Methods
 
-  public final func send(data: Variant_ArrayBuffer_String_cxx) -> bridge.Result_Promise_void_ {
+  public final func send(data: borrowing Variant_ArrayBuffer_String_cxx) -> bridge.Result_Promise_void_ {
     do {
       let value = try __implementation.send(data: data.value)
       return bridge.Result_Promise_void_.withValue(value.toCpp())

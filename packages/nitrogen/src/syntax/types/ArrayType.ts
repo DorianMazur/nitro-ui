@@ -27,8 +27,10 @@ export class ArrayType implements Type {
         const type = `std::vector<${itemCode}>`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return `[${itemCode}]`
+      case 'swift': {
+        const type = `[${itemCode}]`
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       case 'kotlin':
         switch (this.itemType.kind) {
           case 'number':

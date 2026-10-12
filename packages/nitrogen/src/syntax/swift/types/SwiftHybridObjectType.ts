@@ -75,8 +75,10 @@ export class SwiftHybridObjectType
         const type = `${this.moduleName}::${this.name}`
         return options?.context === 'parameter' ? `const ${type}&` : type
       }
-      case 'swift':
-        return this.name
+      case 'swift': {
+        const type = this.name
+        return options?.context === 'parameter' ? `borrowing ${type}` : type
+      }
       default:
         return super.getCode(language, options)
     }
