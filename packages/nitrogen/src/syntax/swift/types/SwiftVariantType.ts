@@ -14,7 +14,7 @@ export class SwiftVariantType extends VariantType implements SwiftType {
   override readonly variants: SwiftType[]
 
   constructor(readonly type: VariantType) {
-    const variants = type.variants.map(wrapSwiftType)
+    const variants = type.variants.map((variant) => wrapSwiftType(variant))
     super(variants, type.aliasName)
     this.variants = variants
   }

@@ -130,7 +130,7 @@ open class HybridViewControllerSpec_cxx {
 
   // Methods
 
-  public final func present(other: HybridViewControllerSpec_cxx, animated: Bool, completion: margelo.nitro.renderer.swift_bridge.Callback_void) -> bridge.Result_void {
+  public final func present(other: HybridViewControllerSpec_cxx, animated: Bool, completion: borrowing margelo.nitro.renderer.swift_bridge.InlineCallback_void) -> bridge.Result_void {
     do {
       try __implementation.present(other: other.getHybridViewControllerSpec(), animated: animated, completion: completion)
       return bridge.Result_void.withValue()
@@ -139,7 +139,7 @@ open class HybridViewControllerSpec_cxx {
     }
   }
 
-  public final func dismiss(animated: Bool, completion: margelo.nitro.renderer.swift_bridge.Callback_void) -> bridge.Result_void {
+  public final func dismiss(animated: Bool, completion: borrowing margelo.nitro.renderer.swift_bridge.InlineCallback_void) -> bridge.Result_void {
     do {
       try __implementation.dismiss(animated: animated, completion: completion)
       return bridge.Result_void.withValue()
@@ -157,7 +157,7 @@ open class HybridViewControllerSpec_cxx {
     }
   }
 
-  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: margelo.nitro.renderer.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: borrowing margelo.nitro.renderer.swift_bridge.InlineCallback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnKeyPressedListener(key: key, modifiers: modifiers, onPress: onPress)
       __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)

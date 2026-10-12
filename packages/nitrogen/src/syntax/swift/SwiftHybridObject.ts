@@ -1,4 +1,4 @@
-import { wrapSwiftType } from './wrapSwiftType.js'
+import { getSwiftHybridObjectTypes } from './getSwiftHybridObjectTypes.js'
 import { indent } from '../../utils.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { createFileMetadataString } from '../helpers.js'
@@ -122,15 +122,7 @@ public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_ba
     platform: 'ios',
   })
   files.push(...swiftBridge)
-  const types = [
-    ...spec.properties.map((p) => p.type),
-    ...spec.methods.flatMap((m) => [
-      m.returnType,
-      ...m.parameters.map((p) => p.type),
-    ]),
-    hybridObjectType,
-  ]
-  const swiftTypes = types.map(wrapSwiftType)
+  const swiftTypes = getSwiftHybridObjectTypes(spec)
   files.push(...swiftTypes.flatMap((type) => type.getExtraFiles()))
 
   if (spec.isHybridView) {

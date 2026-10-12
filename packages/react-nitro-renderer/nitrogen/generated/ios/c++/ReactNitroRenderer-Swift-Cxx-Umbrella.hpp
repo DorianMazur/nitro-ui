@@ -65,3 +65,4 @@
 #include "JSIConverter+ModifierKey.hpp"
 #include "SwiftConverter+ModifierKey.hpp"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>

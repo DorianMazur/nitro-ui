@@ -33,6 +33,7 @@ namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
 namespace ReactNitroRenderer { class ListenerSubscription; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace ReactNitroRenderer { class ModifierKey; }
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <memory>
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
@@ -111,4 +112,8 @@ namespace margelo::nitro::renderer::swift_bridge {
   using Callback_void = Callback<void()>;
   Result<void> callSync_Callback_void(const Callback_void& callback) noexcept;
   Callback_void create_Callback_void(std::function<Result<void>()> closure);
+  using InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx = InlineCallback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>;
+  Result<void> call_InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0, void* NON_NULL result) noexcept;
+  using InlineCallback_void = InlineCallback<void()>;
+  Result<void> call_InlineCallback_void(const InlineCallback_void& callback) noexcept;
 } // namespace margelo::nitro::renderer::swift_bridge

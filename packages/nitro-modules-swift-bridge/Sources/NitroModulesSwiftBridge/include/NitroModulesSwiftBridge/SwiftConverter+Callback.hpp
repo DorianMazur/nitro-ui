@@ -72,6 +72,54 @@ struct SwiftCallbackConverter<InlineCallback<R(Args...)>, Callback<SwiftResult(S
   }
 };
 
+template <typename R, typename... Args, typename SwiftResult, typename... SwiftArgs>
+struct SwiftCallbackConverter<InlineCallback<R(Args...)>, InlineCallback<SwiftResult(SwiftArgs...)>> {
+  using CppType = InlineCallback<R(Args...)>;
+  using SwiftType = InlineCallback<SwiftResult(SwiftArgs...)>;
+
+  static decltype(auto) fromSwift(const SwiftType& value) {
+    if constexpr (std::is_same_v<CppType, SwiftType>) {
+      return (value);
+    } else {
+      if (auto* nativeCallback = std::get_if<typename SwiftType::NativeCallback>(&value._impl)) {
+        return CppType::make([callback = *nativeCallback](Args... args) -> R {
+          if constexpr (std::is_void_v<R>) {
+            callback(SwiftConverter<std::remove_cvref_t<Args>, std::remove_cvref_t<SwiftArgs>>::toSwift(args)...);
+          } else {
+            return SwiftConverter<R, SwiftResult>::fromSwift(
+                callback(SwiftConverter<std::remove_cvref_t<Args>, std::remove_cvref_t<SwiftArgs>>::toSwift(args)...));
+          }
+        });
+      } else {
+        const auto& callback = std::get<typename SwiftType::JSCallback>(value._impl);
+        jsi::Function function = jsi::Value(callback._runtime, callback._function).getObject(callback._runtime).getFunction(callback._runtime);
+        return CppType::make(callback._runtime, std::move(function));
+      }
+    }
+  }
+
+  static decltype(auto) toSwift(const CppType& value) {
+    if constexpr (std::is_same_v<CppType, SwiftType>) {
+      return (value);
+    } else {
+      if (auto* nativeCallback = std::get_if<typename CppType::NativeCallback>(&value._impl)) {
+        return SwiftType::make([callback = *nativeCallback](SwiftArgs... args) -> SwiftResult {
+          if constexpr (std::is_void_v<SwiftResult>) {
+            callback(SwiftConverter<std::remove_cvref_t<Args>, std::remove_cvref_t<SwiftArgs>>::fromSwift(args)...);
+          } else {
+            return SwiftConverter<R, SwiftResult>::toSwift(
+                callback(SwiftConverter<std::remove_cvref_t<Args>, std::remove_cvref_t<SwiftArgs>>::fromSwift(args)...));
+          }
+        });
+      } else {
+        const auto& callback = std::get<typename CppType::JSCallback>(value._impl);
+        jsi::Function function = jsi::Value(callback._runtime, callback._function).getObject(callback._runtime).getFunction(callback._runtime);
+        return SwiftType::make(callback._runtime, std::move(function));
+      }
+    }
+  }
+};
+
 // Automatically select the Swift callback signature from the arguments' and result's default converters,
 // e.g. Callback<std::string(double)> -> Callback<swift::String(double)>.
 template <typename R, typename... Args>
@@ -93,5 +141,9 @@ struct SwiftConverter<Callback<R(Args...)>, Callback<SwiftResult(SwiftArgs...)>>
 template <typename R, typename... Args, typename SwiftResult, typename... SwiftArgs>
 struct SwiftConverter<InlineCallback<R(Args...)>, Callback<SwiftResult(SwiftArgs...)>> final
     : SwiftCallbackConverter<InlineCallback<R(Args...)>, Callback<SwiftResult(SwiftArgs...)>> {};
+
+template <typename R, typename... Args, typename SwiftResult, typename... SwiftArgs>
+struct SwiftConverter<InlineCallback<R(Args...)>, InlineCallback<SwiftResult(SwiftArgs...)>> final
+    : SwiftCallbackConverter<InlineCallback<R(Args...)>, InlineCallback<SwiftResult(SwiftArgs...)>> {};
 
 } // namespace margelo::nitro

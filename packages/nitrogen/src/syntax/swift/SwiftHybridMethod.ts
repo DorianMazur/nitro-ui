@@ -19,12 +19,20 @@ export function createSwiftHybridMethod(
   isThrowing: boolean
 ) {
   const hybridObjectNames = getHybridObjectName(spec.name)
-  const swiftResultType = wrapSwiftType(method.returnType)
-  const swiftParameterTypes = method.parameters.map((p) =>
-    wrapSwiftType(p.type)
+  const swiftResultType = wrapSwiftType(method.returnType, 'return')
+  const parameterContext =
+    registrationKind === 'method' ? 'parameter' : 'property'
+  const swiftParameterRepresentations = method.parameters.map(
+    (parameter) => ({
+      parameter,
+      type: wrapSwiftType(parameter.type, parameterContext),
+    })
   )
-  const swiftParameters = method.parameters.map(
-    (p, index) => new Parameter(p.name, swiftParameterTypes[index]!)
+  const swiftParameterTypes = swiftParameterRepresentations.map(
+    ({ type }) => type
+  )
+  const swiftParameters = swiftParameterRepresentations.map(
+    ({ parameter, type }) => new Parameter(parameter.name, type)
   )
   const swiftSpecializedMethod = new Method(
     `${method.name}_Swift`,
@@ -36,8 +44,11 @@ export function createSwiftHybridMethod(
     swiftSpecializedMethod.getCode('c++'),
   ]
   const returnsVoid = method.returnType.kind === 'void'
-  const cppConvertedArguments = method.parameters.map(
-    (p) => `${getSwiftConverter(p.type, 'parameter-type')}::toSwift(${p.type.escapedName})`
+  const cppConvertedArguments = swiftParameterRepresentations.map(
+    ({ parameter, type }) => {
+      const converter = getSwiftConverter(parameter.type, 'parameter-type', type)
+      return `${converter}::toSwift(${parameter.type.escapedName})`
+    }
   )
   const cppForwardCall = `${swiftSpecializedMethod.name}(${cppConvertedArguments.join(', ')})`
   let cppForwardBody: string
@@ -48,7 +59,7 @@ ${cppForwardCall};
   } else {
     cppForwardBody = `
 auto __result = ${cppForwardCall};
-return ${getSwiftConverter(method.returnType)}::fromSwift(__result);
+return ${getSwiftConverter(method.returnType, 'return')}::fromSwift(__result);
 `.trim()
   }
   // Non-throwing Swift accessors can still require throwing C++ conversion code.
@@ -178,22 +189,29 @@ return std::move(${cppResultAccess}value());
     `prototype.${registrationMethod}("${registrationName}", &${hybridObjectNames.HybridTSpecSwift}::${swiftSpecializedMethod.name});`,
   ]
 
-  const swiftParameterDeclarations = swiftParameters.map((p, i) =>
-    needsParameterPointers[i]
-      ? `${p.type.escapedName}: UnsafeRawPointer`
-      : p.getCode('swift')
-  )
+  const swiftParameterDeclarations = swiftParameters.map((p, i) => {
+    if (needsParameterPointers[i]) {
+      return `${p.type.escapedName}: UnsafeRawPointer`
+    }
+    if (registrationKind === 'setter') {
+      // Assigning a property consumes its value, so the setter needs ownership.
+      const type = p.type.getCode('swift', { context: 'property' })
+      return `${p.type.escapedName}: ${type}`
+    }
+    return p.getCode('swift')
+  })
   if (needsResultPointer) {
     swiftParameterDeclarations.push('__outResult: UnsafeMutableRawPointer')
   }
-  const swiftArguments = method.parameters.map((parameter, index) => {
-    const swiftParameterType = swiftParameterTypes[index]!
-    let swiftArgument = parameter.type.escapedName
-    if (needsParameterPointers[index]) {
-      swiftArgument = `${swiftArgument}.load(as: ${swiftParameterType.getCode('swift', { context: 'type-argument' })}.self)`
+  const swiftArguments = swiftParameterRepresentations.map(
+    ({ parameter, type }, index) => {
+      let swiftArgument = parameter.type.escapedName
+      if (needsParameterPointers[index]) {
+        swiftArgument = `${swiftArgument}.load(as: ${type.getCode('swift', { context: 'type-argument' })}.self)`
+      }
+      return type.toSwift(swiftArgument)
     }
-    return swiftParameterType.toSwift(swiftArgument)
-  })
+  )
   const namedSwiftArguments = method.parameters
     .map((parameter, index) => `${parameter.name}: ${swiftArguments[index]}`)
     .join(', ')

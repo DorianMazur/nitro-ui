@@ -27,6 +27,7 @@
 #include "HybridViewSpec.hpp"
 #include "HybridScreenSpecSwift.hpp"
 #include "HybridUIManagerSpecSwift.hpp"
+#include <NitroModulesCxx/InlineCallback.hpp>
 
 namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_HybridViewControllerSpec_ create_std__shared_ptr_HybridViewControllerSpec_(void* NON_NULL pointer) {
@@ -179,5 +180,23 @@ namespace margelo::nitro::renderer::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  Result<void> call_InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const InlineCallback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0, void* NON_NULL result) noexcept {
+    try {
+      NitroModulesAppleSwift::initializeSwiftValue(result, callback.call(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(param0)));
+      return Result<void>::withValue();
+    } catch (...) {
+      return Result<void>::withError(std::current_exception());
+    }
+  }
+
+  Result<void> call_InlineCallback_void(const InlineCallback_void& callback) noexcept {
+    try {
+      callback.call();
+      return Result<void>::withValue();
+    } catch (...) {
+      return Result<void>::withError(std::current_exception());
+    }
   }
 } // namespace margelo::nitro::renderer::swift_bridge

@@ -9,8 +9,8 @@ import type { SwiftType } from './types/SwiftType.js'
 
 export function getSwiftConverter(
   type: Type,
-  context: 'value' | 'parameter-type' = 'value',
-  swiftRepresentation: SwiftType = wrapSwiftType(type)
+  context: 'value' | 'parameter-type' | 'return' = 'value',
+  swiftRepresentation: SwiftType = wrapSwiftType(type, context)
 ): string {
   const cppType = type.getCode('c++', {
     fullyQualified: true,

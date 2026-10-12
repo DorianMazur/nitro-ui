@@ -22,6 +22,7 @@
 #include "SwiftConverter+Variant_ArrayBuffer_String.hpp"
 #include <optional>
 #include <exception>
+#include <NitroModulesCxx/InlineCallback.hpp>
 
 namespace margelo::nitro::networking::swift_bridge {
   std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer) {
@@ -153,5 +154,32 @@ namespace margelo::nitro::networking::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  Result<void> call_InlineCallback_void(const InlineCallback_void& callback) noexcept {
+    try {
+      callback.call();
+      return Result<void>::withValue();
+    } catch (...) {
+      return Result<void>::withError(std::current_exception());
+    }
+  }
+
+  Result<void> call_InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.call(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(param0));
+      return Result<void>::withValue();
+    } catch (...) {
+      return Result<void>::withError(std::current_exception());
+    }
+  }
+
+  Result<void> call_InlineCallback_void_std__exception_ptr(const InlineCallback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept {
+    try {
+      callback.call(param0);
+      return Result<void>::withValue();
+    } catch (...) {
+      return Result<void>::withError(std::current_exception());
+    }
   }
 } // namespace margelo::nitro::networking::swift_bridge

@@ -51,3 +51,4 @@
 #include "JSIConverter+ListenerSubscription.hpp"
 #include "SwiftConverter+ListenerSubscription.hpp"
 #include <exception>
+#include <NitroModulesCxx/InlineCallback.hpp>

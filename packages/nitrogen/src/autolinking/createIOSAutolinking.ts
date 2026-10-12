@@ -9,13 +9,18 @@ import { getAllKnownTypes } from '../syntax/createType.js'
 import { wrapSwiftType } from '../syntax/swift/wrapSwiftType.js'
 import type { HybridObjectSpec } from '../syntax/HybridObjectSpec.js'
 import { getModuleDependencies } from '../syntax/getModuleDependencies.js'
+import { getSwiftHybridObjectTypes } from '../syntax/swift/getSwiftHybridObjectTypes.js'
 
 interface IOSAutolinking extends Autolinking {}
 
 export function createIOSAutolinking(specs: HybridObjectSpec[]): IOSAutolinking {
-  const swiftTypes = getAllKnownTypes('swift').map(wrapSwiftType)
+  const swiftSpecs = specs.filter((spec) => spec.language === 'swift')
+  const swiftTypes = [
+    ...getAllKnownTypes('swift').map((type) => wrapSwiftType(type)),
+    ...swiftSpecs.flatMap((spec) => getSwiftHybridObjectTypes(spec)),
+  ]
   const moduleDependencies = getModuleDependencies(
-    specs.filter((spec) => spec.language === 'swift'),
+    swiftSpecs,
     NitroConfig.current
   )
   const swiftCxxBridge = createSwiftCxxBridge(swiftTypes)

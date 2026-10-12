@@ -17,6 +17,7 @@ namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
 // Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridTimersSpec_cxx; }
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <memory>
 // Forward declaration of `HybridAnimationFrameSchedulerSpec` to properly resolve imports.
@@ -58,4 +59,8 @@ namespace margelo::nitro::core::swift_bridge {
   inline std__weak_ptr_HybridTimersSpec_ weakify_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value) { return value; }
   std__shared_ptr_HybridTimersSpec_ create_std__shared_ptr_HybridTimersSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value);
+  using InlineCallback_void_double = InlineCallback<void(double)>;
+  Result<void> call_InlineCallback_void_double(const InlineCallback_void_double& callback, double param0) noexcept;
+  using InlineCallback_void = InlineCallback<void()>;
+  Result<void> call_InlineCallback_void(const InlineCallback_void& callback) noexcept;
 } // namespace margelo::nitro::core::swift_bridge

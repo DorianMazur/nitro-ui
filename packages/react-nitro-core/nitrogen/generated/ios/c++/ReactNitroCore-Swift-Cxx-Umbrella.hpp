@@ -43,3 +43,4 @@
 #include "HybridTimersSpec.hpp"
 #include "JSIConverter+HybridTimersSpec_cxx.hpp"
 #include "SwiftConverter+HybridTimersSpec_cxx.hpp"
+#include <NitroModulesCxx/InlineCallback.hpp>

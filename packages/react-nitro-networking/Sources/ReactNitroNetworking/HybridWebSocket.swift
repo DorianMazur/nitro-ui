@@ -61,15 +61,15 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
     close()
   }
 
-  func addOnOpenedListener(listener: any Callback<(), Void>) -> ListenerSubscription {
-    return openedListeners.add(listener)
+  func addOnOpenedListener(listener: borrowing some InlineCallback<(), Void> & ~Copyable & ~Escapable) -> ListenerSubscription {
+    return openedListeners.add(listener.escape())
   }
 
   func addOnMessageReceivedListener(
-    listener: any Callback<(Variant_ArrayBuffer_String), Void>
+    listener: borrowing some InlineCallback<(Variant_ArrayBuffer_String), Void> & ~Copyable & ~Escapable
   ) -> ListenerSubscription {
     return messageListeners.add(
-      listener,
+      listener.escape(),
       onAdded: { [weak self] in
         guard let self, !self.hasMessageListener else { return }
         self.hasMessageListener = true
@@ -81,12 +81,12 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
       })
   }
 
-  func addOnClosedListener(listener: any Callback<(), Void>) -> ListenerSubscription {
-    return closedListeners.add(listener)
+  func addOnClosedListener(listener: borrowing some InlineCallback<(), Void> & ~Copyable & ~Escapable) -> ListenerSubscription {
+    return closedListeners.add(listener.escape())
   }
 
-  func addOnErrorListener(listener: any Callback<(Error), Void>) -> ListenerSubscription {
-    return errorListeners.add(listener)
+  func addOnErrorListener(listener: borrowing some InlineCallback<(Error), Void> & ~Copyable & ~Escapable) -> ListenerSubscription {
+    return errorListeners.add(listener.escape())
   }
 
   func didOpen() {

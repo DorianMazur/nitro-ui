@@ -2,8 +2,8 @@ internal import NitroModulesAppleSwift
 internal import UIKit
 
 final class HybridApplication: HybridApplicationSpec {
-  func registerRoot(onSceneCreated: any Callback<any HybridWindowSceneSpec, any HybridWindowSpec>) throws {
-    try RegisterRootCallback.registerRoot(onSceneCreated: onSceneCreated)
+  func registerRoot(onSceneCreated: borrowing some InlineCallback<any HybridWindowSceneSpec, any HybridWindowSpec> & ~Copyable & ~Escapable) throws {
+    try RegisterRootCallback.registerRoot(onSceneCreated: onSceneCreated.escape())
   }
   
   func createViewController() throws -> any HybridViewControllerSpec {

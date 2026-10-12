@@ -36,6 +36,8 @@ class InlineCallback;
 template <typename R, typename... Args>
 class SWIFT_NONCOPYABLE SWIFT_NONESCAPABLE InlineCallback<R(Args...)> final {
   friend JSIConverter<InlineCallback>;
+  template <typename, typename>
+  friend struct SwiftCallbackConverter;
   struct JSCallback;
   using NativeCallback = std::function<R(Args...)>;
 public:
@@ -102,6 +104,8 @@ private:
   struct JSCallback {
     friend InlineCallback;
     friend JSIConverter<InlineCallback>;
+    template <typename, typename>
+    friend struct SwiftCallbackConverter;
   public:
     JSCallback(jsi::Runtime& runtime, jsi::Function&& function): _runtime(runtime), _function(std::move(function)) { }
     R operator()(Args&&... args) const {

@@ -10,7 +10,7 @@ import { PromiseType } from '../types/PromiseType.js'
 import { RecordType } from '../types/RecordType.js'
 import { StructType } from '../types/StructType.js'
 import { VariantType } from '../types/VariantType.js'
-import type { Type } from '../types/Type.js'
+import type { Type, TypeContext } from '../types/Type.js'
 import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
 import { SwiftArrayType } from './types/SwiftArrayType.js'
 import { SwiftCallbackType } from './types/SwiftCallbackType.js'
@@ -28,9 +28,13 @@ import { SwiftUnsafeVoidPointerType } from './types/SwiftUnsafeVoidPointerType.j
 import { SwiftVoidType } from './types/SwiftVoidType.js'
 import type { SwiftType } from './types/SwiftType.js'
 
-export function wrapSwiftType(type: Type): SwiftType {
+export function wrapSwiftType(
+  type: Type,
+  context: TypeContext = 'value'
+): SwiftType {
   if (type instanceof SwiftResultType) return type
-  if (type instanceof NamedWrappingType) return wrapSwiftType(type.type)
+  if (type instanceof SwiftCallbackType) return type
+  if (type instanceof NamedWrappingType) return wrapSwiftType(type.type, context)
   switch (type.kind) {
     case 'number':
     case 'boolean':
@@ -46,7 +50,7 @@ export function wrapSwiftType(type: Type): SwiftType {
     case 'enum':
       return new SwiftEnumType(getTypeAs(type, EnumType))
     case 'callback':
-      return new SwiftCallbackType(getTypeAs(type, CallbackType))
+      return new SwiftCallbackType(getTypeAs(type, CallbackType), context)
     case 'promise':
       return new SwiftPromiseType(getTypeAs(type, PromiseType))
     case 'record':

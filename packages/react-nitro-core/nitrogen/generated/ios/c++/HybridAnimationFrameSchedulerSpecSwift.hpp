@@ -53,7 +53,7 @@ namespace margelo::nitro::core {
     // Properties
     // Methods
     double requestAnimationFrame(const InlineCallback<void(double /* timestamp */)>& callback) override;
-    double requestAnimationFrame_Swift(const Callback<void(double)>& callback);
+    double requestAnimationFrame_Swift(const InlineCallback<void(double)>& callback);
     void cancelAnimationFrame(double id) override;
     void cancelAnimationFrame_Swift(double id);
 

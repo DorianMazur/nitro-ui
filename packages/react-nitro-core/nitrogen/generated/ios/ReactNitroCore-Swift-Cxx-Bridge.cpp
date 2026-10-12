@@ -10,6 +10,7 @@
 #include "HybridLoggerSpecSwift.hpp"
 #include "HybridPerformanceSpecSwift.hpp"
 #include "HybridTimersSpecSwift.hpp"
+#include <NitroModulesCxx/InlineCallback.hpp>
 
 namespace margelo::nitro::core::swift_bridge {
   Result<void> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept {
@@ -86,5 +87,23 @@ namespace margelo::nitro::core::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridTimersSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridTimersSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Result<void> call_InlineCallback_void_double(const InlineCallback_void_double& callback, double param0) noexcept {
+    try {
+      callback.call(param0);
+      return Result<void>::withValue();
+    } catch (...) {
+      return Result<void>::withError(std::current_exception());
+    }
+  }
+
+  Result<void> call_InlineCallback_void(const InlineCallback_void& callback) noexcept {
+    try {
+      callback.call();
+      return Result<void>::withValue();
+    } catch (...) {
+      return Result<void>::withError(std::current_exception());
+    }
   }
 } // namespace margelo::nitro::core::swift_bridge

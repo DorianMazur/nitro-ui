@@ -84,6 +84,10 @@ export class CallbackType implements Type {
           ...options,
           context: 'type-argument',
         })
+        if (isInline) {
+          const type = `some InlineCallback<(${params}), ${returnType}> & ~Copyable & ~Escapable`
+          return options.context === 'parameter' ? `borrowing ${type}` : type
+        }
         return `any Callback<(${params}), ${returnType}>`
       }
       case 'kotlin': {

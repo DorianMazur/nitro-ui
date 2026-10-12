@@ -21,11 +21,11 @@ namespace margelo::nitro::core {
   // Methods
 
   double HybridTimersSpecSwift::setTimeout(const InlineCallback<void()>& callback, double ms) {
-    auto __result = setTimeout_Swift(SwiftConverter<InlineCallback<void()>, Callback<void()>>::toSwift(callback), SwiftConverter<double, double>::toSwift(ms));
+    auto __result = setTimeout_Swift(SwiftConverter<InlineCallback<void()>, InlineCallback<void()>>::toSwift(callback), SwiftConverter<double, double>::toSwift(ms));
     return SwiftConverter<double, double>::fromSwift(__result);
   }
 
-  double HybridTimersSpecSwift::setTimeout_Swift(const Callback<void()>& callback, double ms) {
+  double HybridTimersSpecSwift::setTimeout_Swift(const InlineCallback<void()>& callback, double ms) {
     auto __result = _swiftPart.setTimeout(callback, ms);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -45,11 +45,11 @@ namespace margelo::nitro::core {
   }
 
   double HybridTimersSpecSwift::setInterval(const InlineCallback<void()>& callback, double ms) {
-    auto __result = setInterval_Swift(SwiftConverter<InlineCallback<void()>, Callback<void()>>::toSwift(callback), SwiftConverter<double, double>::toSwift(ms));
+    auto __result = setInterval_Swift(SwiftConverter<InlineCallback<void()>, InlineCallback<void()>>::toSwift(callback), SwiftConverter<double, double>::toSwift(ms));
     return SwiftConverter<double, double>::fromSwift(__result);
   }
 
-  double HybridTimersSpecSwift::setInterval_Swift(const Callback<void()>& callback, double ms) {
+  double HybridTimersSpecSwift::setInterval_Swift(const InlineCallback<void()>& callback, double ms) {
     auto __result = _swiftPart.setInterval(callback, ms);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

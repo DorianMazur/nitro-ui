@@ -8,12 +8,12 @@ final class HybridTimers: HybridTimersSpec {
   private var timers: [Double: DispatchSourceTimer] = [:]
   private var nextId: Double = 1
 
-  func setTimeout(callback: any Callback<(), Void>, ms: Double) throws -> Double {
-    return scheduleTimer(ms: ms, repeats: false, callback: callback)
+  func setTimeout(callback: borrowing some InlineCallback<(), Void> & ~Copyable & ~Escapable, ms: Double) throws -> Double {
+    return scheduleTimer(ms: ms, repeats: false, callback: callback.escape())
   }
 
-  func setInterval(callback: any Callback<(), Void>, ms: Double) throws -> Double {
-    return scheduleTimer(ms: ms, repeats: true, callback: callback)
+  func setInterval(callback: borrowing some InlineCallback<(), Void> & ~Copyable & ~Escapable, ms: Double) throws -> Double {
+    return scheduleTimer(ms: ms, repeats: true, callback: callback.escape())
   }
 
   private func scheduleTimer(ms: Double, repeats: Bool, callback: any Callback<(), Void>) -> Double {

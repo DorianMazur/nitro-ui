@@ -26,6 +26,7 @@ namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroNetworking { class ListenerSubscription; }
 #include <exception>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <memory>
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpec; }
@@ -81,4 +82,10 @@ namespace margelo::nitro::networking::swift_bridge {
   Result<void> callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept;
   Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<Result<void>(const std::exception_ptr& param0)> closure);
   using Result_Promise_void_ = Result<Promise<void>>;
+  using InlineCallback_void = InlineCallback<void()>;
+  Result<void> call_InlineCallback_void(const InlineCallback_void& callback) noexcept;
+  using InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx = InlineCallback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>;
+  Result<void> call_InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const InlineCallback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0) noexcept;
+  using InlineCallback_void_std__exception_ptr = InlineCallback<void(const std::exception_ptr&)>;
+  Result<void> call_InlineCallback_void_std__exception_ptr(const InlineCallback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept;
 } // namespace margelo::nitro::networking::swift_bridge
