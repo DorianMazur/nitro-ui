@@ -17,17 +17,26 @@ extension Callback_void_double: Callback {
   public typealias AsyncResult = margelo.nitro.core.swift_bridge.Promise_void
   private typealias bridge = margelo.nitro.core.swift_bridge
 
+  // TODO: Remove the receiver pointer scopes once our minimum Swift toolchain
+  // supports borrowed captures in nonescaping closures:
+  // https://github.com/swiftlang/swift/issues/88561
   public borrowing func callSync(_ arguments: Arguments) throws -> Return {
-    let __result = bridge.callSync_Callback_void_double(self, arguments)
-    if __result.hasError() {
-      throw RuntimeError.from(cppError: __result.error())
+    return try withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Return in
+      let __result = bridge.callSync_Callback_void_double(__selfPtr.pointee, arguments)
+      if __result.hasError() {
+        throw RuntimeError.from(cppError: __result.error())
+      }
     }
   }
   public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return __callAsync(arguments)
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> AsyncResult in
+      return __selfPtr.pointee.__callAsync(arguments)
+    }
   }
   public borrowing func callAndForget(_ arguments: Arguments) {
-    __callAndForget(arguments)
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Void in
+      __selfPtr.pointee.__callAndForget(arguments)
+    }
   }
   public init(_ closure: @escaping (Double) throws -> Return) {
     self = bridge.create_Callback_void_double(.init { (param0: Double) -> bridge.Result_void in

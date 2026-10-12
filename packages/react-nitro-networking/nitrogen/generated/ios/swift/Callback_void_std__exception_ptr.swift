@@ -17,17 +17,26 @@ extension Callback_void_std__exception_ptr: Callback {
   public typealias AsyncResult = margelo.nitro.networking.swift_bridge.Promise_void
   private typealias bridge = margelo.nitro.networking.swift_bridge
 
+  // TODO: Remove the receiver pointer scopes once our minimum Swift toolchain
+  // supports borrowed captures in nonescaping closures:
+  // https://github.com/swiftlang/swift/issues/88561
   public borrowing func callSync(_ arguments: Arguments) throws -> Return {
-    let __result = bridge.callSync_Callback_void_std__exception_ptr(self, arguments.toCpp())
-    if __result.hasError() {
-      throw RuntimeError.from(cppError: __result.error())
+    return try withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Return in
+      let __result = bridge.callSync_Callback_void_std__exception_ptr(__selfPtr.pointee, arguments.toCpp())
+      if __result.hasError() {
+        throw RuntimeError.from(cppError: __result.error())
+      }
     }
   }
   public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return __callAsync(arguments.toCpp())
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> AsyncResult in
+      return __selfPtr.pointee.__callAsync(arguments.toCpp())
+    }
   }
   public borrowing func callAndForget(_ arguments: Arguments) {
-    __callAndForget(arguments.toCpp())
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Void in
+      __selfPtr.pointee.__callAndForget(arguments.toCpp())
+    }
   }
   public init(_ closure: @escaping (any Error) throws -> Return) {
     self = bridge.create_Callback_void_std__exception_ptr(.init { (param0: std.exception_ptr) -> bridge.Result_void in

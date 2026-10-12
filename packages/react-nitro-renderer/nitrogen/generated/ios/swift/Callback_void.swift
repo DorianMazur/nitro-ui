@@ -17,17 +17,26 @@ extension Callback_void: Callback {
   public typealias AsyncResult = margelo.nitro.renderer.swift_bridge.Promise_void
   private typealias bridge = margelo.nitro.renderer.swift_bridge
 
+  // TODO: Remove the receiver pointer scopes once our minimum Swift toolchain
+  // supports borrowed captures in nonescaping closures:
+  // https://github.com/swiftlang/swift/issues/88561
   public borrowing func callSync(_ arguments: Arguments) throws -> Return {
-    let __result = bridge.callSync_Callback_void(self)
-    if __result.hasError() {
-      throw RuntimeError.from(cppError: __result.error())
+    return try withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Return in
+      let __result = bridge.callSync_Callback_void(__selfPtr.pointee)
+      if __result.hasError() {
+        throw RuntimeError.from(cppError: __result.error())
+      }
     }
   }
   public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return __callAsync()
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> AsyncResult in
+      return __selfPtr.pointee.__callAsync()
+    }
   }
   public borrowing func callAndForget(_ arguments: Arguments) {
-    __callAndForget()
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Void in
+      __selfPtr.pointee.__callAndForget()
+    }
   }
   public init(_ closure: @escaping () throws -> Return) {
     self = bridge.create_Callback_void(.init { () -> bridge.Result_void in

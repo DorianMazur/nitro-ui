@@ -17,11 +17,14 @@ extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__
   public typealias AsyncResult = margelo.nitro.renderer.swift_bridge.Promise_ReactNitroRenderer__HybridWindowSpec_cxx
   private typealias bridge = margelo.nitro.renderer.swift_bridge
 
+  // TODO: Remove the receiver pointer scopes once our minimum Swift toolchain
+  // supports borrowed captures in nonescaping closures:
+  // https://github.com/swiftlang/swift/issues/88561
   public borrowing func callSync(_ arguments: Arguments) throws -> Return {
-    return try withUnsafePointer(to: self) { (callback: UnsafePointer<Self>) -> Return in
+    return try withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Return in
       return try withUnsafePointer(to: arguments.getCxxWrapper()) { (param0: UnsafePointer<HybridWindowSceneSpec_cxx>) -> Return in
         return try withUnsafeTemporaryAllocation(of: HybridWindowSpec_cxx.self, capacity: 1) { (result: UnsafeMutableBufferPointer<HybridWindowSpec_cxx>) -> Return in
-          let __result = bridge.callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(callback.pointee, param0, result.baseAddress!)
+          let __result = bridge.callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(__selfPtr.pointee, param0, result.baseAddress!)
           if __result.hasError() {
             throw RuntimeError.from(cppError: __result.error())
           }
@@ -32,16 +35,16 @@ extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__
     }
   }
   public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return withUnsafePointer(to: self) { (callback: UnsafePointer<Self>) -> AsyncResult in
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> AsyncResult in
       return withUnsafePointer(to: arguments.getCxxWrapper()) { (param0: UnsafePointer<HybridWindowSceneSpec_cxx>) -> AsyncResult in
-        return bridge.callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(callback.pointee, param0)
+        return bridge.callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(__selfPtr.pointee, param0)
       }
     }
   }
   public borrowing func callAndForget(_ arguments: Arguments) {
-    return withUnsafePointer(to: self) { (callback: UnsafePointer<Self>) -> Void in
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Void in
       return withUnsafePointer(to: arguments.getCxxWrapper()) { (param0: UnsafePointer<HybridWindowSceneSpec_cxx>) -> Void in
-        bridge.callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(callback.pointee, param0)
+        bridge.callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(__selfPtr.pointee, param0)
       }
     }
   }

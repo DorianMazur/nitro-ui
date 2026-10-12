@@ -32,10 +32,8 @@ export function createSwiftCallbackBridge(
       return parameter.escapedName
     }
   )
-  let swiftCallbackArgument = 'self'
-  if (needsAdapter) swiftCallbackArgument = 'callback.pointee'
   const swiftAdapterArguments = [
-    swiftCallbackArgument,
+    '__selfPtr.pointee',
     ...swiftAdapterParameterArguments,
   ]
   const cppToSwiftErrorCode = `
@@ -82,10 +80,10 @@ bridge.callAndForget_${swiftClassName}(${swiftAdapterArguments.join(', ')})
   } else {
     const swiftCallArguments = swiftArguments.map(({ argument }) => argument)
     swiftToCppCallAsyncCode = `
-return __callAsync(${swiftCallArguments.join(', ')})
+return __selfPtr.pointee.__callAsync(${swiftCallArguments.join(', ')})
 `.trim()
     swiftToCppCallAndForgetCode = `
-__callAndForget(${swiftCallArguments.join(', ')})
+__selfPtr.pointee.__callAndForget(${swiftCallArguments.join(', ')})
 `.trim()
   }
 
@@ -106,26 +104,6 @@ return withUnsafePointer(to: ${argument}) { (${parameter.escapedName}: UnsafePoi
 `.trim()
     swiftToCppCallAndForgetCode = `
 return withUnsafePointer(to: ${argument}) { (${parameter.escapedName}: UnsafePointer<${swiftParameterType}>) -> Void in
-  ${indent(swiftToCppCallAndForgetCode, '  ')}
-}
-`.trim()
-  }
-
-  if (needsAdapter) {
-    // Borrow self outside the argument/result closures so they capture a pointer
-    // instead of trying to copy the borrowed callback.
-    swiftToCppCallSyncCode = `
-return try withUnsafePointer(to: self) { (callback: UnsafePointer<Self>) -> Return in
-  ${indent(swiftToCppCallSyncCode, '  ')}
-}
-`.trim()
-    swiftToCppCallAsyncCode = `
-return withUnsafePointer(to: self) { (callback: UnsafePointer<Self>) -> AsyncResult in
-  ${indent(swiftToCppCallAsyncCode, '  ')}
-}
-`.trim()
-    swiftToCppCallAndForgetCode = `
-return withUnsafePointer(to: self) { (callback: UnsafePointer<Self>) -> Void in
   ${indent(swiftToCppCallAndForgetCode, '  ')}
 }
 `.trim()
@@ -215,14 +193,23 @@ extension ${swiftClassName}: Callback {
   public typealias AsyncResult = ${swiftAsyncResultType}
   private typealias bridge = ${bridgeNamespace}
 
+  // TODO: Remove the receiver pointer scopes once our minimum Swift toolchain
+  // supports borrowed captures in nonescaping closures:
+  // https://github.com/swiftlang/swift/issues/88561
   public borrowing func callSync(_ arguments: Arguments) throws -> Return {
-    ${indent(swiftToCppCallSyncCode, '    ')}
+    return try withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Return in
+      ${indent(swiftToCppCallSyncCode, '      ')}
+    }
   }
   public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
-    ${indent(swiftToCppCallAsyncCode, '    ')}
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> AsyncResult in
+      ${indent(swiftToCppCallAsyncCode, '      ')}
+    }
   }
   public borrowing func callAndForget(_ arguments: Arguments) {
-    ${indent(swiftToCppCallAndForgetCode, '    ')}
+    return withUnsafePointer(to: self) { (__selfPtr: UnsafePointer<Self>) -> Void in
+      ${indent(swiftToCppCallAndForgetCode, '      ')}
+    }
   }
   public init(_ closure: @escaping (${swiftParameterTypes.join(', ')}) throws -> Return) {
     ${indent(swiftToCppInitializerCode, '    ')}

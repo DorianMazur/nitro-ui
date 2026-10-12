@@ -4,6 +4,7 @@ description: Apply react-nitro's review conventions when editing Nitrogen genera
 ---
 
 - Avoid nested ternaries and ternaries inside generated-code templates, including conditional whitespace or newlines. Use `if`/`else` or `switch` outside templates to select generated bodies.
+- Prefer one generated implementation when it works across the supported types without a meaningful correctness or performance cost. Add branches only for necessary differences; each branch expands the test matrix. Keep unconditional wrappers in the final declaration template instead of assembling them conditionally around body strings.
 - Always write generated code in multiline template literals with `.trim()`. Use actual line breaks, never `\n` escapes for layout; `.join('\n')` is the exception.
 - Always use `indent(...)` for interpolated code, with matching indentation before `${...}` for its first line.
 - Name generated bodies by direction, e.g. `swiftToCppConverterCode`, before passing them to helpers. Do not bury multiline strings in arguments or object properties.
