@@ -32,7 +32,12 @@ export function createSwiftCallbackBridge(
       return parameter.escapedName
     }
   )
-  const swiftAdapterArguments = ['self', ...swiftAdapterParameterArguments]
+  let swiftCallbackArgument = 'self'
+  if (needsAdapter) swiftCallbackArgument = 'callback.pointee'
+  const swiftAdapterArguments = [
+    swiftCallbackArgument,
+    ...swiftAdapterParameterArguments,
+  ]
   const cppToSwiftErrorCode = `
 if __result.hasError() {
   throw RuntimeError.from(cppError: __result.error())
@@ -67,11 +72,7 @@ ${cppToSwiftReturnCode}
 
   let swiftToCppCallAsyncCode: string
   let swiftToCppCallAndForgetCode: string
-  let callingConvention: string
   if (needsAdapter) {
-    // Capturing self in pointer closures around C++ adapters consumes it in
-    // Swift's ownership model.
-    callingConvention = ''
     swiftToCppCallAsyncCode = `
 return bridge.callAsync_${swiftClassName}(${swiftAdapterArguments.join(', ')})
 `.trim()
@@ -79,7 +80,6 @@ return bridge.callAsync_${swiftClassName}(${swiftAdapterArguments.join(', ')})
 bridge.callAndForget_${swiftClassName}(${swiftAdapterArguments.join(', ')})
 `.trim()
   } else {
-    callingConvention = 'borrowing '
     const swiftCallArguments = swiftArguments.map(({ argument }) => argument)
     swiftToCppCallAsyncCode = `
 return __callAsync(${swiftCallArguments.join(', ')})
@@ -106,6 +106,26 @@ return withUnsafePointer(to: ${argument}) { (${parameter.escapedName}: UnsafePoi
 `.trim()
     swiftToCppCallAndForgetCode = `
 return withUnsafePointer(to: ${argument}) { (${parameter.escapedName}: UnsafePointer<${swiftParameterType}>) -> Void in
+  ${indent(swiftToCppCallAndForgetCode, '  ')}
+}
+`.trim()
+  }
+
+  if (needsAdapter) {
+    // Borrow self outside the argument/result closures so they capture a pointer
+    // instead of trying to copy the borrowed callback.
+    swiftToCppCallSyncCode = `
+return try withUnsafePointer(to: self) { (callback: UnsafePointer<Self>) -> Return in
+  ${indent(swiftToCppCallSyncCode, '  ')}
+}
+`.trim()
+    swiftToCppCallAsyncCode = `
+return withUnsafePointer(to: self) { (callback: UnsafePointer<Self>) -> AsyncResult in
+  ${indent(swiftToCppCallAsyncCode, '  ')}
+}
+`.trim()
+    swiftToCppCallAndForgetCode = `
+return withUnsafePointer(to: self) { (callback: UnsafePointer<Self>) -> Void in
   ${indent(swiftToCppCallAndForgetCode, '  ')}
 }
 `.trim()
@@ -195,13 +215,13 @@ extension ${swiftClassName}: Callback {
   public typealias AsyncResult = ${swiftAsyncResultType}
   private typealias bridge = ${bridgeNamespace}
 
-  public ${callingConvention}func callSync(_ arguments: Arguments) throws -> Return {
+  public borrowing func callSync(_ arguments: Arguments) throws -> Return {
     ${indent(swiftToCppCallSyncCode, '    ')}
   }
-  public ${callingConvention}func callAsync(_ arguments: Arguments) -> AsyncResult {
+  public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
     ${indent(swiftToCppCallAsyncCode, '    ')}
   }
-  public ${callingConvention}func callAndForget(_ arguments: Arguments) {
+  public borrowing func callAndForget(_ arguments: Arguments) {
     ${indent(swiftToCppCallAndForgetCode, '    ')}
   }
   public init(_ closure: @escaping (${swiftParameterTypes.join(', ')}) throws -> Return) {
