@@ -58,7 +58,7 @@ const hybridClasses = {
 
 module.exports = hybridClasses
 `.trim()
-    const javascriptCode = `
+    const jsCode = `
 ${createFileMetadataString('runtime.cjs')}
 
 ${indent(runtimeCode, '')}
@@ -87,7 +87,7 @@ ${indent(typeExports, '')}
       directory: directory,
       files: [
         { name: 'index.ts', content: entryCode },
-        { name: 'runtime.cjs', content: javascriptCode },
+        { name: 'runtime.cjs', content: jsCode },
         { name: 'types.ts', content: typesCode },
       ],
     })

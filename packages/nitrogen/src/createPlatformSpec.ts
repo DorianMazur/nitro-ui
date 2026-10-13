@@ -186,7 +186,7 @@ function getHybridObjectSpec(
         )
       }
       const base = getHybridObjectSpec(baseType, platform, baseOptions, true)
-      if (base.isFinal) {
+      if (!base.allowInheritance) {
         throw new Error(
           `${name}: Cannot extend ${base.name} on ${platform}. Use \`allowMultipleImplementations: true\` and \`allowInheritance: true\` on the base class to make it inheritable.`
         )
@@ -216,7 +216,7 @@ function getHybridObjectSpec(
 
   const spec: HybridObjectSpec = {
     ...options,
-    isFinal: options.allowInheritance !== true,
+    allowInheritance: options.allowInheritance === true,
     name: name,
     properties: properties,
     methods: methods,
