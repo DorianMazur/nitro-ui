@@ -92,25 +92,42 @@ Re-export the class from your package entry point. Consumers import it from your
 export { Image } from './Image.nitro'
 ```
 
-The exported `HybridObject` is the abstract native base class. Its prototype is the root of every generated class's prototype chain, so `instanceof` uses ordinary JavaScript behavior without a custom `Symbol.hasInstance`. TypeScript rejects construction of the abstract base, and its native constructor also throws if called from JavaScript. Its declaration is paired with a JavaScript module that retrieves and caches the native base class on first access.
+The exported `HybridObject` is the abstract native base class. Its prototype is the root of every generated class's prototype chain, so `instanceof` uses ordinary JavaScript behavior without a custom `Symbol.hasInstance`. TypeScript rejects construction of the abstract base, and its native constructor also throws if called from JavaScript. Its TypeScript entry forwards the constructor from a CommonJS module that retrieves and caches the native base class on first access.
 
 For `Image.nitro.d.ts`, Nitrogen writes these files beside the authored spec:
 
 ```text
 Image.nitro.d.ts
 Image.nitro/
-  index.js
-  package.json
+  index.ts
+  runtime.cjs
+  types.ts
   .gitattributes
 ```
 
-TypeScript resolves `./Image.nitro` to the authored `Image.nitro.d.ts`; the bundler resolves it to `Image.nitro/index.js`. The generated `package.json` declares `"type": "commonjs"` and `"main": "./index.js"`, so the runtime keeps its CommonJS format inside an ESM package. There is no second generated declaration file. A spec may contain several HybridObject classes; its runtime module exports all of them. Spec basenames may repeat in different folders, but HybridObject class names must be unique within a library.
+TypeScript resolves `./Image.nitro` to the authored `Image.nitro.d.ts`; the bundler resolves it to the generated `Image.nitro/index.ts`. That entry exports the instance types and forwards the native constructors from `runtime.cjs`. The `.cjs` extension keeps the runtime module in CommonJS format inside an ESM package. A spec may contain several HybridObject classes; its entry exports all of them. Spec basenames may repeat in different folders, but HybridObject class names must be unique within a library.
 
 The generated JavaScript uses getters to fetch each native class on first access and cache it. The repository's Rolldown bundler preserves this behavior. Other module transforms may read the getters while importing or re-exporting classes, which resolves those classes eagerly. This layout targets Metro and Rolldown; direct Node ESM directory imports are unsupported.
 
 The authored spec contains declarations only. Put runtime code, such as `new Image(...)` or `Image.square(...)`, in a separate `.ts` file and import from `./Image.nitro`. Only HybridObject classes may be exported as runtime values from a spec. Put runtime enums, constants, and functions in ordinary `.ts` files. Interfaces and type aliases can be exported directly; use `export type` for export clauses and re-exports.
 
-Commit the generated `.nitro/` directories and include them when publishing. Publish the authored `.nitro.d.ts` specs with their decorators intact, their referenced types, and `nitro.json`. Preserve the relative paths between these files. Downstream Nitrogen runs read the original decorated declarations; ordinary declaration bundling can strip that metadata. The `--out` option controls native output, while runtime directories always stay beside their authored specs.
+Nitrogen also writes `nitrogen/generated/tsconfig.json`. Add it to your existing tsconfig's `extends` array after your current base configuration:
+
+```json
+{
+  "extends": [
+    "./tsconfig.base.json",
+    "./nitrogen/generated/tsconfig.json"
+  ],
+  "include": ["src"]
+}
+```
+
+The generated config enables `allowJs` and lists the generated build inputs. Your existing module format, target, output directory, and declaration settings stay in control. Run Nitrogen before the first TypeScript build. If you use `--out`, extend the `tsconfig.json` in that output directory. Do not override its `files` list in your build config; use `include` for your own source files.
+
+An ordinary `tsc` build with declaration emit enabled writes `index.js`, `index.d.ts`, `runtime.cjs`, `runtime.d.cts`, and the compiled type companion into your output directory. The same relative `.nitro` import then resolves to that directory. No copy script is needed. The internal type companion retains class signatures and versioned native metadata, so downstream Nitrogen can read a package containing only the compiled output without the authored spec or `nitro.json`. Declaration bundlers must preserve the companion and its metadata; that packaging mode is not covered by this setup.
+
+Commit the generated `.nitro/` directories and generated tsconfig. Libraries publishing source include these alongside the authored specs; libraries publishing compiled output include the emitted `.nitro/` directories. The `--out` option controls native output and the generated tsconfig, while class modules always stay beside their authored specs. Nitrogen removes the previous generated `index.js` and `package.json` when updating an existing `.nitro/` directory.
 
 Directories ending in `.nitro` inside Nitrogen's scan path are reserved for generated output. Nitrogen removes them when the adjacent `.nitro.d.ts` spec no longer exists, respecting `ignorePaths`. Do not put handwritten files in these directories.
 

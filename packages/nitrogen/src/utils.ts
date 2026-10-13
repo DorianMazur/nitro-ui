@@ -1,10 +1,11 @@
 import type { SourceFile } from './syntax/SourceFile.js'
 import path from 'path'
 import fs from 'fs'
-import type { Type } from 'ts-morph'
+import { Node, type Type } from 'ts-morph'
 import { isNotDuplicate } from './syntax/helpers.js'
 import { readUserConfig } from './config/getConfig.js'
 import { NitroConfig } from './config/NitroConfig.js'
+import { getHybridClassMetadata } from './getHybridClassMetadata.js'
 
 export function capitalizeName(name: string): string {
   if (name.length === 0) return name
@@ -123,6 +124,11 @@ export function getHybridObjectNitroModuleConfig(
   const declarations =
     symbol.getValueDeclaration() || symbol.getDeclarations()[0]
   if (!declarations) return undefined
+
+  if (Node.isClassDeclaration(declarations)) {
+    const metadata = getHybridClassMetadata(declarations)
+    if (metadata != null) return metadata.config
+  }
 
   const sourceFile = declarations.getSourceFile()
   let filePath: string = sourceFile.getFilePath()

@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { getDirectBaseTypes, getHybridObjectNitroModuleConfig } from './utils.js'
 import { getHybridObjectDecoratorOptions } from './getHybridObjectDecoratorOptions.js'
 import { NitroConfig } from './config/NitroConfig.js'
+import { getHybridClassMetadata } from './getHybridClassMetadata.js'
 
 const platformSchema = z.enum(['ios', 'android'])
 export type Platform = z.infer<typeof platformSchema>
@@ -165,7 +166,9 @@ export function getHybridObjectPlatforms(
   if (declaration.getTypeParameters().length > 0) {
     throw new Error(`${name}: Generic HybridObject specs are not supported.`)
   }
-  const decoratorOptions = getHybridObjectDecoratorOptions(declaration, name)
+  const decoratorOptions =
+    getHybridClassMetadata(declaration)?.platforms ??
+    getHybridObjectDecoratorOptions(declaration, name)
   if (decoratorOptions == null) {
     throw new Error(
       `${name}: Declare \`@iOS(...)\` or \`@Android(...)\` on this class in its original \`.nitro.d.ts\` spec.`

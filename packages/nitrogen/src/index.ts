@@ -7,6 +7,7 @@ import { prettifyDirectory } from './prettifyDirectory.js'
 import { getFiles } from './getFiles.js'
 import { runNitrogen } from './nitrogen.js'
 import { promises as fs } from 'fs'
+import path from 'path'
 import { isValidLogLevel, setLogLevel } from './Logger.js'
 import { initNewNitroModule } from './init.js'
 import { NITROGEN_VERSION } from './config/nitrogenVersion.js'
@@ -115,26 +116,31 @@ async function runNitrogenCommand(
     `🎉  Generated ${generatedSpecsCount}/${targetSpecsCount} HybridObject${generatedSpecsCount === 1 ? '' : 's'} in ${timeS}s!`
   )
   console.log(
-    `💡  Native code is in ${chalk.underline(prettifyDirectory(outputDirectory))}; JavaScript modules are beside their .nitro.d.ts specs.`
+    `💡  Extend ${chalk.underline(prettifyDirectory(path.join(outputDirectory, 'tsconfig.json')))} in your tsconfig to build the generated class modules.`
   )
 
   // 3. Delete all old dangling files
   const currentFiles = await getFiles(outputDirectory)
+  const generatedTsconfig = path.join(outputDirectory, 'tsconfig.json')
   // Only native output changes require refreshing the native build's file list.
   const addedFiles = currentFiles.filter(
-    (f) => generatedFiles.includes(f) && !filesBefore.includes(f)
+    (f) =>
+      f !== generatedTsconfig &&
+      generatedFiles.includes(f) &&
+      !filesBefore.includes(f)
   )
   const removedFiles = currentFiles.filter((f) => !generatedFiles.includes(f))
-  if (addedFiles.length > 0 || removedFiles.length > 0) {
+  const removedNativeFiles = removedFiles.filter((f) => f !== generatedTsconfig)
+  if (addedFiles.length > 0 || removedNativeFiles.length > 0) {
     let text = ''
     const as = addedFiles.length > 1 ? 's' : ''
-    const rs = removedFiles.length > 1 ? 's' : ''
-    if (addedFiles.length > 0 && removedFiles.length === 0) {
+    const rs = removedNativeFiles.length > 1 ? 's' : ''
+    if (addedFiles.length > 0 && removedNativeFiles.length === 0) {
       text = `Added ${addedFiles.length} file${as}`
-    } else if (addedFiles.length === 0 && removedFiles.length > 0) {
-      text = `Removed ${removedFiles.length} file${rs}`
+    } else if (addedFiles.length === 0 && removedNativeFiles.length > 0) {
+      text = `Removed ${removedNativeFiles.length} file${rs}`
     } else {
-      text = `Added ${addedFiles.length} file${as} and removed ${removedFiles.length} file${rs}`
+      text = `Added ${addedFiles.length} file${as} and removed ${removedNativeFiles.length} file${rs}`
     }
 
     console.log(

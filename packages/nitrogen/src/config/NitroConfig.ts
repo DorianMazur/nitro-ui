@@ -14,6 +14,15 @@ export class NitroConfig {
     this.config = config
   }
 
+  /** Native module identity embedded in published HybridObject declarations. */
+  getModuleConfig(): Pick<NitroUserConfig, 'cxxNamespace' | 'ios' | 'android'> {
+    return {
+      cxxNamespace: this.config.cxxNamespace,
+      ios: this.config.ios,
+      android: this.config.android,
+    }
+  }
+
   static get current(): NitroConfig {
     if (this.singleton == null) {
       console.log(

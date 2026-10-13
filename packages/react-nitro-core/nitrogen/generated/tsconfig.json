@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "allowJs": true
+  },
+  "files": [
+    "../../src/specs/AnimationFrameScheduler.nitro/index.ts",
+    "../../src/specs/AnimationFrameScheduler.nitro/runtime.cjs",
+    "../../src/specs/AnimationFrameScheduler.nitro/types.ts",
+    "../../src/specs/Logger.nitro/index.ts",
+    "../../src/specs/Logger.nitro/runtime.cjs",
+    "../../src/specs/Logger.nitro/types.ts",
+    "../../src/specs/Performance.nitro/index.ts",
+    "../../src/specs/Performance.nitro/runtime.cjs",
+    "../../src/specs/Performance.nitro/types.ts",
+    "../../src/specs/Timers.nitro/index.ts",
+    "../../src/specs/Timers.nitro/runtime.cjs",
+    "../../src/specs/Timers.nitro/types.ts"
+  ]
+}

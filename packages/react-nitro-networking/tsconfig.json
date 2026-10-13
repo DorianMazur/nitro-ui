@@ -1,4 +1,9 @@
 {
-  "extends": "../../config/tsconfig.hermes.json",
-  "include": ["src"]
+  "extends": [
+    "../../config/tsconfig.hermes.json",
+    "./nitrogen/generated/tsconfig.json"
+  ],
+  "include": [
+    "src"
+  ]
 }

@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "allowJs": true
+  },
+  "files": [
+    "../../src/specs/Application.nitro/index.ts",
+    "../../src/specs/Application.nitro/runtime.cjs",
+    "../../src/specs/Application.nitro/types.ts",
+    "../../src/specs/Label.nitro/index.ts",
+    "../../src/specs/Label.nitro/runtime.cjs",
+    "../../src/specs/Label.nitro/types.ts",
+    "../../src/specs/Screen.nitro/index.ts",
+    "../../src/specs/Screen.nitro/runtime.cjs",
+    "../../src/specs/Screen.nitro/types.ts",
+    "../../src/specs/UIManager.nitro/index.ts",
+    "../../src/specs/UIManager.nitro/runtime.cjs",
+    "../../src/specs/UIManager.nitro/types.ts",
+    "../../src/specs/View.nitro/index.ts",
+    "../../src/specs/View.nitro/runtime.cjs",
+    "../../src/specs/View.nitro/types.ts",
+    "../../src/specs/ViewController.nitro/index.ts",
+    "../../src/specs/ViewController.nitro/runtime.cjs",
+    "../../src/specs/ViewController.nitro/types.ts",
+    "../../src/specs/Window.nitro/index.ts",
+    "../../src/specs/Window.nitro/runtime.cjs",
+    "../../src/specs/Window.nitro/types.ts",
+    "../../src/specs/WindowScene.nitro/index.ts",
+    "../../src/specs/WindowScene.nitro/runtime.cjs",
+    "../../src/specs/WindowScene.nitro/types.ts"
+  ]
+}

@@ -1,7 +1,14 @@
 {
-  "extends": "../../config/tsconfig.hermes.json",
+  "extends": [
+    "../../config/tsconfig.hermes.json",
+    "./nitrogen/generated/tsconfig.json"
+  ],
   "compilerOptions": {
-    "types": ["react-nitro-runtime"]
+    "types": [
+      "react-nitro-runtime"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }

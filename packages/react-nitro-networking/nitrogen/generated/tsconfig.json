@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "allowJs": true
+  },
+  "files": [
+    "../../src/specs/Networking.nitro/index.ts",
+    "../../src/specs/Networking.nitro/runtime.cjs",
+    "../../src/specs/Networking.nitro/types.ts",
+    "../../src/specs/Response.nitro/index.ts",
+    "../../src/specs/Response.nitro/runtime.cjs",
+    "../../src/specs/Response.nitro/types.ts",
+    "../../src/specs/WebSocket.nitro/index.ts",
+    "../../src/specs/WebSocket.nitro/runtime.cjs",
+    "../../src/specs/WebSocket.nitro/types.ts"
+  ]
+}

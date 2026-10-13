@@ -24,6 +24,7 @@ import {
 } from './utils.js'
 import { NitroConfig } from './config/NitroConfig.js'
 import { isMemberOverridingFromBase } from './syntax/isMemberOverridingFromBase.js'
+import { getHybridClassMetadata } from './getHybridClassMetadata.js'
 
 export function generatePlatformFiles(
   hybridType: Type,
@@ -53,7 +54,8 @@ export function generatePlatformFiles(
 function getHybridObjectSpec(
   type: Type,
   platform: Platform,
-  options: HybridObjectPlatformOptions
+  options: HybridObjectPlatformOptions,
+  isImportedBase = false
 ): HybridObjectSpec {
   const language = options.language
   const config = getHybridObjectNitroModuleConfig(type) ?? NitroConfig.current
@@ -73,7 +75,9 @@ function getHybridObjectSpec(
   }
   const sourceFile = declaration.getSourceFile()
   const expectedSyntax = `Use \`export declare class ${name}\` in a .nitro.d.ts spec.`
-  if (!sourceFile.getBaseName().endsWith('.nitro.d.ts')) {
+  const isPublishedClass =
+    isImportedBase && getHybridClassMetadata(declaration) != null
+  if (!isPublishedClass && !sourceFile.getBaseName().endsWith('.nitro.d.ts')) {
     throw new Error(
       `${name}: HybridObject classes must be declared in a .nitro.d.ts file. ${expectedSyntax}`
     )
@@ -83,7 +87,10 @@ function getHybridObjectSpec(
       `${name}: HybridObject classes must be ambient. ${expectedSyntax}`
     )
   }
-  if (!declaration.hasExportKeyword() || declaration.isDefaultExport()) {
+  if (
+    !isPublishedClass &&
+    (!declaration.hasExportKeyword() || declaration.isDefaultExport())
+  ) {
     throw new Error(
       `${name}: HybridObject classes must be named exports. ${expectedSyntax}`
     )
@@ -174,7 +181,7 @@ function getHybridObjectSpec(
           `${name}: Base ${baseType.getText()} does not support ${platform}.`
         )
       }
-      const base = getHybridObjectSpec(baseType, platform, baseOptions)
+      const base = getHybridObjectSpec(baseType, platform, baseOptions, true)
       if (base.isFinal) {
         throw new Error(
           `${name}: Cannot extend ${base.name} on ${platform}. Use \`allowMultipleImplementations: true\` and \`allowInheritance: true\` on the base class to make it inheritable.`

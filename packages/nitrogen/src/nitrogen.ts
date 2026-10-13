@@ -77,9 +77,9 @@ export async function runNitrogen({
   ])
   specPaths.sort()
   // Add matched files individually so excluded directories aren't traversed again.
-  for (const filePath of specPaths) {
+  const sourceFiles = specPaths.map((filePath) =>
     project.addSourceFileAtPath(filePath)
-  }
+  )
 
   // Report the selected spec files before resolving their imported types.
   Logger.info(
@@ -96,7 +96,7 @@ export async function runNitrogen({
   }
 
   const program = project.getProgram()
-  const diagnostics = project.getSourceFiles().flatMap((sourceFile) => [
+  const diagnostics = sourceFiles.flatMap((sourceFile) => [
     ...program.getSyntacticDiagnostics(sourceFile),
     ...program.getSemanticDiagnostics(sourceFile),
   ])
@@ -112,7 +112,7 @@ export async function runNitrogen({
   const filesAfter: string[] = []
   const classModules: HybridClassModule[] = []
 
-  for (const sourceFile of project.getSourceFiles()) {
+  for (const sourceFile of sourceFiles) {
     Logger.info(`⏳  Parsing ${sourceFile.getBaseName()}...`)
 
     const specsBeforeFile = targetSpecs
@@ -222,7 +222,7 @@ export async function runNitrogen({
       }
     }
 
-    classModules.push({ sourceFile: sourceFile.getFilePath(), classNames })
+    classModules.push({ sourceFile: sourceFile, classNames: classNames })
 
     if (targetSpecs === specsBeforeFile) {
       generationErrors.push(
@@ -239,7 +239,7 @@ export async function runNitrogen({
   }
 
   for (const module of classModules) {
-    const sourceFile = project.getSourceFileOrThrow(module.sourceFile)
+    const sourceFile = module.sourceFile
     assertHybridClassModuleExports({ sourceFile, classNames: module.classNames })
   }
   // Autolinking
@@ -270,8 +270,9 @@ export async function runNitrogen({
 
   const javascriptFiles = await createHybridClassModules({
     modules: classModules,
-    baseDirectory,
-    ignorePaths,
+    baseDirectory: baseDirectory,
+    outputDirectory: outputDirectory,
+    ignorePaths: ignorePaths,
   })
   filesAfter.push(...javascriptFiles)
 
