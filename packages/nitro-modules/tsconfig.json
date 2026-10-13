@@ -6,7 +6,6 @@
     "src"
   ],
   "compilerOptions": {
-    "allowJs": true,
     "rootDir": "src",
     "outDir": "lib",
     "jsx": "react"

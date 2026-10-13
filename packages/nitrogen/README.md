@@ -92,7 +92,7 @@ Re-export the class from your package entry point. Consumers import it from your
 export { Image } from './Image.nitro'
 ```
 
-The exported `HybridObject` is the abstract native base class. Its prototype is the root of every generated class's prototype chain, so `instanceof` uses ordinary JavaScript behavior without a custom `Symbol.hasInstance`. TypeScript rejects construction of the abstract base, and its native constructor also throws if called from JavaScript. Its TypeScript entry forwards the constructor from a CommonJS module that retrieves and caches the native base class on first access.
+The exported `HybridObject` is the abstract native base class. Its prototype is the root of every generated class's prototype chain, so `instanceof` uses ordinary JavaScript behavior without a custom `Symbol.hasInstance`. TypeScript rejects construction of the abstract base, and its native constructor also throws if called from JavaScript. A single `HybridObject.ts` declares its type and exports the native class retrieved during module initialization. TypeScript emits its JavaScript and declarations without a copy step.
 
 For `Image.nitro.d.ts`, Nitrogen writes these files beside the authored spec:
 
