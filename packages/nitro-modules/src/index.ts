@@ -3,7 +3,7 @@ export * from './AnyJSON'
 export * from './BoxedHybridObject'
 export * from './CustomType'
 export * from './HybridObject'
-export { iOS, Android } from './HybridObjectDecorators'
+export { iOS, Android, Shared } from './HybridObjectDecorators'
 export type {
   HybridObjectPlatformOptions,
   SwiftHybridObjectImplementation,

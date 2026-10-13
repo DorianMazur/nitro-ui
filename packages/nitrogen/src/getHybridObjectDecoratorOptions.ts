@@ -1,5 +1,9 @@
 import { Node, SyntaxKind, type ClassDeclaration, type Decorator } from 'ts-morph'
-import type { Platform } from './getPlatformSpecs.js'
+import {
+  platformOptionsSchema,
+  supportedPlatforms,
+  type Platform,
+} from './HybridObjectPlatformOptions.js'
 
 type LiteralValue = string | boolean | LiteralValue[] | LiteralOptions
 interface LiteralOptions {
@@ -7,20 +11,25 @@ interface LiteralOptions {
 }
 type DecoratorOptions = Partial<Record<Platform, LiteralOptions>>
 
-function getDecoratorPlatform(decorator: Decorator, name: string): Platform {
+function getDecoratorPlatform(
+  decorator: Decorator,
+  name: string
+): Platform | 'shared' {
   const expression =
     decorator.getCallExpression()?.getExpression() ?? decorator.getExpression()
   let symbol = expression.getSymbol()
   if (symbol?.isAlias()) symbol = symbol.getAliasedSymbol()
   const decoratorName = symbol?.getName() ?? decorator.getName()
   switch (decoratorName) {
+    case 'Shared':
+      return 'shared'
     case 'iOS':
       return 'ios'
     case 'Android':
       return 'android'
     default:
       throw new Error(
-        `${name}: Unsupported decorator \`@${decorator.getName()}(...)\`. Use \`@iOS(...)\` or \`@Android(...)\`.`
+        `${name}: Unsupported decorator \`@${decorator.getName()}(...)\`. Use \`@Shared(...)\`, \`@iOS(...)\` or \`@Android(...)\`.`
       )
   }
 }
@@ -90,7 +99,7 @@ function getLiteralOptions(decorator: Decorator, name: string): LiteralOptions {
     !Node.isObjectLiteralExpression(options)
   ) {
     throw new Error(
-      `${name}: \`@iOS(...)\` and \`@Android(...)\` require one literal options object.`
+      `${name}: \`@Shared(...)\`, \`@iOS(...)\` and \`@Android(...)\` require one literal options object.`
     )
   }
   const result = getLiteralValue(options, name)
@@ -110,6 +119,7 @@ export function getHybridObjectDecoratorOptions(
   if (decorators.length === 0) return undefined
 
   const result: DecoratorOptions = {}
+  let shared: LiteralOptions | undefined
   for (const decorator of decorators) {
     if (decorator.getParent() !== declaration) {
       throw new Error(
@@ -117,12 +127,35 @@ export function getHybridObjectDecoratorOptions(
       )
     }
     const platform = getDecoratorPlatform(decorator, name)
+    if (platform === 'shared') {
+      if (shared != null) {
+        throw new Error(
+          `${name}: Shared is configured by more than one decorator.`
+        )
+      }
+      shared = getLiteralOptions(decorator, name)
+      if (shared.language !== 'c++') {
+        throw new Error(
+          `${name}: \`@Shared(...)\` supports only C++ implementations.`
+        )
+      }
+      // Validate shared options even when every supported platform overrides them.
+      platformOptionsSchema.parse(shared)
+      continue
+    }
     if (result[platform] != null) {
       throw new Error(
         `${name}: Platform ${platform} is configured by more than one decorator.`
       )
     }
     result[platform] = getLiteralOptions(decorator, name)
+  }
+  if (shared != null) {
+    for (const platform of supportedPlatforms) {
+      if (result[platform] == null) {
+        result[platform] = shared
+      }
+    }
   }
   return result
 }

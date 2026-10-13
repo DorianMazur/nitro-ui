@@ -62,7 +62,31 @@ The `implementation` object identifies the native type and, for C++ or Kotlin, i
 
 C++ `namespace` and Kotlin `package` are optional arrays of segments within the declaring spec's own `nitro.json` project. Omit them or use `[]` for that project's `cxxNamespace` or `androidNamespace`. For a project configured with `['image']`, `['internal']` selects `margelo::nitro::image::internal` or `com.margelo.nitro.image.internal`. Imported specs use their owning project's config. These options cannot select a namespace or package outside that project, and `null` is invalid. The C++ `include` must contain angle brackets or double quotes, for example `'<MyImages/HybridImage.hpp>'` or `'"HybridImage.hpp"'`. Nitrogen uses that header and the fully qualified C++ class name; the header filename can differ from the class name. Kotlin metadata is typed and validated, but Android generation is not implemented yet.
 
-Use `@iOS({ ... })` and `@Android({ ... })` to declare platform options. Decorators require TypeScript 5 or newer; standard decorators work without `experimentalDecorators`. Nitrogen reads literal objects, arrays, strings, and booleans from the source. Variables, spreads and computed values are unsupported. The imported helpers provide argument checking. Decorators in the authored declarations are metadata for Nitrogen and never execute at runtime.
+Use `@iOS({ ... })`, `@Android({ ... })`, or `@Shared({ ... })` to declare platform options. Decorators require TypeScript 5 or newer; standard decorators work without `experimentalDecorators`. Nitrogen reads literal objects, arrays, strings, and booleans from the source. Variables, spreads and computed values are unsupported. The imported helpers provide argument checking. Decorators in the authored declarations are metadata for Nitrogen and never execute at runtime.
+
+Use `@Shared` for C++ options shared across every platform Nitrogen can generate:
+
+```ts
+import { Shared, type HybridObject } from 'nitro-modules'
+
+@Shared({
+  language: 'c++',
+  implementation: {
+    include: '<Image/HybridImage.hpp>',
+    className: 'HybridImage',
+  },
+})
+export declare class Image extends HybridObject {
+  constructor()
+  readonly width: number
+}
+```
+
+Currently `@Shared` selects iOS only. Android generation is not implemented, so `@Shared` does not add Android and an explicit `@Android` still fails generation. As Nitrogen adds platform support, `@Shared` will include those platforms.
+
+An explicit platform decorator replaces the entire shared configuration for that platform, regardless of decorator order. For example, adding `@iOS({ language: 'swift', implementation: { className: 'HybridImage' } })` selects Swift on iOS. Options are not merged: an override must supply its own `implementation` or `allowMultipleImplementations: true`. One `@Shared` and one decorator for each explicit platform are allowed per class; duplicates are errors. Nitrogen validates shared options even when explicit decorators override all supported platforms.
+
+`@Shared` accepts only `language: 'c++'` and follows the same implementation and inheritance rules as platform decorators. It also supports `allowMultipleImplementations: true` with optional `allowInheritance: true`. Each derived spec must declare its own options; shared options are not inherited.
 
 Public constructors and static methods require `implementation` on every declared platform. A spec can declare at most one constructor. Declare a single public constructor to enable `new`; Nitrogen rejects constructor overloads during generation.
 

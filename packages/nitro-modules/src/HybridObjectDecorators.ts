@@ -28,3 +28,32 @@ export function Android(
 ): HybridObjectDecorator {
   return () => {}
 }
+
+/**
+ * Selects C++ defaults for every platform supported by Nitrogen (currently iOS).
+ * An explicit platform decorator replaces all shared options for that platform,
+ * regardless of decorator order. Only one Shared decorator is allowed per class.
+ * The implementation and inheritance rules match the platform decorators.
+ * Nitrogen reads this literal configuration from the original `.nitro.d.ts` file.
+ * Declaration files are never executed; Nitrogen reads the decorator as metadata.
+ *
+ * @example
+ * ```ts
+ * @Shared({
+ *   language: 'c++',
+ *   implementation: {
+ *     include: '<Image/HybridImage.hpp>',
+ *     className: 'HybridImage',
+ *   },
+ * })
+ * export declare class Image extends HybridObject {
+ *   constructor()
+ *   readonly width: number
+ * }
+ * ```
+ */
+export function Shared(
+  _options: HybridObjectPlatformOptions<'c++'>
+): HybridObjectDecorator {
+  return () => {}
+}

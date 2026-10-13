@@ -25,6 +25,7 @@ import {
 import { NitroConfig } from './config/NitroConfig.js'
 import { isMemberOverridingFromBase } from './syntax/isMemberOverridingFromBase.js'
 import { getHybridClassMetadata } from './getHybridClassMetadata.js'
+import { supportedPlatforms } from './HybridObjectPlatformOptions.js'
 
 export function generatePlatformFiles(
   hybridType: Type,
@@ -32,7 +33,7 @@ export function generatePlatformFiles(
   options: HybridObjectPlatformOptions
 ): { spec: HybridObjectSpec; files: SourceFile[] } {
   // Reject unsupported platforms before deduplicating shared C++ interfaces.
-  if (platform === 'android') {
+  if (!supportedPlatforms.includes(platform)) {
     throw new Error('Android is not implemented yet! Remove it from platforms')
   }
   const spec = getHybridObjectSpec(hybridType, platform, options)

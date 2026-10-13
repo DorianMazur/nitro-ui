@@ -149,7 +149,7 @@ export async function runNitrogen({
         if (platforms.length === 0) {
           throw new Error(
             `${typeName} does not declare any platforms - nothing can be generated. ` +
-              `Add \`@iOS(...)\` or \`@Android(...)\` to the declared class.`
+              `Add \`@Shared(...)\`, \`@iOS(...)\` or \`@Android(...)\` to the declared class.`
           )
         }
 
