@@ -7,7 +7,7 @@ import { InstanceMethod } from '../InstanceMethod.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getImportCode, getImportsCode } from '../getImportCode.js'
 import type { Platform } from '../../getPlatformSpecs.js'
-import { createCppHybridPrototypeBindings } from './CppHybridPrototypeBindings.js'
+import { createCppHybridClassBindings } from './CppHybridClassBindings.js'
 
 export function createCppHybridObject(
   spec: HybridObjectSpec,
@@ -19,16 +19,16 @@ export function createCppHybridObject(
     )
   }
   const baseSpec = spec.baseTypes[0]
-  let prototypeBase: string
+  let hybridClassBase: string
   if (baseSpec != null) {
     const baseName = getHybridObjectName(baseSpec.name).HybridTSpec
     if (baseSpec.config.isExternalConfig) {
-      prototypeBase = baseSpec.config.getCxxNamespace('c++', baseName)
+      hybridClassBase = baseSpec.config.getCxxNamespace('c++', baseName)
     } else {
-      prototypeBase = baseName
+      hybridClassBase = baseName
     }
   } else {
-    prototypeBase = 'HybridObject'
+    hybridClassBase = 'HybridObject'
   }
   const members = [...spec.properties, ...spec.methods, ...spec.staticMethods]
   const extraFiles = members.flatMap((member) => member.getExtraFiles())
@@ -50,7 +50,7 @@ export function createCppHybridObject(
     {
       language: 'c++',
       declaration: {
-        name: 'NitroModulesCxx/Prototype.hpp',
+        name: 'NitroModulesCxx/HybridClass.hpp',
         space: 'system',
       },
     },
@@ -67,35 +67,35 @@ export function createCppHybridObject(
     .filter(isNotDuplicate)
   const cxxNamespace = spec.config.getCxxNamespace('c++')
   const name = getHybridObjectName(spec.name)
-  const prototypeDefinitions: string[] = []
+  const hybridClassDefinitions: string[] = []
   const classRegistrations: string[] = []
   const classImports: SourceImport[] = []
-  let prototypeDeclaration: string
-  let prototypeGetter: string
+  let hybridClassDeclaration: string
+  let hybridClassGetter: string
   switch (spec.language) {
     case 'c++': {
-      prototypeDeclaration = `
+      hybridClassDeclaration = `
 public:
-  struct HybridPrototype : ${prototypeBase}::HybridPrototype {
-    static const std::shared_ptr<const Prototype>& get();
+  struct HybridClass : ${hybridClassBase}::HybridClass {
+    static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
   };
 `.trim()
-      prototypeGetter = `
-const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-  return HybridPrototype::get();
+      hybridClassGetter = `
+const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
+  return HybridClass::get();
 }
 `.trim()
-      const bindings = createCppHybridPrototypeBindings(spec)
-      prototypeDefinitions.push(...bindings.definitions)
+      const bindings = createCppHybridClassBindings(spec)
+      hybridClassDefinitions.push(...bindings.definitions)
       classRegistrations.push(...bindings.registrations)
       classImports.push(...bindings.imports)
       break
     }
     case 'swift':
     case 'kotlin':
-      prototypeDeclaration = ''
-      prototypeGetter = `
-const std::shared_ptr<const Prototype>& getHybridPrototype() override = 0;
+      hybridClassDeclaration = ''
+      hybridClassGetter = `
+const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override = 0;
 `.trim()
       break
   }
@@ -132,7 +132,7 @@ public:
   // Destructor
   ~${name.HybridTSpec}() override;
 `.trim()
-  const setupDeclarations = [prototypeDeclaration, constructorDeclaration].filter(
+  const setupDeclarations = [hybridClassDeclaration, constructorDeclaration].filter(
     (declaration) => declaration.length > 0
   )
 
@@ -173,7 +173,7 @@ namespace ${cxxNamespace} {
 
     protected:
       // Hybrid Setup
-      ${indent(prototypeGetter, '      ')}
+      ${indent(hybridClassGetter, '      ')}
   };
 
 } // namespace ${cxxNamespace}
@@ -185,21 +185,24 @@ namespace ${cxxNamespace} {
     const getterMethod = property.getGetterName('other')
     const setterMethod = property.getSetterName('other')
     // getter
-    registrations.push(
-      `prototype.registerHybridGetter("${property.name}", &${name.HybridTSpec}::${getterMethod});`
-    )
+    const getterRegistration = `
+hybridClass.registerHybridGetter("${property.name}", &${name.HybridTSpec}::${getterMethod});
+`.trim()
+    registrations.push(getterRegistration)
     if (!property.isReadonly) {
       // setter
-      registrations.push(
-        `prototype.registerHybridSetter("${property.name}", &${name.HybridTSpec}::${setterMethod});`
-      )
+      const setterRegistration = `
+hybridClass.registerHybridSetter("${property.name}", &${name.HybridTSpec}::${setterMethod});
+`.trim()
+      registrations.push(setterRegistration)
     }
   }
   for (const method of spec.methods) {
     // method
-    registrations.push(
-      `prototype.registerHybridMethod("${method.name}", &${name.HybridTSpec}::${method.name});`
-    )
+    const methodRegistration = `
+hybridClass.registerHybridMethod("${method.name}", &${name.HybridTSpec}::${method.name});
+`.trim()
+    registrations.push(methodRegistration)
   }
 
   registrations.push(...classRegistrations)
@@ -214,26 +217,26 @@ namespace ${cxxNamespace} {
 
 } // namespace ${cxxNamespace}
 `.trim()
-  const prototypeFileName = `${name.HybridTSpec}Prototype.cpp`
-  const cppPrototypeCode = `
-${createFileMetadataString(prototypeFileName)}
+  const hybridClassFileName = `${name.HybridTSpec}Class.cpp`
+  const cppHybridClassCode = `
+${createFileMetadataString(hybridClassFileName)}
 
 ${cppImplementationIncludes.join('\n')}
 ${cppClassIncludes}
 
 namespace ${cxxNamespace} {
 
-  ${indent(prototypeDefinitions.join('\n\n'), '  ')}
+  ${indent(hybridClassDefinitions.join('\n\n'), '  ')}
 
-  const std::shared_ptr<const Prototype>& ${name.HybridTSpec}::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<${name.HybridTSpec}>(
+  const std::shared_ptr<const margelo::nitro::HybridClass>& ${name.HybridTSpec}::HybridClass::get() {
+    static const auto hybridClass = margelo::nitro::HybridClass::create<${name.HybridTSpec}>(
       "${spec.name}",
-      ${prototypeBase}::HybridPrototype::get(),
-      [](Prototype& prototype) {
+      ${hybridClassBase}::HybridClass::get(),
+      [](margelo::nitro::HybridClass& hybridClass) {
         ${indent(registrations.join('\n'), '        ')}
       }
     );
-    return prototype;
+    return hybridClass;
   }
 
 } // namespace ${cxxNamespace}
@@ -256,8 +259,8 @@ namespace ${cxxNamespace} {
   })
   if (spec.language === 'c++') {
     files.push({
-      content: cppPrototypeCode,
-      name: prototypeFileName,
+      content: cppHybridClassCode,
+      name: hybridClassFileName,
       subdirectory: [],
       language: 'c++',
       platform: platform,

@@ -8,7 +8,7 @@
 #pragma once
 
 #include <NitroModulesCxx/HybridObject.hpp>
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <memory>
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpec; }
@@ -49,7 +49,7 @@ namespace margelo::nitro::networking {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const Prototype>& getHybridPrototype() override = 0;
+      const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override = 0;
   };
 
 } // namespace margelo::nitro::networking
