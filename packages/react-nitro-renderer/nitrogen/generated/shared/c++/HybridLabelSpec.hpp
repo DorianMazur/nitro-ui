@@ -31,11 +31,6 @@ namespace margelo::nitro::renderer {
    */
   class HybridLabelSpec : public virtual HybridObject, public virtual HybridViewSpec {
     public:
-      struct HybridPrototype : HybridViewSpec::HybridPrototype {
-        static const std::shared_ptr<const Prototype>& get();
-      };
-
-    public:
       // Constructor
       HybridLabelSpec() = default;
 
@@ -53,9 +48,7 @@ namespace margelo::nitro::renderer {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-        return HybridPrototype::get();
-      }
+      const std::shared_ptr<const Prototype>& getHybridPrototype() override = 0;
   };
 
 } // namespace margelo::nitro::renderer

@@ -40,11 +40,6 @@ namespace margelo::nitro::renderer {
    */
   class HybridViewControllerSpec : public virtual HybridObject {
     public:
-      struct HybridPrototype : HybridObject::HybridPrototype {
-        static const std::shared_ptr<const Prototype>& get();
-      };
-
-    public:
       // Constructor
       HybridViewControllerSpec() = default;
 
@@ -64,9 +59,7 @@ namespace margelo::nitro::renderer {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-        return HybridPrototype::get();
-      }
+      const std::shared_ptr<const Prototype>& getHybridPrototype() override = 0;
   };
 
 } // namespace margelo::nitro::renderer

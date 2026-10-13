@@ -31,6 +31,10 @@ export function generatePlatformFiles(
   platform: Platform,
   options: HybridObjectPlatformOptions
 ): { spec: HybridObjectSpec; files: SourceFile[] } {
+  // Reject unsupported platforms before deduplicating shared C++ interfaces.
+  if (platform === 'android') {
+    throw new Error('Android is not implemented yet! Remove it from platforms')
+  }
   const spec = getHybridObjectSpec(hybridType, platform, options)
   const language = options.language
 

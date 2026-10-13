@@ -70,8 +70,21 @@ export function createCppHybridObject(
   const prototypeDefinitions: string[] = []
   const classRegistrations: string[] = []
   const classImports: SourceImport[] = []
+  let prototypeDeclaration: string
+  let prototypeGetter: string
   switch (spec.language) {
     case 'c++': {
+      prototypeDeclaration = `
+public:
+  struct HybridPrototype : ${prototypeBase}::HybridPrototype {
+    static const std::shared_ptr<const Prototype>& get();
+  };
+`.trim()
+      prototypeGetter = `
+const std::shared_ptr<const Prototype>& getHybridPrototype() override {
+  return HybridPrototype::get();
+}
+`.trim()
       const bindings = createCppHybridPrototypeBindings(spec)
       prototypeDefinitions.push(...bindings.definitions)
       classRegistrations.push(...bindings.registrations)
@@ -80,6 +93,10 @@ export function createCppHybridObject(
     }
     case 'swift':
     case 'kotlin':
+      prototypeDeclaration = ''
+      prototypeGetter = `
+const std::shared_ptr<const Prototype>& getHybridPrototype() override = 0;
+`.trim()
       break
   }
   const cppClassIncludes = getImportsCode(classImports, 'implementation')
@@ -107,6 +124,17 @@ export function createCppHybridObject(
       : baseName
     bases.push(`public virtual ${fullName}`)
   }
+  const constructorDeclaration = `
+public:
+  // Constructor
+  ${name.HybridTSpec}() = default;
+
+  // Destructor
+  ~${name.HybridTSpec}() override;
+`.trim()
+  const setupDeclarations = [prototypeDeclaration, constructorDeclaration].filter(
+    (declaration) => declaration.length > 0
+  )
 
   // Generate the full header / code
   const cppHeaderCode = `
@@ -133,17 +161,7 @@ namespace ${cxxNamespace} {
    * \`\`\`
    */
   class ${name.HybridTSpec} : ${bases.join(', ')} {
-    public:
-      struct HybridPrototype : ${prototypeBase}::HybridPrototype {
-        static const std::shared_ptr<const Prototype>& get();
-      };
-
-    public:
-      // Constructor
-      ${name.HybridTSpec}() = default;
-
-      // Destructor
-      ~${name.HybridTSpec}() override;
+    ${indent(setupDeclarations.join('\n\n'), '    ')}
 
     public:
       // Properties
@@ -155,9 +173,7 @@ namespace ${cxxNamespace} {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-        return HybridPrototype::get();
-      }
+      ${indent(prototypeGetter, '      ')}
   };
 
 } // namespace ${cxxNamespace}
@@ -238,13 +254,15 @@ namespace ${cxxNamespace} {
     language: 'c++',
     platform: 'shared',
   })
-  files.push({
-    content: cppPrototypeCode,
-    name: prototypeFileName,
-    subdirectory: [],
-    language: 'c++',
-    platform: platform,
-  })
+  if (spec.language === 'c++') {
+    files.push({
+      content: cppPrototypeCode,
+      name: prototypeFileName,
+      subdirectory: [],
+      language: 'c++',
+      platform: platform,
+    })
+  }
   files.push(...extraFiles)
   return files
 }

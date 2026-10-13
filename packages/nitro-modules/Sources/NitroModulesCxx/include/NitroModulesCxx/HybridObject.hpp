@@ -21,7 +21,7 @@ using namespace facebook;
  * Represents a C++ object that is exposed to JS.
  * `HybridObject`s can have native getters and setters, and normal methods.
  *
- * Generated specifications expose a nested `HybridPrototype` descriptor and override `getHybridPrototype`.
+ * Generated C++ specs and Swift bridges expose a nested `HybridPrototype` descriptor and override `getHybridPrototype`.
  * The descriptor registers member pointers, while each JavaScript instance holds this object's NativeState.
  *
  * The new class can then be passed to JS using the `JSIConverter<HybridObject>`.
@@ -38,9 +38,9 @@ public:
    * Accessing this metadata never constructs a HybridObject instance. Class bindings
    * can use it for construction, static methods, and instanceof without an instance.
    *
-   * Each generated subclass declares its own HybridPrototype extending its base's
-   * HybridPrototype, and overrides getHybridPrototype() to return that descriptor.
-   * Concrete native implementations inherit the provider from their generated spec.
+   * Each generated C++ spec or Swift bridge declares a HybridPrototype extending
+   * its base descriptor and overrides getHybridPrototype() to return it.
+   * Swift specs keep getHybridPrototype() pure virtual for their bridge to implement.
    */
   struct HybridPrototype {
     static const std::shared_ptr<const Prototype>& get();

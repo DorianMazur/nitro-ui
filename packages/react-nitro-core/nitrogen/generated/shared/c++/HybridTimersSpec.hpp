@@ -31,11 +31,6 @@ namespace margelo::nitro::core {
    */
   class HybridTimersSpec : public virtual HybridObject {
     public:
-      struct HybridPrototype : HybridObject::HybridPrototype {
-        static const std::shared_ptr<const Prototype>& get();
-      };
-
-    public:
       // Constructor
       HybridTimersSpec() = default;
 
@@ -55,9 +50,7 @@ namespace margelo::nitro::core {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-        return HybridPrototype::get();
-      }
+      const std::shared_ptr<const Prototype>& getHybridPrototype() override = 0;
   };
 
 } // namespace margelo::nitro::core
