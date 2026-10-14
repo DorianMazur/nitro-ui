@@ -113,10 +113,16 @@ export function createNitroRenderer(rootView: View) {
     },
 
     detachDeletedInstance(instance) {
+      // React calls this for a fiber and for its alternate, which share the same instance.
+      // The yoga node comes from the cache, as the instance may already be disposed.
+      // Its address can then belong to a newer view, so only remove our own entry.
+      const yogaNode = getViewYogaNode(instance);
+      if (yogaNodeToViewMap.get(yogaNode) !== instance) {
+        return;
+      }
+      yogaNodeToViewMap.delete(yogaNode);
       // TODO: eagerly "gc", figure out if this is a good idea performance wise
       instance.dispose();
-      const yogaNode = getViewYogaNode(instance);
-      yogaNodeToViewMap.delete(yogaNode);
     },
 
     clearContainer(container) {
