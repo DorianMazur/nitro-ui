@@ -32,9 +32,9 @@ export class SwiftStructType extends StructType implements SwiftType {
     ]
   }
 
-  get canExportToCpp(): boolean {
-    return this.properties.every((p) => p.canExportToCpp)
-  }
+  // Swift exposes this module's structs to C++, even when it leaves out
+  // members whose signatures use non-exportable types.
+  readonly canExportToCpp = true
   get isReferenceType(): boolean {
     return false
   }

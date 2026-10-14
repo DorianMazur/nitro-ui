@@ -39,6 +39,13 @@ interface CppToSwiftStructOptions {
   getValue: (property: SwiftStructProperty) => string
 }
 
+/** Whether the Swift initializer exported to C++ borrows any property through a pointer. */
+function borrowsProperties(properties: SwiftStructProperty[]): boolean {
+  return properties.some(
+    ({ parameterType }) => parameterType instanceof SwiftBorrowedPointerType
+  )
+}
+
 /** C++ code that returns a new Swift struct. */
 function createCppToSwiftStruct({
   swiftStructType,
@@ -46,10 +53,7 @@ function createCppToSwiftStruct({
   storage,
   getValue,
 }: CppToSwiftStructOptions): string {
-  const borrowsProperties = properties.some(
-    ({ parameterType }) => parameterType instanceof SwiftBorrowedPointerType
-  )
-  if (!borrowsProperties) {
+  if (!borrowsProperties(properties)) {
     const initializerArguments = properties.map(getValue)
     return `return ${swiftStructType}::init_cxx(${initializerArguments.join(', ')});`
   }
@@ -135,7 +139,7 @@ export function createSwiftStructBridge(
     )
     .join(', ')
   let swiftBridgeInitializer: string
-  if (swiftType.canExportToCpp) {
+  if (!borrowsProperties(properties)) {
     swiftBridgeInitializer = `
 @_spi(NitroCxx)
 public static func init_cxx(${swiftBridgeInitializerParameters.join(', ')}) -> Self {
