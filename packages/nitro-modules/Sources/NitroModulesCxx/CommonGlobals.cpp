@@ -69,6 +69,12 @@ void CommonGlobals::Object::defineProperty(jsi::Runtime& runtime, const jsi::Obj
   definePropertyFn.call(runtime, object, std::move(nameJs), std::move(descriptorJs));
 }
 
+const jsi::Function& CommonGlobals::Object::getDefinePropertyFunction(jsi::Runtime& runtime) {
+  return getGlobalFunction(runtime, "Object.defineProperty", [](jsi::Runtime& runtime) {
+    return runtime.global().getPropertyAsObject(runtime, "Object").getPropertyAsFunction(runtime, "defineProperty");
+  });
+}
+
 void CommonGlobals::Object::freeze(jsi::Runtime& runtime, const jsi::Object& object) {
   const jsi::Function& freezeFn = getGlobalFunction(runtime, "Object.freeze", [](jsi::Runtime& runtime) {
     return runtime.global().getPropertyAsObject(runtime, "Object").getPropertyAsFunction(runtime, "freeze");

@@ -83,6 +83,12 @@ public:
                                ComputedPropertyDescriptor&& descriptor);
 
     /**
+     * Get the cached `Object.defineProperty` function.
+     * The returned reference is only valid within the caller's synchronous scope.
+     */
+    static const jsi::Function& getDefinePropertyFunction(jsi::Runtime& runtime);
+
+    /**
      * Freezes all values of the given `object`.
      */
     static void freeze(jsi::Runtime& runtime, const jsi::Object& object);
