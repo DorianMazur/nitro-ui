@@ -35,6 +35,40 @@ struct SwiftConverter<std::vector<CppElementType>, swift::Array<SwiftElementType
   }
 };
 
+// std::vector<CppElementType> <> std::vector<SwiftElementType>
+// C++ cannot create a swift::Array of an imported C++ type because Swift does not export its
+// type metadata accessor, so those arrays cross the boundary as std::vector.
+template <typename CppElementType, typename SwiftElementType>
+struct SwiftConverter<std::vector<CppElementType>, std::vector<SwiftElementType>> {
+  using SwiftType = std::vector<SwiftElementType>;
+
+  static inline std::vector<CppElementType> fromSwift(const SwiftType& value) {
+    if constexpr (std::is_same_v<CppElementType, SwiftElementType>) {
+      return value;
+    } else {
+      std::vector<CppElementType> result;
+      result.reserve(value.size());
+      for (const auto& element : value) {
+        result.emplace_back(SwiftConverter<CppElementType, SwiftElementType>::fromSwift(element));
+      }
+      return result;
+    }
+  }
+
+  static inline SwiftType toSwift(const std::vector<CppElementType>& value) {
+    if constexpr (std::is_same_v<CppElementType, SwiftElementType>) {
+      return value;
+    } else {
+      SwiftType result;
+      result.reserve(value.size());
+      for (const auto& element : value) {
+        result.emplace_back(SwiftConverter<CppElementType, SwiftElementType>::toSwift(element));
+      }
+      return result;
+    }
+  }
+};
+
 // Automatically select the Swift array type from the element's default converter,
 // e.g. std::vector<double> -> swift::Array<double>.
 template <SwiftConvertible CppElementType>

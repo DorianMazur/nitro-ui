@@ -11,15 +11,43 @@ export function createSwiftStructBridge(
   swiftType: SwiftStructType
 ): SourceFile[] {
   const structType = swiftType.type
-  const swiftProperties = structType.properties.map(
-    (p) => `public let ${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`
+  // C++ uses init_cxx and the get*_cxx accessors. Swift would expose public members of types
+  // without exported metadata through thunks that C++ cannot link, e.g. swift::Optional<ArrayBuffer>.
+  const cppHiddenProperties = new Set(
+    swiftType.properties
+      .filter((p) => !p.hasExportedSwiftMetadata)
+      .map((p) => p.escapedName)
   )
+  const swiftProperties = structType.properties.map((p) => {
+    const swiftProperty = `public let ${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`
+    if (!cppHiddenProperties.has(p.escapedName)) {
+      return swiftProperty
+    }
+    return `
+@_expose(!Cxx)
+${swiftProperty}
+`.trim()
+  })
   const swiftInitializerParameters = structType.properties
     .map((p) => `${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`)
     .join(', ')
   const swiftPropertyInitializers = structType.properties.map(
     (p) => `self.${p.escapedName} = ${p.escapedName}`
   )
+  const swiftInitializerCode = `
+public init(${swiftInitializerParameters}) {
+  ${indent(swiftPropertyInitializers.join('\n'), '  ')}
+}
+`.trim()
+  let swiftInitializer: string
+  if (cppHiddenProperties.size > 0) {
+    swiftInitializer = `
+@_expose(!Cxx)
+${swiftInitializerCode}
+`.trim()
+  } else {
+    swiftInitializer = swiftInitializerCode
+  }
   const swiftBridgeInitializerParameters = swiftType.properties
     .map((p) => `_ ${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`)
     .join(', ')
@@ -57,9 +85,7 @@ ${swiftImports}
 public struct ${structType.structName} {
   ${indent(swiftProperties.join('\n'), '  ')}
 
-  public init(${swiftInitializerParameters}) {
-    ${indent(swiftPropertyInitializers.join('\n'), '    ')}
-  }
+  ${indent(swiftInitializer, '  ')}
 
   @_spi(NitroCxx)
   public static func init_cxx(${swiftBridgeInitializerParameters}) -> Self {

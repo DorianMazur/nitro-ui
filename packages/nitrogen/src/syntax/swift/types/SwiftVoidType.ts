@@ -6,6 +6,7 @@ export class SwiftVoidType extends VoidType implements SwiftType {
   readonly canImportFromCpp = true
   readonly canExportToCpp = true
   readonly isReferenceType = false
+  readonly hasExportedSwiftMetadata = true
   readonly needsSwiftConversion = false
   readonly requiresExplicitSwiftTarget = false
 

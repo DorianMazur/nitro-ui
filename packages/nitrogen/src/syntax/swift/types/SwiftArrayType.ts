@@ -1,5 +1,7 @@
 import type { CppHelper } from '../../c++/CppHelper.js'
+import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
+import { escapeCppName } from '../../helpers.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { ArrayType } from '../../types/ArrayType.js'
 import type { GetCodeOptions } from '../../types/Type.js'
@@ -21,25 +23,51 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
+  get hasExportedSwiftMetadata(): boolean {
+    return this.itemType.hasExportedSwiftMetadata
+  }
+
+  /**
+   * C++ cannot create a `swift::Array` of a type without exported Swift metadata,
+   * so such arrays cross the boundary as `std::vector`.
+   */
+  get isCppVector(): boolean {
+    return !this.itemType.hasExportedSwiftMetadata
+  }
+  /** The bridge alias that lets Swift name the `std::vector` specialization. */
+  get cppVectorAlias(): string {
+    return escapeCppName(this.getCode('c++', { context: 'type-argument' }))
+  }
 
   get canImportFromCpp(): boolean {
-    return false
+    // Swift imports std::vector, but not swift::Array.
+    return this.isCppVector
   }
   get requiresExplicitSwiftTarget(): boolean {
     return this.itemType.requiresExplicitSwiftTarget
   }
   get needsSwiftConversion(): boolean {
-    return this.itemType.needsSwiftConversion
+    return this.isCppVector || this.itemType.needsSwiftConversion
   }
   fromSwift(value: string): string {
+    if (this.isCppVector) {
+      const cppVector = this.getCode('swift', { context: 'value' })
+      if (this.itemType.needsSwiftConversion) {
+        return `${cppVector}(${value}.lazy.map { ${this.itemType.fromSwift('$0')} })`
+      }
+      return `${cppVector}(${value})`
+    }
     if (this.needsSwiftConversion) {
       return `${value}.map { ${this.itemType.fromSwift('$0')} }`
     }
     return value
   }
   toSwift(value: string): string {
-    if (this.needsSwiftConversion) {
+    if (this.itemType.needsSwiftConversion) {
       return `${value}.map { ${this.itemType.toSwift('$0')} }`
+    }
+    if (this.isCppVector) {
+      return `Array(${value})`
     }
     return value
   }
@@ -51,10 +79,14 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     })
     switch (language) {
       case 'c++': {
-        const type = `swift::Array<${itemCode}>`
+        const array = this.isCppVector ? 'std::vector' : 'swift::Array'
+        const type = `${array}<${itemCode}>`
         return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
+        if (this.isCppVector) {
+          return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.cppVectorAlias}`
+        }
         return `[${itemCode}]`
       default:
         return super.getCode(language, options)
@@ -66,7 +98,17 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
   }
 
   get requiredCppHelpers(): CppHelper[] {
-    return this.itemType.requiredCppHelpers
+    const helpers = [...this.itemType.requiredCppHelpers]
+    if (this.isCppVector) {
+      const vectorType = this.getCode('c++', { context: 'value' })
+      helpers.push({
+        header: {
+          code: `using ${this.cppVectorAlias} = ${vectorType};`,
+          requiredImports: this.getRequiredImports('c++', 'declaration'),
+        },
+      })
+    }
+    return helpers
   }
 
   override getRequiredImports(
@@ -76,13 +118,28 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     const imports = this.itemType.getRequiredImports(language, context)
     switch (language) {
       case 'c++':
-        if (context === 'implementation') {
+        if (this.isCppVector) {
+          imports.push({
+            language,
+            declaration: { name: 'vector', space: 'system' },
+          })
+        } else if (context === 'implementation') {
           imports.push({
             language,
             declaration: {
               name: 'NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp',
               space: 'system',
             },
+          })
+        }
+        break
+      case 'swift':
+        if (this.isCppVector) {
+          // Swift names the std::vector through the bridge alias.
+          imports.push({
+            language,
+            name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
+            access: 'public',
           })
         }
         break

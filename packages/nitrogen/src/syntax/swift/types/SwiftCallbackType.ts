@@ -70,6 +70,9 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
+  get hasExportedSwiftMetadata(): boolean {
+    return false
+  }
 
   readonly canImportFromCpp = true
 

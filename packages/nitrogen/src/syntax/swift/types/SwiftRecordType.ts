@@ -1,6 +1,7 @@
 import type { GetCodeOptions } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceFile } from '../../SourceFile.js'
+import { OptionalType } from '../../types/OptionalType.js'
 import { RecordType } from '../../types/RecordType.js'
 import { createSwiftRecordBridge } from '../SwiftRecord.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
@@ -9,6 +10,7 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
 import type { SwiftType } from './SwiftType.js'
+import { SwiftOptionalType } from './SwiftOptionalType.js'
 
 export class SwiftRecordType extends RecordType implements SwiftType {
   override readonly keyType: SwiftType
@@ -24,6 +26,10 @@ export class SwiftRecordType extends RecordType implements SwiftType {
 
   get name(): string {
     return this.specializationName
+  }
+  /** The cursor's value slot, which also supports values without a default initializer. */
+  get valueSlotType(): SwiftOptionalType {
+    return new SwiftOptionalType(new OptionalType(this.type.valueType))
   }
   readonly requiresExplicitSwiftTarget = true
 
@@ -51,6 +57,9 @@ export class SwiftRecordType extends RecordType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
+  get hasExportedSwiftMetadata(): boolean {
+    return true
+  }
 
   readonly canImportFromCpp = false
   get moduleName(): string {
@@ -76,7 +85,7 @@ export class SwiftRecordType extends RecordType implements SwiftType {
   get requiredCppHelpers(): CppHelper[] {
     return [
       ...this.keyType.requiredCppHelpers,
-      ...this.valueType.requiredCppHelpers,
+      ...this.valueSlotType.requiredCppHelpers,
     ]
   }
 

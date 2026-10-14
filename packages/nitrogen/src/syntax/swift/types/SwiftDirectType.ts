@@ -23,6 +23,16 @@ export class SwiftDirectType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
+  get hasExportedSwiftMetadata(): boolean {
+    switch (this.type.kind) {
+      case 'array-buffer':
+      case 'null':
+        // Swift imports ArrayBuffer and NullType from C++.
+        return false
+      default:
+        return true
+    }
+  }
 
   get canImportFromCpp(): boolean {
     return true

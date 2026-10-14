@@ -21,6 +21,7 @@ export class SwiftResultType implements SwiftType {
   readonly canImportFromCpp = true
   readonly canExportToCpp = true
   readonly isReferenceType = false
+  readonly hasExportedSwiftMetadata = false
   readonly needsSwiftConversion = false
   readonly requiresExplicitSwiftTarget = false
   fromSwift(value: string): string {

@@ -14,6 +14,9 @@ export class SwiftNamedType
   get isReferenceType(): boolean {
     return this.type.isReferenceType
   }
+  get hasExportedSwiftMetadata(): boolean {
+    return this.type.hasExportedSwiftMetadata
+  }
 
   get canImportFromCpp(): boolean {
     return this.type.canImportFromCpp

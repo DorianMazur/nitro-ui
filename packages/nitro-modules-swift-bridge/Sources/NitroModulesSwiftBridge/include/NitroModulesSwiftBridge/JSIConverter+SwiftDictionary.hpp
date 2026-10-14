@@ -2,15 +2,17 @@
 
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/JSIHelpers.hpp>
+#include <NitroModulesSwiftBridge/SwiftOptionalSlot.hpp>
 #include <concepts>
 
 namespace margelo::nitro {
 
 // Dictionary's Hashable constraint is not exported to C++. Nitrogen supplies a
 // concrete Swift facade; all iteration and JSI conversion stays here.
-template <typename Dictionary, typename Key, typename Value>
+// ValueSlot is std::optional<Value> for imported C++ values, see SwiftOptionalSlot.
+template <typename Dictionary, typename Key, typename Value, typename ValueSlot = swift::Optional<Value>>
   requires requires(Dictionary& dictionary, const Dictionary& constDictionary, swift::Int size, const Key& key, const Value& value,
-                    swift::Optional<Key>& cursorKey, swift::Optional<Value>& cursorValue) {
+                    swift::Optional<Key>& cursorKey, ValueSlot& cursorValue) {
     { Dictionary::init(size) } -> std::same_as<Dictionary>;
     { dictionary.set(key, value) } -> std::same_as<void>;
     { constDictionary.makeCursor().next(cursorKey, cursorValue) } -> std::same_as<bool>;
@@ -33,10 +35,10 @@ struct SwiftDictionaryJSIConverter {
     jsi::Object object(runtime);
     auto cursor = dictionary.makeCursor();
     auto swiftKey = swift::Optional<Key>::none();
-    auto swiftValue = swift::Optional<Value>::none();
+    auto swiftValue = SwiftOptionalSlot<ValueSlot>::none();
     while (cursor.next(swiftKey, swiftValue)) {
       auto key = JSIConverter<Key>::toJSI(runtime, swiftKey.get());
-      auto value = JSIConverter<Value>::toJSI(runtime, swiftValue.get());
+      auto value = JSIConverter<Value>::toJSI(runtime, SwiftOptionalSlot<ValueSlot>::get(swiftValue));
       object.setProperty(runtime, key, std::move(value));
     }
     return object;

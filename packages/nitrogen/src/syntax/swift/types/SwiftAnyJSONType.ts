@@ -12,6 +12,9 @@ export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
+  get hasExportedSwiftMetadata(): boolean {
+    return true
+  }
 
   get canImportFromCpp(): boolean {
     return false

@@ -11,8 +11,10 @@ internal import CxxStdlib
 
 @_expose(Cxx)
 public struct ListenerSubscription {
+  @_expose(!Cxx)
   public let remove: any Callback<(), Void>
 
+  @_expose(!Cxx)
   public init(remove: any Callback<(), Void>) {
     self.remove = remove
   }

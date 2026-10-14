@@ -30,6 +30,36 @@ struct SwiftConverter<std::optional<CppElementType>, swift::Optional<SwiftElemen
   }
 };
 
+// std::optional<CppElementType> <> std::optional<SwiftElementType>
+// C++ cannot create a swift::Optional of an imported C++ type because Swift does not export its
+// type metadata accessor, so those optionals cross the boundary as std::optional.
+template <typename CppElementType, typename SwiftElementType>
+struct SwiftConverter<std::optional<CppElementType>, std::optional<SwiftElementType>> {
+  using SwiftType = std::optional<SwiftElementType>;
+
+  static inline std::optional<CppElementType> fromSwift(const SwiftType& value) {
+    if constexpr (std::is_same_v<CppElementType, SwiftElementType>) {
+      return value;
+    } else {
+      if (!value.has_value()) {
+        return std::nullopt;
+      }
+      return std::make_optional(SwiftConverter<CppElementType, SwiftElementType>::fromSwift(*value));
+    }
+  }
+
+  static inline SwiftType toSwift(const std::optional<CppElementType>& value) {
+    if constexpr (std::is_same_v<CppElementType, SwiftElementType>) {
+      return value;
+    } else {
+      if (!value.has_value()) {
+        return std::nullopt;
+      }
+      return std::make_optional(SwiftConverter<CppElementType, SwiftElementType>::toSwift(*value));
+    }
+  }
+};
+
 // Automatically select the Swift optional type from the element's default converter,
 // e.g. std::optional<double> -> swift::Optional<double>.
 template <SwiftConvertible CppElementType>

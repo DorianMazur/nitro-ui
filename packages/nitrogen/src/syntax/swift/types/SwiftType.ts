@@ -17,6 +17,11 @@ export interface SwiftType extends Type {
   readonly canExportToCpp: boolean
   /** Whether this Swift value uses the retained class-reference bridge. */
   readonly isReferenceType: boolean
+  /**
+   * Whether C++ can use this representation as a Swift generic argument, e.g. `swift::Optional<T>`.
+   * Swift emits metadata accessors of imported C++ types as hidden symbols, which C++ outside the Swift target cannot link.
+   */
+  readonly hasExportedSwiftMetadata: boolean
   /** Whether the public Swift API needs conversion to this representation. */
   readonly needsSwiftConversion: boolean
   /**
