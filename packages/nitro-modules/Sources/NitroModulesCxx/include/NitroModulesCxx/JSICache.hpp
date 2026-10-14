@@ -57,6 +57,10 @@ public:
   static JSICacheReference getOrCreateCache(jsi::Runtime& runtime);
 
 private:
+  // Removes the PropNameIDCache and CommonGlobals entries of destroyed Runtimes, except for `runtime`.
+  static void forgetDestroyedRuntimes(jsi::Runtime& runtime);
+
+private:
   friend class JSICacheReference;
 
 private:

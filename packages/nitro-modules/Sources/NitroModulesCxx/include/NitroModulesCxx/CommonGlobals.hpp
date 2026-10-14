@@ -144,6 +144,8 @@ private:
   friend Date;
   friend Error;
   friend JSON;
+  // JSICache removes the entries of destroyed Runtimes.
+  friend class JSICache;
 
 private:
   /**

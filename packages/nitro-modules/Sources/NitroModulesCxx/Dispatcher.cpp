@@ -25,6 +25,8 @@ std::unordered_map<jsi::Runtime * NON_NULL, std::weak_ptr<Dispatcher>> Dispatche
 void Dispatcher::installRuntimeGlobalDispatcher(jsi::Runtime& runtime, std::shared_ptr<Dispatcher> dispatcher) {
   Logger::log(LogLevel::Info, TAG, "Installing global Dispatcher Holder into Runtime \"%s\"...", getRuntimeId(runtime).c_str());
 
+  // Forget Dispatchers that are gone, e.g. because their Runtime was destroyed
+  std::erase_if(_globalCache, [](const auto& entry) { return entry.second.expired(); });
   // Store a weak reference in global cache
   _globalCache[&runtime] = dispatcher;
 

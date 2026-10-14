@@ -206,7 +206,9 @@ const jsi::Function& CommonGlobals::getGlobalFunction(jsi::Runtime& runtime, con
     JSICacheReference jsiCache = JSICache::getOrCreateCache(runtime);
     sharedFunction = jsiCache.makeShared(std::move(function));
   }
-  functionCache[stringKey] = sharedFunction;
+  // `getFunction(...)` can run JS that creates another Runtime. If our JSICache is gone, that Runtime's JSICache removes
+  // `functionCache` (see `JSICache::forgetDestroyedRuntimes(...)`), so look it up again.
+  _cache[&runtime][stringKey] = sharedFunction;
 
   // And now return:
   return *sharedFunction;
