@@ -83,11 +83,6 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
-  get containsSwiftGenerics(): boolean {
-    return [this.returnType, ...this.parameters].some(
-      (type) => type.containsSwiftGenerics
-    )
-  }
 
   readonly canImportFromCpp = true
 
@@ -243,12 +238,7 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
       this.adapterReturnType,
       ...this.adapterParameters.map((parameter) => parameter.type),
     ]
-    if (adapterTypes.some((type) => type instanceof SwiftPointerType)) {
-      return true
-    }
-    // Swift's importer only sees forward declarations of swift::Optional and
-    // swift::Array, so their JSI conversions must be compiled in C++ adapters.
-    return this.containsSwiftGenerics
+    return adapterTypes.some((type) => type instanceof SwiftPointerType)
   }
 
   private createCppHelpers(): CppHelper[] {

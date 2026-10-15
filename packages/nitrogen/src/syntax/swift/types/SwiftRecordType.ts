@@ -49,9 +49,6 @@ export class SwiftRecordType extends RecordType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
-  get containsSwiftGenerics(): boolean {
-    return false
-  }
 
   readonly canImportFromCpp = false
   get moduleName(): string {

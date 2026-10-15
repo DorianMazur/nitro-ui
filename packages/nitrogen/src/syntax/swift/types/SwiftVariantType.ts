@@ -33,9 +33,6 @@ export class SwiftVariantType extends VariantType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
-  get containsSwiftGenerics(): boolean {
-    return false
-  }
 
   readonly canImportFromCpp = false
   readonly needsSwiftConversion = true
