@@ -30,7 +30,7 @@ ${createFileMetadataString(`${enumType.enumName}.swift`)}
  * Represents the JS ${enumType.jsType} \`${enumType.enumName}\`.
  */
 @_expose(Cxx)
-public enum ${enumType.enumName}: Int32, Sendable {
+public enum ${enumType.enumName}: Int32, CaseIterable, Sendable {
   ${indent(enumCases.join('\n'), '  ')}
 
   public static func fromRawValue(_ value: Int32) -> Self {

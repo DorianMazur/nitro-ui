@@ -9,7 +9,7 @@
  * Represents the JS union `Corner`.
  */
 @_expose(Cxx)
-public enum Corner: Int32, Sendable {
+public enum Corner: Int32, CaseIterable, Sendable {
   case `topleft` = 0
   case `topright` = 1
   case `bottomleft` = 2

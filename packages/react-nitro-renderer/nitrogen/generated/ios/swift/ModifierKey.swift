@@ -9,7 +9,7 @@
  * Represents the JS union `ModifierKey`.
  */
 @_expose(Cxx)
-public enum ModifierKey: Int32, Sendable {
+public enum ModifierKey: Int32, CaseIterable, Sendable {
   case `command` = 0
   case `alternate` = 1
   case `control` = 2

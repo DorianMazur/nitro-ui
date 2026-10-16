@@ -9,7 +9,7 @@
  * Represents the JS union `ResponseType`.
  */
 @_expose(Cxx)
-public enum ResponseType: Int32, Sendable {
+public enum ResponseType: Int32, CaseIterable, Sendable {
   case `basic` = 0
   case `cors` = 1
   case `default` = 2

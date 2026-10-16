@@ -9,7 +9,7 @@
  * Represents the JS union `CornerCurve`.
  */
 @_expose(Cxx)
-public enum CornerCurve: Int32, Sendable {
+public enum CornerCurve: Int32, CaseIterable, Sendable {
   case `circular` = 0
   case `continuous` = 1
 
