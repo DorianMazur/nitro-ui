@@ -11,8 +11,12 @@ public import NitroModulesAppleCxx
 
 public typealias ArrayBuffer = margelo.nitro.ArrayBuffer
 
-// Use the C++ operator to compare backing handles without accessing their bytes.
-extension ArrayBuffer: @retroactive Equatable {}
+// Equality and hashing use backing handles and remain stable when their bytes change.
+extension ArrayBuffer: @retroactive Hashable {
+  public func hash(into hasher: inout Hasher) {
+    hasher.combine(self.__identityHash())
+  }
+}
 
 public extension ArrayBuffer {
   var size: Int {

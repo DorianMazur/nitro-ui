@@ -13,6 +13,7 @@
 #include <NitroModulesCxx/WeakReference.hpp>
 #include <atomic>
 #include <cstddef>
+#include <functional>
 #include <mutex>
 
 namespace margelo::nitro {
@@ -185,6 +186,11 @@ public:
   // comparison (!= BorrowingReference<T>)
   inline bool operator!=(const BorrowingReference<T>& other) const {
     return _value != other._value;
+  }
+
+  /** Hashes the pointer identity used by operator==, including invalidated references. */
+  size_t identityHash() const noexcept {
+    return std::hash<T*>{}(_value);
   }
 
 private:

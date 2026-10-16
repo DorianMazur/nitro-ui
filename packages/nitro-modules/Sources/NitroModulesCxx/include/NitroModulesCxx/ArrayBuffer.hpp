@@ -49,6 +49,7 @@ public:
   JSArrayBuffer& operator=(const JSArrayBuffer&) = default;
   JSArrayBuffer& operator=(JSArrayBuffer&&) = default;
   bool operator==(const JSArrayBuffer& other) const;
+  size_t identityHash() const noexcept;
   ~JSArrayBuffer() = default;
   
 public:
@@ -93,6 +94,8 @@ public:
    * around JS-managed storage do not.
    */
   bool operator==(const ArrayBuffer& other) const;
+  /** Hashes handle identity. Copies retain the same hash after byte changes or JS runtime invalidation. */
+  size_t identityHash() const noexcept SWIFT_PRIVATE;
   ~ArrayBuffer() = default;
   
   /* implicit */ ArrayBuffer(JSArrayBuffer&& jsBuffer);

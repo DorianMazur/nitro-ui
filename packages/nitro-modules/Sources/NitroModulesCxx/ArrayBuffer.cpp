@@ -167,6 +167,14 @@ bool ArrayBuffer::operator==(const ArrayBuffer& other) const {
   return _impl == other._impl;
 }
 
+size_t ArrayBuffer::identityHash() const noexcept {
+  if (auto* jsArrayBuffer = std::get_if<JSArrayBuffer>(&_impl)) {
+    return jsArrayBuffer->identityHash();
+  } else {
+    return std::hash<NativeArrayBuffer>{}(std::get<NativeArrayBuffer>(_impl));
+  }
+}
+
 bool ArrayBuffer::isOwner() const {
   return std::holds_alternative<NativeArrayBuffer>(_impl);
 }
@@ -193,6 +201,11 @@ JSArrayBuffer::JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::Arra
 
 bool JSArrayBuffer::operator==(const JSArrayBuffer& other) const {
   return &_runtime.get() == &other._runtime.get() && _jsReference == other._jsReference;
+}
+
+size_t JSArrayBuffer::identityHash() const noexcept {
+  const size_t runtimeHash = std::hash<jsi::Runtime*>{}(&_runtime.get());
+  return runtimeHash ^ (_jsReference.identityHash() << 1);
 }
 
 uint8_t* NULLABLE JSArrayBuffer::data() const {
