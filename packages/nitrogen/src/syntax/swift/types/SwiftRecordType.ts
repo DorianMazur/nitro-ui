@@ -55,11 +55,16 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     return this.keyType.isSendable && this.valueType.isSendable
   }
 
+  get isCodable(): boolean {
+    return this.keyType.isCodable && this.valueType.isCodable
+  }
+
   getProtocolConformances(): ProtocolConformance[] {
     const conformances: ProtocolConformance[] = []
     if (this.isEquatable) conformances.push({ name: 'Equatable' })
     if (this.isHashable) conformances.push({ name: 'Hashable' })
     if (this.isSendable) conformances.push({ name: 'Sendable' })
+    if (this.isCodable) conformances.push({ name: 'Codable' })
     return conformances
   }
 

@@ -11,7 +11,7 @@
  * Represents the JS union `ResponseType`.
  */
 @_expose(Cxx)
-public enum ResponseType: Int32, CaseIterable, Sendable, CustomStringConvertible {
+public enum ResponseType: Int32, CaseIterable, Sendable, CustomStringConvertible, Codable {
   case `basic` = 0
   case `cors` = 1
   case `default` = 2
@@ -70,5 +70,19 @@ public extension ResponseType {
 
   var description: String {
     return stringValue
+  }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.singleValueContainer()
+    let string = try container.decode(String.self)
+    guard let value = Self(fromString: string) else {
+      throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid value for ResponseType: \(string)")
+    }
+    self = value
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.singleValueContainer()
+    try container.encode(stringValue)
   }
 }

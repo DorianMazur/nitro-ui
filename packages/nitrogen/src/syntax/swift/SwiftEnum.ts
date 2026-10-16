@@ -29,6 +29,26 @@ case .${toLowerCamelCase(m.name)}:
   return "${m.stringValue}"
 `.trim(),
   )
+  let codingMethods: string
+  if (enumType.jsType === 'union') {
+    codingMethods = `
+init(from decoder: any Decoder) throws {
+  let container = try decoder.singleValueContainer()
+  let string = try container.decode(String.self)
+  guard let value = Self(fromString: string) else {
+    throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid value for ${enumType.enumName}: \\(string)")
+  }
+  self = value
+}
+
+func encode(to encoder: any Encoder) throws {
+  var container = encoder.singleValueContainer()
+  try container.encode(stringValue)
+}
+`.trim()
+  } else {
+    codingMethods = ''
+  }
 
   const swiftCode = `
 ${createFileMetadataString(`${enumType.enumName}.swift`)}
@@ -72,6 +92,8 @@ public extension ${enumType.enumName} {
   var description: String {
     return stringValue
   }
+
+  ${indent(codingMethods, '  ')}
 }
 `.trim()
 

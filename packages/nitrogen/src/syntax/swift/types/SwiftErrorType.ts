@@ -19,6 +19,7 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
 
   readonly isHashable = false
   readonly isSendable = true
+  readonly isCodable = false
 
   getProtocolConformances(): ProtocolConformance[] {
     return []

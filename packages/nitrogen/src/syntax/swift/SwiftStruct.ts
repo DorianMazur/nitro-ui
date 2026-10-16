@@ -10,6 +10,92 @@ import {
   getSwiftImports,
 } from './getSwiftImports.js'
 
+function getSwiftStringLiteral(value: string): string {
+  const characters = Array.from(value, (character) => {
+    switch (character) {
+      case '\\':
+        return '\\\\'
+      case '"':
+        return '\\"'
+      default: {
+        const codePoint = character.codePointAt(0)
+        if (codePoint != null && (codePoint < 0x20 || codePoint === 0x7f)) {
+          return `\\u{${codePoint.toString(16)}}`
+        }
+        return character
+      }
+    }
+  })
+  return `
+"${characters.join('')}"
+`.trim()
+}
+
+function createSwiftStructCodableMembers(swiftType: SwiftStructType): string {
+  const properties = swiftType.type.properties
+  const requiresExplicitCoding = properties.some(
+    (property) =>
+      property.name !== property.escapedName ||
+      property.escapedName === 'CodingKeys'
+  )
+  if (!swiftType.isCodable || !requiresExplicitCoding) {
+    return ''
+  }
+
+  const propertyNames = new Set(
+    properties.map((property) => property.escapedName)
+  )
+  let codingKeysName = '__NitroCodingKeys'
+  let suffix = 1
+  while (propertyNames.has(codingKeysName)) {
+    codingKeysName = `__NitroCodingKeys${suffix}`
+    suffix += 1
+  }
+
+  const codingKeys = properties.map((property) => {
+    const originalName = getSwiftStringLiteral(property.name)
+    return `
+case \`${property.escapedName}\` = ${originalName}
+`.trim()
+  })
+  const decodings = properties.map((property) => {
+    const decodeMethod =
+      property.kind === 'optional' ? 'decodeIfPresent' : 'decode'
+    return `
+self.${property.escapedName} = try ${decodeMethod}(.${property.escapedName})
+`.trim()
+  })
+  const encodings = properties.map((property) => {
+    const encodeMethod =
+      property.kind === 'optional' ? 'encodeIfPresent' : 'encode'
+    return `
+try container.${encodeMethod}(self.${property.escapedName}, forKey: .${property.escapedName})
+`.trim()
+  })
+  return `
+public init(from decoder: any Decoder) throws {
+  let container = try decoder.container(keyedBy: ${codingKeysName}.self)
+  // Infer types from the properties so their names cannot shadow type names.
+  func decode<T: Decodable>(_ key: ${codingKeysName}) throws -> T {
+    return try container.decode(T.self, forKey: key)
+  }
+  func decodeIfPresent<T: Decodable>(_ key: ${codingKeysName}) throws -> T? {
+    return try container.decodeIfPresent(T.self, forKey: key)
+  }
+  ${indent(decodings.join('\n'), '  ')}
+}
+
+public func encode(to encoder: any Encoder) throws {
+  var container = encoder.container(keyedBy: ${codingKeysName}.self)
+  ${indent(encodings.join('\n'), '  ')}
+}
+
+private enum ${codingKeysName}: String, CodingKey {
+  ${indent(codingKeys.join('\n'), '  ')}
+}
+`.trim()
+}
+
 export function createSwiftStructBridge(
   swiftType: SwiftStructType
 ): SourceFile[] {
@@ -26,6 +112,7 @@ export function createSwiftStructBridge(
   const swiftPropertyInitializers = structType.properties.map(
     (p) => `self.${p.escapedName} = ${p.escapedName}`
   )
+  const swiftCodableMembers = createSwiftStructCodableMembers(swiftType)
   const swiftBridgeInitializerParameters = swiftType.properties
     .map((p) => `_ ${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`)
     .join(', ')
@@ -67,6 +154,8 @@ public struct ${structType.structName}${conformancePrefix}${protocolNames.join('
   public init(${swiftInitializerParameters}) {
     ${indent(swiftPropertyInitializers.join('\n'), '    ')}
   }
+
+  ${indent(swiftCodableMembers, '  ')}
 
   @_spi(NitroCxx)
   public static func init_cxx(${swiftBridgeInitializerParameters}) -> Self {

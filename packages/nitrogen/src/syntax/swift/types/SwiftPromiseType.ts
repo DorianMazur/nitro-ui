@@ -31,6 +31,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   }
   readonly isHashable = false
   readonly isSendable = true
+  readonly isCodable = false
 
   getProtocolConformances(): ProtocolConformance[] {
     return []

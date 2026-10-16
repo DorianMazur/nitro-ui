@@ -17,6 +17,8 @@ public struct ListenerSubscription {
     self.remove = remove
   }
 
+
+
   @_spi(NitroCxx)
   public static func init_cxx(_ remove: margelo.nitro.renderer.swift_bridge.Callback_void) -> Self {
     return Self(remove: remove)

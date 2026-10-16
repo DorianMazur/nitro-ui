@@ -61,6 +61,18 @@ export class SwiftDirectType implements SwiftType {
     }
   }
 
+  get isCodable(): boolean {
+    switch (this.type.kind) {
+      case 'number':
+      case 'boolean':
+      case 'int64':
+      case 'uint64':
+        return true
+      default:
+        return false
+    }
+  }
+
   getProtocolConformances(): ProtocolConformance[] {
     return []
   }

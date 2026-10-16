@@ -31,6 +31,8 @@ export class SwiftVariantType extends VariantType implements SwiftType {
     ]
   }
 
+  readonly isCodable = false
+
   get isHashable(): boolean {
     return this.variants.every((variant) => variant.isHashable)
   }

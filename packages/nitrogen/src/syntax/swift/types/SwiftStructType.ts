@@ -42,11 +42,16 @@ export class SwiftStructType extends StructType implements SwiftType {
     return this.properties.every((property) => property.isSendable)
   }
 
+  get isCodable(): boolean {
+    return this.properties.every((property) => property.isCodable)
+  }
+
   getProtocolConformances(): ProtocolConformance[] {
     const conformances: ProtocolConformance[] = []
     if (this.isEquatable) conformances.push({ name: 'Equatable' })
     if (this.isHashable) conformances.push({ name: 'Hashable' })
     if (this.isSendable) conformances.push({ name: 'Sendable' })
+    if (this.isCodable) conformances.push({ name: 'Codable' })
     return conformances
   }
 

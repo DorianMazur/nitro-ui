@@ -26,6 +26,10 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     return this.itemType.isSendable
   }
 
+  get isCodable(): boolean {
+    return this.itemType.isCodable
+  }
+
   getProtocolConformances(): ProtocolConformance[] {
     return []
   }

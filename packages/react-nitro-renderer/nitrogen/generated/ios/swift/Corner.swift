@@ -11,7 +11,7 @@
  * Represents the JS union `Corner`.
  */
 @_expose(Cxx)
-public enum Corner: Int32, CaseIterable, Sendable, CustomStringConvertible {
+public enum Corner: Int32, CaseIterable, Sendable, CustomStringConvertible, Codable {
   case `topleft` = 0
   case `topright` = 1
   case `bottomleft` = 2
@@ -60,5 +60,19 @@ public extension Corner {
 
   var description: String {
     return stringValue
+  }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.singleValueContainer()
+    let string = try container.decode(String.self)
+    guard let value = Self(fromString: string) else {
+      throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid value for Corner: \(string)")
+    }
+    self = value
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.singleValueContainer()
+    try container.encode(stringValue)
   }
 }

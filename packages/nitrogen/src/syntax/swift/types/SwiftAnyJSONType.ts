@@ -10,6 +10,7 @@ import type { ProtocolConformance } from '../ProtocolConformance.js'
 export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
   readonly isHashable = true
   readonly isSendable = true
+  readonly isCodable = false
 
   getProtocolConformances(): ProtocolConformance[] {
     return []

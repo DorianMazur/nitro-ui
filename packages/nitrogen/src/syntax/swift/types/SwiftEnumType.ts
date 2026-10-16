@@ -24,12 +24,14 @@ export class SwiftEnumType extends EnumType implements SwiftType {
 
   readonly isHashable = true
   readonly isSendable = true
+  readonly isCodable = true
 
   getProtocolConformances(): ProtocolConformance[] {
     return [
       { name: 'CaseIterable' },
       { name: 'Sendable' },
       { name: 'CustomStringConvertible' },
+      { name: 'Codable' },
     ]
   }
 

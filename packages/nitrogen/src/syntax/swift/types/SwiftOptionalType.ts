@@ -26,6 +26,10 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
     return this.wrappingType.isSendable
   }
 
+  get isCodable(): boolean {
+    return this.wrappingType.isCodable
+  }
+
   getProtocolConformances(): ProtocolConformance[] {
     return []
   }

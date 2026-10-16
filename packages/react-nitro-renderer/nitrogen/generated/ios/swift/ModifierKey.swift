@@ -11,7 +11,7 @@
  * Represents the JS union `ModifierKey`.
  */
 @_expose(Cxx)
-public enum ModifierKey: Int32, CaseIterable, Sendable, CustomStringConvertible {
+public enum ModifierKey: Int32, CaseIterable, Sendable, CustomStringConvertible, Codable {
   case `command` = 0
   case `alternate` = 1
   case `control` = 2
@@ -60,5 +60,19 @@ public extension ModifierKey {
 
   var description: String {
     return stringValue
+  }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.singleValueContainer()
+    let string = try container.decode(String.self)
+    guard let value = Self(fromString: string) else {
+      throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid value for ModifierKey: \(string)")
+    }
+    self = value
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.singleValueContainer()
+    try container.encode(stringValue)
   }
 }

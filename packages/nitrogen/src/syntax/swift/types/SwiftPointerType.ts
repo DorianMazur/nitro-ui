@@ -15,6 +15,7 @@ export abstract class SwiftPointerType implements SwiftType {
   readonly isEquatable = false
   readonly isHashable = false
   readonly isSendable = false
+  readonly isCodable = false
   readonly canImportFromCpp = true
   readonly isReferenceType = false
   readonly containsSwiftGenerics = false

@@ -18,6 +18,20 @@ export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
   const swiftKeyType = type.keyType
   const swiftValueType = type.valueType
   const swiftDictionaryType = type.type.getCode('swift', { context: 'property' })
+  let codingMethods: string
+  if (type.isCodable) {
+    codingMethods = `
+public init(from decoder: any Decoder) throws {
+  self.storage = try ${swiftDictionaryType}(from: decoder)
+}
+
+public func encode(to encoder: any Encoder) throws {
+  try storage.encode(to: encoder)
+}
+`.trim()
+  } else {
+    codingMethods = ''
+  }
   const swiftImports = getImportsCode([
     ...getProtocolConformanceImports(conformances),
     ...getSwiftImports([type.type, swiftKeyType, swiftValueType], 'public'),
@@ -53,6 +67,8 @@ public struct ${swiftStructName}${conformancePrefix}${protocolNames.join(', ')} 
   public init(minimumCapacity: Int) {
     self.storage = .init(minimumCapacity: minimumCapacity)
   }
+
+  ${indent(codingMethods, '  ')}
 
   public mutating func set(key: ${swiftKeyType.getCode('swift', { context: 'property' })}, value: ${swiftValueType.getCode('swift', { context: 'property' })}) {
     storage.updateValue(${swiftValueType.toSwift('value')}, forKey: ${swiftKeyType.toSwift('key')})

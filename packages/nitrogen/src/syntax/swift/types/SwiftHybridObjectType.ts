@@ -110,6 +110,7 @@ export class SwiftHybridObjectType
 
   readonly isHashable = false
   readonly isSendable = false
+  readonly isCodable = false
 
   get isReferenceType(): boolean {
     return true

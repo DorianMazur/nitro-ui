@@ -11,7 +11,7 @@
  * Represents the JS union `CornerCurve`.
  */
 @_expose(Cxx)
-public enum CornerCurve: Int32, CaseIterable, Sendable, CustomStringConvertible {
+public enum CornerCurve: Int32, CaseIterable, Sendable, CustomStringConvertible, Codable {
   case `circular` = 0
   case `continuous` = 1
 
@@ -50,5 +50,19 @@ public extension CornerCurve {
 
   var description: String {
     return stringValue
+  }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.singleValueContainer()
+    let string = try container.decode(String.self)
+    guard let value = Self(fromString: string) else {
+      throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid value for CornerCurve: \(string)")
+    }
+    self = value
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.singleValueContainer()
+    try container.encode(stringValue)
   }
 }

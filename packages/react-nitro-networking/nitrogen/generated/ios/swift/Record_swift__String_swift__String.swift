@@ -9,7 +9,7 @@ internal import NitroModulesAppleSwift
 internal import CxxStdlib
 
 @_expose(Cxx)
-public struct Record_swift__String_swift__String: Equatable, Hashable, Sendable {
+public struct Record_swift__String_swift__String: Equatable, Hashable, Sendable, Codable {
   private var storage: Dictionary<String, String>
   public var dictionary: Dictionary<String, String> { storage }
 
@@ -18,6 +18,14 @@ public struct Record_swift__String_swift__String: Equatable, Hashable, Sendable 
   }
   public init(minimumCapacity: Int) {
     self.storage = .init(minimumCapacity: minimumCapacity)
+  }
+
+  public init(from decoder: any Decoder) throws {
+    self.storage = try Dictionary<String, String>(from: decoder)
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    try storage.encode(to: encoder)
   }
 
   public mutating func set(key: String, value: String) {

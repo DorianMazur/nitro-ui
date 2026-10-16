@@ -83,6 +83,7 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   }
   readonly isHashable = false
   readonly isSendable = false
+  readonly isCodable = false
 
   getProtocolConformances(): ProtocolConformance[] {
     return []

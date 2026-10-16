@@ -10,6 +10,7 @@ import type { ProtocolConformance } from '../ProtocolConformance.js'
 export class SwiftStringType extends StringType implements SwiftType {
   readonly isHashable = true
   readonly isSendable = true
+  readonly isCodable = true
 
   getProtocolConformances(): ProtocolConformance[] {
     return []

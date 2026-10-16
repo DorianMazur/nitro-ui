@@ -19,6 +19,10 @@ export class SwiftNamedType
     return this.type.isSendable
   }
 
+  get isCodable(): boolean {
+    return this.type.isCodable
+  }
+
   getProtocolConformances(): ProtocolConformance[] {
     return this.type.getProtocolConformances()
   }

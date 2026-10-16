@@ -13,6 +13,8 @@ export interface SwiftType extends Type {
   readonly isHashable: boolean
   /** Whether the public Swift API type conforms to Sendable, before bridge conversion. */
   readonly isSendable: boolean
+  /** Whether the public Swift API type conforms to both Encodable and Decodable. */
+  readonly isCodable: boolean
   /**
    * Protocols to declare on this type's generated Swift declaration.
    * Existing types such as String return [], even when they satisfy the capability flags above.
