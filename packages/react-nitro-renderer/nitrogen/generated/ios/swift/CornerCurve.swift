@@ -5,11 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+
+
 /**
  * Represents the JS union `CornerCurve`.
  */
 @_expose(Cxx)
-public enum CornerCurve: Int32, CaseIterable, Sendable {
+public enum CornerCurve: Int32, CaseIterable, Sendable, CustomStringConvertible {
   case `circular` = 0
   case `continuous` = 1
 
@@ -45,10 +47,8 @@ public extension CornerCurve {
         return "continuous"
     }
   }
-}
 
-extension CornerCurve: CustomStringConvertible {
-  public var description: String {
+  var description: String {
     return stringValue
   }
 }

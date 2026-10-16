@@ -13,7 +13,7 @@ import { SwiftStaticMethod } from './SwiftStaticMethod.js'
 import { SwiftConstructor } from './SwiftConstructor.js'
 import { getImportsCode } from '../getImportCode.js'
 import {
-  getProtocolConformanceImport,
+  getProtocolConformanceImports,
   getSwiftImports,
 } from './getSwiftImports.js'
 import type { SwiftMethodBridge } from './SwiftMethodHelpers.js'
@@ -197,18 +197,11 @@ ${swiftMemberAccess} override func getCxxPart() -> bridge.${getHybridObjectBridg
   // A concrete implementation's members can resolve to extensions of the
   // protocols the spec or its bases conform to, and MemberImportVisibility
   // requires the modules declaring them.
-  const baseConformances = spec.baseTypes.flatMap((base) => {
-    switch (base.language) {
-      case 'swift':
-        return base.protocolConformances
-      case 'c++':
-      case 'kotlin':
-        return []
-    }
-  })
-  const conformanceImports = [...spec.protocolConformances, ...baseConformances]
-    .map((conformance) => getProtocolConformanceImport(conformance, 'internal'))
-    .filter((conformanceImport) => conformanceImport != null)
+  const conformanceTypes = [type, ...getBaseTypesFromRoot(type)]
+  const conformances = conformanceTypes.flatMap((conformanceType) =>
+    new SwiftHybridObjectType(conformanceType).getProtocolConformances()
+  )
+  const conformanceImports = getProtocolConformanceImports(conformances, 'internal')
   const swiftImports = getImportsCode([
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
     { language: 'swift', name: 'CxxStdlib', access: 'internal' },

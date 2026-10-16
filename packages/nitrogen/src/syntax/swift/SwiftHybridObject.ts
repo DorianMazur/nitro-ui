@@ -8,12 +8,15 @@ import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createSwiftHybridObjectCxxBridge } from './SwiftHybridObjectBridge.js'
 import { getImportsCode } from '../getImportCode.js'
 import { getAllTypes } from '../getAllTypes.js'
-import { getProtocolConformanceImport } from './getSwiftImports.js'
+import { getProtocolConformanceImports } from './getSwiftImports.js'
+import { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
 
 export function createSwiftHybridObject(
   spec: HybridObjectSpec<'swift'>
 ): SourceFile[] {
   const hybridObjectType = new HybridObjectType(spec)
+  const swiftType = new SwiftHybridObjectType(hybridObjectType)
+  const conformances = swiftType.getProtocolConformances()
   const name = getHybridObjectName(spec.name)
   const protocolName = name.HybridTSpec
   const properties = spec.properties.map((p) => p.getCode('swift')).join('\n')
@@ -30,7 +33,7 @@ export function createSwiftHybridObject(
     ...hybridObjectType.baseTypes.flatMap((b) => b.getRequiredImports('swift')),
   ]
 
-  const protocolBaseClasses = ['HybridObject']
+  const protocolBaseClasses = conformances.map((conformance) => conformance.name)
   const classBaseClasses: string[] = []
   if (spec.baseTypes.length > 0) {
     if (spec.baseTypes.length > 1) {
@@ -43,17 +46,9 @@ export function createSwiftHybridObject(
       throw new Error(`${name.T}: Expected a Swift HybridObject base.`)
     }
     const baseName = getHybridObjectName(base.name)
-    protocolBaseClasses.push(`${baseName.HybridTSpec}_protocol`)
     classBaseClasses.push(`${baseName.HybridTSpec}_base`)
   }
-  const conformanceProtocols = spec.protocolConformances.map(
-    (conformance) => conformance.protocol
-  )
-  protocolBaseClasses.push(...conformanceProtocols)
-  // The public spec protocol inherits these protocols.
-  const conformanceImports = spec.protocolConformances
-    .map((conformance) => getProtocolConformanceImport(conformance, 'public'))
-    .filter((conformanceImport) => conformanceImport != null)
+  const conformanceImports = getProtocolConformanceImports(conformances)
   const hasBaseClass = classBaseClasses.length > 0
   let wrapperAccessorModifiers = spec.allowInheritance ? 'open' : 'public final'
   if (hasBaseClass) {

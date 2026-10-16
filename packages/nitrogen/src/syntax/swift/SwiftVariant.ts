@@ -1,4 +1,3 @@
-import { getSwiftConformanceCode } from './getSwiftConformanceCode.js'
 import { createSwiftConverter, getSwiftConverter } from './SwiftConverter.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { capitalizeName, indent } from '../../utils.js'
@@ -7,13 +6,18 @@ import type { SourceFile } from '../SourceFile.js'
 import type { SwiftVariantType } from './types/SwiftVariantType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 import { getImportsCode } from '../getImportCode.js'
-import { getSwiftImports } from './getSwiftImports.js'
+import {
+  getProtocolConformanceImports,
+  getSwiftImports,
+} from './getSwiftImports.js'
 import { SwiftOutPointerType } from './types/SwiftOutPointerType.js'
 
 export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
   const variantType = type.type
   const swiftEnumName = variantType.getAliasName('swift')
-  const conformance = getSwiftConformanceCode(type)
+  const conformances = type.getProtocolConformances()
+  const protocolNames = conformances.map((conformance) => conformance.name)
+  const conformancePrefix = protocolNames.length > 0 ? ': ' : ''
   const imports = getSwiftImports(variantType.variants, 'public')
   const enumCases = variantType.cases
     .map(([label, v]) => {
@@ -63,6 +67,7 @@ public borrowing func get${name}() -> ${swiftType.getCode('swift', { context: 'r
   const jsSignature = variantType.variants.map((t) => t.kind).join(' | ')
 
   const swiftImports = getImportsCode([
+    ...getProtocolConformanceImports(conformances),
     ...imports,
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
   ])
@@ -77,7 +82,7 @@ ${swiftImports}
  * JS type: \`${jsSignature}\`
  */
 @frozen
-public enum ${swiftEnumName}${conformance} {
+public enum ${swiftEnumName}${conformancePrefix}${protocolNames.join(', ')} {
   ${indent(enumCases, '  ')}
 }
 
@@ -94,7 +99,7 @@ public extension ${swiftEnumName} {
 
 // Raw Swift storage keeps associated values containing imported C++ types exportable.
 @_expose(Cxx)
-public struct ${swiftEnumName}_cxx${conformance} {
+public struct ${swiftEnumName}_cxx${conformancePrefix}${protocolNames.join(', ')} {
   let value: ${swiftEnumName}
 
   init(_ value: ${swiftEnumName}) {

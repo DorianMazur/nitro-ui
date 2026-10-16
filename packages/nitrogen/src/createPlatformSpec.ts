@@ -211,11 +211,14 @@ function getHybridObjectSpec(
 
   let constructor: Constructor | undefined
   if (constructorParameters != null) {
+    const swiftProtocolConformances =
+      options.language === 'swift' ? options.protocolConformances : []
     const constructedType = new HybridObjectType(
       name,
       language,
       bases.map((base) => new HybridObjectType(base)),
-      config
+      config,
+      swiftProtocolConformances
     )
     constructor = new Constructor(
       getHybridObjectName(name).HybridTSpec,

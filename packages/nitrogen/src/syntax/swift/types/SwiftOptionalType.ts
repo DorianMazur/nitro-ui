@@ -7,6 +7,7 @@ import { getSwiftGenericImport } from '../getSwiftGenericImport.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftOptionalType extends OptionalType implements SwiftType {
   override readonly wrappingType: SwiftType
@@ -23,6 +24,10 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
 
   get isSendable(): boolean {
     return this.wrappingType.isSendable
+  }
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return []
   }
 
   get isReferenceType(): boolean {

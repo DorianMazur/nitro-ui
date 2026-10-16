@@ -22,6 +22,7 @@ import { TupleType } from './types/TupleType.js'
 import {
   isSomeHybridObject,
   isDirectlyAnyHybridObject,
+  getHybridObjectPlatformsForType,
   type Language,
 } from '../getPlatformSpecs.js'
 import { AnyHybridObjectType } from './types/AnyHybridObjectType.js'
@@ -420,7 +421,16 @@ export function createType(
       const baseHybrids = baseTypes.filter((b) => b instanceof HybridObjectType)
       const sourceConfig =
         getHybridObjectNitroModuleConfig(type) ?? NitroConfig.current
-      return new HybridObjectType(typename, language, baseHybrids, sourceConfig)
+      const iosOptions = getHybridObjectPlatformsForType(type).ios
+      const swiftProtocolConformances =
+        iosOptions?.language === 'swift' ? iosOptions.protocolConformances : []
+      return new HybridObjectType(
+        typename,
+        language,
+        baseHybrids,
+        sourceConfig,
+        swiftProtocolConformances
+      )
     } else if (type.isInterface()) {
       // It is an `interface T { ... }`, which is a `struct`
       const symbol = type.getAliasSymbol() ?? type.getSymbol()

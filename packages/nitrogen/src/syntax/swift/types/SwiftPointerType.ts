@@ -3,6 +3,7 @@ import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import type { GetCodeOptions } from '../../types/Type.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 /**
  * A raw pointer that carries a bridge value across the C++ boundary when Swift
@@ -66,6 +67,10 @@ export abstract class SwiftPointerType implements SwiftType {
     return []
   }
   getExtraFiles(): SourceFile[] {
+    return []
+  }
+
+  getProtocolConformances(): ProtocolConformance[] {
     return []
   }
 }

@@ -21,6 +21,7 @@ import {
 } from '../ImportedCxxRecord.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 import { SwiftNamedType } from './SwiftNamedType.js'
 import { SwiftPromiseType } from './SwiftPromiseType.js'
 import type { SwiftResultType } from './SwiftResultType.js'
@@ -82,6 +83,10 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   }
   readonly isHashable = false
   readonly isSendable = false
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return []
+  }
 
   get isReferenceType(): boolean {
     return false

@@ -10,6 +10,7 @@ import {
   type ImportedCxxRecord,
 } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 /** A result introduced when lowering a Swift method, accessor or callback. */
 export class SwiftResultType implements SwiftType {
@@ -131,6 +132,10 @@ using ${this.specializationName} = ${this.getCode('c++', { context: 'value' })};
     return imports
   }
   getExtraFiles(): SourceFile[] {
+    return []
+  }
+
+  getProtocolConformances(): ProtocolConformance[] {
     return []
   }
 }

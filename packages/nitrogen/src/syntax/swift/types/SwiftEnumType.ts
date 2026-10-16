@@ -8,6 +8,7 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftEnumType extends EnumType implements SwiftType {
   constructor(readonly type: EnumType) {
@@ -23,6 +24,14 @@ export class SwiftEnumType extends EnumType implements SwiftType {
 
   readonly isHashable = true
   readonly isSendable = true
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return [
+      { name: 'CaseIterable' },
+      { name: 'Sendable' },
+      { name: 'CustomStringConvertible' },
+    ]
+  }
 
   get isReferenceType(): boolean {
     return false

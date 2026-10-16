@@ -9,6 +9,7 @@ import {
   type ImportedCxxRecord,
 } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftErrorType extends ErrorType implements SwiftType {
   override get isEquatable(): boolean {
@@ -18,6 +19,10 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
 
   readonly isHashable = false
   readonly isSendable = true
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return []
+  }
 
   get isReferenceType(): boolean {
     return false

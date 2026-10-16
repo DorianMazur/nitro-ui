@@ -5,11 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+
+
 /**
  * Represents the JS union `ModifierKey`.
  */
 @_expose(Cxx)
-public enum ModifierKey: Int32, CaseIterable, Sendable {
+public enum ModifierKey: Int32, CaseIterable, Sendable, CustomStringConvertible {
   case `command` = 0
   case `alternate` = 1
   case `control` = 2
@@ -55,10 +57,8 @@ public extension ModifierKey {
         return "shift"
     }
   }
-}
 
-extension ModifierKey: CustomStringConvertible {
-  public var description: String {
+  var description: String {
     return stringValue
   }
 }

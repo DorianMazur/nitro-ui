@@ -5,11 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+
+
 /**
  * Represents the JS union `ResponseType`.
  */
 @_expose(Cxx)
-public enum ResponseType: Int32, CaseIterable, Sendable {
+public enum ResponseType: Int32, CaseIterable, Sendable, CustomStringConvertible {
   case `basic` = 0
   case `cors` = 1
   case `default` = 2
@@ -65,10 +67,8 @@ public extension ResponseType {
         return "opaqueredirect"
     }
   }
-}
 
-extension ResponseType: CustomStringConvertible {
-  public var description: String {
+  var description: String {
     return stringValue
   }
 }

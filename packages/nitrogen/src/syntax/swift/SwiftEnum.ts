@@ -4,9 +4,16 @@ import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftEnumType } from './types/SwiftEnumType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
+import { getImportsCode } from '../getImportCode.js'
+import { getProtocolConformanceImports } from './getSwiftImports.js'
 
 export function createSwiftEnumBridge(type: SwiftEnumType): SourceFile[] {
   const enumType = type.type
+  const protocolConformances = type.getProtocolConformances()
+  const protocolNames = protocolConformances.map((conformance) => conformance.name)
+  const baseTypes = ['Int32', ...protocolNames]
+  const protocolImports = getProtocolConformanceImports(protocolConformances)
+  const imports = getImportsCode(protocolImports)
   const enumCases = enumType.enumMembers.map(
     (m) => `case \`${toLowerCamelCase(m.name)}\` = ${m.value}`,
   )
@@ -26,11 +33,13 @@ case .${toLowerCamelCase(m.name)}:
   const swiftCode = `
 ${createFileMetadataString(`${enumType.enumName}.swift`)}
 
+${imports}
+
 /**
  * Represents the JS ${enumType.jsType} \`${enumType.enumName}\`.
  */
 @_expose(Cxx)
-public enum ${enumType.enumName}: Int32, CaseIterable, Sendable {
+public enum ${enumType.enumName}: ${baseTypes.join(', ')} {
   ${indent(enumCases.join('\n'), '  ')}
 
   public static func fromRawValue(_ value: Int32) -> Self {
@@ -59,10 +68,8 @@ public extension ${enumType.enumName} {
       ${indent(toStringCases.join('\n'), '      ')}
     }
   }
-}
 
-extension ${enumType.enumName}: CustomStringConvertible {
-  public var description: String {
+  var description: String {
     return stringValue
   }
 }

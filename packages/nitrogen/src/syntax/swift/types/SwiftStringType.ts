@@ -5,10 +5,15 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import { StringType } from '../../types/StringType.js'
 import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftStringType extends StringType implements SwiftType {
   readonly isHashable = true
   readonly isSendable = true
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return []
+  }
 
   get isReferenceType(): boolean {
     return false

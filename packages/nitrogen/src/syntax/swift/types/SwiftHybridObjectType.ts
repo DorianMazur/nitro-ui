@@ -15,6 +15,7 @@ import type { SourceImport } from '../../SourceFile.js'
 import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 import { SwiftRetainedPointerType } from './SwiftRetainedPointerType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftHybridObjectType
   extends HybridObjectType
@@ -30,9 +31,53 @@ export class SwiftHybridObjectType
       type.hybridObjectName,
       type.implementationLanguage,
       baseTypes,
-      type.sourceConfig
+      type.sourceConfig,
+      type.swiftProtocolConformances
     )
     this.baseTypes = baseTypes
+  }
+
+  getProtocolConformances(): ProtocolConformance[] {
+    const conformances: ProtocolConformance[] = [
+      {
+        name: 'HybridObject',
+        requiredImport: {
+          language: 'swift',
+          name: 'NitroModulesAppleSwift',
+          access: 'public',
+        },
+      },
+    ]
+    for (const base of this.baseTypes) {
+      const name = getHybridObjectName(base.hybridObjectName)
+      const conformance: ProtocolConformance = {
+        name: `${name.HybridTSpec}_protocol`,
+      }
+      if (base.sourceConfig.isExternalConfig) {
+        conformance.requiredImport = {
+          language: 'swift',
+          name: base.sourceConfig.getIosModuleName(),
+          access: 'public',
+        }
+      }
+      conformances.push(conformance)
+    }
+    for (const protocol of this.swiftProtocolConformances) {
+      const conformance: ProtocolConformance = { name: protocol.protocol }
+      let module = protocol.module
+      if (module == null && this.sourceConfig.isExternalConfig) {
+        module = this.sourceConfig.getIosModuleName()
+      }
+      if (module != null) {
+        conformance.requiredImport = {
+          language: 'swift',
+          name: module,
+          access: 'public',
+        }
+      }
+      conformances.push(conformance)
+    }
+    return conformances
   }
 
   get name(): string {

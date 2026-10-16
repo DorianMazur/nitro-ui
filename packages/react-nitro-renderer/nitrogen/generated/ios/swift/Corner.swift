@@ -5,11 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+
+
 /**
  * Represents the JS union `Corner`.
  */
 @_expose(Cxx)
-public enum Corner: Int32, CaseIterable, Sendable {
+public enum Corner: Int32, CaseIterable, Sendable, CustomStringConvertible {
   case `topleft` = 0
   case `topright` = 1
   case `bottomleft` = 2
@@ -55,10 +57,8 @@ public extension Corner {
         return "bottomRight"
     }
   }
-}
 
-extension Corner: CustomStringConvertible {
-  public var description: String {
+  var description: String {
     return stringValue
   }
 }

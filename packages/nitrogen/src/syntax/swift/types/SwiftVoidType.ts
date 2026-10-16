@@ -1,6 +1,7 @@
 import type { CppHelper } from '../../c++/CppHelper.js'
 import { VoidType } from '../../types/VoidType.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftVoidType extends VoidType implements SwiftType {
   override get isEquatable(): boolean {
@@ -29,5 +30,9 @@ export class SwiftVoidType extends VoidType implements SwiftType {
   // https://github.com/swiftlang/swift/pull/93293.
   getClangImporterName(): string {
     return 'Void'
+  }
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return []
   }
 }

@@ -1,4 +1,3 @@
-import { getSwiftConformanceCode } from './getSwiftConformanceCode.js'
 import { createSwiftConverter } from './SwiftConverter.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
@@ -6,15 +5,21 @@ import type { SourceFile } from '../SourceFile.js'
 import type { SwiftRecordType } from './types/SwiftRecordType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 import { getImportsCode } from '../getImportCode.js'
-import { getSwiftImports } from './getSwiftImports.js'
+import {
+  getProtocolConformanceImports,
+  getSwiftImports,
+} from './getSwiftImports.js'
 
 export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
   const swiftStructName = type.name
-  const conformance = getSwiftConformanceCode(type)
+  const conformances = type.getProtocolConformances()
+  const protocolNames = conformances.map((conformance) => conformance.name)
+  const conformancePrefix = protocolNames.length > 0 ? ': ' : ''
   const swiftKeyType = type.keyType
   const swiftValueType = type.valueType
   const swiftDictionaryType = type.type.getCode('swift', { context: 'property' })
   const swiftImports = getImportsCode([
+    ...getProtocolConformanceImports(conformances),
     ...getSwiftImports([type.type, swiftKeyType, swiftValueType], 'public'),
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
     { language: 'swift', name: 'CxxStdlib', access: 'internal' },
@@ -38,7 +43,7 @@ ${createFileMetadataString(`${swiftStructName}.swift`)}
 ${swiftImports}
 
 @_expose(Cxx)
-public struct ${swiftStructName}${conformance} {
+public struct ${swiftStructName}${conformancePrefix}${protocolNames.join(', ')} {
   private var storage: ${swiftDictionaryType}
   public var dictionary: ${swiftDictionaryType} { storage }
 

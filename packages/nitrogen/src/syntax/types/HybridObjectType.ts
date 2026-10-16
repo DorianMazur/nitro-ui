@@ -1,4 +1,5 @@
 import { type NitroConfig } from '../../config/NitroConfig.js'
+import type { SwiftProtocolConformance } from 'nitro-modules'
 import type { Language } from '../../getPlatformSpecs.js'
 import { getForwardDeclaration } from '../c++/getForwardDeclaration.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
@@ -15,12 +16,14 @@ export class HybridObjectType implements Type {
   readonly implementationLanguage: Language
   readonly baseTypes: HybridObjectType[]
   readonly sourceConfig: NitroConfig
+  readonly swiftProtocolConformances: SwiftProtocolConformance[]
 
   constructor(
     hybridObjectName: string,
     implementationLanguage: Language,
     baseTypes: HybridObjectType[],
-    sourceConfig: NitroConfig
+    sourceConfig: NitroConfig,
+    swiftProtocolConformances?: SwiftProtocolConformance[]
   )
   constructor(spec: HybridObjectSpec)
   constructor(
@@ -30,6 +33,7 @@ export class HybridObjectType implements Type {
           implementationLanguage: Language,
           baseTypes: HybridObjectType[],
           sourceConfig: NitroConfig,
+          swiftProtocolConformances?: SwiftProtocolConformance[],
         ]
       | [HybridObjectSpec]
   ) {
@@ -40,18 +44,22 @@ export class HybridObjectType implements Type {
       this.implementationLanguage = spec.language
       this.sourceConfig = spec.config
       this.baseTypes = spec.baseTypes.map((b) => new HybridObjectType(b))
+      this.swiftProtocolConformances =
+        spec.language === 'swift' ? spec.protocolConformances : []
     } else {
       const [
         hybridObjectName,
         implementationLanguage,
         baseTypes,
         sourceConfig,
+        swiftProtocolConformances = [],
       ] = args
 
       this.hybridObjectName = hybridObjectName
       this.implementationLanguage = implementationLanguage
       this.baseTypes = baseTypes
       this.sourceConfig = sourceConfig
+      this.swiftProtocolConformances = swiftProtocolConformances
     }
 
     if (this.hybridObjectName.startsWith('__')) {

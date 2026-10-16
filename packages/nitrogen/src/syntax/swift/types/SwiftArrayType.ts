@@ -7,6 +7,7 @@ import { getSwiftGenericImport } from '../getSwiftGenericImport.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftArrayType extends ArrayType implements SwiftType {
   override readonly itemType: SwiftType
@@ -23,6 +24,10 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
 
   get isSendable(): boolean {
     return this.itemType.isSendable
+  }
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return []
   }
 
   get isReferenceType(): boolean {

@@ -10,6 +10,7 @@ import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 import { SwiftNamedType } from './SwiftNamedType.js'
 
 export class SwiftStructType extends StructType implements SwiftType {
@@ -39,6 +40,14 @@ export class SwiftStructType extends StructType implements SwiftType {
 
   get isSendable(): boolean {
     return this.properties.every((property) => property.isSendable)
+  }
+
+  getProtocolConformances(): ProtocolConformance[] {
+    const conformances: ProtocolConformance[] = []
+    if (this.isEquatable) conformances.push({ name: 'Equatable' })
+    if (this.isHashable) conformances.push({ name: 'Hashable' })
+    if (this.isSendable) conformances.push({ name: 'Sendable' })
+    return conformances
   }
 
   get isReferenceType(): boolean {

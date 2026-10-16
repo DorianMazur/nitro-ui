@@ -10,6 +10,7 @@ import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftRecordType extends RecordType implements SwiftType {
   override readonly keyType: SwiftType
@@ -52,6 +53,14 @@ export class SwiftRecordType extends RecordType implements SwiftType {
 
   get isSendable(): boolean {
     return this.keyType.isSendable && this.valueType.isSendable
+  }
+
+  getProtocolConformances(): ProtocolConformance[] {
+    const conformances: ProtocolConformance[] = []
+    if (this.isEquatable) conformances.push({ name: 'Equatable' })
+    if (this.isHashable) conformances.push({ name: 'Hashable' })
+    if (this.isSendable) conformances.push({ name: 'Sendable' })
+    return conformances
   }
 
   get isReferenceType(): boolean {

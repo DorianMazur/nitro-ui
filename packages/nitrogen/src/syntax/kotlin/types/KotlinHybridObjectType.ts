@@ -21,7 +21,8 @@ export class KotlinHybridObjectType
       type.hybridObjectName,
       type.implementationLanguage,
       type.baseTypes,
-      type.sourceConfig
+      type.sourceConfig,
+      type.swiftProtocolConformances
     )
   }
 

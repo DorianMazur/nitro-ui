@@ -5,10 +5,15 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import { AnyJSONType } from '../../types/AnyJSONType.js'
 import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
   readonly isHashable = true
   readonly isSendable = true
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return []
+  }
 
   get isReferenceType(): boolean {
     return false

@@ -1,4 +1,3 @@
-import { getSwiftConformanceCode } from './getSwiftConformanceCode.js'
 import { createSwiftConverter, getSwiftConverter } from './SwiftConverter.js'
 import { capitalizeName, indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
@@ -6,13 +5,18 @@ import type { SourceFile } from '../SourceFile.js'
 import type { SwiftStructType } from './types/SwiftStructType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 import { getImportsCode } from '../getImportCode.js'
-import { getSwiftImports } from './getSwiftImports.js'
+import {
+  getProtocolConformanceImports,
+  getSwiftImports,
+} from './getSwiftImports.js'
 
 export function createSwiftStructBridge(
   swiftType: SwiftStructType
 ): SourceFile[] {
   const structType = swiftType.type
-  const conformance = getSwiftConformanceCode(swiftType)
+  const conformances = swiftType.getProtocolConformances()
+  const protocolNames = conformances.map((conformance) => conformance.name)
+  const conformancePrefix = protocolNames.length > 0 ? ': ' : ''
   const swiftProperties = structType.properties.map(
     (p) => `public let ${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`
   )
@@ -38,6 +42,7 @@ public borrowing func get${capitalizeName(p.escapedName)}_cxx() -> ${p.getCode('
 `.trim()
   })
   const swiftImports = getImportsCode([
+    ...getProtocolConformanceImports(conformances),
     ...getSwiftImports(
       [...structType.properties, ...swiftType.properties],
       'public'
@@ -56,7 +61,7 @@ ${createFileMetadataString(`${structType.structName}.swift`)}
 ${swiftImports}
 
 @_expose(Cxx)
-public struct ${structType.structName}${conformance} {
+public struct ${structType.structName}${conformancePrefix}${protocolNames.join(', ')} {
   ${indent(swiftProperties.join('\n'), '  ')}
 
   public init(${swiftInitializerParameters}) {

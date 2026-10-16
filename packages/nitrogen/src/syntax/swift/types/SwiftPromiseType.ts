@@ -13,6 +13,7 @@ import {
 } from '../ImportedCxxRecord.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 import { SwiftBorrowedPointerType } from './SwiftBorrowedPointerType.js'
 import { indent } from '../../../utils.js'
 
@@ -30,6 +31,10 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   }
   readonly isHashable = false
   readonly isSendable = true
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return []
+  }
 
   get isReferenceType(): boolean {
     return false

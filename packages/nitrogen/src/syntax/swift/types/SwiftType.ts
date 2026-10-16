@@ -3,6 +3,7 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { Type, TypeContext } from '../../types/Type.js'
 import type { ImportedCxxRecord } from '../ImportedCxxRecord.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 /** A concrete Swift representation used by C++ JSI converters. */
 export interface SwiftType extends Type {
@@ -12,6 +13,12 @@ export interface SwiftType extends Type {
   readonly isHashable: boolean
   /** Whether the public Swift API type conforms to Sendable, before bridge conversion. */
   readonly isSendable: boolean
+  /**
+   * Protocols to declare on this type's generated Swift declaration.
+   * Existing types such as String return [], even when they satisfy the capability flags above.
+   * Imported bridge specializations have their own extension conformances.
+   */
+  getProtocolConformances(): ProtocolConformance[]
   readonly requiredCppHelpers: CppHelper[]
   /** Header imports may forward-declare types; implementations need their definitions. */
   getRequiredImports(

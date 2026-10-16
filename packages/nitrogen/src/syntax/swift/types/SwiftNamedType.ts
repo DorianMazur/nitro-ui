@@ -5,6 +5,7 @@ import { NamedWrappingType } from '../../types/NamedWrappingType.js'
 import type { TypeContext } from '../../types/Type.js'
 import type { ImportedCxxRecord } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 export class SwiftNamedType
   extends NamedWrappingType<SwiftType>
@@ -16,6 +17,10 @@ export class SwiftNamedType
 
   get isSendable(): boolean {
     return this.type.isSendable
+  }
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return this.type.getProtocolConformances()
   }
 
   get isReferenceType(): boolean {

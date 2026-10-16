@@ -8,6 +8,7 @@ import {
   type ImportedCxxRecord,
 } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import type { ProtocolConformance } from '../ProtocolConformance.js'
 
 // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
 // https://github.com/swiftlang/swift/pull/93293.
@@ -59,6 +60,11 @@ export class SwiftDirectType implements SwiftType {
         return false
     }
   }
+
+  getProtocolConformances(): ProtocolConformance[] {
+    return []
+  }
+
   get isReferenceType(): boolean {
     return false
   }
