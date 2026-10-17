@@ -15,6 +15,7 @@
     "!lib/*.tsbuildinfo",
     "src",
     "Sources",
+    "scripts/symbolicate-stack.py",
     "Package.swift",
     "README.md"
   ],

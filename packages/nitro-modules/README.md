@@ -182,6 +182,51 @@ this prototype preserves Hermes bytecode locations and truncation notices.
 See Apple's guides to [building with debugging information](https://developer.apple.com/documentation/xcode/building-your-app-to-include-debugging-information)
 and [locating matching symbol files](https://developer.apple.com/documentation/xcode/locating-a-missing-debug-symbol-file).
 
+### Symbolicating a captured stack
+
+Save the explicit fields below as `error.json`. Error properties are
+non-enumerable, so `JSON.stringify(error)` alone does not include them:
+
+```js
+console.log(JSON.stringify({
+  name: error.name,
+  message: error.message,
+  stackFrames: error.stackFrames,
+}))
+```
+
+On macOS with Xcode command-line tools installed, run the included utility from
+the repository:
+
+```sh
+python3 packages/nitro-modules/scripts/symbolicate-stack.py error.json \
+  --dsym /path/to/App.xcarchive/dSYMs/App.app.dSYM
+```
+
+For an installed package, use
+`node_modules/nitro-modules/scripts/symbolicate-stack.py`. Repeat `--dsym` for
+additional native libraries. The script accepts a bare frame array too, or reads
+JSON from stdin when the input path is omitted.
+
+The utility checks each binary UUID with `dwarfdump` before calling `atos`.
+Unmatched frames keep their recorded symbol and offset. JS frames and boundary
+labels stay in their original order. The command prints a symbolicated stack;
+it does not change the captured error. For example, a Swift frame from the
+external probe resolves from:
+
+```text
+    at $s16swift_stack_test0A6OriginyyF (swift_stack_test+0x64b)
+```
+
+to:
+
+```text
+    at swiftOrigin() (in swift_stack_test) (swift_stack_test.swift:6)
+```
+
+C++ frames can resolve to `.cpp` locations in the same output. Missing dSYMs,
+missing line tables, or optimized-away calls still limit what can be recovered.
+
 ### Trade-offs and alternatives
 
 - Capturing JS and native boundaries costs time on successful calls. A local
