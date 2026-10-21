@@ -11,7 +11,7 @@ export type PropSetter<Target, Props extends object> = (
  */
 export function groupPropSetter<Target, Props extends object>(
   propNames: readonly (keyof Props)[],
-  setter: (target: Target, props: Props) => void,
+  setter: PropSetter<Target, Props>,
 ): PropSetter<Target, Props> {
   return (target, props, propName, previousProps) => {
     for (const groupedPropName of propNames) {
@@ -21,7 +21,7 @@ export function groupPropSetter<Target, Props extends object>(
         continue;
       }
       if (propName === groupedPropName) {
-        setter(target, props);
+        setter(target, props, propName, previousProps);
       }
       return;
     }

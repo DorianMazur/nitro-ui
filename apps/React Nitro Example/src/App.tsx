@@ -10,6 +10,7 @@ import {
   LongPressGestureRecognizer,
   type Point3D,
 } from "react-nitro-renderer";
+import { createViewValue } from "../../../packages/react-nitro-renderer/src/animations/ViewValue";
 
 const appData = new Array(50).fill("Example Text");
 
@@ -26,6 +27,8 @@ export function App() {
     };
     return [longPress];
   }, []);
+
+  const opacity = createViewValue(1);
 
   return (
     <View
@@ -45,7 +48,7 @@ export function App() {
         }}
         style={{
           backgroundColor: 0xff0000ff,
-          opacity: 0.5,
+          opacity: opacity,
           borderColor: 0x0000ffff,
           cornerRadius: 10,
           maskedCorners: ["topLeft", "topRight"],

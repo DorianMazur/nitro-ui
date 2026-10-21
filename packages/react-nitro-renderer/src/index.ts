@@ -1,6 +1,8 @@
 export * from './types/ReactNitroReconcilerHostConfig'
 export { Application, ViewController, Window, WindowScene } from './hybrids'
 export * from './components/View'
+export type { ViewValue } from './animations/ViewValue'
+export type { ViewValueProps } from './animations/ViewValueProps'
 export type { Point3D, CornerCurve } from './specs/View.nitro'
 export type { Corner } from './specs/Corner'
 export * from './components/Text'

@@ -1,13 +1,13 @@
 import { applyYogaProps } from "./YogaPropSetters";
 import { applyStyleProps } from "./StylePropSetters";
-import type { StyleProps } from "./components/View";
+import type { ViewValueStyleProps } from "./components/View";
 import type { GestureRecognizer } from "./specs/Gestures/GestureRecognizer.nitro";
 import type { YogaStyleProps } from "./types/YogaStyleProps";
 import type { View } from "./specs/View.nitro";
 
 export type ViewProps = {
   layout?: YogaStyleProps;
-  style?: StyleProps;
+  style?: ViewValueStyleProps;
 
   // Gestures:
   gestureRecognizers?: (view: View) => GestureRecognizer[];
