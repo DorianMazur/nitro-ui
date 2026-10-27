@@ -1,0 +1,3 @@
+{
+  "imports": { "#nitro/*": "./.build/shared/javascript/*.cjs" }
+}

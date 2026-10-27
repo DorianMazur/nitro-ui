@@ -1,0 +1,6 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["repro", "base"],
+  "ios": { "iosModuleName": "ReproBase" },
+  "android": { "androidNamespace": ["repro", "base"], "androidCxxLibName": "ReproBase" }
+}
