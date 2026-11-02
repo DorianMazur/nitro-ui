@@ -12,8 +12,9 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   private let load: LoadFunc
   private let allowCaching: Bool
-  // The host enters on the main thread; async state updates stay on MainActor.
   private var cachedPromise: (any Promise<any HybridImageSpec>)?
+  // dispose() advances this so an older load's completion cannot clear
+  // the cached promise of a load started afterward.
   private var cacheGeneration = 0
 
   init(loadFunc: LoadFunc, allowCaching: Bool = true) throws {
@@ -24,8 +25,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   func dispose() {
     cachedPromise = nil
-    // An older load must not clear the cache after disposal.
-    cacheGeneration &+= 1
+    cacheGeneration += 1
   }
 
   func loadImage() throws -> any Promise<any HybridImageSpec> {

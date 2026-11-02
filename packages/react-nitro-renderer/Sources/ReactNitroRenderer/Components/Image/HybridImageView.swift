@@ -73,7 +73,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   private func updateImage() throws {
-    willHide()
+    dropImage()
     imageLoader = nil
     if resetImageBeforeLoad {
       view.image = nil
@@ -86,7 +86,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     case .second(let loader):
       imageLoader = loader
       if view.window != nil {
-        try willShow()
+        try requestImage()
       }
     case nil:
       view.image = nil
@@ -94,6 +94,14 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   func willShow() throws {
+    try requestImage()
+  }
+
+  func willHide() {
+    dropImage()
+  }
+
+  private func requestImage() throws {
     imageTask?.cancel()
     guard let imageLoader else { return }
     let promise = try imageLoader.loadImage()
@@ -110,7 +118,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     }
   }
 
-  func willHide() {
+  private func dropImage() {
     imageTask?.cancel()
     imageTask = nil
     if imageLoader != nil {
@@ -119,7 +127,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   func dispose() {
-    willHide()
+    dropImage()
     imageLoader = nil
     image = nil
     needsImageUpdate = false
