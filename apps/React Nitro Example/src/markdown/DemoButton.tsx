@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { TapGestureRecognizer, Text } from 'react-nitro-renderer'
+import { demoColors } from './demoColors'
 
 export function DemoButton({ label, onPress }: { label: string; onPress: () => void }) {
   const createGesture = useCallback(() => {
@@ -11,7 +12,7 @@ export function DemoButton({ label, onPress }: { label: string; onPress: () => v
   return (
     <Text
       layout={{ paddingHorizontal: 14, paddingVertical: 12, marginRight: 8 }}
-      style={{ backgroundColor: 0xe7eaf0ff, cornerRadius: 10 }}
+      style={{ backgroundColor: demoColors.control, cornerRadius: 10 }}
       gestureRecognizers={createGesture}
     >
       {label}

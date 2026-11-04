@@ -1,6 +1,7 @@
 import { Markdown } from 'react-nitro-markdown'
 import { ScrollView, ScrollViewContent, Text, View, useSafeAreaInsets } from 'react-nitro-renderer'
 import { DemoButton } from './DemoButton'
+import { demoColors } from './demoColors'
 import { demoReply } from './demoReply'
 import { useSimulatedReply } from './useSimulatedReply'
 
@@ -15,7 +16,7 @@ export function MarkdownDemoScreen() {
   return (
     <View
       layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}
-      style={{ backgroundColor: 0xf7f8faff }}
+      style={{ backgroundColor: demoColors.screen }}
     >
       <View layout={{ flexDirection: 'row', padding: 16 }}>
         <DemoButton label={startLabel} onPress={reply.start} />
@@ -27,13 +28,13 @@ export function MarkdownDemoScreen() {
         <ScrollViewContent layout={{ paddingHorizontal: 16, paddingBottom: 24 }}>
           <View
             layout={{ padding: 16, marginBottom: 20 }}
-            style={{ backgroundColor: 0xe7eaf0ff, cornerRadius: 16 }}
+            style={{ backgroundColor: demoColors.userMessage, cornerRadius: 16 }}
           >
             <Markdown markdown={'**You**\n\nShow me what a streaming Markdown reply can look like.'} />
           </View>
           <View
             layout={{ padding: 16 }}
-            style={{ backgroundColor: 0xffffffff, cornerRadius: 16 }}
+            style={{ backgroundColor: demoColors.assistantMessage, cornerRadius: 16 }}
           >
             <Markdown markdown={reply.markdown} streaming={incomplete} animateReveal />
           </View>
