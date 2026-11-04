@@ -70,6 +70,21 @@ when the view must be fully transparent.
 Public reports describe [zero-scale transform interpolation failures](https://stackoverflow.com/questions/25964224/cgaffinetransformscale-not-working-with-zero-scale)
 and [immediate disappearance when animating to zero](https://stackoverflow.com/questions/75793513/uiview-animation-downscale-instantly-hides-the-view).
 
+## Following new content
+
+Use `followBottom` for a chat or log that grows over time:
+
+```tsx
+<ScrollView followBottom>
+  <ScrollViewContent>{messages}</ScrollViewContent>
+</ScrollView>
+```
+
+The view scrolls smoothly as content grows. Dragging pauses following so earlier
+content stays readable. Releasing within 44 points of the bottom resumes it.
+Enabling the prop scrolls to the bottom; omitting it leaves scrolling manual.
+Reduce Motion disables the scroll animation.
+
 ## Bundled images
 
 Import an SVG, PNG, JPG, or JPEG from JavaScript and pass it directly to `Image`:

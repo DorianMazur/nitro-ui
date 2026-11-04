@@ -1,6 +1,14 @@
 {
-  "originHash" : "d526a7bad5d29ba55d9c03318d1798c5bf8fb3ff5a7bcca8dc7a6fa9ba00a871",
+  "originHash" : "6431bd60f1e59a6def20457891473e750c5f90da2927e0154b233ef332b88138",
   "pins" : [
+    {
+      "identity" : "enriched-markdown-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hannojg/enriched-markdown-ios.git",
+      "state" : {
+        "revision" : "a27f5a403448a235304ddf3220968463a3ddffe6"
+      }
+    },
     {
       "identity" : "simdutf-swift",
       "kind" : "remoteSourceControl",
