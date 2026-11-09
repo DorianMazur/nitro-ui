@@ -12,10 +12,7 @@ final class HybridMarkdownView: HybridMarkdownViewSpec {
 
   var blocks: [String] {
     get { return view.state.blocks }
-    set {
-      guard view.state.blocks != newValue else { return }
-      view.state.blocks = newValue
-    }
+    set { view.state.setBlocks(newValue) }
   }
 
   var selectable: Bool {
@@ -28,10 +25,7 @@ final class HybridMarkdownView: HybridMarkdownViewSpec {
 
   var animateReveal: Bool {
     get { return view.state.animateReveal }
-    set {
-      guard view.state.animateReveal != newValue else { return }
-      view.state.animateReveal = newValue
-    }
+    set { view.state.setAnimateReveal(newValue) }
   }
 
   func addOnContentHeightChangedListener(listener: any Callback<Double, Void>) -> ListenerSubscription {

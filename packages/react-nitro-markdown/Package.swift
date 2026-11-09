@@ -30,7 +30,7 @@ let package = Package(
     .package(path: "../nitro-core"),
     .package(path: "../react-nitro-renderer"),
     .package(path: "../react-nitro-hermes"),
-    .package(url: "https://github.com/hannojg/enriched-markdown-ios.git", revision: "a27f5a403448a235304ddf3220968463a3ddffe6"),
+    .package(url: "https://github.com/hannojg/enriched-markdown-ios.git", revision: "f22cea1d1f6d6ae20d953a31daf5f026d3bdcb84"),
   ],
   targets: [
     .target(

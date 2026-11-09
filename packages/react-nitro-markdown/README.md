@@ -13,7 +13,8 @@ import { Markdown } from 'react-nitro-markdown'
 Pass the growing original message to `markdown`. Keep `streaming` enabled while
 the reply is incomplete, including while paused. Set it to false when the reply
 finishes to release its remaining blocks. With `animateReveal`, newly displayed
-blocks reveal line by line through a soft gradient. It defaults to false.
+blocks reveal line by line through a soft gradient, in reading order. Each block
+waits until the preceding block is fully visible. It defaults to false.
 
 The display buffers unfinished blocks so text is laid out before it is revealed.
 This trades the earliest partial words for stable paragraphs, headings, code,
@@ -29,8 +30,9 @@ parses and constructs attributed text on its own background queues. Finished
 blocks keep their native views. A top-aligned geometry container prevents the
 hosting view from centering content while its measured height reaches Yoga.
 
-The gradient starts after actual native text layout. Core Animation moves a mask
-across the laid-out lines without changing text storage or triggering per-frame
+One native reveal sequence belongs to each reply and resets when that reply is
+replaced. The gradient starts after actual native text layout. Core Animation
+moves a mask across the laid-out lines without changing text storage or triggering per-frame
 JavaScript updates. Reduce Motion displays each block immediately. The native
 initial-reveal extension lives in the pinned Enriched Markdown dependency.
 There is one rendering path; the earlier repair and incomplete-row filter have
