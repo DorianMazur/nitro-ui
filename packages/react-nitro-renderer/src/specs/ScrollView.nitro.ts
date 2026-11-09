@@ -21,6 +21,7 @@ export declare class ScrollView extends View {
    * Dragging pauses following. Releasing within 44 points of the bottom resumes it.
    * Enabling this scrolls to the bottom. Respects Reduce Motion.
    * @default false
+   * @platform iOS
    */
   followBottom: boolean
 }
