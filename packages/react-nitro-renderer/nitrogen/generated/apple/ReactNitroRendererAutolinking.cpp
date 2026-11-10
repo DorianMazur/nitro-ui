@@ -20,6 +20,8 @@
 #include <ReactNitroRenderer/private/HybridImageViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridListViewSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridPrototypeDataSourceSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridPrototypeRowSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpecSwift.hpp>
@@ -46,6 +48,8 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.ImageView", HybridImageViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Label", HybridLabelSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ListView", HybridListViewSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.PrototypeDataSource", HybridPrototypeDataSourceSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.PrototypeRow", HybridPrototypeRowSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Screen", HybridScreenSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollView", HybridScrollViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollViewContent", HybridScrollViewContentSpecSwift::Class::get());

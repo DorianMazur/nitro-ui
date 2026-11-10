@@ -82,6 +82,14 @@ namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 namespace ReactNitroRenderer { class HybridListViewSpec_cxx; }
 // Forward declaration of `ListItemDescriptor` to properly resolve imports.
 namespace ReactNitroRenderer { class ListItemDescriptor; }
+// Forward declaration of `HybridPrototypeDataSourceSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridPrototypeDataSourceSpec_cxx; }
+// Forward declaration of `HybridPrototypeRowSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridPrototypeRowSpec_cxx; }
+// Forward declaration of `PrototypeRowValue` to properly resolve imports.
+namespace ReactNitroRenderer { class PrototypeRowValue; }
+// Forward declaration of `PrototypeRowUpdate` to properly resolve imports.
+namespace ReactNitroRenderer { class PrototypeRowUpdate; }
 // Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
 // Forward declaration of `Size` to properly resolve imports.
@@ -136,6 +144,10 @@ namespace margelo::nitro::renderer { class HybridImageViewSpecSwift; }
 namespace margelo::nitro::renderer { class HybridLabelSpecSwift; }
 // Forward declaration of `HybridListViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridListViewSpecSwift; }
+// Forward declaration of `HybridPrototypeDataSourceSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridPrototypeDataSourceSpecSwift; }
+// Forward declaration of `HybridPrototypeRowSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridPrototypeRowSpecSwift; }
 // Forward declaration of `HybridScreenSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScreenSpecSwift; }
 // Forward declaration of `HybridScrollViewSpecSwift` to properly resolve imports.
@@ -335,6 +347,30 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<void> callAsync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
   void callAndForget_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
   Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double create_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3)> closure);
+  using std__shared_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridPrototypeDataSourceSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridPrototypeDataSourceSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_(const std::shared_ptr<HybridObject>& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridPrototypeRowSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridPrototypeRowSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_(const std::shared_ptr<HybridObject>& value);
+  using Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double = Callback<void(double, const ::ReactNitroRenderer::HybridViewSpec_cxx&, const ::ReactNitroRenderer::HybridPrototypeRowSpec_cxx&, double)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) noexcept;
+  Promise<void> callAsync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
+  void callAndForget_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
+  Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double create_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3)> closure);
+  using Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double = Callback<void(double, const ::ReactNitroRenderer::HybridViewSpec_cxx&, const ::ReactNitroRenderer::PrototypeRowValue&, double)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) noexcept;
+  Promise<void> callAsync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
+  void callAndForget_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
+  Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double create_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3)> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridScreenSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridScreenSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridScreenSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridScreenSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_& value) {

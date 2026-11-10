@@ -171,6 +171,34 @@
         "language": "swift"
       }
     },
+    "PrototypeDataSource": {
+      "android": {
+        "implementation": {
+          "className": "HybridPrototypeDataSource"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridPrototypeDataSource"
+        },
+        "language": "swift"
+      }
+    },
+    "PrototypeRow": {
+      "android": {
+        "implementation": {
+          "className": "HybridPrototypeRow"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridPrototypeRow"
+        },
+        "language": "swift"
+      }
+    },
     "Screen": {
       "android": {
         "implementation": {

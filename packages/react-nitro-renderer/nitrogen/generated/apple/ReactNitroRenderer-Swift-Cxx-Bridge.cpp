@@ -39,6 +39,10 @@
 #include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridListViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridPrototypeDataSourceSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridPrototypeRowSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridPrototypeRowSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/PrototypeRowValue-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpecSwift.hpp>
@@ -507,6 +511,86 @@ namespace margelo::nitro::renderer::swift_bridge {
 
   Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double create_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3)> closure) {
     return Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double::make([closure = std::move(closure)](double param0, const ::ReactNitroRenderer::HybridViewSpec_cxx& param1, const swift::String& param2, double param3) -> void {
+      auto __result = borrowSwiftValue(param1, [&](const void* param1) {
+        return borrowSwiftValue(param2, [&](const void* param2) {
+          return closure(param0, param1, param2, param3);
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridPrototypeDataSourceSpecSwift>(::ReactNitroRenderer::HybridPrototypeDataSourceSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeDataSourceSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridPrototypeDataSourceSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridPrototypeDataSourceSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridPrototypeRowSpecSwift>(::ReactNitroRenderer::HybridPrototypeRowSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridPrototypeRowSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridPrototypeRowSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridPrototypeRowSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) noexcept {
+    try {
+      callback.callSync(param0, NitroModules::copySwiftValue<::ReactNitroRenderer::HybridViewSpec_cxx>(param1), NitroModules::copySwiftValue<::ReactNitroRenderer::HybridPrototypeRowSpec_cxx>(param2), param3);
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) {
+    return callback.callAsync(param0, NitroModules::copySwiftValue<::ReactNitroRenderer::HybridViewSpec_cxx>(param1), NitroModules::copySwiftValue<::ReactNitroRenderer::HybridPrototypeRowSpec_cxx>(param2), param3);
+  }
+
+  void callAndForget_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) {
+    callback.callAndForget(param0, NitroModules::copySwiftValue<::ReactNitroRenderer::HybridViewSpec_cxx>(param1), NitroModules::copySwiftValue<::ReactNitroRenderer::HybridPrototypeRowSpec_cxx>(param2), param3);
+  }
+
+  Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double create_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3)> closure) {
+    return Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__HybridPrototypeRowSpec_cxx_double::make([closure = std::move(closure)](double param0, const ::ReactNitroRenderer::HybridViewSpec_cxx& param1, const ::ReactNitroRenderer::HybridPrototypeRowSpec_cxx& param2, double param3) -> void {
+      auto __result = borrowSwiftValue(param1, [&](const void* param1) {
+        return borrowSwiftValue(param2, [&](const void* param2) {
+          return closure(param0, param1, param2, param3);
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) noexcept {
+    try {
+      callback.callSync(param0, NitroModules::copySwiftValue<::ReactNitroRenderer::HybridViewSpec_cxx>(param1), NitroModules::copySwiftValue<::ReactNitroRenderer::PrototypeRowValue>(param2), param3);
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) {
+    return callback.callAsync(param0, NitroModules::copySwiftValue<::ReactNitroRenderer::HybridViewSpec_cxx>(param1), NitroModules::copySwiftValue<::ReactNitroRenderer::PrototypeRowValue>(param2), param3);
+  }
+
+  void callAndForget_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) {
+    callback.callAndForget(param0, NitroModules::copySwiftValue<::ReactNitroRenderer::HybridViewSpec_cxx>(param1), NitroModules::copySwiftValue<::ReactNitroRenderer::PrototypeRowValue>(param2), param3);
+  }
+
+  Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double create_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3)> closure) {
+    return Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx___ReactNitroRenderer__PrototypeRowValue_double::make([closure = std::move(closure)](double param0, const ::ReactNitroRenderer::HybridViewSpec_cxx& param1, const ::ReactNitroRenderer::PrototypeRowValue& param2, double param3) -> void {
       auto __result = borrowSwiftValue(param1, [&](const void* param1) {
         return borrowSwiftValue(param2, [&](const void* param2) {
           return closure(param0, param1, param2, param3);

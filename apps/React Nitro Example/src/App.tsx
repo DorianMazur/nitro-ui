@@ -20,6 +20,7 @@ import {
 import { ImagesScreen } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
 import { ListScreen } from './ListScreen';
+import { NativeModelsScreen } from './NativeModelsScreen';
 
 type Routes = {
   Home: undefined
@@ -28,6 +29,7 @@ type Routes = {
   TextInput: undefined
   Images: undefined
   List: undefined
+  NativeModels: undefined
 }
 
 const Stack = createStackNavigator<Routes>();
@@ -167,6 +169,7 @@ function HomeScreen() {
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
+          <Item text="Native Models" onTap={() => navigation.push('NativeModels')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -183,6 +186,7 @@ export function App() {
         <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
         <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
         <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
+        <Stack.Screen name="NativeModels" component={NativeModelsScreen} options={{ title: 'Native Models' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

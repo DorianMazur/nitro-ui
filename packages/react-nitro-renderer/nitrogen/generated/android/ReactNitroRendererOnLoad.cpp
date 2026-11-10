@@ -30,6 +30,10 @@
 #include <ReactNitroRenderer/private/JHybridLabelSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridListViewSpec.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
+#include <ReactNitroRenderer/private/JHybridPrototypeDataSourceSpec.hpp>
+#include <ReactNitroRenderer/private/JHybridPrototypeRowSpec.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__shared_ptr_HybridPrototypeRowSpec__double.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__PrototypeRowValue_double.hpp>
 #include <ReactNitroRenderer/private/JHybridScreenSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridScrollViewSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridScrollViewContentSpec.hpp>
@@ -64,6 +68,10 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridLabelSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridListViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::registerNatives();
+    margelo::nitro::renderer::JHybridPrototypeDataSourceSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JHybridPrototypeRowSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__shared_ptr_HybridPrototypeRowSpec__double::registerNatives();
+    margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__PrototypeRowValue_double::registerNatives();
     margelo::nitro::renderer::JHybridScreenSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridScrollViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridScrollViewContentSpec::CxxPart::registerNatives();
@@ -85,6 +93,8 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.ImageView", JHybridImageViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Label", JHybridLabelSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ListView", JHybridListViewSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.PrototypeDataSource", JHybridPrototypeDataSourceSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.PrototypeRow", JHybridPrototypeRowSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Screen", JHybridScreenSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollView", JHybridScrollViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollViewContent", JHybridScrollViewContentSpec::Class::get());

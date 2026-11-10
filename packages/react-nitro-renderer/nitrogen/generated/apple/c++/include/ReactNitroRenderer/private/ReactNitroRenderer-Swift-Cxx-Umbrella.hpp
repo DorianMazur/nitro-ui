@@ -77,6 +77,10 @@
 #include <ReactNitroRenderer/private/HybridLabelSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridListViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/ListItemDescriptor-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridPrototypeDataSourceSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridPrototypeRowSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/PrototypeRowValue-Swift.hpp>
+#include <ReactNitroRenderer/private/PrototypeRowUpdate-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/Size-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpec_cxx-Swift.hpp>
