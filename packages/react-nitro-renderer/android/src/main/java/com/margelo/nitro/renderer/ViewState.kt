@@ -69,8 +69,9 @@ class ViewState(
       val y = location[1]
       val top = maxOf(0, insets.top - y)
       val left = maxOf(0, insets.left - x)
-      val bottom = maxOf(0, y + view.height - root.height + insets.bottom)
-      val right = maxOf(0, x + view.width - root.width + insets.right)
+      // Scaling changes a view's position but not its size, so a scaled view can seem to end past the window.
+      val bottom = maxOf(0, minOf(y + view.height - root.height, 0) + insets.bottom)
+      val right = maxOf(0, minOf(x + view.width - root.width, 0) + insets.right)
       val scale = density.toDouble()
       return EdgeInsets(top / scale, right / scale, bottom / scale, left / scale)
     }
