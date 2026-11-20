@@ -6,14 +6,16 @@ tags: kotlin, android, hybrid-object, native, implementation, annotations, Keep,
 
 # Skill: Implementing HybridObjects in Kotlin
 
-Covers Steps 8–9 (Kotlin path): creating the Kotlin implementation class that extends the Nitrogen-generated Android spec.
+Covers creating the Kotlin implementation class that extends the Nitrogen-generated Android spec.
 
 ## Quick Pattern
 
 **Incorrect** — missing required annotations:
 ```kotlin
 class HybridMath : HybridMathSpec() {
-  override fun add(a: Double, b: Double) = a + b
+  companion object : HybridMathSpec.Companion {
+    override fun add(a: Double, b: Double) = a + b
+  }
 }
 ```
 
@@ -22,20 +24,22 @@ class HybridMath : HybridMathSpec() {
 @Keep
 @DoNotStrip
 class HybridMath : HybridMathSpec() {
-  override fun add(a: Double, b: Double): Double = a + b
+  companion object : HybridMathSpec.Companion {
+    override fun add(a: Double, b: Double): Double = a + b
+  }
 }
 ```
 
 ## When to Use
 
 - Implementing the Android side of a Nitro module in Kotlin
-- When the spec uses `{ android: 'kotlin' }`
+- When the spec uses `@Android({ language: 'kotlin', ... })`
 - After Nitrogen has generated `HybridMathSpec.kt`
 
 ## Prerequisites
 
 - Nitrogen has generated `HybridMathSpec.kt`, usually in `nitrogen/generated/android/kotlin/com/margelo/nitro/<namespace>/`
-- `nitro.json` has an Android autolinking entry with `"language": "kotlin"` and `"implementationClassName": "HybridMath"`
+- The spec's `@Android(...)` decorator has `language: 'kotlin'` and `implementation: { className: 'HybridMath' }`
 
 ## Step-by-Step
 
@@ -53,7 +57,7 @@ This is the abstract class your implementation must extend. Do not edit it.
 touch android/src/main/java/com/margelo/nitro/math/HybridMath.kt
 ```
 
-The package must match `androidNamespace` from `nitro.json`.
+The package must match `android.namespace` from `nitro.json`.
 
 ### 3. Write the implementation class
 
@@ -67,24 +71,29 @@ import com.facebook.proguard.annotations.DoNotStrip
 @DoNotStrip
 class HybridMath : HybridMathSpec() {
 
-  // Synchronous method
-  override fun add(a: Double, b: Double): Double = a + b
+  // Static members and the constructor live in the companion object
+  companion object : HybridMathSpec.Companion {
+    override fun constructor() = HybridMath()
 
-  override fun subtract(a: Double, b: Double): Double = a - b
+    // Synchronous method
+    override fun add(a: Double, b: Double): Double = a + b
 
-  // Async method using Promise
-  override fun calculateFibonacci(n: Double): Promise<Double> {
-    return Promise.async {
-      var a = 0.0; var b = 1.0
-      for (i in 2..n.toInt()) {
-        val temp = a + b; a = b; b = temp
+    override fun subtract(a: Double, b: Double): Double = a - b
+
+    // Async method using Promise
+    override fun calculateFibonacci(n: Double): Promise<Double> {
+      return Promise.async {
+        var a = 0.0; var b = 1.0
+        for (i in 2..n.toInt()) {
+          val temp = a + b; a = b; b = temp
+        }
+        b
       }
-      b
     }
-  }
 
-  // Readonly property
-  override val pi: Double = Math.PI
+    // Readonly property
+    override val pi: Double = Math.PI
+  }
 
   // Read-write property
   override var precision: Double = 6.0
@@ -101,7 +110,7 @@ class HybridMath : HybridMathSpec() {
 ### 5. Verify using canonical Kotlin reference
 
 For any type uncertainty, consult the canonical Kotlin test implementation:
-[HybridTestObjectKotlin.kt](https://github.com/mrousavy/nitro/blob/main/packages/react-native-nitro-test/android/src/main/java/com/margelo/nitro/test/HybridTestObjectKotlin.kt)
+[HybridTestObjectKotlin.kt](https://github.com/margelo/nitro/blob/v1/tests/standalone/nitro-test/android/src/main/java/com/margelo/nitro/test/HybridTestObjectKotlin.kt)
 
 ## Code Examples
 
@@ -112,21 +121,20 @@ For any type uncertainty, consult the canonical Kotlin test implementation:
 | `number` | `Double` | Always `Double` |
 | `string` | `String` | |
 | `boolean` | `Boolean` | |
-| `bigint` (signed) | `Long` | |
-| `bigint` (unsigned) | `ULong` | Critical: `ULong`, not `Long` |
+| `Int64` (from `nitro-core`) | `Long` | Signed JS `bigint` |
+| `UInt64` (from `nitro-core`) | `ULong` | Critical: `ULong`, not `Long` |
 | `number[]` | `DoubleArray` | Primitive array — NOT `Array<Double>` |
 | `T[]` (non-number) | `Array<T>` | e.g. `Array<String>`, `Array<Person>` |
 | `Promise<T>` | `Promise<T>` | Use `Promise.async { }` or `Promise.parallel { }` |
 | `Promise<void>` | `Promise<Unit>` | Kotlin `Unit`, not `Void` |
 | `T \| undefined` | `T?` | Kotlin nullable |
-| `(x: T) => void` | `(T) -> Unit` | Lambda type, no `@escaping` needed |
-| `() => T` | `() -> T` | |
-| `ArrayBuffer` | `ArrayBuffer` | From nitro-modules core |
-| `AnyMap` | `AnyMap` | From nitro-modules core |
+| `(x: T) => void` | `Callback<(x: T) -> Unit>` | Call it like a function after `import com.margelo.nitro.core.invoke` |
+| `() => T` | `Callback<() -> T>` | |
+| `ArrayBuffer` | `ArrayBuffer` | From `nitro-core` |
+| `AnyJSON` | `AnyJSON` | From `nitro-core` |
 | `Record<string, T>` | `Map<String, T>` | |
 | `HybridObject` | `HybridSpec` | Kotlin class, no `shared_ptr` |
 | `null` / `NullType` | `NullType` | `NullType.NULL` constant |
-| `Date` | `java.time.Instant` | |
 
 ### Async with Promise
 
@@ -198,20 +206,20 @@ internal suspend fun <T> Task<T>.await(): T {
 
 ### Accessing Android Context
 
-Use `NitroModules.applicationContext` to get the `ReactApplicationContext` as it can be accessed anywhere in your hybrid objects. Always access it lazily via a property — never store it in a field, as it can be null during initialization.
+Use `AndroidHost.context.applicationContext` to get the application `Context` as it can be accessed anywhere in your hybrid objects. Always access it lazily via a property — never store it in a field, as `AndroidHost.context` throws until the React Nitro Activity attaches.
 
 ```kotlin
 import android.content.Context
 import android.content.SharedPreferences
-import com.margelo.nitro.NitroModules
+import com.margelo.nitro.renderer.AndroidHost
 
 @Keep
 @DoNotStrip
 class HybridStorage : HybridStorageSpec() {
 
-  // Lazily access context — throws if not yet set
-  private val context: ReactApplicationContext
-    get() = NitroModules.applicationContext ?: throw Error("No ApplicationContext set!")
+  // Lazily access context — throws if the Activity has not attached yet
+  private val context: Context
+    get() = AndroidHost.context.applicationContext
 
   // Use context to get system services or app storage
   private val sharedPreferences: SharedPreferences
@@ -224,18 +232,24 @@ class HybridStorage : HybridStorageSpec() {
   override fun setString(key: String, value: String) {
     sharedPreferences.edit().putString(key, value).apply()
   }
+
+  companion object : HybridStorageSpec.Companion {
+    override fun constructor() = HybridStorage()
+  }
 }
 ```
 
 **Rules:**
-- Always use `get()` — never `val context = NitroModules.applicationContext` at class level, it may be null at construction time
-- Always null-check with `?: throw Error(...)` so failures are explicit, not silent NPEs
-- `ReactApplicationContext` is a subclass of Android `Context` — use it for `getSharedPreferences`, `getSystemService`, file access, etc.
+- Always use `get()` — never `val context = AndroidHost.context.applicationContext` at class level, it throws before the Activity attaches
+- Always take `.applicationContext` — `AndroidHost.context` itself wraps the current Activity
+- Use the application `Context` for `getSharedPreferences`, `getSystemService`, file access, etc.
 
 ### Using callbacks
 
 ```kotlin
-override fun compute(input: Double, onResult: (Double) -> Unit) {
+import com.margelo.nitro.core.invoke
+
+override fun compute(input: Double, onResult: Callback<(result: Double) -> Unit>) {
   val result = input * 2.0
   onResult(result)
 }
@@ -313,9 +327,11 @@ Examples:
 ## Common Pitfalls
 
 - **Missing `@Keep` or `@DoNotStrip`** — The class will be removed in release builds, causing crashes
-- **Wrong package name** — Must match `com.margelo.nitro.<androidNamespace>` from `nitro.json`
-- **`Long` vs `ULong`** — TypeScript `bigint` with `uint64` maps to `ULong` not `Long`
+- **Wrong package name** — Must match `com.margelo.nitro.<android.namespace>` from `nitro.json`
+- **`Long` vs `ULong`** — `UInt64` maps to `ULong`, `Int64` to `Long`
 - **Not overriding all abstract members** — Kotlin will fail to compile if any abstract member is missing
+- **Missing `companion object`** — Every implementation class needs `companion object : HybridMathSpec.Companion`, even without statics. Statics and `override fun constructor()` go there
+- **Calling a `Callback` without `import com.margelo.nitro.core.invoke`** — JS callbacks arrive as `Callback<...>`, not Kotlin lambdas. Create native ones with `Callback.native { ... }`
 - **`Promise<void>` vs `Promise<Unit>`** — Kotlin uses `Unit`, not `void`. Always `Promise<Unit>` for void async methods
 - **`Array<Double>` vs `DoubleArray`** — Number arrays use `DoubleArray` (primitive), other types use `Array<T>`
 - **`Promise.async` vs `Promise.parallel`** — Use `async` for IO/coroutine work, `parallel` for CPU-bound sync work
@@ -325,8 +341,8 @@ Examples:
 - **Expanding single-expression lambdas** — Keep simple maps/flatMaps inline with `it`, such as `formats.map { it.toMLKitFormat() }`, unless the lambda is nested or shorthand would be ambiguous.
 - **Using `runBlocking` in generated entry points** — Do not block JS-facing methods or properties; expose a `Promise<T>` method or listener instead
 - **Modeling variants with nullable clusters** — Use distinct TypeScript/Nitro variants so Kotlin receives non-null related fields
-- **Storing `NitroModules.applicationContext` in a field** — It can be null at construction time; always access it via a `get()` property
-- **Not null-checking `applicationContext`** — Always use `?: throw Error("No ApplicationContext set!")` to fail explicitly
+- **Storing `AndroidHost.context` in a field** — It throws before the Activity attaches; always access it via a `get()` property
+- **Using `AndroidHost.context` without `.applicationContext`** — It wraps the current Activity; take `.applicationContext` from it
 - **Letting one HybridObject file absorb every helper** — Split extensions, adapters, converters, and listeners into named files. `Hybrid*` implementation files must not contain extension `fun`/`val`/`var` declarations at all, even private ones.
 - **Inlining platform preflight logic in factories** — Do not bury permission checks, manifest validation, service availability checks, or hardware capability guards inside `Hybrid*Factory` methods. Put them in focused helper files and keep the caller short.
 - **Turning factories into native implementation dumps** — Do not place ML Kit/CameraX builder adapters, barcode mapping, companion converters, scanner option adapters, or session helper types below `Hybrid*Factory`. The factory should orchestrate named helpers from separate files.
@@ -337,8 +353,7 @@ Examples:
 
 ## Related Skills
 
-- [kotlin](../../kotlin/SKILL.md) — General Kotlin API, nullability, coroutine, and threading guidance
-- [native-nitrogen-codegen.md](native-nitrogen-codegen.md) — Must generate specs before implementing
-- [spec-nitro-json.md](spec-nitro-json.md) — Configure `"kotlin"` in autolinking
+- `kotlin` — General Kotlin API, nullability, coroutine, and threading guidance
+- [spec-hybrid-object.md](spec-hybrid-object.md) — Configure `language: 'kotlin'` in the platform decorators, then run `bun run react-nitro prepare` to generate specs before implementing
 - [native-implement-swift.md](native-implement-swift.md) — iOS Swift counterpart
 - [native-implement-cpp.md](native-implement-cpp.md) — C++ cross-platform alternative
