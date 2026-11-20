@@ -76,6 +76,13 @@ Pair with `swift` when implementing or reviewing Swift-backed HybridObjects, AVF
 - If the native API exposes only one delegate/callback but the JS API is a repeated event, prefer multiplexing internally and exposing additive listeners unless doing so would be unsafe or too expensive for the hot path.
 - Mark a callback `Inline<(...) => ...>` when native code calls it only during the current native call, such as `forEachRow(callback: Inline<(row: Row) => void>): void`. If native code needs to keep the callback or call it from another thread, use a regular callback; calling `escape()` on an `Inline` callback every time loses the optimization.
 - For native views, follow [react-nitro-native-code](../react-nitro-native-code/SKILL.md). React Nitro views extend the renderer's native `View` spec and register through the renderer.
+- Layer hooks and React components over the imperative core; do not make hooks the only API.
+- Keep Nitro specs explicit. Put defaults, presets, and convenience adapters in hooks or utilities when that avoids optional native branches.
+- Capability objects: expose readonly native state and support checks.
+- Lifecycle objects: expose `dispose()`, `isValid`, `memorySize`, and cheap observed state when they own native buffers or resources.
+- Provide sync and async variants only when both are genuinely useful, for example a blocking conversion and an async conversion.
+- Use named option structs for one-shot operations that bundle progress callbacks, such as capture or recording options.
+- Use package and folder structure as namespace. Add prefixes only when the unprefixed type name is ambiguous at package-root import sites.
 - Follow `api-design` for naming, platform abstraction, sync/async boundaries, listener cleanup, errors, variants, TypeScript facades, and JSDoc contracts.
 
 ## Nitro Native Implementation Rules
