@@ -6,36 +6,36 @@ tags: c++, hybrid-object, native, implementation, cpp, cross-platform, namespace
 
 # Skill: Implementing HybridObjects in C++
 
-Covers Steps 8–9 (C++ path): creating the C++ implementation class that inherits from the Nitrogen-generated spec.
+Covers creating the C++ implementation class that inherits from the Nitrogen-generated spec.
 
 ## Quick Pattern
 
 Implement in a separate file that inherits from the generated spec:
 ```cpp
-// cpp/HybridMath.hpp
+// android/src/main/cpp/include/HybridMath.hpp
 #pragma once
-#include "HybridMathSpec.hpp"
+#include <Math/HybridMathSpec.hpp>
 
-namespace margelo::nitro::math {
+namespace margelo::nitro::app::math {
   class HybridMath final : public HybridMathSpec {
   public:
-    HybridMath() : HybridObject(TAG) {}
-    double add(double a, double b) override;
+    HybridMath() = default;
+    static double add(double a, double b);
   };
 }
 ```
 
 ## When to Use
 
-- When the spec uses `{ ios: 'cpp'; android: 'cpp' }` (shared C++ implementation)
+- When the spec sets `language: 'c++'` in both `@iOS(...)` and `@Android(...)` (shared C++ implementation)
 - When implementing platform-agnostic logic that runs on both iOS and Android
 - When performance or code-sharing across platforms is critical
 - When C++ code needs to call the public generated spec API of a Swift/Kotlin-implemented HybridObject passed in from TypeScript
 
 ## Prerequisites
 
-- Nitrogen has generated `HybridMathSpec.hpp`, usually in `nitrogen/generated/shared/c++/`
-- `nitro.json` has `"all": { "language": "c++", "implementationClassName": "HybridMath" }` in the autolinking block
+- Nitrogen has generated `HybridMathSpec.hpp`, usually in `nitrogen/generated/shared/c++/include/<ModuleName>/`
+- Both platform decorators have `language: 'c++'` and `implementation: { className: 'HybridMath', include: '"HybridMath.hpp"' }`
 
 ## Mixed-Language Object Graphs
 
@@ -44,15 +44,18 @@ C++ HybridObjects can accept HybridObjects implemented in Swift/Kotlin and call 
 Example spec shape:
 
 ```typescript
-export interface PlatformContext
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', implementation: { className: 'HybridPlatformContext' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridPlatformContext' } })
+export declare class PlatformContext extends HybridObject {
+  public constructor()
   getTemporaryDirectory(): string
   writeFile(content: ArrayBuffer, path: string): Promise<void>
 }
 
-export interface StorageFactory
-  extends HybridObject<{ ios: 'c++'; android: 'c++' }> {
-  createStorage(context: PlatformContext): Storage
+@iOS({ language: 'c++', implementation: { className: 'HybridStorageFactory', include: '"HybridStorageFactory.hpp"' } })
+@Android({ language: 'c++', implementation: { className: 'HybridStorageFactory', include: '"HybridStorageFactory.hpp"' } })
+export declare class StorageFactory extends HybridObject {
+  static createStorage(context: PlatformContext): Storage
 }
 ```
 
@@ -67,58 +70,55 @@ Do not assume Swift/Kotlin can directly consume C++-implemented HybridObjects un
 ### 1. Locate the generated spec
 
 ```
-nitrogen/generated/shared/c++/HybridMathSpec.hpp   ← abstract base class
+nitrogen/generated/shared/c++/include/Math/HybridMathSpec.hpp   ← abstract base class
 ```
 
 ### 2. Create the implementation header
 
 ```bash
-touch cpp/HybridMath.hpp
+touch android/src/main/cpp/include/HybridMath.hpp
 ```
 
 ```cpp
-// cpp/HybridMath.hpp
+// android/src/main/cpp/include/HybridMath.hpp
 #pragma once
-#include "HybridMathSpec.hpp"
+#include <Math/HybridMathSpec.hpp>
 
-namespace margelo::nitro::math {
+namespace margelo::nitro::app::math {
 
   class HybridMath final : public HybridMathSpec {
   public:
-    HybridMath() : HybridObject(TAG) {}
+    HybridMath() = default;
 
   public:
-    // Implement all pure virtual methods from the generated spec
-    double add(double a, double b) override;
-    double subtract(double a, double b) override;
-    std::shared_ptr<Promise<double>> calculateFibonacci(double n) override;
+    // Static methods and properties are plain `static` members, not overrides
+    static double add(double a, double b);
+    static double subtract(double a, double b);
+    static Promise<double> calculateFibonacci(double n);
+    static double getPi();
 
-    // Properties
-    double getPi() override;
+    // Implement all pure virtual methods from the generated spec
     double getPrecision() override;
     void setPrecision(double precision) override;
 
   private:
     double _precision = 6.0;
-
-  public:
-    inline static const char* TAG = "Math";
   };
 
-} // namespace margelo::nitro::math
+} // namespace margelo::nitro::app::math
 ```
 
 ### 3. Create the implementation source file
 
 ```bash
-touch cpp/HybridMath.cpp
+touch android/src/main/cpp/HybridMath.cpp
 ```
 
 ```cpp
-// cpp/HybridMath.cpp
+// android/src/main/cpp/HybridMath.cpp
 #include "HybridMath.hpp"
 
-namespace margelo::nitro::math {
+namespace margelo::nitro::app::math {
 
   double HybridMath::add(double a, double b) {
     return a + b;
@@ -128,7 +128,7 @@ namespace margelo::nitro::math {
     return a - b;
   }
 
-  std::shared_ptr<Promise<double>> HybridMath::calculateFibonacci(double n) {
+  Promise<double> HybridMath::calculateFibonacci(double n) {
     return Promise<double>::async([n]() -> double {
       if (n <= 1) return n;
       double a = 0, b = 1;
@@ -153,28 +153,17 @@ namespace margelo::nitro::math {
     _precision = precision;
   }
 
-} // namespace margelo::nitro::math
+} // namespace margelo::nitro::app::math
 ```
 
-### 4. Register in CMakeLists.txt
+### 4. Add to the build
 
-Add the implementation file to `android/CMakeLists.txt`:
-
-```cmake
-add_library(
-  NitroMath
-  SHARED
-  ../nitrogen/generated/shared/c++/HybridMathSpec.cpp
-  ../cpp/HybridMath.cpp   # ← add this
-)
-```
-
-Current Nitro projects usually include generated C++ through `nitrogen/generated/android/<ModuleName>+autolinking.cmake`; prefer that generated CMake include when present instead of manually listing each generated source.
+Android compiles every `.cpp` file in `android/src/main/cpp/`, with headers in `android/src/main/cpp/include/`, so new files need no build changes. On iOS, C++ files cannot go in `ios/`; add a C++ target to the module's `Package.swift` as shown in [spec-hybrid-object.md](spec-hybrid-object.md).
 
 ### 5. Verify using canonical type reference
 
 For any type uncertainty, consult the canonical C++ test implementation:
-[HybridTestObjectCpp.cpp](https://github.com/mrousavy/nitro/blob/main/packages/react-native-nitro-test/cpp/HybridTestObjectCpp.cpp)
+[HybridTestObjectCpp.cpp](https://github.com/margelo/nitro/blob/v1/tests/standalone/nitro-test/cpp/HybridTestObjectCpp.cpp)
 
 ## Code Examples
 
@@ -185,21 +174,20 @@ For any type uncertainty, consult the canonical C++ test implementation:
 | `number` | `double` | Always `double`, never `float` |
 | `string` | `const std::string&` (param) / `std::string` (return) | |
 | `boolean` | `bool` | |
-| `bigint` (signed) | `int64_t` | |
-| `bigint` (unsigned) | `uint64_t` | |
+| `Int64` (from `nitro-core`) | `int64_t` | Signed JS `bigint` |
+| `UInt64` (from `nitro-core`) | `uint64_t` | Unsigned JS `bigint` |
 | `T[]` | `std::vector<T>` | e.g. `std::vector<double>`, `std::vector<std::string>` |
-| `Promise<T>` | `std::shared_ptr<Promise<T>>` | Use `Promise<T>::async(lambda)` |
-| `Promise<void>` | `std::shared_ptr<Promise<void>>` | |
+| `Promise<T>` | `Promise<T>` | Use `Promise<T>::async(lambda)` |
+| `Promise<void>` | `Promise<void>` | |
 | `T \| undefined` | `std::optional<T>` | |
 | `T \| U` | `std::variant<T, U>` | e.g. `std::variant<std::string, double>` |
-| `(x: T) => void` | `std::function<void(T)>` | |
-| `() => T` | `std::function<T()>` | |
-| `ArrayBuffer` | `std::shared_ptr<ArrayBuffer>` | |
-| `AnyMap` / `Record` | `std::shared_ptr<AnyMap>` | Nitro's generic map type |
+| `(x: T) => void` | `Callback<void(T)>` | Parameters are `const Callback<void(T)>&`; call it like a function |
+| `() => T` | `Callback<T()>` | |
+| `ArrayBuffer` | `ArrayBuffer` | Parameters are `const ArrayBuffer&` |
+| `AnyJSON` (from `nitro-core`) | `AnyJSON` | UTF-8 JSON in `stringRepresentation` |
 | `Record<string, T>` | `std::unordered_map<std::string, T>` | For simple typed maps |
 | `HybridObject` | `std::shared_ptr<HybridSpec>` | e.g. `std::shared_ptr<HybridMathSpec>` |
 | `null` / `NullType` | `NullType` | Use `nitro::null` constant |
-| `Date` | `std::chrono::system_clock::time_point` | |
 
 ### Throwing errors
 
@@ -215,7 +203,7 @@ double HybridMath::divide(double a, double b) {
 ### Callback parameter
 
 ```cpp
-void HybridMath::compute(double input, std::function<void(double)> onResult) {
+void HybridMath::compute(double input, const Callback<void(double)>& onResult) {
   double result = input * 2;
   onResult(result);
 }
@@ -233,7 +221,7 @@ Treat repeated executor, queue, platform, callback, and JS/Nitro runtime hops as
 
 Do not fix lifecycle, readiness, or race bugs with `sleep_for`, `usleep`, timers, extra executor hops, or calling the same native method twice. Use an explicit Promise, callback, listener event, returned configured HybridObject, state transition, or owner queue instead. Retry only for external hardware, OS service, remote service, or network uncertainty, with bounded/cancellable/idempotent behavior.
 
-Avoid manually creating or passing around `std::shared_ptr<Promise<T>>` by default. Prefer `Promise<T>::async(...)`, `Promise<T>::resolved(...)`, or `Promise<T>::rejected(...)` so the helper owns exactly-once completion. Use `Promise<T>::create()` only when bridging a native completion/callback API; keep it near the bridge, do not pass it through arbitrary helpers or session objects, and make every branch resolve or reject exactly once.
+Avoid manually creating or passing around `Promise<T>` by default. Prefer `Promise<T>::async(...)`, `Promise<T>::resolved(...)`, or `Promise<T>::rejected(...)` so the helper owns exactly-once completion. Use `Promise<T>::pending()` only when bridging a native completion/callback API; keep it near the bridge, do not pass it through arbitrary helpers or session objects, and make every branch resolve or reject exactly once.
 
 ### C++ style and organization
 
@@ -247,18 +235,17 @@ Avoid manually creating or passing around `std::shared_ptr<Promise<T>>` by defau
 
 ## Common Pitfalls
 
-- **Wrong namespace** — The namespace must match `cxxNamespace` in `nitro.json` (e.g. `margelo::nitro::math`)
-- **Forgetting `override`** — All virtual method implementations need `override`
+- **Wrong namespace** — The namespace must match `cxxNamespace` in `nitro.json` (e.g. `margelo::nitro::app::math`)
+- **Forgetting `override`** — All virtual method implementations need `override`. Static methods and properties are plain `static` members instead
 - **Using `float` instead of `double`** — Nitro uses `double` for all `number` types
-- **Inventing async return types** — Generated async methods return `std::shared_ptr<Promise<T>>`. Copy the generated signature exactly and prefer `Promise<T>::async(...)`, `Promise<T>::resolved(...)`, or `Promise<T>::rejected(...)`; use `Promise<T>::create()` only for real native completion/callback bridges.
-- **Missing `TAG` member** — Required for `HybridObject(TAG)` constructor call
+- **Inventing async return types** — Generated async methods return `Promise<T>` by value. Copy the generated signature exactly and prefer `Promise<T>::async(...)`, `Promise<T>::resolved(...)`, or `Promise<T>::rejected(...)`; use `Promise<T>::pending()` only for real native completion/callback bridges.
+- **Missing `include`** — A C++ `implementation` in the platform decorators needs `include`, the header that declares the class
 - **Letting one HybridObject file absorb every helper** — Split converters, adapters, utility functions, and platform glue into named files. The filename should still describe the file after the implementation is done.
 - **Putting trivial transforms behind vector helpers** — Prefer a one-element converter plus standard collection composition at the call site. A collection helper is justified only when the collection itself adds behavior such as deduplication or validation.
 
 ## Related Skills
 
-- [cpp](../../cpp/SKILL.md) — General C++ API, ownership, and file-organization guidance
-- [native-nitrogen-codegen.md](native-nitrogen-codegen.md) — Must generate specs before implementing
-- [spec-nitro-json.md](spec-nitro-json.md) — Configure `"c++"` in autolinking
+- `cpp` — General C++ API, ownership, and file-organization guidance
+- [spec-hybrid-object.md](spec-hybrid-object.md) — Configure `language: 'c++'` in the platform decorators, then run `bun run react-nitro prepare` to generate specs before implementing
 - [native-implement-kotlin.md](native-implement-kotlin.md) — Android Kotlin alternative
 - [native-implement-swift.md](native-implement-swift.md) — iOS Swift alternative
