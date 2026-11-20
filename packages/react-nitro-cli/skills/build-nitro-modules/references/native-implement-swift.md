@@ -6,7 +6,7 @@ tags: swift, ios, hybrid-object, native, implementation, NitroModules, protocol,
 
 # Skill: Implementing HybridObjects in Swift
 
-Covers Steps 8–9 (Swift path): creating the Swift implementation class that implements the Nitrogen-generated iOS spec protocol/base typealias.
+Covers creating the Swift implementation class that implements the Nitrogen-generated iOS spec protocol/base typealias.
 
 ## Quick Pattern
 
@@ -24,28 +24,28 @@ import Foundation
 import NitroModules
 
 final class HybridMath: HybridMathSpec {
-  func add(a: Double, b: Double) throws -> Double { a + b }
+  static func add(a: Double, b: Double) throws -> Double { a + b }
 }
 ```
 
 ## When to Use
 
 - Implementing the iOS side of a Nitro module in Swift
-- When the spec uses `{ ios: 'swift' }`
+- When the spec uses `@iOS({ language: 'swift', ... })`
 - After Nitrogen has generated `HybridMathSpec.swift`
 
 ## Prerequisites
 
-- Nitrogen has generated `HybridMathSpec.swift`, usually in `nitrogen/generated/ios/swift/`
-- `nitro.json` has an iOS autolinking entry with `"language": "swift"` and `"implementationClassName": "HybridMath"`
-- `react-native-nitro-modules` is a pod dependency
+- Nitrogen has generated `HybridMathSpec.swift`, usually in `nitrogen/generated/apple/swift/`
+- The spec's `@iOS(...)` decorator has `language: 'swift'` and `implementation: { className: 'HybridMath' }`
+- The module's `Package.swift` depends on `nitro-core`, as `bun run react-nitro module` sets it up
 
 ## Step-by-Step
 
 ### 1. Locate the generated spec
 
 ```
-nitrogen/generated/ios/swift/HybridMathSpec.swift   ← generated protocol/base spec
+nitrogen/generated/apple/swift/HybridMathSpec.swift   ← generated protocol/base spec
 ```
 
 ### 2. Create the implementation file
@@ -64,17 +64,17 @@ final class HybridMath: HybridMathSpec {
   private static let queue = DispatchQueue(label: "com.margelo.math")
 
   // Synchronous methods — most generated methods have `throws`
-  func add(a: Double, b: Double) throws -> Double {
+  static func add(a: Double, b: Double) throws -> Double {
     return a + b
   }
 
-  func subtract(a: Double, b: Double) throws -> Double {
+  static func subtract(a: Double, b: Double) throws -> Double {
     return a - b
   }
 
   // Async method returning Promise — also has `throws`
-  func calculateFibonacci(n: Double) throws -> Promise<Double> {
-    return Promise.parallel(Self.queue) {
+  static func calculateFibonacci(n: Double) throws -> any Promise<Double> {
+    return .parallel(Self.queue) {
       if n <= 1 { return n }
 
       var previous = 0.0
@@ -89,28 +89,21 @@ final class HybridMath: HybridMathSpec {
   }
 
   // Readonly property
-  var pi: Double { Double.pi }
+  static var pi: Double { Double.pi }
 
   // Read-write property
   var precision: Double = 6.0
 }
 ```
 
-### 4. Add to the podspec
+### 4. Add to the Swift package
 
-In the package podspec, ensure the implementation file and generated files are included. Current Nitro templates usually do this through `add_nitrogen_files(s)`:
-
-```ruby
-load 'nitrogen/generated/ios/NitroMath+autolinking.rb'
-add_nitrogen_files(s)
-```
-
-If the podspec manually lists source files, include `ios/**/*.{h,m,mm,swift}`, `nitrogen/generated/ios/**/*.{h,hpp,cpp,mm,swift}`, and any shared `cpp/**/*.{hpp,cpp}` files.
+The module's `Package.swift` compiles every Swift file in `ios/` together with the generated Swift, so new files need no manifest changes. C++ files cannot go in `ios/`; see [spec-hybrid-object.md](spec-hybrid-object.md) for C++ implementations.
 
 ### 5. Verify using canonical Swift reference
 
 For any type uncertainty, consult the canonical Swift test implementation:
-[HybridTestObjectSwift.swift](https://github.com/mrousavy/nitro/blob/main/packages/react-native-nitro-test/ios/HybridTestObjectSwift.swift)
+[HybridTestObjectSwift.swift](https://github.com/margelo/nitro/blob/v1/tests/standalone/nitro-test/apple/HybridTestObjectSwift.swift)
 
 ## Code Examples
 
@@ -121,36 +114,35 @@ For any type uncertainty, consult the canonical Swift test implementation:
 | `number` | `Double` | Always `Double` |
 | `string` | `String` | |
 | `boolean` | `Bool` | |
-| `bigint` (signed) | `Int64` | |
-| `bigint` (unsigned) | `UInt64` | |
+| `Int64` (from `nitro-core`) | `Int64` | Signed JS `bigint` |
+| `UInt64` (from `nitro-core`) | `UInt64` | Unsigned JS `bigint` |
 | `T[]` | `[T]` | e.g. `[Double]`, `[String]`, `[Person]` |
-| `Promise<T>` | `Promise<T>` | `Promise.parallel(queue) { }`, `Promise.async { }`, `Promise.resolved(withResult:)`, or manual `Promise()` |
-| `Promise<void>` | `Promise<Void>` | Swift `Void`, not `Unit` |
+| `Promise<T>` | `any Promise<T>` | `.parallel(queue) { }`, `.async { }`, `.resolved(with:)`, or manual `.pending()` |
+| `Promise<void>` | `any Promise<Void>` | Swift `Void`, not `Unit` |
 | `T \| undefined` | `T?` | Swift optional |
 | `T \| U` | `Variant_T_U` | Generated type, e.g. `Variant_String_Double` |
-| `(x: T) -> void` | `@escaping (T) -> Void` | Must be `@escaping` for stored callbacks |
-| `() -> T` | `@escaping () -> T` | |
+| `(x: T) -> void` | `any Callback<T, Void>` | Call it like a function: `callback(value)` |
+| `() -> T` | `any Callback<(), T>` | |
 | `ArrayBuffer` | `ArrayBuffer` | From NitroModules |
-| `AnyMap` | `AnyMap` | From NitroModules |
+| `AnyJSON` | `AnyJSON` | From NitroModules |
 | `Record<string, T>` | `[String: T]` | Swift dictionary literal syntax |
 | `HybridObject` | `any HybridSpec` | Protocol existential, e.g. `any HybridMathSpec` |
 | `null` / `NullType` | `NullType` | `.null` value |
-| `Date` | `Date` | Foundation `Date` |
 
 ### Async with Promise
 
 Choose one concurrency model for the feature before implementing it.
 
 - Keep quick, deterministic, local work synchronous. Do not introduce `Promise`, `Task`, or `DispatchQueue` for simple value construction, cached metadata, or pure transforms.
-- Use `Promise.parallel(queue)` for DispatchQueue-owned work. This fits most AVFoundation and session-style APIs because you can keep all native state mutations on one queue.
-- Use `Promise.async` only when the operation is naturally Swift `async`/`await` or Task-based from end to end.
+- Use `.parallel(queue)` for DispatchQueue-owned work. This fits most AVFoundation and session-style APIs because you can keep all native state mutations on one queue.
+- Use `.async` only when the operation is naturally Swift `async`/`await` or Task-based from end to end.
 - Avoid `.main` unless the Apple API requires it, such as UIKit/AppKit/VisionKit presentation or view mutation. Keep main-thread blocks small and move parsing, conversion, I/O, session negotiation, and CPU work to an owned queue or async API.
-- Avoid `let promise = Promise<T>()` by default. Prefer `Promise.parallel(queue)`, `Promise.async`, `Promise.resolved`, or `Promise.rejected` so the helper owns exactly-once completion. A manual Promise is only justified when bridging a native completion/delegate/callback API; keep it near the bridge, do not pass it through arbitrary helpers or session objects, and make every branch resolve or reject exactly once.
+- Avoid manual `.pending()` Promises by default. Prefer `.parallel(queue)`, `.async`, `.resolved(with:)`, or `.rejected(with:)` so the helper owns exactly-once completion. A manual Promise is only justified when bridging a native completion/delegate/callback API; keep it near the bridge, do not pass it through arbitrary helpers or session objects, and make every branch resolve or reject exactly once.
 - Treat repeated `Task`, `DispatchQueue`, actor, or JS/Nitro thread hops as an architecture smell. A HybridObject/session should own the queue/actor it works on, or cross into that owner once at the Promise, lifecycle, or native callback boundary.
 - If an operation bounces between main, background, JS, and native queues in multiple nested places, redesign the HybridObject boundary or returned lifecycle handle instead of adding more hops.
 - Do not fix lifecycle, readiness, or race bugs with `DispatchQueue.asyncAfter`, `Task.sleep`, `Thread.sleep`, timers, extra queue hops, or calling the same native method twice. Use an explicit Promise, delegate callback, listener event, returned configured HybridObject, or state transition instead. Retry only for external hardware, OS service, remote service, or network uncertainty, with bounded/cancellable/idempotent behavior.
 - Do not use `Task { @MainActor in ... }` as a generic main-thread hop from a generated Nitro method. For UIKit/VisionKit callback and delegate APIs, use a manual Promise plus direct `DispatchQueue.main.async` at the Nitro entry or callback boundary.
-- Direct `DispatchQueue.main.async` closures are recognized by Swift's actor checker for `@MainActor` calls; generic queue wrappers such as `Promise.parallel(.main)` usually are not unless their closure is explicitly typed as `@MainActor`.
+- Direct `DispatchQueue.main.async` closures are recognized by Swift's actor checker for `@MainActor` calls; generic queue wrappers such as `.parallel(.main)` usually are not unless their closure is explicitly typed as `@MainActor`.
 - If an Apple completion can return on an arbitrary queue, normalize that completion to the chosen owner queue once, close to the callback source, instead of nesting repeated main-thread hops through the workflow.
 - Do not mix Swift concurrency with `DispatchQueue.sync`, `DispatchQueue.main.sync`, `MainActor.assumeIsolated`, or `Thread.isMainThread` workarounds. If those seem necessary, use a queue-based design or change the public API boundary.
 - Never call `DispatchQueue.sync` or `DispatchQueue.main.sync` in Nitro implementation code. This is especially dangerous in generated property getters and setters because those are synchronous JS entry points.
@@ -158,46 +150,49 @@ Choose one concurrency model for the feature before implementing it.
 ```swift
 private static let cameraQueue = DispatchQueue(label: "com.margelo.camera.session")
 
-func calculateFibonacciAsync(value: Double) throws -> Promise<Int64> {
-  return Promise.parallel(Self.cameraQueue) {
+func calculateFibonacciAsync(value: Double) throws -> any Promise<Int64> {
+  return .parallel(Self.cameraQueue) {
     return try self.calculateFibonacciSync(value: value)
   }
 }
 ```
 
-Use `Promise.async` when you are intentionally wrapping Swift `async`/`await` or an API that naturally runs through `Task`.
+Use `.async` when you are intentionally wrapping Swift `async`/`await` or an API that naturally runs through `Task`.
 
 ```swift
-func loadRemoteImage(url: URL) throws -> Promise<Data> {
-  return Promise.async {
+func loadRemoteImage(url: String) throws -> any Promise<ArrayBuffer> {
+  guard let url = URL(string: url) else {
+    throw RuntimeError("Invalid URL: \(url)")
+  }
+  return .async {
     let request = URLRequest(url: url)
     let result = try await URLSession.shared.data(for: request)
-    return result.0
+    return try ArrayBuffer.copy(data: result.0)
   }
 }
 
 // Promise<Void> — void async (Swift uses Void not Unit)
-func wait(seconds: Double) throws -> Promise<Void> {
-  return Promise.async {
+func wait(seconds: Double) throws -> any Promise<Void> {
+  return .async {
     let secondsUInt64 = UInt64(seconds)
     let nanoseconds = secondsUInt64 * 1_000_000_000
     try await Task.sleep(nanoseconds: nanoseconds)
   }
 }
 
-// Promise.resolved — instant resolution with a value
-func promiseReturnsInstantly() throws -> Promise<Double> {
-  return Promise.resolved(withResult: 55.0)
+// .resolved(with:) — instant resolution with a value
+func promiseReturnsInstantly() throws -> any Promise<Double> {
+  return .resolved(with: 55.0)
 }
 
-// Promise.resolved() — instant void resolution
-func promiseThatResolvesVoidInstantly() throws -> Promise<Void> {
-  return Promise.resolved()
+// .resolved() — instant void resolution
+func promiseThatResolvesVoidInstantly() throws -> any Promise<Void> {
+  return .resolved()
 }
 
 // Promise<T?> — resolves to undefined/nil
-func promiseThatResolvesToUndefined() throws -> Promise<Double?> {
-  return Promise.resolved(withResult: nil)
+func promiseThatResolvesToUndefined() throws -> any Promise<Double?> {
+  return .resolved(with: nil)
 }
 ```
 
@@ -207,7 +202,7 @@ HybridObject methods and property access can be called synchronously from JS, in
 
 Prefer one of these patterns:
 - Keep cheap readonly state synchronous.
-- Put mutable native/session state behind a private serial `DispatchQueue`, and run mutating or fallible operations through `Promise.parallel(queue)`.
+- Put mutable native/session state behind a private serial `DispatchQueue`, and run mutating or fallible operations through `.parallel(queue)`.
 - Make operations async when they must serialize, wait for hardware/session state, or cross queues.
 - Emit listener events from the queue/thread that owns the state when callers need ongoing observations.
 - Treat locks as a last-resort synchronization primitive, not a default safety wrapper. Before adding `NSLock`, identify the concrete shared mutable values, the threads/queues that can access them concurrently, and why ownership by `MainActor`, a serial queue, a Nitro runtime/thread, or immutable snapshots is not enough.
@@ -217,7 +212,7 @@ Prefer one of these patterns:
 ### Using callbacks
 
 ```swift
-func compute(input: Double, onResult: @escaping (Double) -> Void) {
+func compute(input: Double, onResult: any Callback<Double, Void>) {
   let result = input * 2.0
   onResult(result)
 }
@@ -278,14 +273,14 @@ var status: SessionStatus {
 }
 
 // Prefer: make the queue boundary explicit.
-func getStatus() throws -> Promise<SessionStatus> {
-  return Promise.parallel(Self.cameraQueue) {
+func getStatus() throws -> any Promise<SessionStatus> {
+  return .parallel(Self.cameraQueue) {
     return self.session.status
   }
 }
 
-func setZoom(_ zoom: Double) throws -> Promise<Void> {
-  return Promise.parallel(Self.cameraQueue) {
+func setZoom(zoom: Double) throws -> any Promise<Void> {
+  return .parallel(Self.cameraQueue) {
     try self.applyZoomToCamera(zoom)
   }
 }
@@ -326,14 +321,15 @@ renderer.render(point: projectedPoint)
 - **Subclassing `NSObject` instead of the spec** — `class HybridMath: NSObject` won't satisfy the generated protocol
 - **Method signature mismatch** — Every parameter name and type must exactly match the generated spec
 - **Forgetting `throws` keyword** — Most generated methods have `throws`; check the generated spec to confirm which ones do
-- **`Promise<void>` vs `Promise<Void>`** — Swift uses `Void` (not Kotlin's `Unit`). Always `Promise<Void>`
-- **Using `Promise.async` for DispatchQueue APIs** — Prefer `Promise.parallel(queue)` for AVFoundation/session work. Use `Promise.async` for Swift `async`/`await` or Task-based APIs.
+- **`Promise<void>` vs `Promise<Void>`** — Swift uses `Void` (not Kotlin's `Unit`). Always `any Promise<Void>`
+- **Using `.async` for DispatchQueue APIs** — Prefer `.parallel(queue)` for AVFoundation/session work. Use `.async` for Swift `async`/`await` or Task-based APIs.
 - **Using `DispatchQueue.sync` or `DispatchQueue.main.sync`** — Treat synchronous queue hops as a design bug. Make the Nitro API async or event-based instead.
 - **Mixing actors and queues with escape hatches** — Do not use `MainActor.assumeIsolated`, `Thread.isMainThread`, or queue sync calls to force an async/await design onto queue-owned APIs.
-- **Callbacks without `@escaping`** — Stored/async callbacks must be `@escaping`; the generated spec will tell you
+- **Callbacks as Swift closures** — JS callbacks arrive as `any Callback<Args, Return>`, not closures. Store the `Callback` and call it like a function; create native ones with `.native { ... }`
 - **`Dictionary<String,T>` vs `[String:T]`** — Both work; `[String:T]` is the idiomatic Swift syntax
-- **`any HybridSpec` not `HybridSpec`** — In modern Swift, protocol types need the `any` keyword
-- **Not including the file in podspec** — Swift files must be in the `source_files` glob in `.podspec`
+- **`any HybridSpec` not `HybridSpec`** — In modern Swift, protocol types need the `any` keyword. The same applies to `any Promise<T>` and `any Callback<Args, Return>`
+- **Creating a HybridObject without `try`** — Generated spec base classes have `init() throws`, so write `try HybridMath()`
+- **Putting C++ files in `ios/`** — `ios/` is the module's Swift target, and SwiftPM rejects mixed Swift and C++ sources
 - **Using the `override` keyword** — Swift implementations conform to the generated spec shape; methods and properties declared by the spec must NOT use `override` (unlike the Kotlin counterpart, which does). `override` only applies when overriding a superclass member.
 - **Defaulting HybridObjects to `actor`** — JS-facing methods and properties are synchronous entry points. Prefer queue-owned state and async methods where serialization is needed.
 - **Leaking Objective-C types** — Avoid `NSDictionary`, `NSString`, `NSArray`, and `NSError` in Nitro implementation APIs unless required by an Apple API boundary.
@@ -347,8 +343,7 @@ renderer.render(point: projectedPoint)
 
 ## Related Skills
 
-- [swift](../../swift/SKILL.md) — General Swift API, concurrency, and threading guidance
-- [native-nitrogen-codegen.md](native-nitrogen-codegen.md) — Must generate specs before implementing
-- [spec-nitro-json.md](spec-nitro-json.md) — Configure `"swift"` in autolinking
+- `swift` — General Swift API, concurrency, and threading guidance
+- [spec-hybrid-object.md](spec-hybrid-object.md) — Configure `language: 'swift'` in the platform decorators, then run `bun run react-nitro prepare` to generate specs before implementing
 - [native-implement-kotlin.md](native-implement-kotlin.md) — Android Kotlin counterpart
 - [native-implement-cpp.md](native-implement-cpp.md) — C++ cross-platform alternative
