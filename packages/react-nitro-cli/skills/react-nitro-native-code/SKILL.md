@@ -3,7 +3,7 @@ name: react-nitro-native-code
 description: Build app-local iOS and Android Nitro modules and native views when a requested app feature needs native functionality missing from the installed framework or existing app modules.
 ---
 
-Implement missing native capabilities as part of the requested app feature. Inspect the installed framework APIs and existing `Modules/` first, then extend a suitable local module or create one. Use a HybridObject for JavaScript-callable services, and a renderer-native view for a platform component that React must mount and update. App lifecycle, signing, capabilities and entitlements belong in the permanent `ios/` and `android/` projects.
+Implement missing native capabilities as part of the requested app feature. Inspect the installed framework APIs and existing `Modules/` first, then extend a suitable local module or create one. Before building a component or service from scratch, look for an existing implementation to build on: platform APIs such as SwiftUI, UIKit, Jetpack Compose and Android views, established native libraries such as Swift packages and Maven artifacts, and React Native libraries whose native code can be ported. Use or port one instead of inventing your own, and say which one you chose and why. Use a HybridObject for JavaScript-callable services, and a renderer-native view for a platform component that React must mount and update. App lifecycle, signing, capabilities and entitlements belong in the permanent `ios/` and `android/` projects.
 
 ## Scaffold and implement
 
