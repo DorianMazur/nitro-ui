@@ -31,8 +31,8 @@ static std::optional<SQLiteQueryParams> copyArrayBufferParamsForBackground(const
   copiedParams.reserve(params->size());
 
   for (const auto& value : *params) {
-    if (value && std::holds_alternative<std::shared_ptr<ArrayBuffer>>(*value)) {
-      const auto& buffer = std::get<std::shared_ptr<ArrayBuffer>>(*value);
+    if (value && std::holds_alternative<ArrayBuffer>(*value)) {
+      const auto& buffer = std::get<ArrayBuffer>(*value);
       const auto copiedBuffer = ArrayBuffer::copy(buffer);
       copiedParams.push_back(copiedBuffer);
     } else {
@@ -104,7 +104,7 @@ const std::string getMigratedDocPath(DatabaseConnections& connections, const std
   return selectedPath;
 }
 
-void HybridNitroSQLite::open(const std::string& dbName, const std::optional<std::string>& location, std::optional<bool> readOnly,
+void HybridNitroSQLite::open(const std::string& dbName, const std::optional<std::string>& location, const std::optional<bool>& readOnly,
                              const std::optional<std::string>& encryptionKey) {
   validateDatabaseName(dbName);
   std::lock_guard lock(_connections.lifecycleMutex);
@@ -116,7 +116,7 @@ void HybridNitroSQLite::open(const std::string& dbName, const std::optional<std:
 }
 
 std::string HybridNitroSQLite::openConnection(const std::string& dbName, const std::optional<std::string>& location,
-                                              std::optional<bool> readOnly, const std::optional<std::string>& encryptionKey) {
+                                              const std::optional<bool>& readOnly, const std::optional<std::string>& encryptionKey) {
   validateDatabaseName(dbName);
   if (sqlite3_threadsafe() == 0) {
     throw NitroSQLiteException(NitroSQLiteExceptionType::DatabaseCannotBeOpened,
@@ -183,10 +183,10 @@ NitroSQLiteQueryResult HybridNitroSQLite::execute(const std::string& dbName, con
   return sqliteExecute(_connections.get(dbName), query, params);
 };
 
-std::shared_ptr<Promise<NitroSQLiteQueryResult>> HybridNitroSQLite::executeAsync(const std::string& dbName, const std::string& query,
-                                                                                 const std::optional<SQLiteQueryParams>& params,
-                                                                                 const std::optional<SQLiteRowBatchHandler>& onRows,
-                                                                                 std::optional<double> rowBatchId) {
+Promise<NitroSQLiteQueryResult> HybridNitroSQLite::executeAsync(const std::string& dbName, const std::string& query,
+                                                                const std::optional<SQLiteQueryParams>& params,
+                                                                const std::optional<Callback<void(SQLiteQueryResults)>>& onRows,
+                                                                const std::optional<double>& rowBatchId) {
   const auto copiedParams = copyArrayBufferParamsForBackground(params);
   SQLiteConnectionPtr connection;
   try {
@@ -195,7 +195,7 @@ std::shared_ptr<Promise<NitroSQLiteQueryResult>> HybridNitroSQLite::executeAsync
     return Promise<NitroSQLiteQueryResult>::rejected(std::current_exception());
   }
 
-  SQLiteRowBatchHandler rowBatches = onRows.value_or(nullptr);
+  SQLiteRowBatchHandler rowBatches = onRows ? SQLiteRowBatchHandler(*onRows) : nullptr;
   if (!rowBatches && rowBatchId && _rowBatchHandler) {
     rowBatches = [handler = _rowBatchHandler, id = *rowBatchId](SQLiteQueryResults rows) { (*handler)(id, std::move(rows)); };
   }
@@ -206,12 +206,12 @@ std::shared_ptr<Promise<NitroSQLiteQueryResult>> HybridNitroSQLite::executeAsync
       });
 };
 
-void HybridNitroSQLite::setRowBatchHandler(const std::function<void(double, SQLiteQueryResults)>& handler) {
+void HybridNitroSQLite::setRowBatchHandler(const Callback<void(double, SQLiteQueryResults)>& handler) {
   _rowBatchHandler = std::make_shared<const std::function<void(double, SQLiteQueryResults)>>(handler);
 }
 
 void HybridNitroSQLite::setChangeHandler(const std::string& dbName,
-                                         const std::optional<std::function<void(const std::vector<DatabaseChange>&)>>& handler) {
+                                         const std::optional<Callback<void(const std::vector<DatabaseChange>&)>>& handler) {
   const auto connection = _connections.get(dbName);
   if (!handler) {
     connection->setChangeHandler(std::nullopt);
@@ -235,8 +235,8 @@ NitroSQLiteRawQueryResult HybridNitroSQLite::executeRaw(const std::string& dbNam
   return sqliteExecuteRaw(_connections.get(dbName), query, params);
 }
 
-std::shared_ptr<Promise<NitroSQLiteRawQueryResult>> HybridNitroSQLite::executeRawAsync(const std::string& dbName, const std::string& query,
-                                                                                       const std::optional<SQLiteQueryParams>& params) {
+Promise<NitroSQLiteRawQueryResult> HybridNitroSQLite::executeRawAsync(const std::string& dbName, const std::string& query,
+                                                                      const std::optional<SQLiteQueryParams>& params) {
   const auto copiedParams = copyArrayBufferParamsForBackground(params);
   SQLiteConnectionPtr connection;
   try {
@@ -261,8 +261,8 @@ BatchQueryResult HybridNitroSQLite::executeBatch(const std::string& dbName, cons
   return BatchQueryResult(result.rowsAffected);
 };
 
-std::shared_ptr<Promise<BatchQueryResult>> HybridNitroSQLite::executeBatchAsync(const std::string& dbName,
-                                                                                const std::vector<BatchQueryCommand>& batchParams) {
+Promise<BatchQueryResult> HybridNitroSQLite::executeBatchAsync(const std::string& dbName,
+                                                               const std::vector<BatchQueryCommand>& batchParams) {
   // Convert BatchQueryCommand objects on the JS thread and copy any JS-backed
   // ArrayBuffers into native buffers before going off-thread.
   const auto commands = batchParamsToCommands(batchParams);
@@ -285,7 +285,7 @@ FileLoadResult HybridNitroSQLite::loadFile(const std::string& dbName, const std:
   return FileLoadResult(result.commands, result.rowsAffected);
 };
 
-std::shared_ptr<Promise<FileLoadResult>> HybridNitroSQLite::loadFileAsync(const std::string& dbName, const std::string& location) {
+Promise<FileLoadResult> HybridNitroSQLite::loadFileAsync(const std::string& dbName, const std::string& location) {
   SQLiteConnectionPtr connection;
   try {
     connection = _connections.get(dbName);

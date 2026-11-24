@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type {
   BatchQueryCommand,
   BatchQueryResult,
@@ -13,15 +13,29 @@ import type {
 } from './NitroSQLiteQueryResult.nitro'
 import type { NitroSQLitePreparedStatement } from './NitroSQLitePreparedStatement.nitro'
 
+export * from '#nitro/NitroSQLite'
+
 /** Native database operations exposed through `NitroSQLite.native`.
  * These calls bypass the managed connection queue. Coordinate them with any
  * transaction or pending operation on the same database yourself.
  */
-export interface NitroSQLite
-  extends HybridObject<{
-    ios: 'c++'
-    android: 'c++'
-  }> {
+@Android({
+  language: 'c++',
+  implementation: {
+    className: 'HybridNitroSQLite',
+    include: '"HybridNitroSQLite.hpp"',
+  },
+})
+@iOS({
+  language: 'c++',
+  implementation: {
+    className: 'HybridNitroSQLite',
+    include: '"HybridNitroSQLite.hpp"',
+  },
+})
+export declare class NitroSQLite extends HybridObject {
+  public constructor()
+
   /** Open a name-based default connection, creating the database unless `readOnly` is true.
    * @param dbName Database file name and default connection key.
    * @param location Directory relative to the platform database directory.

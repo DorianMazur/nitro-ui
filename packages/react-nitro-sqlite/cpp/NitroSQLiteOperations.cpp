@@ -105,9 +105,14 @@ void bindStatement(sqlite3_stmt* statement, const SQLiteQueryParams& values) {
     } else if (std::holds_alternative<std::string>(*optionalValue)) {
       const auto& stringValue = std::get<std::string>(*optionalValue);
       bindStatus = sqlite3_bind_text(statement, sqliteIndex, stringValue.c_str(), stringValue.length(), SQLITE_TRANSIENT);
-    } else if (std::holds_alternative<std::shared_ptr<ArrayBuffer>>(*optionalValue)) {
-      const auto& arrayBufferValue = std::get<std::shared_ptr<ArrayBuffer>>(*optionalValue);
-      bindStatus = sqlite3_bind_blob(statement, sqliteIndex, arrayBufferValue->data(), arrayBufferValue->size(), SQLITE_TRANSIENT);
+    } else if (std::holds_alternative<ArrayBuffer>(*optionalValue)) {
+      const auto& arrayBufferValue = std::get<ArrayBuffer>(*optionalValue);
+      if (arrayBufferValue.size() == 0) {
+        // An empty ArrayBuffer has no data pointer, and SQLite binds a null pointer as NULL.
+        bindStatus = sqlite3_bind_zeroblob(statement, sqliteIndex, 0);
+      } else {
+        bindStatus = sqlite3_bind_blob(statement, sqliteIndex, arrayBufferValue.data(), arrayBufferValue.size(), SQLITE_TRANSIENT);
+      }
     }
 
     if (bindStatus != SQLITE_OK) {
@@ -321,11 +326,8 @@ namespace {
       metadata->insert({columnName, std::move(columnMeta)});
     }
 
-    NitroSQLiteQueryResult result;
-    result.rowsAffected = sqlite3_changes(db);
-    result.insertId = static_cast<double>(sqlite3_last_insert_rowid(db));
-    result.results = SQLiteQueryResults(std::move(columnNames), std::move(rows));
-    result.metadata = std::move(metadata);
+    NitroSQLiteQueryResult result(sqlite3_changes(db), static_cast<double>(sqlite3_last_insert_rowid(db)),
+                                  SQLiteQueryResults(std::move(columnNames), std::move(rows)), std::nullopt, std::move(metadata));
     if (batchedRowCount > 0) {
       result.batchedRowCount = static_cast<double>(batchedRowCount);
     }
@@ -335,12 +337,9 @@ namespace {
   NitroSQLiteRawQueryResult executeStatementRaw(sqlite3* db, sqlite3_stmt* statement) {
     auto [columnNames, rows, _] = readStatementRows(db, statement, nullptr);
 
-    NitroSQLiteRawQueryResult result;
-    result.rowsAffected = sqlite3_changes(db);
-    result.insertId = static_cast<double>(sqlite3_last_insert_rowid(db));
-    result.columnNames = columnNames;
-    result.rows = SQLiteRawQueryResults(SQLiteQueryResults(std::move(columnNames), std::move(rows)));
-    return result;
+    std::vector<std::string> resultColumnNames = columnNames;
+    return NitroSQLiteRawQueryResult(sqlite3_changes(db), static_cast<double>(sqlite3_last_insert_rowid(db)), std::move(resultColumnNames),
+                                     SQLiteRawQueryResults(SQLiteQueryResults(std::move(columnNames), std::move(rows))));
   }
 
   // Runs a query on the connection's cached statement for it, bound to params.

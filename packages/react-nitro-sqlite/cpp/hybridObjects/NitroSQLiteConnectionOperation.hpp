@@ -13,31 +13,31 @@ namespace margelo::nitro::rnnitrosqlite {
  * Calls on one connection run in submission order, one at a time.
  */
 template <typename Result, typename Operation>
-std::shared_ptr<Promise<Result>> enqueueConnectionOperation(const SQLiteConnectionPtr& connection, Operation&& operation) {
-  auto promise = Promise<Result>::create();
+Promise<Result> enqueueConnectionOperation(const SQLiteConnectionPtr& connection, Operation&& operation) {
+  auto promise = Promise<Result>::pending();
   try {
     connection->enqueueAsync([promise, operation = std::forward<Operation>(operation)]() mutable {
       std::optional<Result> result;
       try {
         result.emplace(operation());
       } catch (...) {
-        promise->reject(std::current_exception());
+        promise.reject(std::current_exception());
         return;
       }
       // Resolving may dispatch to JavaScript and throw after the native promise
       // has settled. Do not try to reject that same promise again.
       try {
-        promise->resolve(std::move(*result));
+        promise.resolve(std::move(*result));
       } catch (...) {
-        if (promise->isPending()) {
-          promise->reject(std::current_exception());
+        if (promise.isPending()) {
+          promise.reject(std::current_exception());
           return;
         }
         throw;
       }
     });
   } catch (...) {
-    promise->reject(std::current_exception());
+    promise.reject(std::current_exception());
   }
   return promise;
 }

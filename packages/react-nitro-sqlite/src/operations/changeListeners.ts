@@ -30,7 +30,7 @@ export function createChangeListeners(connectionId: string): ChangeListeners {
         // Report the error without skipping the remaining listeners.
         setTimeout(() => {
           throw error
-        })
+        }, 0)
       }
     }
   }

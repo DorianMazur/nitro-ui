@@ -1,16 +1,30 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { SQLiteQueryParams } from '../types'
 import type {
   NitroSQLiteQueryResult,
   NitroSQLiteRawQueryResult,
 } from './NitroSQLiteQueryResult.nitro'
 
+export * from '#nitro/NitroSQLitePreparedStatement'
+
 /** Native prepared statement returned by `NitroSQLite.native.prepare()`. */
-export interface NitroSQLitePreparedStatement
-  extends HybridObject<{
-    ios: 'c++'
-    android: 'c++'
-  }> {
+@Android({
+  language: 'c++',
+  implementation: {
+    className: 'HybridNitroSQLitePreparedStatement',
+    include: '"HybridNitroSQLitePreparedStatement.hpp"',
+  },
+})
+@iOS({
+  language: 'c++',
+  implementation: {
+    className: 'HybridNitroSQLitePreparedStatement',
+    include: '"HybridNitroSQLitePreparedStatement.hpp"',
+  },
+})
+export declare class NitroSQLitePreparedStatement extends HybridObject {
+  protected constructor()
+
   /** Whether the native statement has been finalized. */
   readonly isFinalized: boolean
 

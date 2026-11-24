@@ -1,4 +1,4 @@
-import type { CustomType } from 'react-native-nitro-modules'
+import type { CustomType } from 'nitro-core'
 import type { ColumnType, SQLiteValue } from '../types'
 
 /** Result rows keyed by column name. Native rows become JavaScript objects on the JavaScript thread. */

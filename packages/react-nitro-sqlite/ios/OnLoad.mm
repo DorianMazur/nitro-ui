@@ -1,7 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <TargetConditionals.h>
-#import "RNNitroSQLite-Swift-Cxx-Umbrella.hpp"
 #import "HybridNitroSQLite.hpp"
+#import "HybridNitroSQLiteOnLoad.hpp"
 
 #if TARGET_OS_OSX
 static NSString *macOSDatabaseDirectory(void) {
@@ -98,3 +98,5 @@ using namespace margelo::nitro::rnnitrosqlite;
 }
 
 @end
+
+void HybridNitroSQLiteOnLoad::init() {}
