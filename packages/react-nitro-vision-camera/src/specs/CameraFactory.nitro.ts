@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Constraint } from './common-types/Constraint'
 import type { OrientationSource } from './common-types/OrientationSource'
 import type { PermissionStatus } from './common-types/PermissionStatus'
@@ -36,12 +36,16 @@ import type { CameraOutputConfiguration } from './session/CameraOutputConfigurat
 import type { CameraSession } from './session/CameraSession.nitro'
 import type { CameraSessionConfig } from './session/CameraSessionConfig.nitro'
 
+export * from '#nitro/CameraFactory'
+
 /**
  * The {@linkcode CameraFactory} allows creating various other
  * Camera related objects with arguments.
  */
-export interface CameraFactory
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', implementation: { className: 'HybridCameraFactory' } })
+@Android({ language: 'kotlin', implementation: { className: 'VisionCamera' } })
+export declare class CameraFactory extends HybridObject {
+  public constructor()
   /**
    * Get the current Camera {@linkcode PermissionStatus}.
    */

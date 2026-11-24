@@ -1,10 +1,12 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { CameraOrientation } from '../common-types/CameraOrientation'
 import type { Constraint } from '../common-types/Constraint'
 import type { MediaType } from '../common-types/MediaType'
 import type { Size } from '../common-types/Size'
 import type { CameraSession } from '../session/CameraSession.nitro'
 import type { PhotoOutputOptions } from './CameraPhotoOutput.nitro'
+
+export * from '#nitro/CameraOutput'
 
 /**
  * A {@linkcode CameraOutput} is the base-class of all
@@ -19,8 +21,9 @@ import type { PhotoOutputOptions } from './CameraPhotoOutput.nitro'
  * such as private HDR implementations, or fully custom
  * video pipelines (e.g. for batching/segmenting video).
  */
-export interface CameraOutput
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true, allowInheritance: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true, allowInheritance: true })
+export declare class CameraOutput extends HybridObject {
   /**
    * The media type of the content being streamed
    * by this {@linkcode CameraOutput}.

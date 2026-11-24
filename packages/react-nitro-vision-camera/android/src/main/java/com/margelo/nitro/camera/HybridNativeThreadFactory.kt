@@ -12,4 +12,8 @@ class HybridNativeThreadFactory : HybridNativeThreadFactorySpec() {
     val executor = IdentifiableExecutor(name)
     return HybridNativeThread(executor)
   }
+
+  companion object : HybridNativeThreadFactorySpec.Companion {
+    override fun constructor(): HybridNativeThreadFactory = HybridNativeThreadFactory()
+  }
 }

@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 import type { CameraController } from '../CameraController.nitro'
 import type { CameraFactory } from '../CameraFactory.nitro'
@@ -6,6 +6,8 @@ import type {
   PreviewView,
   PreviewViewMethods,
 } from '../views/PreviewView.nitro'
+
+export * from '#nitro/MeteringPoint'
 
 /**
  * Represents a point that can be used for focusing AE/AF/AWB
@@ -43,8 +45,9 @@ import type {
  * }
  * ```
  */
-export interface MeteringPoint
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class MeteringPoint extends HybridObject {
   /**
    * Represents the X coordinate of this {@linkcode MeteringPoint},
    * relative to whatever source was used to create this point.

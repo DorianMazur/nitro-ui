@@ -7,8 +7,6 @@ import androidx.camera.core.Camera
 import androidx.camera.core.ConcurrentCamera
 import androidx.camera.core.UseCaseGroup
 import androidx.camera.lifecycle.ProcessCameraProvider
-import com.facebook.react.bridge.ReactApplicationContext
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.camera.CameraSessionConfiguration
 import com.margelo.nitro.camera.CameraSessionConnection
 import com.margelo.nitro.camera.Constraint
@@ -26,29 +24,38 @@ import com.margelo.nitro.camera.session.ConstraintResolver
 import com.margelo.nitro.camera.session.toConfig
 import com.margelo.nitro.camera.utils.CustomLifecycle
 import com.margelo.nitro.camera.utils.DirectByteBufferPool
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.invoke
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @Suppress("unused")
 class HybridCameraSession(
   val cameraProvider: ProcessCameraProvider,
 ) : HybridCameraSessionSpec(),
-  ActiveCameraSession.LifecycleListener {
-  private val context: ReactApplicationContext
-    get() = NitroModules.applicationContext ?: throw Error("No Context!")
-  private val lifecycleOwner = CustomLifecycle(context)
+  ActiveCameraSession.LifecycleListener,
+  AutoCloseable {
+  private val lifecycleOwner = CustomLifecycle()
   private val uiScope = CoroutineScope(Dispatchers.Main)
+
+  init {
+    uiScope.launch {
+      RuntimeResources.whenActive { RuntimeResources.register(this@HybridCameraSession) }
+    }
+  }
 
   override val isRunning: Boolean
     get() = activeSession?.isRunning ?: false
 
   private var activeSession: ActiveCameraSession? = null
-  private var onStartedListeners = arrayListOf<() -> Unit>()
-  private var onStoppedListeners = arrayListOf<() -> Unit>()
-  private var onErrorListeners = arrayListOf<(Throwable) -> Unit>()
-  private var onInterruptionStartedListeners = arrayListOf<(InterruptionReason) -> Unit>()
-  private var onInterruptionEndedListeners = arrayListOf<() -> Unit>()
+  private var onStartedListeners = arrayListOf<Callback<() -> Unit>>()
+  private var onStoppedListeners = arrayListOf<Callback<() -> Unit>>()
+  private var onErrorListeners = arrayListOf<Callback<(Throwable) -> Unit>>()
+  private var onInterruptionStartedListeners = arrayListOf<Callback<(InterruptionReason) -> Unit>>()
+  private var onInterruptionEndedListeners = arrayListOf<Callback<() -> Unit>>()
 
   @SuppressLint("RestrictedApi")
   override fun configure(
@@ -149,6 +156,11 @@ class HybridCameraSession(
 
   override fun dispose() {
     super.dispose()
+    close()
+  }
+
+  override fun close() {
+    RuntimeResources.unregister(this)
     Log.i(TAG, "Destroying CameraSession...")
     Promise.async(uiScope) {
       lifecycleOwner.destroy()
@@ -196,38 +208,38 @@ class HybridCameraSession(
 
   // pragma MARK: Adding Listeners
 
-  override fun addOnStartedListener(onStarted: () -> Unit): ListenerSubscription {
+  override fun addOnStartedListener(onStarted: Callback<() -> Unit>): ListenerSubscription {
     onStartedListeners.add(onStarted)
-    return ListenerSubscription {
+    return ListenerSubscription(Callback.native {
       onStartedListeners.remove(onStarted)
-    }
+    })
   }
 
-  override fun addOnStoppedListener(onStopped: () -> Unit): ListenerSubscription {
+  override fun addOnStoppedListener(onStopped: Callback<() -> Unit>): ListenerSubscription {
     onStoppedListeners.add(onStopped)
-    return ListenerSubscription {
+    return ListenerSubscription(Callback.native {
       onStoppedListeners.remove(onStopped)
-    }
+    })
   }
 
-  override fun addOnErrorListener(onError: (Throwable) -> Unit): ListenerSubscription {
+  override fun addOnErrorListener(onError: Callback<(Throwable) -> Unit>): ListenerSubscription {
     onErrorListeners.add(onError)
-    return ListenerSubscription {
+    return ListenerSubscription(Callback.native {
       onErrorListeners.remove(onError)
-    }
+    })
   }
 
-  override fun addOnInterruptionStartedListener(onInterruptionStarted: (InterruptionReason) -> Unit): ListenerSubscription {
+  override fun addOnInterruptionStartedListener(onInterruptionStarted: Callback<(InterruptionReason) -> Unit>): ListenerSubscription {
     onInterruptionStartedListeners.add(onInterruptionStarted)
-    return ListenerSubscription {
+    return ListenerSubscription(Callback.native {
       onInterruptionStartedListeners.remove(onInterruptionStarted)
-    }
+    })
   }
 
-  override fun addOnInterruptionEndedListener(onInterruptionEnded: () -> Unit): ListenerSubscription {
+  override fun addOnInterruptionEndedListener(onInterruptionEnded: Callback<() -> Unit>): ListenerSubscription {
     onInterruptionEndedListeners.add(onInterruptionEnded)
-    return ListenerSubscription {
+    return ListenerSubscription(Callback.native {
       onInterruptionEndedListeners.remove(onInterruptionEnded)
-    }
+    })
   }
 }

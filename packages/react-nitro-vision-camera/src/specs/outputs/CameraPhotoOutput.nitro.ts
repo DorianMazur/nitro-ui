@@ -1,4 +1,5 @@
-import type { Image } from 'react-native-nitro-image'
+import { Android, iOS } from 'nitro-core'
+import type { Image } from 'react-nitro-renderer/hybrids'
 import type { usePhotoOutput } from '../../hooks/usePhotoOutput'
 import type { CameraOrientation } from '../common-types/CameraOrientation'
 import type {
@@ -13,6 +14,8 @@ import type { Location } from '../location/Location.nitro'
 import type { CameraSession } from '../session/CameraSession.nitro'
 import type { CameraSessionConfig } from '../session/CameraSessionConfig.nitro'
 import type { CameraOutput } from './CameraOutput.nitro'
+
+export * from '#nitro/CameraPhotoOutput'
 
 // TODO: Move depth data into configuration upfront, I think we need to prepare the Photo Output for that natively.
 // TODO: I think there is no way to get `containerFormat` upfront - we dont know what formats are supported! We need to expose that probably via `CameraDevice.supportedPhotoContainerFormats`
@@ -299,7 +302,9 @@ export interface PhotoFile {
  * })
  * ```
  */
-export interface CameraPhotoOutput extends CameraOutput {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class CameraPhotoOutput extends CameraOutput {
   /**
    * Get whether this {@linkcode CameraPhotoOutput} supports
    * capturing depth data alongside with a normal {@linkcode Photo},

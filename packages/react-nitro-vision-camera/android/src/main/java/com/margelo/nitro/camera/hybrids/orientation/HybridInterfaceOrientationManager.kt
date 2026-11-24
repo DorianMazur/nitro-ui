@@ -3,18 +3,23 @@ package com.margelo.nitro.camera.hybrids.orientation
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.util.Log
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.camera.CameraOrientation
 import com.margelo.nitro.camera.HybridOrientationManagerSpec
 import com.margelo.nitro.camera.OrientationSource
 import com.margelo.nitro.camera.extensions.fromSurfaceRotation
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.invoke
+import com.margelo.nitro.renderer.AndroidHost
 
-class HybridInterfaceOrientationManager : HybridOrientationManagerSpec() {
+class HybridInterfaceOrientationManager :
+  HybridOrientationManagerSpec(),
+  AutoCloseable {
   override val source: OrientationSource = OrientationSource.INTERFACE
   override var currentOrientation: CameraOrientation?
     private set
   private val context: Context
-    get() = NitroModules.applicationContext ?: throw Error("No Context available!")
+    get() = AndroidHost.context.applicationContext
   private val displayManager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
   private var listener: DisplayManager.DisplayListener? = null
 
@@ -28,7 +33,8 @@ class HybridInterfaceOrientationManager : HybridOrientationManagerSpec() {
     }
   }
 
-  override fun startOrientationUpdates(onChanged: (orientation: CameraOrientation) -> Unit) {
+  override fun startOrientationUpdates(onChanged: Callback<(orientation: CameraOrientation) -> Unit>) {
+    RuntimeResources.register(this)
     listener?.let { listener ->
       displayManager.unregisterDisplayListener(listener)
     }
@@ -36,7 +42,7 @@ class HybridInterfaceOrientationManager : HybridOrientationManagerSpec() {
     if (defaultDisplay != null) {
       currentOrientation = CameraOrientation.fromSurfaceRotation(defaultDisplay.rotation)
     }
-    currentOrientation?.let(onChanged)
+    currentOrientation?.let { onChanged(it) }
     val listener =
       object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) = Unit
@@ -60,8 +66,11 @@ class HybridInterfaceOrientationManager : HybridOrientationManagerSpec() {
   }
 
   override fun stopOrientationUpdates() {
+    RuntimeResources.unregister(this)
     val currentListener = listener
     listener = null
     currentListener?.let(displayManager::unregisterDisplayListener)
   }
+
+  override fun close() = stopOrientationUpdates()
 }

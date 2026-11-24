@@ -1,6 +1,9 @@
+import { Android, iOS } from 'nitro-core'
 import type { CameraSession } from '../session/CameraSession.nitro'
 import type { PreviewView } from '../views/PreviewView.nitro'
 import type { CameraOutput } from './CameraOutput.nitro'
+
+export * from '#nitro/CameraPreviewOutput'
 
 /**
  * Represents the {@linkcode CameraOutput} for preview.
@@ -21,4 +24,6 @@ import type { CameraOutput } from './CameraOutput.nitro'
  * const previewOutput = VisionCamera.createPreviewOutput()
  * ```
  */
-export interface CameraPreviewOutput extends CameraOutput {}
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class CameraPreviewOutput extends CameraOutput {}

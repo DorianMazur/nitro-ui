@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { CameraFactory } from '../CameraFactory.nitro'
 import type {
   CameraPosition,
@@ -9,12 +9,15 @@ import type { CameraSession } from '../session/CameraSession.nitro'
 import type { CameraDevice } from './CameraDevice.nitro'
 import type { CameraExtension } from './CameraExtension.nitro'
 
+export * from '#nitro/CameraDeviceFactory'
+
 /**
  * The {@linkcode CameraDeviceFactory} allows getting {@linkcode CameraDevice}s,
  * listening to device changes, and querying extensions or preferred Cameras.
  */
-export interface CameraDeviceFactory
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class CameraDeviceFactory extends HybridObject {
   /**
    * Get a list of all {@linkcode CameraDevice}s on this platform.
    *

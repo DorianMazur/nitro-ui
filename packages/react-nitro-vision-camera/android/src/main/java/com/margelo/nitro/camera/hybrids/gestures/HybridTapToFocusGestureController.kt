@@ -10,7 +10,6 @@ import android.view.View
 import androidx.camera.core.Camera
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.view.PreviewView
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.camera.FocusOptions
 import com.margelo.nitro.camera.HybridCameraControllerSpec
 import com.margelo.nitro.camera.HybridMeteringPointSpec
@@ -19,6 +18,9 @@ import com.margelo.nitro.camera.ListenerSubscription
 import com.margelo.nitro.camera.hybrids.HybridCameraController
 import com.margelo.nitro.camera.hybrids.metering.HybridMeteringPoint
 import com.margelo.nitro.camera.public.NativeGestureController
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.invoke
+import com.margelo.nitro.renderer.AndroidHost
 
 class HybridTapToFocusGestureController :
   HybridTapToFocusGestureControllerSpec(),
@@ -26,10 +28,10 @@ class HybridTapToFocusGestureController :
   override var controller: HybridCameraControllerSpec? = null
 
   private var previewView: PreviewView? = null
-  private val onTapListeners = mutableSetOf<(HybridMeteringPointSpec) -> Unit>()
-  private val onFocusCompletedListeners = mutableSetOf<(HybridMeteringPointSpec) -> Unit>()
+  private val onTapListeners = mutableSetOf<Callback<(HybridMeteringPointSpec) -> Unit>>()
+  private val onFocusCompletedListeners = mutableSetOf<Callback<(HybridMeteringPointSpec) -> Unit>>()
   private val context: Context
-    get() = NitroModules.applicationContext ?: throw Error("Context not available!")
+    get() = AndroidHost.context.applicationContext
   private val mainHandler = Handler(Looper.getMainLooper())
   private var isTracking = false
   private val gestureDetector =
@@ -109,17 +111,17 @@ class HybridTapToFocusGestureController :
     }
   }
 
-  override fun addOnTapListener(onTap: (HybridMeteringPointSpec) -> Unit): ListenerSubscription {
+  override fun addOnTapListener(onTap: Callback<(HybridMeteringPointSpec) -> Unit>): ListenerSubscription {
     onTapListeners.add(onTap)
-    return ListenerSubscription {
+    return ListenerSubscription(Callback.native {
       onTapListeners.remove(onTap)
-    }
+    })
   }
 
-  override fun addOnFocusCompletedListener(onFocusCompleted: (HybridMeteringPointSpec) -> Unit): ListenerSubscription {
+  override fun addOnFocusCompletedListener(onFocusCompleted: Callback<(HybridMeteringPointSpec) -> Unit>): ListenerSubscription {
     onFocusCompletedListeners.add(onFocusCompleted)
-    return ListenerSubscription {
+    return ListenerSubscription(Callback.native {
       onFocusCompletedListeners.remove(onFocusCompleted)
-    }
+    })
   }
 }

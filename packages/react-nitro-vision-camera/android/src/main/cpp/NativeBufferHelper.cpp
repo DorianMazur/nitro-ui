@@ -3,32 +3,24 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "NativeBufferHelper.hpp"
 #include <android/hardware_buffer.h>
 #include <android/hardware_buffer_jni.h>
+#include <jni.h>
 
-namespace margelo::nitro::camera {
+extern "C" {
 
-using namespace facebook;
-
-jlong NativeBufferHelper::getHardwareBufferPointer(jni::alias_ref<jni::JClass>, jni::alias_ref<jni::JObject> hardwareBufferBoxed) {
-#if __ANDROID_API__ >= 26
-  AHardwareBuffer* hardwareBuffer = AHardwareBuffer_fromHardwareBuffer(jni::Environment::current(), hardwareBufferBoxed.get());
+JNIEXPORT jlong JNICALL Java_com_margelo_nitro_camera_utils_NativeBufferHelper_getHardwareBufferPointer(JNIEnv* env, jclass,
+                                                                                                        jobject hardwareBufferBoxed) {
+  AHardwareBuffer* hardwareBuffer = AHardwareBuffer_fromHardwareBuffer(env, hardwareBufferBoxed);
   AHardwareBuffer_acquire(hardwareBuffer);
   uintptr_t memoryAddress = reinterpret_cast<uintptr_t>(hardwareBuffer);
   return static_cast<jlong>(memoryAddress);
-#else
-  throw std::runtime_error("HardwareBuffers require minSdk 26 or higher!");
-#endif
 }
 
-void NativeBufferHelper::releaseHardwareBufferPointer(jni::alias_ref<jni::JClass>, jlong hardwareBufferPointer) {
-#if __ANDROID_API__ >= 26
+JNIEXPORT void JNICALL Java_com_margelo_nitro_camera_utils_NativeBufferHelper_releaseHardwareBufferPointer(JNIEnv*, jclass,
+                                                                                                           jlong hardwareBufferPointer) {
   AHardwareBuffer* hardwareBuffer = reinterpret_cast<AHardwareBuffer*>(hardwareBufferPointer);
   AHardwareBuffer_release(hardwareBuffer);
-#else
-  throw std::runtime_error("HardwareBuffers require minSdk 26 or higher!");
-#endif
 }
 
-} // namespace margelo::nitro::camera
+} // extern "C"

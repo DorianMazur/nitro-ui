@@ -1,5 +1,5 @@
-import type { Image } from 'react-native-nitro-image'
-import type { HybridObject } from 'react-native-nitro-modules'
+import type { Image } from 'react-nitro-renderer/hybrids'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type {
   CameraController,
   CameraControllerConfiguration,
@@ -49,6 +49,8 @@ import type {
 import type { CameraSession } from '../session/CameraSession.nitro'
 import type { CameraSessionConfig } from '../session/CameraSessionConfig.nitro'
 
+export * from '#nitro/CameraDevice'
+
 /**
  * The {@linkcode CameraDevice} represents a physical- or
  * virtual Camera Device.
@@ -58,8 +60,9 @@ import type { CameraSessionConfig } from '../session/CameraSessionConfig.nitro'
  * - Virtual: The Triple-Camera consisting of the 0.5x, the 1x, and the 3x Camera
  * - TrueDepth Face ID: A virtual Camera consisting of a color, and a depth Camera
  */
-export interface CameraDevice
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class CameraDevice extends HybridObject {
   // pragma MARK: Device Metadata
   /**
    * A unique identifier for this camera device.

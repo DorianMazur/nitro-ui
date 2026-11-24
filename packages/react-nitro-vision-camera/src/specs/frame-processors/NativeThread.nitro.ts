@@ -1,7 +1,9 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { useFrameOutput } from '../../hooks/useFrameOutput'
 import type { CameraFrameOutput } from '../outputs/CameraFrameOutput.nitro'
 import type { CameraOutput } from '../outputs/CameraOutput.nitro'
+
+export * from '#nitro/NativeThread'
 
 /**
  * Represents a native "Thread".
@@ -45,8 +47,9 @@ import type { CameraOutput } from '../outputs/CameraOutput.nitro'
  * it never runs code in parallel - execution is guaranteed
  * to be serial.
  */
-export interface NativeThread
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class NativeThread extends HybridObject {
   /**
    * Get this Thread's ID.
    */

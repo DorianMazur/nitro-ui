@@ -29,6 +29,7 @@ import com.margelo.nitro.camera.extensions.converters.fromTorchState
 import com.margelo.nitro.camera.extensions.converters.toMeteringMode
 import com.margelo.nitro.camera.hybrids.inputs.HybridCameraDevice
 import com.margelo.nitro.camera.hybrids.metering.HybridMeteringPoint
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.resolve
 import com.margelo.nitro.core.resolved
@@ -190,12 +191,12 @@ class HybridCameraController(
     }
   }
 
-  override fun addSubjectAreaChangedListener(onSubjectAreaChanged: (() -> Unit)): ListenerSubscription {
+  override fun addSubjectAreaChangedListener(onSubjectAreaChanged: Callback<() -> Unit>): ListenerSubscription {
     // TODO: CameraX does not yet support subject area changed listeners.
     //       Feature Request: https://issuetracker.google.com/issues/505643406
-    return ListenerSubscription {
+    return ListenerSubscription(Callback.native {
       // noop
-    }
+    })
   }
 
   override fun setExposureBias(exposure: Double): Promise<Unit> {
@@ -253,13 +254,15 @@ class HybridCameraController(
         }
         addListener(
           object : Animator.AnimatorListener {
+            private var isCanceled = false
+
             override fun onAnimationCancel(p0: Animator) {
+              isCanceled = true
               val error = Error("The Zoom animation was canceled!")
               promise.reject(error)
             }
 
             override fun onAnimationEnd(animator: Animator) {
-              val isCanceled = !isRunning && isStarted && animatedFraction != 1f
               if (!isCanceled) {
                 promise.resolve()
               }

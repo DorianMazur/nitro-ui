@@ -2,13 +2,12 @@ package com.margelo.nitro.camera
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.pm.PackageManager
 import androidx.annotation.Keep
 import androidx.camera.core.SurfaceOrientedMeteringPointFactory
 import androidx.camera.lifecycle.ProcessCameraProvider
 import com.facebook.proguard.annotations.DoNotStrip
-import com.facebook.react.bridge.ReactApplicationContext
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.camera.extensions.await
 import com.margelo.nitro.camera.extensions.getPermissionStatus
 import com.margelo.nitro.camera.extensions.requestPermission
@@ -28,13 +27,14 @@ import com.margelo.nitro.camera.hybrids.outputs.HybridVideoOutput
 import com.margelo.nitro.camera.public.NativeCameraDevice
 import com.margelo.nitro.camera.session.ConstraintResolver
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.renderer.AndroidHost
 
 @Suppress("unused")
 @Keep
 @DoNotStrip
 class VisionCamera : HybridCameraFactorySpec() {
-  val context: ReactApplicationContext
-    get() = NitroModules.applicationContext ?: throw Error("No ApplicationContext set!")
+  val context: Context
+    get() = AndroidHost.context.applicationContext
   val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
 
   override val cameraPermissionStatus: PermissionStatus
@@ -153,5 +153,9 @@ class VisionCamera : HybridCameraFactorySpec() {
       size,
       meteringPoint,
     )
+  }
+
+  companion object : HybridCameraFactorySpec.Companion {
+    override fun constructor(): VisionCamera = VisionCamera()
   }
 }

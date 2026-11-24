@@ -1,6 +1,8 @@
 package com.margelo.nitro.camera.views
 
+import android.content.Context
 import android.graphics.Matrix
+import android.graphics.Rect
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
@@ -8,7 +10,6 @@ import androidx.annotation.UiThread
 import androidx.camera.core.MeteringPointFactory
 import androidx.camera.view.PreviewView
 import androidx.lifecycle.Observer
-import com.facebook.react.uimanager.ThemedReactContext
 import com.margelo.nitro.camera.HybridCameraPreviewOutputSpec
 import com.margelo.nitro.camera.HybridGestureControllerSpec
 import com.margelo.nitro.camera.HybridMeteringPointSpec
@@ -21,26 +22,34 @@ import com.margelo.nitro.camera.PreviewResizeMode
 import com.margelo.nitro.camera.extensions.convertPoint
 import com.margelo.nitro.camera.extensions.converters.toImplementationMode
 import com.margelo.nitro.camera.extensions.converters.toScaleType
-import com.margelo.nitro.camera.extensions.installHierarchyFitter
 import com.margelo.nitro.camera.hybrids.metering.HybridMeteringPoint
 import com.margelo.nitro.camera.public.NativeGestureController
 import com.margelo.nitro.camera.public.NativePreviewOutput
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.image.HybridImage
-import com.margelo.nitro.image.HybridImageSpec
+import com.margelo.nitro.core.invoke
+import com.margelo.nitro.renderer.AndroidHost
+import com.margelo.nitro.renderer.HybridImage
+import com.margelo.nitro.renderer.HybridImageSpec
+import com.margelo.nitro.renderer.HybridViewSpec
+import com.margelo.nitro.renderer.NativeView
+import com.margelo.nitro.renderer.NitroViewGroup
+import com.margelo.nitro.renderer.ViewOperations
+import com.margelo.nitro.renderer.ViewState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-class HybridPreviewView(
-  val context: ThemedReactContext,
+class HybridPreviewView private constructor(
+  private val previewView: PreviewView,
+  override val nativeState: ViewState,
 ) : HybridPreviewViewSpec(),
+  NativeView,
+  ViewOperations by nativeState,
   View.OnTouchListener,
   Observer<PreviewView.StreamState> {
-  private val previewView = PreviewView(context)
   private val uiScope = CoroutineScope(Dispatchers.Main.immediate)
-  override val view: View
-    get() = previewView
   override var previewOutput: HybridCameraPreviewOutputSpec? = null
     set(newValue) {
       // 1. Disconnect the old Preview Output
@@ -58,8 +67,8 @@ class HybridPreviewView(
         }
       }
     }
-  override var onPreviewStarted: (() -> Unit)? = null
-  override var onPreviewStopped: (() -> Unit)? = null
+  override var onPreviewStarted: Callback<() -> Unit>? = null
+  override var onPreviewStopped: Callback<() -> Unit>? = null
   override var implementationMode: PreviewImplementationMode? = PreviewImplementationMode.PERFORMANCE
     set(newValue) {
       val newImplementationMode = newValue ?: PreviewImplementationMode.PERFORMANCE
@@ -88,22 +97,31 @@ class HybridPreviewView(
   private val meteringPointFactory: MeteringPointFactory
   private var cameraSpaceToViewPixelsMatrix: Matrix? = null
   private val pixelRatio: Float
+    get() = nativeState.density
 
   init {
-    previewView.installHierarchyFitter()
+    nativeState.bind(this)
     previewView.previewStreamState.observeForever(this)
     previewView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
       updateCameraSpaceToViewPixelsMatrix()
     }
     previewView.setOnTouchListener(this)
     meteringPointFactory = previewView.meteringPointFactory
-    pixelRatio = context.resources.displayMetrics.density
   }
 
   override fun dispose() {
     super.dispose()
     previewView.previewStreamState.removeObserver(this)
   }
+
+  override fun appendChild(child: HybridViewSpec): Unit = error("PreviewView does not support children!")
+
+  override fun insertBefore(
+    child: HybridViewSpec,
+    beforeChild: HybridViewSpec,
+  ): Unit = error("PreviewView does not support children!")
+
+  override fun removeChild(child: HybridViewSpec): Unit = error("PreviewView does not support children!")
 
   override fun createMeteringPoint(
     viewX: Double,
@@ -220,5 +238,63 @@ class HybridPreviewView(
 
     // no handled gesture
     return false
+  }
+
+  private class PreviewViewContainer(
+    context: Context,
+    private val previewView: PreviewView,
+  ) : NitroViewGroup(context) {
+    private val clipRect = Rect()
+
+    init {
+      addView(previewView)
+    }
+
+    override fun onMeasure(
+      widthMeasureSpec: Int,
+      heightMeasureSpec: Int,
+    ) {
+      val state = tag as ViewState
+      val density = resources.displayMetrics.density
+      val width =
+        if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+          (state.layoutFrame.width * density).roundToInt()
+        } else {
+          MeasureSpec.getSize(widthMeasureSpec)
+        }
+      val height =
+        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+          (state.layoutFrame.height * density).roundToInt()
+        } else {
+          MeasureSpec.getSize(heightMeasureSpec)
+        }
+      setMeasuredDimension(width, height)
+      previewView.measure(
+        MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+        MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
+      )
+    }
+
+    override fun onLayout(
+      changed: Boolean,
+      l: Int,
+      t: Int,
+      r: Int,
+      b: Int,
+    ) {
+      previewView.layout(0, 0, r - l, b - t)
+      // PreviewView scales its surface beyond its own bounds for `cover` and relies on being clipped.
+      clipRect.set(0, 0, r - l, b - t)
+      previewView.clipBounds = clipRect
+    }
+  }
+
+  companion object : HybridPreviewViewSpec.Companion {
+    override fun constructor(): HybridPreviewView {
+      val context = AndroidHost.context
+      val previewView = PreviewView(context)
+      val container = PreviewViewContainer(context, previewView)
+      return HybridPreviewView(previewView, ViewState(container))
+    }
   }
 }

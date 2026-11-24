@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { AutoFocusSystem } from '../common-types/AutoFocusSystem'
 import type {
   DynamicRange,
@@ -13,6 +13,8 @@ import type { CameraPreviewOutput } from '../outputs/CameraPreviewOutput.nitro'
 import type { CameraVideoOutput } from '../outputs/CameraVideoOutput.nitro'
 import type { CameraSession } from './CameraSession.nitro'
 
+export * from '#nitro/CameraSessionConfig'
+
 // TODO: Is there anything else we should expose here?
 // TODO: Split this into a flat interface (which can be created by the user to probe for a session config) and a ResolvedSessionConfig HybridObject that contains the state.
 
@@ -22,8 +24,9 @@ import type { CameraSession } from './CameraSession.nitro'
  * You can check if a specific {@linkcode CameraSessionConfig} is
  * supported via {@linkcode CameraDevice.isSessionConfigSupported | CameraDevice.isSessionConfigSupported(...)}.
  */
-export interface CameraSessionConfig
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class CameraSessionConfig extends HybridObject {
   /**
    * Gets the currently selected FPS, or `undefined` if no specific
    * FPS value has been selected.

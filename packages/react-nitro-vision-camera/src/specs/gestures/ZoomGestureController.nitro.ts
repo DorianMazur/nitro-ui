@@ -1,6 +1,9 @@
+import { Android, iOS } from 'nitro-core'
 import type { CameraController } from '../CameraController.nitro'
 import type { ListenerSubscription } from '../common-types/ListenerSubscription'
 import type { GestureController } from './GestureController.nitro'
+
+export * from '#nitro/ZoomGestureController'
 
 /**
  * A {@linkcode ZoomGestureController} is a {@linkcode GestureController}
@@ -8,7 +11,9 @@ import type { GestureController } from './GestureController.nitro'
  * {@linkcode CameraController.zoom | zoom} via a
  * native pinch-to-zoom gesture.
  */
-export interface ZoomGestureController extends GestureController {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class ZoomGestureController extends GestureController {
   /**
    * Adds a listener that is called whenever this native pinch gesture
    * changes the target zoom factor.

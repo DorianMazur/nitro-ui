@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { CameraOrientation } from '../common-types/CameraOrientation'
 import type { DepthPixelFormat } from '../common-types/DepthPixelFormat'
 import type { NativeBuffer } from '../common-types/NativeBuffer'
@@ -6,6 +6,8 @@ import type { Point } from '../common-types/Point'
 import type { CameraDepthFrameOutput } from '../outputs/CameraDepthFrameOutput.nitro'
 import type { CameraCalibrationData } from './CameraCalibrationData.nitro'
 import type { Frame } from './Frame.nitro'
+
+export * from '#nitro/Depth'
 
 export type AuxilaryDepthType = 'depth' | 'disparity'
 export type DepthDataAccuracy = 'relative' | 'absolute' | 'unknown'
@@ -26,8 +28,9 @@ export type DepthDataQuality = 'low' | 'high' | 'unknown'
  * to free up the memory, otherwise the producing pipeline
  * might stall.
  */
-export interface Depth
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class Depth extends HybridObject {
   /**
    * The rotation of this {@linkcode Depth} relative to the
    * associated {@linkcode CameraDepthFrameOutput}'s target output orientation.

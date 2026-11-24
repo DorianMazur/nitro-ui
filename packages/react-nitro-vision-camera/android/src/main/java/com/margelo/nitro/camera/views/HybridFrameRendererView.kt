@@ -2,21 +2,23 @@ package com.margelo.nitro.camera.views
 
 import android.view.SurfaceHolder
 import android.view.SurfaceView
-import android.view.View
-import com.facebook.react.uimanager.ThemedReactContext
 import com.margelo.nitro.camera.HybridFrameRendererSpec
 import com.margelo.nitro.camera.HybridFrameRendererViewSpec
 import com.margelo.nitro.camera.public.NativeFrameRenderer
+import com.margelo.nitro.renderer.AndroidHost
+import com.margelo.nitro.renderer.NativeView
+import com.margelo.nitro.renderer.ViewOperations
+import com.margelo.nitro.renderer.ViewState
 
-class HybridFrameRendererView(
-  val context: ThemedReactContext,
+class HybridFrameRendererView private constructor(
+  private val surfaceView: SurfaceView,
+  override val nativeState: ViewState,
 ) : HybridFrameRendererViewSpec(),
+  NativeView,
+  ViewOperations by nativeState,
   SurfaceHolder.Callback {
-  private val surfaceView = SurfaceView(context)
-  override val view: View
-    get() = surfaceView
-
   init {
+    nativeState.bind(this)
     surfaceView.holder.addCallback(this)
   }
 
@@ -27,7 +29,7 @@ class HybridFrameRendererView(
       oldRenderer?.disconnectSurface()
 
       // Maybe connect new Renderer
-      if (surfaceView.holder.surface != null) {
+      if (surfaceView.holder.surface?.isValid == true) {
         val newRenderer = value as? NativeFrameRenderer
         newRenderer?.connectSurface(surfaceView.holder.surface)
       }
@@ -58,5 +60,12 @@ class HybridFrameRendererView(
       renderer as? NativeFrameRenderer
         ?: return
     nativeRenderer.disconnectSurface()
+  }
+
+  companion object : HybridFrameRendererViewSpec.Companion {
+    override fun constructor(): HybridFrameRendererView {
+      val surfaceView = SurfaceView(AndroidHost.context)
+      return HybridFrameRendererView(surfaceView, ViewState(surfaceView))
+    }
   }
 }

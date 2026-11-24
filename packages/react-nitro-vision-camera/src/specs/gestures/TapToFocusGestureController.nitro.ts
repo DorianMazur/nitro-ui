@@ -1,7 +1,10 @@
+import { Android, iOS } from 'nitro-core'
 import type { CameraController } from '../CameraController.nitro'
 import type { ListenerSubscription } from '../common-types/ListenerSubscription'
 import type { MeteringPoint } from '../metering/MeteringPoint.nitro'
 import type { GestureController } from './GestureController.nitro'
+
+export * from '#nitro/TapToFocusGestureController'
 
 /**
  * A {@linkcode TapToFocusGestureController} is a {@linkcode GestureController}
@@ -9,7 +12,9 @@ import type { GestureController } from './GestureController.nitro'
  * {@linkcode CameraController.focusTo | focusTo(...)}
  * action via a native tap to focus gesture.
  */
-export interface TapToFocusGestureController extends GestureController {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class TapToFocusGestureController extends GestureController {
   /**
    * Adds a listener that is called when a native tap gesture creates a
    * {@linkcode MeteringPoint}, immediately before focusing begins.

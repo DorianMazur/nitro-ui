@@ -12,8 +12,6 @@ import androidx.camera.extensions.ExtensionMode
 import androidx.camera.extensions.ExtensionsManager
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.edit
-import com.facebook.react.bridge.ReactApplicationContext
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.camera.extensions.cameraIdOrNull
 import com.margelo.nitro.camera.extensions.getDefaultCamera
 import com.margelo.nitro.camera.extensions.mapToArray
@@ -21,7 +19,11 @@ import com.margelo.nitro.camera.hybrids.inputs.HybridCameraDevice
 import com.margelo.nitro.camera.hybrids.inputs.HybridCameraExtension
 import com.margelo.nitro.camera.public.NativeCameraDevice
 import com.margelo.nitro.camera.utils.IdentifiableExecutor
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.invoke
+import com.margelo.nitro.renderer.AndroidHost
 
 class HybridCameraDeviceFactory(
   val cameraProvider: ProcessCameraProvider,
@@ -33,8 +35,8 @@ class HybridCameraDeviceFactory(
   }
 
   private val executor = IdentifiableExecutor("com.margelo.camera.device-factory")
-  private val context: ReactApplicationContext
-    get() = NitroModules.applicationContext ?: throw Error("No ApplicationContext set!")
+  private val context: Context
+    get() = AndroidHost.context.applicationContext
   private val sharedPreferences: SharedPreferences
     get() = context.getSharedPreferences("com.margelo.camera", Context.MODE_PRIVATE)
 
@@ -65,9 +67,9 @@ class HybridCameraDeviceFactory(
       }
     }
 
-  override fun addOnCameraDevicesChangedListener(listener: (Array<HybridCameraDeviceSpec>) -> Unit): ListenerSubscription {
+  override fun addOnCameraDevicesChangedListener(listener: Callback<(Array<HybridCameraDeviceSpec>) -> Unit>): ListenerSubscription {
     val presenceListener =
-      object : CameraPresenceListener {
+      object : CameraPresenceListener, AutoCloseable {
         override fun onCamerasAdded(cameraIdentifiers: Set<CameraIdentifier?>) {
           if (cameraIdentifiers.isEmpty()) return
           listener(cameraDevices)
@@ -77,10 +79,16 @@ class HybridCameraDeviceFactory(
           if (cameraIdentifiers.isEmpty()) return
           listener(cameraDevices)
         }
+
+        override fun close() {
+          RuntimeResources.unregister(this)
+          cameraProvider.removeCameraPresenceListener(this)
+        }
       }
+    RuntimeResources.register(presenceListener)
     cameraProvider.addCameraPresenceListener(executor, presenceListener)
-    return ListenerSubscription({
-      cameraProvider.removeCameraPresenceListener(presenceListener)
+    return ListenerSubscription(Callback.native {
+      presenceListener.close()
     })
   }
 

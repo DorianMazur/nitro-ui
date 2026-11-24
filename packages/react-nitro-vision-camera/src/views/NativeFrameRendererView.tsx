@@ -1,9 +1,22 @@
-import { getHostComponent } from 'react-native-nitro-modules'
-import type {
+import {
+  registerView,
+  type ViewProps,
+  viewPropsSetters,
+} from 'react-nitro-renderer'
+import {
   FrameRendererView,
-  FrameRendererViewMethods,
-  FrameRendererViewProps,
+  type FrameRendererViewMethods,
+  type FrameRendererViewProps,
 } from '../specs/views/FrameRendererView.nitro'
+
+declare module 'react-nitro-renderer' {
+  interface ViewDefinitionMap {
+    FrameRendererView: {
+      view: FrameRendererView
+      props: FrameRendererViewProps & ViewProps<number>
+    }
+  }
+}
 
 /**
  * The `<NativeFrameRendererView />` component.
@@ -12,9 +25,13 @@ import type {
  * @see {@linkcode FrameRendererViewProps}
  * @see {@linkcode FrameRendererViewMethods}
  */
-export const NativeFrameRendererView = getHostComponent<
-  FrameRendererViewProps,
-  FrameRendererViewMethods
->('FrameRendererView', () =>
-  require('../../nitrogen/generated/shared/json/FrameRendererViewConfig.json'),
+export const NativeFrameRendererView = registerView(
+  'FrameRendererView',
+  () => new FrameRendererView(),
+  {
+    ...viewPropsSetters,
+    renderer: (view, renderer) => {
+      view.renderer = renderer
+    },
+  },
 )

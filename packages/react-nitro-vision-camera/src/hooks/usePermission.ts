@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
-import { AppState } from 'react-native'
+import { useCallback, useState } from 'react'
 import type { PermissionStatus } from '../specs/common-types/PermissionStatus'
 import { VisionCamera } from '../VisionCamera'
 
@@ -40,15 +39,7 @@ function createUsePermissionFunc(
   return (): PermissionState => {
     const [status, setStatus] = useState<PermissionStatus>(getFunc)
 
-    useEffect(() => {
-      // Re-fetch Permission on AppState change
-      const subscription = AppState.addEventListener('change', (state) => {
-        if (state === 'active') {
-          setStatus(getFunc())
-        }
-      })
-      return () => subscription.remove()
-    }, [])
+    // TODO: Re-fetch Permission when the app becomes active once React Nitro exposes app state changes.
 
     const requestPermission = useCallback(async () => {
       await requestFunc()

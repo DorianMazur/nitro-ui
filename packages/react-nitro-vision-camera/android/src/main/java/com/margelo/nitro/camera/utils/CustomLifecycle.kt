@@ -2,12 +2,13 @@ package com.margelo.nitro.camera.utils
 
 import android.util.Log
 import androidx.annotation.UiThread
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
-import com.facebook.react.bridge.LifecycleEventListener
-import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.common.LifecycleState
+import com.margelo.nitro.renderer.ActivityAttachment
+import com.margelo.nitro.renderer.AndroidHost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,12 +16,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * A [LifecycleOwner] that binds to the [context]'s lifecycle and has an additional
- * [isActive] property that pauses or resumes whatever the [context]'s lifecycle is.
+ * A [LifecycleOwner] that binds to the [activity]'s lifecycle and has an additional
+ * [isActive] property that pauses or resumes whatever the [activity]'s lifecycle is.
  */
-class CustomLifecycle(
-  private val context: ReactApplicationContext,
-) : LifecycleEventListener,
+class CustomLifecycle :
+  ActivityAttachment,
+  DefaultLifecycleObserver,
   LifecycleOwner {
   companion object {
     private const val TAG = "CustomLifecycle"
@@ -33,13 +34,21 @@ class CustomLifecycle(
 
   @Volatile private var isDestroyed = false
 
+  private var activity: FragmentActivity? = null
+
   override val lifecycle: Lifecycle
     get() = lifecycleRegistry
 
   init {
-    context.addLifecycleEventListener(this)
     uiScope.launch {
-      updateLifecycle()
+      AndroidHost.register(this@CustomLifecycle)
+      val attached =
+        try {
+          AndroidHost.activity
+        } catch (_: IllegalStateException) {
+          null
+        }
+      if (attached != null) onActivityAttached(attached) else updateLifecycle()
     }
   }
 
@@ -53,33 +62,48 @@ class CustomLifecycle(
   @UiThread
   fun destroy() {
     isDestroyed = true
-    context.removeLifecycleEventListener(this)
+    activity?.lifecycle?.removeObserver(this)
     moveTo(Lifecycle.State.DESTROYED)
   }
 
   @UiThread
-  override fun onHostResume() {
+  override fun onActivityAttached(activity: FragmentActivity) {
+    if (isDestroyed) return
+    this.activity?.lifecycle?.removeObserver(this)
+    this.activity = activity
+    activity.lifecycle.addObserver(this)
     updateLifecycle()
   }
 
   @UiThread
-  override fun onHostPause() {
+  override fun onActivityDetached() = Unit
+
+  @UiThread
+  override fun onResume(owner: LifecycleOwner) {
     updateLifecycle()
   }
 
   @UiThread
-  override fun onHostDestroy() {
-    destroy()
+  override fun onPause(owner: LifecycleOwner) {
+    updateLifecycle()
+  }
+
+  @UiThread
+  override fun onDestroy(owner: LifecycleOwner) {
+    if (activity?.isChangingConfigurations != true) {
+      destroy()
+    }
   }
 
   @UiThread
   private fun updateLifecycle() {
     if (isDestroyed) return
     val newState =
-      when (context.lifecycleState) {
-        LifecycleState.BEFORE_CREATE -> Lifecycle.State.CREATED
-        LifecycleState.BEFORE_RESUME -> if (isActive) Lifecycle.State.STARTED else Lifecycle.State.CREATED
-        LifecycleState.RESUMED -> if (isActive) Lifecycle.State.RESUMED else Lifecycle.State.CREATED
+      when (activity?.lifecycle?.currentState) {
+        Lifecycle.State.DESTROYED -> return
+        null, Lifecycle.State.INITIALIZED -> Lifecycle.State.CREATED
+        Lifecycle.State.CREATED, Lifecycle.State.STARTED -> if (isActive) Lifecycle.State.STARTED else Lifecycle.State.CREATED
+        Lifecycle.State.RESUMED -> if (isActive) Lifecycle.State.RESUMED else Lifecycle.State.CREATED
       }
     moveTo(newState)
   }

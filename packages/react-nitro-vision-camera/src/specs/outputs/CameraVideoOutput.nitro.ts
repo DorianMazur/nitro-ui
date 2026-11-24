@@ -1,3 +1,4 @@
+import { Android, iOS } from 'nitro-core'
 import type { useVideoOutput } from '../../hooks/useVideoOutput'
 import type { Size } from '../common-types/Size'
 import type { VideoCodec } from '../common-types/VideoCodec'
@@ -6,6 +7,8 @@ import type { CameraSession } from '../session/CameraSession.nitro'
 import type { CameraSessionConfig } from '../session/CameraSessionConfig.nitro'
 import type { CameraOutput } from './CameraOutput.nitro'
 import type { Recorder } from './Recorder.nitro'
+
+export * from '#nitro/CameraVideoOutput'
 
 // TODO: Make the props in options non-nullable for better performance and just pass false as defaults
 
@@ -204,7 +207,9 @@ export interface RecorderSettings {
  * })
  * ```
  */
-export interface CameraVideoOutput extends CameraOutput {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class CameraVideoOutput extends CameraOutput {
   /**
    * Get all supported {@linkcode VideoCodec | VideoCodecs} this
    * {@linkcode CameraVideoOutput} currently can record in.

@@ -1,4 +1,4 @@
-import type { SharedValue } from 'react-native-reanimated'
+import type { SharedValue } from '../third-party/SharedValue'
 import type { CameraController } from '../specs/CameraController.nitro'
 import type { ListenerSubscription } from '../specs/common-types/ListenerSubscription'
 import type { NativeThread } from '../specs/frame-processors/NativeThread.nitro'

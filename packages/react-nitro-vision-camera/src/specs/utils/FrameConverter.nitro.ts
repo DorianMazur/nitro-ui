@@ -1,14 +1,18 @@
-import type { Image } from 'react-native-nitro-image'
-import type { HybridObject } from 'react-native-nitro-modules'
+import type { Image } from 'react-nitro-renderer/hybrids'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Depth } from '../instances/Depth.nitro'
 import type { Frame } from '../instances/Frame.nitro'
+
+export * from '#nitro/FrameConverter'
 
 /**
  * The {@linkcode FrameConverter} can convert {@linkcode Frame}s
  * and {@linkcode Depth} to {@linkcode Image}s.
  */
-export interface FrameConverter
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', implementation: { className: 'HybridFrameConverter' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridFrameConverter' } })
+export declare class FrameConverter extends HybridObject {
+  public constructor()
   // Frame -> Image converter
   /**
    * Converts the given {@linkcode Frame} to an {@linkcode Image}.

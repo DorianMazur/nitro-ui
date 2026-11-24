@@ -6,9 +6,10 @@ import androidx.camera.video.VideoRecordEvent
 import com.margelo.nitro.camera.HybridRecorderSpec
 import com.margelo.nitro.camera.RecordingFinishedReason
 import com.margelo.nitro.camera.extensions.VideoRecorderError
-import com.margelo.nitro.camera.extensions.parallel
 import com.margelo.nitro.camera.utils.IdentifiableExecutor
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import com.margelo.nitro.core.resolve
 import java.io.File
 
@@ -30,10 +31,10 @@ class HybridVideoRecorder(
     get() = file.absolutePath
 
   override fun startRecording(
-    onRecordingFinished: (String, RecordingFinishedReason) -> Unit,
-    onRecordingError: (Throwable) -> Unit,
-    onRecordingPaused: (() -> Unit)?,
-    onRecordingResumed: (() -> Unit)?,
+    onRecordingFinished: Callback<(String, RecordingFinishedReason) -> Unit>,
+    onRecordingError: Callback<(Throwable) -> Unit>,
+    onRecordingPaused: Callback<() -> Unit>?,
+    onRecordingResumed: Callback<() -> Unit>?,
   ): Promise<Unit> {
     var didResolve = false
     val promise = Promise<Unit>()

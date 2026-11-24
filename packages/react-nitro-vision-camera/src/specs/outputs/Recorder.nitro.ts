@@ -1,5 +1,7 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { RecorderSettings } from './CameraVideoOutput.nitro'
+
+export * from '#nitro/Recorder'
 
 /**
  * Describes why a {@linkcode Recorder}'s recording finished, and was delivered
@@ -32,8 +34,9 @@ export type RecordingFinishedReason =
  * To record multiple videos, you will need to create
  * multiple {@linkcode Recorder} instances.
  */
-export interface Recorder
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class Recorder extends HybridObject {
   /**
    * Returns whether the output is currently recording.
    */

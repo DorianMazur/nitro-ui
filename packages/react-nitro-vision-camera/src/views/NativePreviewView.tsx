@@ -1,12 +1,22 @@
-import { getHostComponent } from 'react-native-nitro-modules'
+import {
+  registerView,
+  type ViewProps,
+  viewPropsSetters,
+} from 'react-nitro-renderer'
 import type { CameraPreviewOutput } from '../specs/outputs/CameraPreviewOutput.nitro'
 import type { CameraSession } from '../specs/session/CameraSession.nitro'
-import type {
+import {
   PreviewView,
-  PreviewViewMethods,
-  PreviewViewProps,
+  type PreviewViewMethods,
+  type PreviewViewProps,
 } from '../specs/views/PreviewView.nitro'
 import type { Camera } from './Camera'
+
+declare module 'react-nitro-renderer' {
+  interface ViewDefinitionMap {
+    PreviewView: { view: PreviewView; props: PreviewViewProps & ViewProps<number> }
+  }
+}
 
 /**
  * The `<NativePreviewView />` component.
@@ -29,19 +39,36 @@ import type { Camera } from './Camera'
  *
  *   return (
  *     <NativePreviewView
- *       style={StyleSheet.absoluteFill}
+ *       layout={{ flex: 1 }}
  *       previewOutput={previewOutput}
- *       hybridRef={callback((r) => {
- *         previewView.current = r
- *       })}
+ *       ref={previewView}
  *     />
  *   )
  * }
  * ```
  */
-export const NativePreviewView = getHostComponent<
-  PreviewViewProps,
-  PreviewViewMethods
->('PreviewView', () =>
-  require('../../nitrogen/generated/shared/json/PreviewViewConfig.json'),
+export const NativePreviewView = registerView(
+  'PreviewView',
+  () => new PreviewView(),
+  {
+    ...viewPropsSetters,
+    previewOutput: (view, previewOutput) => {
+      view.previewOutput = previewOutput
+    },
+    resizeMode: (view, resizeMode) => {
+      view.resizeMode = resizeMode
+    },
+    implementationMode: (view, implementationMode) => {
+      view.implementationMode = implementationMode
+    },
+    gestureControllers: (view, gestureControllers) => {
+      view.gestureControllers = gestureControllers
+    },
+    onPreviewStarted: (view, onPreviewStarted) => {
+      view.onPreviewStarted = onPreviewStarted
+    },
+    onPreviewStopped: (view, onPreviewStopped) => {
+      view.onPreviewStopped = onPreviewStopped
+    },
+  },
 )

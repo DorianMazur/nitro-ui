@@ -33,8 +33,9 @@ import com.margelo.nitro.camera.hybrids.instances.HybridPhoto
 import com.margelo.nitro.camera.public.NativeCameraOutput
 import com.margelo.nitro.camera.public.NativeLocation
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import com.margelo.nitro.core.resolved
-import com.margelo.nitro.image.HybridImage
+import com.margelo.nitro.renderer.HybridImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

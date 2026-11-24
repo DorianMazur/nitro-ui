@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { useCamera } from '../hooks/useCamera'
 import type { ExposureMode } from './common-types/ExposureMode'
 import type { FocusMode } from './common-types/FocusMode'
@@ -15,6 +15,8 @@ import type { WhiteBalanceTemperatureAndTint } from './common-types/WhiteBalance
 import type { CameraDevice } from './inputs/CameraDevice.nitro'
 import type { MeteringPoint } from './metering/MeteringPoint.nitro'
 import type { CameraSession } from './session/CameraSession.nitro'
+
+export * from '#nitro/CameraController'
 
 /**
  * Specifies options to use for configuring a {@linkcode CameraController}
@@ -115,8 +117,9 @@ export interface CameraControllerConfiguration {
  * controller.setZoom(device.maxZoom)
  * ```
  */
-export interface CameraController
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class CameraController extends HybridObject {
   // pragma MARK: Device
   /**
    * Gets the {@linkcode CameraDevice} this {@linkcode CameraController}

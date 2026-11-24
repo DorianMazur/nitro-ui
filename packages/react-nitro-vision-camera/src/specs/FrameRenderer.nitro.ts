@@ -1,6 +1,8 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Frame } from './instances/Frame.nitro'
 import type { FrameRendererView } from './views/FrameRendererView.nitro'
+
+export * from '#nitro/FrameRenderer'
 
 /**
  * A {@linkcode FrameRenderer} is an object that can
@@ -13,8 +15,9 @@ import type { FrameRendererView } from './views/FrameRendererView.nitro'
  * You could also build a custom video recorder that
  * accepts {@linkcode Frame}s via a {@linkcode FrameRenderer}.
  */
-export interface FrameRenderer
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class FrameRenderer extends HybridObject {
   /**
    * Synchronously renders the given {@linkcode Frame}.
    */

@@ -1,7 +1,5 @@
-import React, { type Ref, useImperativeHandle, useMemo, useRef } from 'react'
-import type { ViewProps } from 'react-native'
-import { callback } from 'react-native-nitro-modules'
-import type { SharedValue } from 'react-native-reanimated'
+import React, { type Ref, useImperativeHandle, useRef } from 'react'
+import type { ViewProps } from 'react-nitro-renderer'
 import { useGestureControllers } from '../hooks/internal/useGestureControllers'
 import { type CameraProps, useCamera } from '../hooks/useCamera'
 import { usePreviewOutput } from '../hooks/usePreviewOutput'
@@ -16,6 +14,7 @@ import type {
   PreviewViewMethods,
   PreviewViewProps,
 } from '../specs/views/PreviewView.nitro'
+import type { SharedValue } from '../third-party/SharedValue'
 import { NativePreviewView } from './NativePreviewView'
 
 /**
@@ -73,7 +72,10 @@ export interface CameraRef
  */
 export interface CameraViewProps
   extends CameraProps,
-    Pick<ViewProps, 'style' | 'onLayout' | 'pointerEvents' | 'nativeID'>,
+    Pick<
+      ViewProps<number>,
+      'layout' | 'style' | 'gestureRecognizers' | 'isUserInteractionEnabled'
+    >,
     Pick<PreviewViewProps, 'resizeMode' | 'implementationMode'> {
   // PreviewView props
   /**
@@ -131,13 +133,6 @@ function CameraImpl({
 
   // 4. Create `ref` for `PreviewView`
   const previewViewRef = useRef<PreviewView>(null)
-  const setHybridRef = useMemo(
-    () =>
-      callback((r: PreviewView) => {
-        previewViewRef.current = r
-      }),
-    [],
-  )
 
   // 5. Create a ref that exposes some funcs on the Controller and the PreviewView.
   useImperativeHandle(
@@ -221,10 +216,9 @@ function CameraImpl({
       implementationMode={implementationMode}
       resizeMode={resizeMode}
       gestureControllers={gestureControllers}
-      // TODO: Memoize?
-      onPreviewStarted={callback(onPreviewStarted)}
-      onPreviewStopped={callback(onPreviewStopped)}
-      hybridRef={setHybridRef}
+      onPreviewStarted={onPreviewStarted}
+      onPreviewStopped={onPreviewStopped}
+      ref={previewViewRef}
       previewOutput={previewOutput}
     />
   )
@@ -248,7 +242,7 @@ function CameraImpl({
  *
  *   return (
  *     <Camera
- *       style={StyleSheet.absoluteFill}
+ *       layout={{ flex: 1 }}
  *       ref={camera}
  *       device={device}
  *       outputs={[photoOutput]}

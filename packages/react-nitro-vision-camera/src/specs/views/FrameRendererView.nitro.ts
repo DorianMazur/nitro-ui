@@ -1,16 +1,14 @@
-import type {
-  HybridView,
-  HybridViewMethods,
-  HybridViewProps,
-} from 'react-native-nitro-modules'
-import type { NativeFrameRendererView } from '../../views/NativeFrameRendererView'
+import { Android, iOS } from 'nitro-core'
+import type { View } from 'react-nitro-renderer/hybrids'
 import type { FrameRenderer } from '../FrameRenderer.nitro'
 
-export interface FrameRendererViewProps extends HybridViewProps {
+export * from '#nitro/FrameRendererView'
+
+export interface FrameRendererViewProps {
   renderer?: FrameRenderer
 }
 
-export interface FrameRendererViewMethods extends HybridViewMethods {}
+export interface FrameRendererViewMethods {}
 
 /**
  * The {@linkcode FrameRendererView} Hybrid View.
@@ -22,7 +20,9 @@ export interface FrameRendererViewMethods extends HybridViewMethods {}
  * @see {@linkcode FrameRendererViewMethods}
  * @see {@linkcode NativeFrameRendererView}
  */
-export type FrameRendererView = HybridView<
-  FrameRendererViewProps,
-  FrameRendererViewMethods
->
+@iOS({ language: 'swift', implementation: { className: 'HybridFrameRendererView' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridFrameRendererView', package: ['views'] } })
+export declare class FrameRendererView extends View implements FrameRendererViewProps, FrameRendererViewMethods {
+  public constructor()
+  renderer?: FrameRenderer
+}

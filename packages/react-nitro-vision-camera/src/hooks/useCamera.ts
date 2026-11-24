@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import type { SharedValue } from 'react-native-reanimated'
+import type { SharedValue } from '../third-party/SharedValue'
 import { getCameraDevice } from '../devices/getCameraDevice'
 import type {
   CameraController,

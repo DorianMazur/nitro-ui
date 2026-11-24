@@ -21,6 +21,8 @@ import com.margelo.nitro.camera.hybrids.HybridNativeThread
 import com.margelo.nitro.camera.hybrids.instances.HybridFrame
 import com.margelo.nitro.camera.public.NativeCameraOutput
 import com.margelo.nitro.camera.utils.IdentifiableExecutor
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callSync
 
 class HybridFrameOutput(
   private val options: FrameOutputOptions,
@@ -44,7 +46,7 @@ class HybridFrameOutput(
       field = value
       updateAnalyzer()
     }
-  private var onFrame: ((HybridFrameSpec) -> Boolean)? = null
+  private var onFrame: Callback<(HybridFrameSpec) -> Boolean>? = null
     set(value) {
       field = value
       updateAnalyzer()
@@ -122,19 +124,19 @@ class HybridFrameOutput(
         val orientation = image.orientation
         val isMirrored = mirrorMode == MirrorMode.ON
         val frame = HybridFrame(image, orientation, isMirrored)
-        onFrame(frame)
+        onFrame.callSync(frame)
       }
     } else {
       imageAnalysis.clearAnalyzer()
     }
   }
 
-  override fun setOnFrameCallback(onFrame: ((HybridFrameSpec) -> Boolean)?) {
+  override fun setOnFrameCallback(onFrame: Callback<(HybridFrameSpec) -> Boolean>?) {
     require(executor.isRunningOnExecutor) { "setOnFrameCallback(...) must be called on the DepthFrameOutput's `thread`!" }
     this.onFrame = onFrame
   }
 
-  override fun setOnFrameDroppedCallback(onFrameDropped: ((FrameDroppedReason) -> Unit)?) {
+  override fun setOnFrameDroppedCallback(onFrameDropped: Callback<(FrameDroppedReason) -> Unit>?) {
     // TODO: CameraX does not have a way to figure out if a Frame has been dropped or not.
   }
 

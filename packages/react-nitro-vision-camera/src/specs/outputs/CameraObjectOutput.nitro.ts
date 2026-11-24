@@ -1,3 +1,4 @@
+import { Android, iOS } from 'nitro-core'
 import type { useObjectOutput } from '../../hooks/useObjectOutput'
 import type {
   ScannedCode,
@@ -6,6 +7,8 @@ import type {
   ScannedObjectType,
 } from '../instances/ScannedObject.nitro'
 import type { CameraOutput } from './CameraOutput.nitro'
+
+export * from '#nitro/CameraObjectOutput'
 
 /**
  * Options for the {@linkcode CameraObjectOutput}.
@@ -49,7 +52,9 @@ export interface ObjectOutputOptions {
  * })
  * ```
  */
-export interface CameraObjectOutput extends CameraOutput {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class CameraObjectOutput extends CameraOutput {
   /**
    * Sets the {@linkcode onObjectsScanned} callback.
    */

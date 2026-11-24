@@ -1,11 +1,5 @@
-import type { Image } from 'react-native-nitro-image'
-import type {
-  HybridView,
-  HybridViewMethods,
-  HybridViewProps,
-} from 'react-native-nitro-modules'
-import type { Camera } from '../../views/Camera'
-import type { NativePreviewView } from '../../views/NativePreviewView'
+import { Android, iOS } from 'nitro-core'
+import type { Image, View } from 'react-nitro-renderer/hybrids'
 import type { CameraController } from '../CameraController.nitro'
 import type { Point } from '../common-types/Point'
 import type { GestureController } from '../gestures/GestureController.nitro'
@@ -14,6 +8,8 @@ import type { ScannedObject } from '../instances/ScannedObject.nitro'
 import type { MeteringPoint } from '../metering/MeteringPoint.nitro'
 import type { CameraPreviewOutput } from '../outputs/CameraPreviewOutput.nitro'
 import type { CameraSession } from '../session/CameraSession.nitro'
+
+export * from '#nitro/PreviewView'
 
 /**
  * Represents the implementation mode for the {@linkcode PreviewView}'s
@@ -36,7 +32,7 @@ export type PreviewImplementationMode = 'performance' | 'compatible'
  */
 export type PreviewResizeMode = 'cover' | 'contain'
 
-export interface PreviewViewProps extends HybridViewProps {
+export interface PreviewViewProps {
   /**
    * Sets the {@linkcode CameraPreviewOutput} for the {@linkcode PreviewView}.
    *
@@ -79,7 +75,7 @@ export interface PreviewViewProps extends HybridViewProps {
   onPreviewStopped?: () => void
 }
 
-export interface PreviewViewMethods extends HybridViewMethods {
+export interface PreviewViewMethods {
   /**
    * Creates a {@linkcode MeteringPoint} that can be used for
    * focusing AE/AF/AWB on the Camera via {@linkcode CameraController.focusTo | focusTo(...)}.
@@ -166,4 +162,19 @@ export interface PreviewViewMethods extends HybridViewMethods {
  * @see {@linkcode PreviewViewMethods}
  * @see {@linkcode NativePreviewView}
  */
-export type PreviewView = HybridView<PreviewViewProps, PreviewViewMethods>
+@iOS({ language: 'swift', implementation: { className: 'HybridPreviewView' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridPreviewView', package: ['views'] } })
+export declare class PreviewView extends View implements PreviewViewProps, PreviewViewMethods {
+  public constructor()
+  previewOutput?: CameraPreviewOutput
+  resizeMode?: PreviewResizeMode
+  implementationMode?: PreviewImplementationMode
+  gestureControllers?: GestureController[]
+  onPreviewStarted?: () => void
+  onPreviewStopped?: () => void
+  createMeteringPoint(viewX: number, viewY: number, size?: number): MeteringPoint
+  takeSnapshot(): Promise<Image>
+  convertCameraPointToViewPoint(cameraPoint: Point): Point
+  convertViewPointToCameraPoint(viewPoint: Point): Point
+  convertScannedObjectCoordinatesToViewCoordinates(scannedObject: ScannedObject): ScannedObject
+}

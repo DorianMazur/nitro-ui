@@ -1,5 +1,5 @@
-import type { Image } from 'react-native-nitro-image'
-import type { HybridObject } from 'react-native-nitro-modules'
+import type { Image } from 'react-nitro-renderer/hybrids'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { CameraOrientation } from '../common-types/CameraOrientation'
 import type { PhotoContainerFormat } from '../common-types/PhotoContainerFormat'
 import type {
@@ -8,6 +8,8 @@ import type {
 } from '../outputs/CameraPhotoOutput.nitro'
 import type { CameraCalibrationData } from './CameraCalibrationData.nitro'
 import type { Depth } from './Depth.nitro'
+
+export * from '#nitro/Photo'
 
 /**
  * Represents a captured {@linkcode Photo} in-memory.
@@ -66,8 +68,9 @@ import type { Depth } from './Depth.nitro'
  * photo.dispose()
  * ```
  */
-export interface Photo
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class Photo extends HybridObject {
   /**
    * Gets whether this {@linkcode Photo} is mirrored alongside the
    * vertical axis.

@@ -7,7 +7,6 @@ import androidx.camera.core.DynamicRange
 import androidx.camera.video.FileOutputOptions
 import androidx.camera.video.Recorder
 import androidx.camera.video.VideoCapture
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.camera.CameraOrientation
 import com.margelo.nitro.camera.HybridCameraVideoOutputSpec
 import com.margelo.nitro.camera.HybridRecorderSpec
@@ -30,6 +29,7 @@ import com.margelo.nitro.camera.public.NativeCameraOutput
 import com.margelo.nitro.camera.public.NativeLocation
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.resolved
+import com.margelo.nitro.renderer.AndroidHost
 import java.io.File
 
 class HybridVideoOutput(
@@ -46,7 +46,7 @@ class HybridVideoOutput(
     get() = videoCapture?.resolutionInfo?.resolution?.toSize()
 
   private val context: Context
-    get() = NitroModules.applicationContext ?: throw Error("No ApplicationContext!")
+    get() = AndroidHost.context.applicationContext
 
   private val videoOutput: Recorder
   private var videoCapture: VideoCapture<*>? = null

@@ -1,4 +1,4 @@
-import type { Sync } from 'react-native-nitro-modules'
+import { Android, iOS } from 'nitro-core'
 import type { useFrameOutput } from '../../hooks/useFrameOutput'
 import type { FrameDroppedReason } from '../common-types/FrameDroppedReason'
 import type { NativeBuffer } from '../common-types/NativeBuffer'
@@ -9,6 +9,8 @@ import type { Frame } from '../instances/Frame.nitro'
 import type { CameraSession } from '../session/CameraSession.nitro'
 import type { CameraSessionConfig } from '../session/CameraSessionConfig.nitro'
 import type { CameraOutput } from './CameraOutput.nitro'
+
+export * from '#nitro/CameraFrameOutput'
 
 // TODO: Should we remove `enablePreviewSizedOutputBuffers` and infer it from `targetResolution`?
 
@@ -194,7 +196,9 @@ export interface FrameOutputOptions {
  * })
  * ```
  */
-export interface CameraFrameOutput extends CameraOutput {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class CameraFrameOutput extends CameraOutput {
   /**
    * Get the {@linkcode NativeThread} that this {@linkcode CameraFrameOutput}
    * is running on.
@@ -208,7 +212,7 @@ export interface CameraFrameOutput extends CameraOutput {
    *
    * @throws If not called on a Worklet/Runtime running on this {@linkcode thread}.
    */
-  setOnFrameCallback(onFrame: Sync<(frame: Frame) => boolean> | undefined): void
+  setOnFrameCallback(onFrame: ((frame: Frame) => boolean) | undefined): void
   /**
    * Adds a callback that gets called when a {@linkcode Frame} has been dropped.
    * This often happens if your Frame Callback is taking longer than a frame interval.

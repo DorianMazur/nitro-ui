@@ -1,4 +1,4 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { CameraOrientation } from '../common-types/CameraOrientation'
 import type { NativeBuffer } from '../common-types/NativeBuffer'
 import type { PixelFormat } from '../common-types/PixelFormat'
@@ -10,6 +10,9 @@ import type {
 import type { CameraOutput } from '../outputs/CameraOutput.nitro'
 import type { CameraOutputConfiguration } from '../session/CameraOutputConfiguration'
 
+export * from '#nitro/FramePlane'
+export * from '#nitro/Frame'
+
 // Note to self: don't use external types (such as Nitro `Image`) in `Frame` directly,
 // as other consumers (Frame Processor Plugins) won't be able to depend on it without
 // also declaring a dependency on the external type (such as Nitro `Image`).
@@ -19,8 +22,9 @@ import type { CameraOutputConfiguration } from '../session/CameraOutputConfigura
  *
  * @see {@linkcode Frame.getPlanes | Frame.getPlanes()}
  */
-export interface FramePlane
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class FramePlane extends HybridObject {
   /**
    * Returns the width of this Plane.
    *
@@ -98,8 +102,9 @@ export interface FramePlane
  * to free up the memory, otherwise the producing pipeline
  * might stall.
  */
-export interface Frame
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class Frame extends HybridObject {
   /**
    * Gets the presentation timestamp this Frame was timed at.
    *

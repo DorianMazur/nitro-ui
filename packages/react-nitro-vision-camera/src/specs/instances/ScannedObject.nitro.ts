@@ -1,7 +1,11 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Point } from '../common-types/Point'
 
 import type { PreviewView } from '../views/PreviewView.nitro'
+
+export * from '#nitro/ScannedObject'
+export * from '#nitro/ScannedCode'
+export * from '#nitro/ScannedFace'
 
 /**
  * Represents the bounding box around a {@linkcode ScannedObject}, in
@@ -68,8 +72,9 @@ export type ScannedObjectType =
  * @see {@linkcode ScannedFace}
  * @platform iOS
  */
-export interface ScannedObject
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', allowMultipleImplementations: true, allowInheritance: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true, allowInheritance: true })
+export declare class ScannedObject extends HybridObject {
   /**
    * The {@linkcode ScannedObjectType} of this {@linkcode ScannedObject}.
    */
@@ -87,7 +92,9 @@ export interface ScannedObject
  * Represents a machine-readable code, such as a QR code.
  * @platform iOS
  */
-export interface ScannedCode extends ScannedObject {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class ScannedCode extends ScannedObject {
   /**
    * The decoded string value of this {@linkcode ScannedCode}, or `undefined`
    * if the value cannot be decoded.
@@ -107,7 +114,9 @@ export interface ScannedCode extends ScannedObject {
  * Represents a Face.
  * @platform iOS
  */
-export interface ScannedFace extends ScannedObject {
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class ScannedFace extends ScannedObject {
   /**
    * The ID of this {@linkcode ScannedFace} used to
    * identify multiple faces in the same scene.

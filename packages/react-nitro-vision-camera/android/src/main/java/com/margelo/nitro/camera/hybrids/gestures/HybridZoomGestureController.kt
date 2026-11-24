@@ -7,12 +7,14 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import androidx.camera.core.Camera
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.camera.HybridCameraControllerSpec
 import com.margelo.nitro.camera.HybridZoomGestureControllerSpec
 import com.margelo.nitro.camera.ListenerSubscription
 import com.margelo.nitro.camera.hybrids.HybridCameraController
 import com.margelo.nitro.camera.public.NativeGestureController
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.invoke
+import com.margelo.nitro.renderer.AndroidHost
 import kotlin.math.max
 import kotlin.math.min
 
@@ -26,10 +28,10 @@ class HybridZoomGestureController :
   override var controller: HybridCameraControllerSpec? = null
 
   private val context: Context
-    get() = NitroModules.applicationContext ?: throw Error("Context not available!")
+    get() = AndroidHost.context.applicationContext
   private var initialZoomFactor = 1f
   private var isPinching = false
-  private val onZoomChangedListeners = mutableSetOf<(Double) -> Unit>()
+  private val onZoomChangedListeners = mutableSetOf<Callback<(Double) -> Unit>>()
   private val camera: Camera?
     get() {
       val controller = controller as? HybridCameraController ?: return null
@@ -121,10 +123,10 @@ class HybridZoomGestureController :
     }
   }
 
-  override fun addOnZoomChangedListener(onZoomChanged: (Double) -> Unit): ListenerSubscription {
+  override fun addOnZoomChangedListener(onZoomChanged: Callback<(Double) -> Unit>): ListenerSubscription {
     onZoomChangedListeners.add(onZoomChanged)
-    return ListenerSubscription {
+    return ListenerSubscription(Callback.native {
       onZoomChangedListeners.remove(onZoomChanged)
-    }
+    })
   }
 }

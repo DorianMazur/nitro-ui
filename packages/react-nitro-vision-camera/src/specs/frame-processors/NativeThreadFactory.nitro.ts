@@ -1,5 +1,7 @@
-import type { HybridObject } from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { NativeThread } from './NativeThread.nitro'
+
+export * from '#nitro/NativeThreadFactory'
 
 /**
  * A factory for creating {@linkcode NativeThread}s.
@@ -13,8 +15,10 @@ import type { NativeThread } from './NativeThread.nitro'
  * such as installing a Dispatcher to your Worklet
  * Runtime.
  */
-export interface NativeThreadFactory
-  extends HybridObject<{ ios: 'swift'; android: 'kotlin' }> {
+@iOS({ language: 'swift', implementation: { className: 'HybridNativeThreadFactory' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridNativeThreadFactory' } })
+export declare class NativeThreadFactory extends HybridObject {
+  public constructor()
   /**
    * Create a new {@linkcode NativeThread}.
    *

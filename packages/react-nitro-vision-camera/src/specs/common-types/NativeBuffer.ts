@@ -1,4 +1,4 @@
-import type { UInt64 } from 'react-native-nitro-modules'
+import type { UInt64 } from 'nitro-core'
 
 /**
  * An unmanaged memory pointer to a native platform buffer.

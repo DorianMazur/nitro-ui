@@ -5,8 +5,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.camera.extensions.toBitmap
 import com.margelo.nitro.camera.public.NativeFrame
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.image.HybridImage
-import com.margelo.nitro.image.HybridImageSpec
+import com.margelo.nitro.renderer.HybridImage
+import com.margelo.nitro.renderer.HybridImageSpec
 
 @Keep
 @DoNotStrip
@@ -37,5 +37,9 @@ class HybridFrameConverter : HybridFrameConverterSpec() {
     return Promise.async {
       return@async convertDepthToImage(depth)
     }
+  }
+
+  companion object : HybridFrameConverterSpec.Companion {
+    override fun constructor(): HybridFrameConverter = HybridFrameConverter()
   }
 }

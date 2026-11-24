@@ -1,13 +1,12 @@
 package com.margelo.nitro.camera.extensions
 
 import android.content.Context
-import com.facebook.react.bridge.ReactApplicationContext
 
 internal object PermissionStateStore {
   private const val PREFERENCES_NAME = "visioncamera.permissions"
 
   fun hasRequestedPermission(
-    context: ReactApplicationContext,
+    context: Context,
     permission: String,
   ): Boolean {
     return context
@@ -16,7 +15,7 @@ internal object PermissionStateStore {
   }
 
   fun setHasRequestedPermission(
-    context: ReactApplicationContext,
+    context: Context,
     permission: String,
     hasRequestedPermission: Boolean,
   ) {
@@ -28,7 +27,7 @@ internal object PermissionStateStore {
   }
 
   fun isPermissionPermanentlyDenied(
-    context: ReactApplicationContext,
+    context: Context,
     permission: String,
   ): Boolean {
     return context
@@ -37,7 +36,7 @@ internal object PermissionStateStore {
   }
 
   fun setPermissionPermanentlyDenied(
-    context: ReactApplicationContext,
+    context: Context,
     permission: String,
     isPermanentlyDenied: Boolean,
   ) {

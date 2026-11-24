@@ -24,8 +24,8 @@ import com.margelo.nitro.camera.extensions.readableBytes
 import com.margelo.nitro.camera.extensions.toReadableByteArray
 import com.margelo.nitro.core.ArrayBuffer
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.image.HybridImage
-import com.margelo.nitro.image.HybridImageSpec
+import com.margelo.nitro.renderer.HybridImage
+import com.margelo.nitro.renderer.HybridImageSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import java.io.File
