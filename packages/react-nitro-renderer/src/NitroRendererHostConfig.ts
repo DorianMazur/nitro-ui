@@ -39,7 +39,7 @@ const emptyHostContext: ReconcilerHostContext = {};
 type ReconcilerViewFactory = (props: ReconcilerProps) => View;
 
 const reconcilerViewRegistry = viewRegistry as {
-  factories: Partial<Record<string, ReconcilerViewFactory>>;
+  factories: Partial<Record<ReconcilerElementType, ReconcilerViewFactory>>;
   builtInOverrides?: Map<ReconcilerElementType, ReconcilerViewFactory>;
   propSetters: Partial<
     Record<
@@ -78,6 +78,7 @@ export function createNitroRenderer(rootView: View) {
       if (override != null) {
         viewInstance = override(props);
       } else {
+        const registeredType = type;
         switch (type) {
           case "View":
             viewInstance = Application.createView();
@@ -110,7 +111,7 @@ export function createNitroRenderer(rootView: View) {
             break;
           }
           default: {
-            const factory = reconcilerViewRegistry.factories[type];
+            const factory = reconcilerViewRegistry.factories[registeredType];
             if (factory == null) {
               throw new Error(`No view registered for type: ${type}`);
             }
