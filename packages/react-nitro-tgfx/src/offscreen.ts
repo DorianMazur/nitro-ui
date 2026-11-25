@@ -1,19 +1,16 @@
 // Offscreen rendering: image, SVG and PDF export with no view mounted.
-// React-free: the ReactNode input form lazy-requires the reconciler adapter,
-// so an imperative caller never loads react or react-reconciler.
 import type { ReactNode } from 'react'
-import { NitroModules } from 'react-native-nitro-modules'
 import { compileScene } from './compiler/compile'
 import { SceneWriter } from './compiler/writer'
 import type { SceneNode } from './elements'
+import { compilePage } from './reconciler/compilePage'
 import { Scene } from './scene'
-import type { TgfxImage, TgfxImageFactory } from './specs/TgfxImage.nitro'
+import { TgfxImageFactory, type TgfxImage } from './specs/TgfxImage.nitro'
 import type { ColorSpace } from './types'
 
 let factory: TgfxImageFactory | null = null
 function images(): TgfxImageFactory {
-  factory ??=
-    NitroModules.createHybridObject<TgfxImageFactory>('TgfxImageFactory')
+  factory ??= new TgfxImageFactory()
   return factory
 }
 
@@ -52,9 +49,6 @@ function compileSource(
     const { buffer, strings } = compileScene(input, new SceneWriter())
     return { buffer, strings }
   }
-  // Loaded only here, so the imperative path never pulls in the reconciler.
-  const { compilePage } =
-    require('./reconciler/compilePage') as typeof import('./reconciler/compilePage')
   return compilePage(input as ReactNode, what)
 }
 

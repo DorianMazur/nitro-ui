@@ -1,5 +1,4 @@
 import type { MaybeSharedValue } from '../compiler/values'
-import { isModuleNotFound } from './moduleNotFound'
 
 interface Frame {
   timeSinceFirstFrame: number
@@ -32,55 +31,18 @@ export interface Worklets {
 }
 
 /**
- * Reanimated, if it is installed, resolved on use.
- *
- * On use rather than at import, because this module is reachable from the
- * compiler, and the compiler must not drag an optional peer dependency - and
- * React Native itself behind it - into the graph of anything that only wants to
- * build a scene. The module object itself is not cached: `require` already is.
- *
- * A worklet. The absence cache is a const-object property, not a module `let`:
- * a worklet body assigning a captured `let` compiles to an assignment to a
- * `const` and fails to parse.
+ * Reanimated, which React Nitro cannot load: every binding reads as absent, so
+ * callers take the same paths they take without the install.
  */
-const cache = { absent: null as boolean | null }
-
 export function reanimated(): Reanimated {
   'worklet'
-  // A worklet runtime has no `require`: report Reanimated absent rather than
-  // crashing, so callers degrade the same way they do without the install.
-  if (typeof require !== 'function') {
-    return {}
-  }
-  if (cache.absent === true) {
-    return {}
-  }
-  try {
-    // A require inside a try is what makes Reanimated optional to Metro; a static import never is.
-    return require('react-native-reanimated') as Reanimated
-  } catch (e) {
-    if (!isModuleNotFound(e, 'react-native-reanimated')) {
-      throw e
-    }
-    cache.absent = true
-    return {}
-  }
+  // TODO: resolve react-native-reanimated here, as upstream does, once React Nitro has a worklet runtime.
+  return {}
 }
 
 /** True when react-native-reanimated resolves at all, whatever it exports. */
 export function reanimatedInstalled(): boolean {
-  if (cache.absent == null) {
-    try {
-      require('react-native-reanimated')
-      cache.absent = false
-    } catch (e) {
-      if (!isModuleNotFound(e, 'react-native-reanimated')) {
-        throw e
-      }
-      cache.absent = true
-    }
-  }
-  return !cache.absent
+  return false
 }
 
 /**
@@ -95,7 +57,7 @@ export function requireReanimated(
   const mod = reanimated()
   if (!reanimatedInstalled()) {
     throw new Error(
-      `[tgfx] ${feature} needs react-native-reanimated, which is not installed.`
+      `[tgfx] ${feature} needs react-native-reanimated, which React Nitro does not support yet.`
     )
   }
   const gone = names.filter((name) => mod[name] == null)
@@ -110,10 +72,9 @@ export function requireReanimated(
 }
 
 /**
- * react-native-worklets, a hard peer of Reanimated - so it resolves whenever
- * Reanimated did, and a miss here is a broken install rather than an absent
- * optional peer. Call only behind `requireReanimated`.
+ * react-native-worklets, a hard peer of Reanimated. Call only behind
+ * `requireReanimated`, which React Nitro never gets past.
  */
 export function worklets(): Worklets {
-  return require('react-native-worklets') as Worklets
+  return {}
 }

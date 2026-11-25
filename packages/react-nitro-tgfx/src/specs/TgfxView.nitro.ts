@@ -1,8 +1,8 @@
-import type {
-  HybridView,
-  HybridViewMethods,
-  HybridViewProps,
-} from 'react-native-nitro-modules'
+import { Android, iOS, type HybridObject } from 'nitro-core'
+import type { View } from 'react-nitro-renderer/hybrids'
+
+export * from '#nitro/TgfxView'
+export * from '#nitro/TgfxSnapshot'
 
 /**
  * Props for the native tgfx canvas view.
@@ -14,7 +14,7 @@ import type {
  * structural change and replays it through tgfx on the platform's display-link
  * / choreographer callback.
  */
-export interface TgfxViewProps extends HybridViewProps {
+export interface TgfxViewProps {
   /**
    * Android composition mode: `true` draws the canvas inside the view hierarchy
    * (a TextureView) so transparency and transforms behave like any other view;
@@ -57,7 +57,7 @@ export interface NativeSnapshot {
   format: string
 }
 
-export interface TgfxViewMethods extends HybridViewMethods {
+export interface TgfxViewMethods {
   /**
    * Replace the draw program.
    *
@@ -163,4 +163,50 @@ export interface TgfxViewMethods extends HybridViewMethods {
   save(path: string, options: NativeSnapshotOptions): Promise<void>
 }
 
-export type TgfxView = HybridView<TgfxViewProps, TgfxViewMethods>
+/**
+ * What the native `snapshot()` resolves to: {@link NativeSnapshot}, with the
+ * bytes behind a method.
+ */
+@iOS({ language: 'swift', allowMultipleImplementations: true })
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
+export declare class TgfxSnapshot extends HybridObject {
+  readonly width: number
+  readonly height: number
+  readonly format: string
+
+  data(): ArrayBuffer
+}
+
+/**
+ * The native canvas view. {@link TgfxViewMethods} is its contract; the three
+ * members that carry an `ArrayBuffer` take or return it indirectly, and
+ * `TgfxNativeView` puts the documented signatures back.
+ */
+// TODO: Declare `setScene`, `bindValues` and `snapshot` exactly as `TgfxViewMethods` does and delete `TgfxSnapshot` once https://github.com/swiftlang/swift/issues/83373 is fixed and released. Until then a Swift module that extends the renderer's `View` cannot name `ArrayBuffer` in a parameter, a property or a struct: both generated Swift headers define its type traits and the bridge includes both.
+@iOS({ language: 'swift', implementation: { className: 'HybridTgfxView' } })
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridTgfxView' },
+})
+export declare class TgfxView extends View implements TgfxViewProps {
+  public constructor()
+
+  inHierarchy: boolean
+  opaque: boolean
+
+  setScene(
+    scene: () => ArrayBuffer,
+    strings: string[],
+    awaitValues?: boolean
+  ): void
+  invalidate(): void
+  setValues(values: number[]): void
+  bindValues(values: () => ArrayBuffer): void
+  pushValues(): boolean
+  setStringValues(indices: number[], values: string[]): void
+  setViewport(viewport: number[]): void
+  setColorSpace(colorSpace: string): void
+  hitTest(x: number, y: number, precise: boolean): number[]
+  snapshot(options: NativeSnapshotOptions): Promise<TgfxSnapshot>
+  save(path: string, options: NativeSnapshotOptions): Promise<void>
+}

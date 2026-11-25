@@ -10,10 +10,14 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Surface
 import androidx.annotation.Keep
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import com.facebook.proguard.annotations.DoNotStrip
-import com.facebook.react.bridge.LifecycleEventListener
-import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.renderer.ActivityAttachment
+import com.margelo.nitro.renderer.AndroidHost
 import java.io.File
 import java.util.concurrent.FutureTask
 
@@ -36,11 +40,30 @@ class HybridTgfxVideo(
   override val rotation: Double,
   override val width: Double,
   override val height: Double,
-) : HybridTgfxVideoSpec(), LifecycleEventListener {
+) : HybridTgfxVideoSpec(), ActivityAttachment, DefaultLifecycleObserver, AutoCloseable {
   private var released = false
+  private var host: FragmentActivity? = null
 
   init {
-    NitroModules.applicationContext?.addLifecycleEventListener(this)
+    Handler(Looper.getMainLooper()).post {
+      RuntimeResources.whenActive {
+        RuntimeResources.register(this)
+        AndroidHost.register(this)
+        onActivityAttached(AndroidHost.activity)
+      }
+    }
+  }
+
+  override fun onActivityAttached(activity: FragmentActivity) {
+    if (released) return
+    host?.lifecycle?.removeObserver(this)
+    host = activity
+    activity.lifecycle.addObserver(this)
+  }
+
+  override fun onActivityDetached() {
+    host?.lifecycle?.removeObserver(this)
+    host = null
   }
 
   /**
@@ -49,13 +72,13 @@ class HybridTgfxVideo(
    * new context is a null dereference inside tgfx. So the reader goes away with
    * the old context and the decoder is re-pointed at a fresh one on resume.
    */
-  override fun onHostPause() {
+  override fun onPause(owner: LifecycleOwner) {
     if (!released) {
       TgfxNative.videoStreamRelease(stream)
     }
   }
 
-  override fun onHostResume() {
+  override fun onResume(owner: LifecycleOwner) {
     if (released) return
     val next = TgfxNative.videoStreamRebuild(stream, listener) ?: return
     player.setSurface(next)
@@ -63,7 +86,7 @@ class HybridTgfxVideo(
     surface = next
   }
 
-  override fun onHostDestroy() {
+  override fun close() {
     release()
   }
 
@@ -101,7 +124,7 @@ class HybridTgfxVideo(
   override fun release() {
     if (released) return
     released = true
-    NitroModules.applicationContext?.removeLifecycleEventListener(this)
+    onActivityDetached()
     player.setSurface(null)
     player.release()
     surface.release()
@@ -138,10 +161,9 @@ class HybridTgfxVideoFactory : HybridTgfxVideoFactorySpec() {
     }
   }
 
-  override fun load(uri: String): Promise<HybridTgfxVideoSpec> = Promise.parallel {
-    val context = NitroModules.applicationContext
-      ?: throw IllegalStateException("[tgfx] loadVideo: no application context")
-    open(context, source(context, uri))
+  override fun load(uri: String): Promise<HybridTgfxVideoSpec> {
+    val context = AndroidHost.context.applicationContext
+    return Promise.parallel { open(context, source(context, uri)) }
   }
 
   private fun <T> onMainThread(work: () -> T): T {
@@ -238,5 +260,9 @@ class HybridTgfxVideoFactory : HybridTgfxVideoFactorySpec() {
     } catch (e: ClassCastException) {
       format.getFloat(key).toDouble()
     }
+  }
+
+  companion object : HybridTgfxVideoFactorySpec.Companion {
+    override fun constructor() = HybridTgfxVideoFactory()
   }
 }

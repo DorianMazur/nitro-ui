@@ -1,5 +1,6 @@
 import { useRef } from 'react'
-import type { TgfxBuffer, TgfxBufferFactory } from '../specs/TgfxBuffer.nitro'
+import { NitroModules } from 'nitro-core'
+import { TgfxBufferFactory, type TgfxBuffer } from '../specs/TgfxBuffer.nitro'
 
 /** Floats per `<Atlas>` sprite: srcX, srcY, srcW, srcH, scale, centreX, centreY. */
 export const SPRITE_FLOATS = 7
@@ -9,38 +10,12 @@ interface BoxedBuffer {
   unbox(): TgfxBuffer
 }
 
-interface Nitro {
-  NitroModules?: {
-    createHybridObject?: <T>(name: string) => T
-    box?: <T>(obj: T) => BoxedBuffer
-  }
-}
-
-let cached: Nitro | null = null
-
-function nitro(): Nitro {
-  if (cached == null) {
-    try {
-      cached = require('react-native-nitro-modules') as Nitro
-    } catch {
-      cached = {}
-    }
-  }
-  return cached
-}
-
 function createBuffer(
   floats: number
 ): { native: TgfxBuffer; boxed: BoxedBuffer } | null {
-  const modules = nitro().NitroModules
-  if (modules?.createHybridObject == null || modules.box == null) {
-    return null
-  }
   try {
-    const native = modules
-      .createHybridObject<TgfxBufferFactory>('TgfxBufferFactory')
-      .create(floats)
-    return { native, boxed: modules.box(native) }
+    const native = new TgfxBufferFactory().create(floats)
+    return { native, boxed: NitroModules.box(native) }
   } catch {
     return null
   }

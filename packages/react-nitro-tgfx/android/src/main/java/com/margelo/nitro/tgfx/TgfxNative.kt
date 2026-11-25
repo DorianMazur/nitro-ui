@@ -8,15 +8,11 @@ import android.view.Surface
 import androidx.annotation.Keep
 import androidx.annotation.RequiresApi
 import com.facebook.proguard.annotations.DoNotStrip
-import com.margelo.nitro.NitroModules
+import com.margelo.nitro.renderer.AndroidHost
 import java.nio.ByteBuffer
 
 /** JNI bridge to libNitroTgfx; every method takes a native `TgfxRenderer` pointer from [create]. */
 internal object TgfxNative {
-  init {
-    System.loadLibrary("NitroTgfx")
-  }
-
   external fun create(): Long
 
   external fun prewarm()
@@ -61,7 +57,7 @@ internal object TgfxNative {
   @DoNotStrip
   @JvmStatic
   fun resourceBytes(name: String): ByteArray? {
-    val context = NitroModules.applicationContext ?: return null
+    val context = AndroidHost.context.applicationContext
     val resources = context.resources
     for (kind in arrayOf("drawable", "raw", "mipmap")) {
       val id = resources.getIdentifier(name, kind, context.packageName)

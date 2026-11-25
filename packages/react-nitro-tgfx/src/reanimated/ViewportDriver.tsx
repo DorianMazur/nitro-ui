@@ -9,31 +9,9 @@ interface BoxedView {
   unbox(): TgfxViewRef
 }
 
-interface Nitro {
-  NitroModules?: { box?: <T>(obj: T) => BoxedView }
-}
-
-let nitro: Nitro | null = null
-
-function boxView(view: TgfxViewRef): BoxedView | null {
-  if (nitro == null) {
-    try {
-      // A require inside a try is what keeps this optional to Metro.
-      nitro = require('react-native-nitro-modules') as Nitro
-    } catch {
-      nitro = {}
-    }
-  }
-  const modules = nitro.NitroModules
-  if (modules?.box == null) {
-    return null
-  }
-  try {
-    // Through the proxy, not destructured: a bare `box` loses its `this`.
-    return modules.box(view)
-  } catch {
-    return null
-  }
+function boxView(_view: TgfxViewRef): BoxedView | null {
+  // The ref React Nitro hands out is a plain object, which no other runtime can unbox.
+  return null
 }
 
 /** This runtime's proxy for the view, cached on its global: unboxing costs a JSI call. */

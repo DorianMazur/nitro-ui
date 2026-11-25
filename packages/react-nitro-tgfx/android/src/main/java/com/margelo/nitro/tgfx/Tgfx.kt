@@ -1,5 +1,8 @@
 package com.margelo.nitro.tgfx
 
+import com.facebook.soloader.nativeloader.NativeLoader
+import com.facebook.soloader.nativeloader.SystemDelegate
+
 /** Public entry points that do not need a React context or a JS runtime. */
 object Tgfx {
   /**
@@ -10,6 +13,9 @@ object Tgfx {
    */
   @JvmStatic
   fun prewarm() {
+    // The natives are linked into React Nitro's runtime library, which otherwise loads with the first JSRuntime. Loaded here the same way, on the caller's thread.
+    NativeLoader.initIfUninitialized(SystemDelegate())
+    System.loadLibrary("ReactNitroRuntime")
     TgfxRenderThread.handler.post { TgfxNative.prewarm() }
   }
 }

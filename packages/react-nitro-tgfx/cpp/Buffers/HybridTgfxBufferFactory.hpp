@@ -13,8 +13,7 @@ namespace margelo::nitro::tgfx {
 class HybridTgfxBuffer : public HybridTgfxBufferSpec {
  public:
   explicit HybridTgfxBuffer(size_t size)
-      : HybridObject(TAG),
-        block_(std::make_shared<tgfxrn::SharedFloats>(size)),
+      : block_(std::make_shared<tgfxrn::SharedFloats>(size)),
         id_(tgfxrn::BufferRegistry::instance().add(block_)) {}
 
   ~HybridTgfxBuffer() override {
@@ -29,7 +28,7 @@ class HybridTgfxBuffer : public HybridTgfxBufferSpec {
     return static_cast<double>(block_->data.size());
   }
 
-  std::shared_ptr<ArrayBuffer> getBuffer() override {
+  ArrayBuffer getBuffer() override {
     // Borrowed: the block outlives every view through the registry shared_ptr.
     auto block = block_;
     return ArrayBuffer::wrap(reinterpret_cast<uint8_t*>(block->data.data()),
@@ -44,7 +43,7 @@ class HybridTgfxBuffer : public HybridTgfxBufferSpec {
 
 class HybridTgfxBufferFactory : public HybridTgfxBufferFactorySpec {
  public:
-  HybridTgfxBufferFactory() : HybridObject(TAG) {}
+  HybridTgfxBufferFactory() = default;
 
   std::shared_ptr<HybridTgfxBufferSpec> create(double size) override {
     auto count = size > 0 ? static_cast<size_t>(size) : 0;

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { NitroModules, type UInt64 } from 'react-native-nitro-modules'
-import type {
-  CacheInfo,
-  PixelFormat,
-  TgfxImage,
+import type { UInt64 } from 'nitro-core'
+import {
   TgfxImageFactory,
+  type CacheInfo,
+  type PixelFormat,
+  type TgfxImage,
 } from '../specs/TgfxImage.nitro'
 
 export type { CacheInfo } from '../specs/TgfxImage.nitro'
@@ -12,8 +12,7 @@ import { loadSource, looksLikeSvgMarkup } from './source'
 
 let factory: TgfxImageFactory | null = null
 function images(): TgfxImageFactory {
-  factory ??=
-    NitroModules.createHybridObject<TgfxImageFactory>('TgfxImageFactory')
+  factory ??= new TgfxImageFactory()
   return factory
 }
 
@@ -85,9 +84,7 @@ export function imageFromNativeBuffer(
   format: PixelFormat = 'bt601-limited'
 ): TgfxImage {
   'worklet'
-  return NitroModules.createHybridObject<TgfxImageFactory>(
-    'TgfxImageFactory'
-  ).fromNativeBuffer(buffer, format)
+  return new TgfxImageFactory().fromNativeBuffer(buffer, format)
 }
 
 /** Wrap decoded premultiplied RGBA pixels as a handle. `rowBytes` is the stride in bytes (a multiple of 4), tightly packed when omitted. A native module's own buffer is borrowed - do not write into it while the handle lives; a JS-constructed `ArrayBuffer` is copied. Per-frame like a camera frame: it cannot be derived from or encoded. */
@@ -98,9 +95,7 @@ export function imageFromPixels(
   rowBytes?: number
 ): TgfxImage {
   'worklet'
-  return NitroModules.createHybridObject<TgfxImageFactory>(
-    'TgfxImageFactory'
-  ).fromPixels(pixels, width, height, rowBytes)
+  return new TgfxImageFactory().fromPixels(pixels, width, height, rowBytes)
 }
 
 /**
@@ -110,17 +105,14 @@ export function imageFromPixels(
  * asset, a path or URI, base64, or an SVG document as markup. The caller owns
  * the handle and must `dispose()` it; the hooks do that for you.
  */
-export function loadImage(
-  source: number | string,
-  signal?: AbortSignal
-): Promise<TgfxImage> {
+export function loadImage(source: number | string): Promise<TgfxImage> {
   // Ahead of the URI routing: markup is neither a path nor base64, and would
   // otherwise be base64-decoded into nothing. The one place this decision is
   // made - `useImageState` comes through here rather than repeating it.
   if (typeof source === 'string' && looksLikeSvgMarkup(source)) {
     return images().fromSvg(source)
   }
-  return loadSource(source, images(), signal)
+  return loadSource(source, images())
 }
 
 export interface ImageState {
@@ -156,11 +148,10 @@ export function useImageState(source: number | string): ImageState {
     let active = true
     setState(PENDING)
     let loaded: TgfxImage | null = null
-    const aborter = new AbortController()
 
     async function load(): Promise<void> {
       // The point of the handle: a local file is decoded natively and never crosses into JS.
-      loaded = await loadImage(source, aborter.signal)
+      loaded = await loadImage(source)
 
       if (!active) {
         loaded.dispose()
@@ -179,7 +170,6 @@ export function useImageState(source: number | string): ImageState {
     })
     return () => {
       active = false
-      aborter.abort()
       // Deterministic rather than waiting for GC: the native side holds decoded pixels.
       loaded?.dispose()
     }

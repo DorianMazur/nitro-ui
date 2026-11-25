@@ -21,4 +21,9 @@ inline bool looksLikeAssetName(const std::string& path) {
 /// The asset's bytes, or null when the name names nothing on this platform.
 std::shared_ptr<tgfx::Data> platformAssetData(const std::string& name);
 
+/// Hands Android's Java VM to tgfx and to platformAssetData(), once: this library
+/// has no JNI_OnLoad of its own. Every way in from JavaScript or Kotlin calls it
+/// first, on a thread Java started. It does nothing elsewhere.
+void attachPlatform();
+
 }  // namespace tgfxrn

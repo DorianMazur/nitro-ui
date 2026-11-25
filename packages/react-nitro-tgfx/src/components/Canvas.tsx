@@ -5,7 +5,6 @@ import React, {
   useRef,
   useState,
 } from 'react'
-import { callback } from 'react-native-nitro-modules'
 import {
   isSharedValue,
   type MaybeSharedValue,
@@ -126,7 +125,7 @@ function sameValueSet(
   return true
 }
 
-const NO_VIEW_BACKGROUND = { backgroundColor: 'transparent' } as const
+const NO_VIEW_BACKGROUND = { background: undefined } as const
 
 /// Render-phase scratch, so resolving the prop allocates nothing per commit.
 const scratchViewport: [number, number, number] = [1, 0, 0]
@@ -161,40 +160,16 @@ function sameViewport(
 }
 
 /**
- * The last `backgroundColor` in a possibly nested style, or undefined. Flattened
- * here rather than through `StyleSheet` so the component pulls in no runtime.
- *
- * Only a string is taken. A `PlatformColor()` is an opaque object the scene
- * cannot encode, and a bare number is `0xRRGGBBAA` to React Native but
- * `0xAARRGGBB` to `<Fill>` - both are left to the platform view instead of
- * being guessed at.
+ * The style's `background` as the packed number `<Fill>` takes, or undefined.
+ * The view's is `0xRRGGBBAA` and `<Fill>`'s is `0xAARRGGBB`. A transparent one
+ * is left to the platform view.
  */
-function backgroundOf(style: unknown): string | undefined {
-  if (Array.isArray(style)) {
-    // Last wins, and an entry that names the key at all settles it - even as undefined.
-    for (let i = style.length - 1; i >= 0; i--) {
-      const entry = style[i] as Record<string, unknown> | null | undefined
-      if (
-        entry != null &&
-        !Array.isArray(entry) &&
-        'backgroundColor' in entry
-      ) {
-        return backgroundOf(entry)
-      }
-      if (Array.isArray(entry)) {
-        const found = backgroundOf(entry)
-        if (found !== undefined) {
-          return found
-        }
-      }
-    }
+function backgroundOf(style: CanvasProps['style']): number | undefined {
+  const value = style?.background
+  if (value === undefined || (value & 0xff) === 0) {
     return undefined
   }
-  const value = (style as { backgroundColor?: unknown } | null | undefined)
-    ?.backgroundColor
-  return typeof value === 'string' && value !== 'transparent'
-    ? value
-    : undefined
+  return (((value & 0xff) << 24) | (value >>> 8)) >>> 0
 }
 
 /**
@@ -206,6 +181,7 @@ function backgroundOf(style: unknown): string | undefined {
  */
 export function Canvas({
   children,
+  layout,
   style,
   composite = 'layer',
   opaque = false,
@@ -238,12 +214,13 @@ export function Canvas({
   const prevStringValues = useRef<MaybeSharedValue<string>[]>([])
   const prevGens = useRef<MaybeSharedValue<unknown>[]>([])
   const sentStrings = useRef<string[]>([])
-  const hybridRef = useRef<ReturnType<
-    typeof callback<(ref: TgfxViewRef) => void>
-  > | null>(null)
+  const hybridRef = useRef<((ref: TgfxViewRef | null) => void) | null>(null)
 
   if (hybridRef.current == null) {
-    hybridRef.current = callback((ref: TgfxViewRef) => {
+    hybridRef.current = (ref: TgfxViewRef | null) => {
+      if (ref == null) {
+        return
+      }
       viewRef.current = ref
       boundBlock.current = null
       // Optional: a JS bundle newer than the native binary would otherwise throw here.
@@ -268,7 +245,7 @@ export function Canvas({
         rootRef.current?.container.pushValues()
       }
       setView(ref)
-    })
+    }
   }
   const hybrid = hybridRef.current
   // Read through a ref: the hybrid callback is created once and must see the latest.
@@ -425,7 +402,8 @@ export function Canvas({
   // clear it on the view so the two can never composite twice.
   const background = backgroundOf(style)
   const viewStyle = useMemo(
-    () => (background === undefined ? style : [style, NO_VIEW_BACKGROUND]),
+    () =>
+      background === undefined ? style : { ...style, ...NO_VIEW_BACKGROUND },
     [style, background]
   )
   const scened = useMemo(
@@ -475,7 +453,7 @@ export function Canvas({
   ) {
     warnedNoDriver = true
     console.warn(
-      '[tgfx] SharedValue props need react-native-reanimated, which is not installed: they stay frozen at their last committed value.'
+      '[tgfx] SharedValue props need react-native-reanimated, which React Nitro does not support yet: they stay frozen at their last committed value.'
     )
   }
 
@@ -484,8 +462,9 @@ export function Canvas({
       <TgfxNativeView
         inHierarchy={composite === 'texture'}
         opaque={opaque}
+        layout={layout}
         style={viewStyle}
-        hybridRef={hybrid}
+        ref={hybrid}
       />
       {AnimationDriver != null &&
       view != null &&

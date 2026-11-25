@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react'
-import { NitroModules } from 'react-native-nitro-modules'
 import { fontStyleOf } from '../compiler/text'
-import type {
-  GlyphPosition,
-  TextBox,
-  TextMeasurement,
+import {
   TgfxFonts,
+  type GlyphPosition,
+  type TextBox,
+  type TextMeasurement,
 } from '../specs/TgfxFonts.nitro'
 import type { FontProps, ParagraphProps } from '../types'
 import { loadSource } from './source'
 
 let manager: TgfxFonts | null = null
 function fonts(): TgfxFonts {
-  manager ??= NitroModules.createHybridObject<TgfxFonts>('TgfxFonts')
+  manager ??= new TgfxFonts()
   return manager
 }
 

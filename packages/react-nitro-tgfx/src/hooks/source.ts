@@ -1,4 +1,4 @@
-import { Image as RNImage } from 'react-native'
+import { resolveAssetSource } from './assetSource'
 
 /**
  * The three ways bytes reach native. Images and fonts both have exactly these,
@@ -55,8 +55,7 @@ function dataPayload(uri: string): string | null {
  */
 export async function loadSource<T>(
   source: number | string,
-  api: SourceReader<T>,
-  signal?: AbortSignal
+  api: SourceReader<T>
 ): Promise<T> {
   if (!source) {
     throw new Error(
@@ -67,7 +66,7 @@ export async function loadSource<T>(
   // A bundled asset may be a bare path; a caller's own string never is (JPEG base64 starts "/9j/").
   let bareIsPath = false
   if (typeof source === 'number') {
-    const resolved = RNImage.resolveAssetSource(source)
+    const resolved = resolveAssetSource(source)
     if (resolved?.uri == null) {
       throw new Error(`could not resolve asset source: ${String(source)}`)
     }
@@ -92,8 +91,8 @@ export async function loadSource<T>(
     return api.fromFile(uri)
   }
   if (/^(https?|content|asset):/.test(uri)) {
-    // Without the signal a hung source holds its socket long after the caller gave up.
-    const res = await fetch(uri, { signal })
+    // TODO: pass the caller's AbortSignal once React Nitro's fetch takes one. Until then a hung source holds its socket long after the caller gave up.
+    const res = await fetch(uri)
     if (!res.ok) {
       throw new Error(`${uri} returned HTTP ${res.status}`)
     }

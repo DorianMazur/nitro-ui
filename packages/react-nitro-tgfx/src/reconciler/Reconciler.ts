@@ -174,10 +174,11 @@ export class TgfxRoot {
       false,
       null,
       '',
-      (error: Error) => console.error('[tgfx] uncaught error:', error),
-      (error: Error) => console.error('[tgfx] caught error:', error),
-      (error: Error) => console.error('[tgfx] recoverable error:', error),
-      () => {}
+      (error: unknown) => console.error('[tgfx] uncaught error:', error),
+      (error: unknown) => console.error('[tgfx] caught error:', error),
+      (error: unknown) => console.error('[tgfx] recoverable error:', error),
+      () => {},
+      null
     )
   }
 

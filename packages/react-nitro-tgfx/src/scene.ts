@@ -6,6 +6,7 @@
 import type { MaybeSharedValue } from './compiler/values'
 import { packStringTable } from './compiler/writer'
 import type { NodeHandle } from './imperative'
+import { renderToImage, renderToPdf, renderToSvg } from './offscreen'
 import {
   isBlockSlot,
   readLiveNumber,
@@ -294,8 +295,6 @@ export class Scene {
   /** Render this scene to a registered image handle. Caller disposes it. */
   toImage(options?: SceneStillOptions): Promise<TgfxImageHandle> {
     const { width, height } = this.sizeFor('scene.toImage', options)
-    const { renderToImage } =
-      require('./offscreen') as typeof import('./offscreen')
     return renderToImage(this, {
       width,
       height,
@@ -308,8 +307,6 @@ export class Scene {
   /** Render this scene to SVG markup. Vectors stay vectors. */
   toSvg(options?: SceneVectorOptions): Promise<string> {
     const { width, height } = this.sizeFor('scene.toSvg', options)
-    const { renderToSvg } =
-      require('./offscreen') as typeof import('./offscreen')
     return renderToSvg(this, {
       width,
       height,
@@ -320,8 +317,6 @@ export class Scene {
   /** Write this scene as a one-page vector PDF. Size in points; A4 by naming it. */
   toPdf(path: string, options?: SceneVectorOptions): Promise<void> {
     const { width, height } = this.sizeFor('scene.toPdf', options)
-    const { renderToPdf } =
-      require('./offscreen') as typeof import('./offscreen')
     return renderToPdf(path, [{ width, height, scene: this }])
   }
 

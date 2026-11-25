@@ -8,20 +8,17 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import com.facebook.react.uimanager.ThemedReactContext
 import com.margelo.nitro.core.ArrayBuffer
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.views.RecyclableView
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.callSync
+import com.margelo.nitro.renderer.AndroidHost
+import com.margelo.nitro.renderer.NativeView
+import com.margelo.nitro.renderer.ViewOperations
+import com.margelo.nitro.renderer.ViewState
 
 private class HostLayout(context: Context) : FrameLayout(context) {
-  var onDetached: (() -> Unit)? = null
-
-  override fun onDetachedFromWindow() {
-    super.onDetachedFromWindow()
-    onDetached?.invoke()
-    onDetached = null
-  }
-
   fun setCanvas(child: View) {
     removeAllViews()
     addView(
@@ -52,16 +49,29 @@ private class HostLayout(context: Context) : FrameLayout(context) {
   }
 }
 
+// TODO: Delete this class, resolve `snapshot` with the `NativeSnapshot` struct and take `ArrayBuffer` in `setScene` and `bindValues` again, as upstream does, once https://github.com/swiftlang/swift/issues/83373 is fixed. The spec only works around it for iOS, but both platforms share it.
+class HybridTgfxSnapshot(
+  private val bytes: ArrayBuffer,
+  override val width: Double,
+  override val height: Double,
+  override val format: String,
+) : HybridTgfxSnapshotSpec() {
+  override fun data(): ArrayBuffer = bytes
+}
+
 @Keep
 @DoNotStrip
-class HybridTgfxView(private val context: ThemedReactContext) :
-  HybridTgfxViewSpec(), RecyclableView {
+class HybridTgfxView private constructor(
+  private val context: Context,
+  private val host: HostLayout,
+  override val nativeState: ViewState,
+) : HybridTgfxViewSpec(), NativeView, ViewOperations by nativeState, AutoCloseable {
 
   private val target = TgfxRenderTarget()
-  private val host = HostLayout(context)
-  override val view: FrameLayout = host
 
   init {
+    nativeState.bind(this)
+    RuntimeResources.register(this)
     applyCanvas()
   }
 
@@ -96,8 +106,8 @@ class HybridTgfxView(private val context: ThemedReactContext) :
       applyCanvas()
     }
 
-  override fun setScene(scene: ArrayBuffer, strings: Array<String>, awaitValues: Boolean?) {
-    target.setScene(scene.getBuffer(false), strings, awaitValues == true)
+  override fun setScene(scene: Callback<() -> ArrayBuffer>, strings: Array<String>, awaitValues: Boolean?) {
+    target.setScene(scene.callSync().getBuffer(false), strings, awaitValues == true)
   }
 
   override fun invalidate() {
@@ -119,8 +129,8 @@ class HybridTgfxView(private val context: ThemedReactContext) :
     target.setValues(values)
   }
 
-  override fun bindValues(values: ArrayBuffer) {
-    target.bindValues(values)
+  override fun bindValues(values: Callback<() -> ArrayBuffer>) {
+    target.bindValues(values.callSync())
   }
 
   override fun pushValues(): Boolean {
@@ -135,8 +145,8 @@ class HybridTgfxView(private val context: ThemedReactContext) :
     return target.hitTest(x.toFloat(), y.toFloat(), precise)
   }
 
-  override fun snapshot(options: NativeSnapshotOptions): Promise<NativeSnapshot> {
-    val promise = Promise<NativeSnapshot>()
+  override fun snapshot(options: NativeSnapshotOptions): Promise<HybridTgfxSnapshotSpec> {
+    val promise = Promise<HybridTgfxSnapshotSpec>()
     target.snapshot(options, "") { data, width, height, error ->
       when {
         error != null -> promise.reject(RuntimeException(error))
@@ -144,7 +154,7 @@ class HybridTgfxView(private val context: ThemedReactContext) :
           promise.reject(RuntimeException("[tgfx] snapshot: the readback produced no bytes"))
         // The direct buffer is only valid for this call, so the bytes go into a Nitro-owned one.
         else -> promise.resolve(
-          NativeSnapshot(
+          HybridTgfxSnapshot(
             ArrayBuffer.copy(data),
             width.toDouble(),
             height.toDouble(),
@@ -164,16 +174,19 @@ class HybridTgfxView(private val context: ThemedReactContext) :
     return promise
   }
 
-  // Deferred until detach: clearing the still-visible view flashed it blank during unmount.
-  override fun prepareForRecycle() {
-    if (host.isAttachedToWindow) {
-      host.onDetached = { target.clearScene() }
-    } else {
-      target.clearScene()
-    }
+  override fun close() {
+    target.release()
   }
 
-  override fun onDropView() {
+  protected fun finalize() {
     target.release()
+  }
+
+  companion object : HybridTgfxViewSpec.Companion {
+    override fun constructor(): HybridTgfxView {
+      val context = AndroidHost.context
+      val host = HostLayout(context)
+      return HybridTgfxView(context, host, ViewState(host))
+    }
   }
 }

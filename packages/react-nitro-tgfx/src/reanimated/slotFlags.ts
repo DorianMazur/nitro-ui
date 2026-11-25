@@ -1,6 +1,7 @@
 'worklet'
 
-import type { TgfxSlots, TgfxSlotsFactory } from '../specs/TgfxSlots.nitro'
+import { NitroModules } from 'nitro-core'
+import { TgfxSlotsFactory, type TgfxSlots } from '../specs/TgfxSlots.nitro'
 
 /** A boxed `TgfxSlots`, the form that survives a hop to another runtime. */
 export interface BoxedSlots {
@@ -14,27 +15,6 @@ export interface FlagBlock {
   boxed: BoxedSlots
 }
 
-interface Nitro {
-  NitroModules?: {
-    createHybridObject?: <T>(name: string) => T
-    box?: <T>(obj: T) => BoxedSlots
-  }
-}
-
-const cache = { nitro: null as Nitro | null }
-
-function nitro(): Nitro {
-  if (cache.nitro == null) {
-    try {
-      // A require inside a try is what keeps this optional to Metro.
-      cache.nitro = require('react-native-nitro-modules') as Nitro
-    } catch {
-      cache.nitro = {}
-    }
-  }
-  return cache.nitro
-}
-
 /**
  * `size` flag bytes plus `valueCount` value slots and `stringCount` string
  * slots, or null when the native module is unavailable - a test runner, or a
@@ -45,19 +25,14 @@ export function makeFlagBlock(
   valueCount = 0,
   stringCount = 0
 ): FlagBlock | null {
-  const modules = nitro().NitroModules
-  if (modules?.createHybridObject == null || modules.box == null) {
-    return null
-  }
   try {
-    const factory =
-      modules.createHybridObject<TgfxSlotsFactory>('TgfxSlotsFactory')
+    const factory = new TgfxSlotsFactory()
     const slots = factory.create(size, valueCount, stringCount)
     return {
       bytes: new Uint8Array(slots.flags),
       values: new Float64Array(slots.values),
       slots,
-      boxed: modules.box(slots),
+      boxed: NitroModules.box(slots),
     }
   } catch {
     return null

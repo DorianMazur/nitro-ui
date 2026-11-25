@@ -1,9 +1,12 @@
-import { NitroModules } from 'react-native-nitro-modules'
-import type { PathBounds, PathPoint, TgfxPath } from '../specs/TgfxPath.nitro'
+import {
+  TgfxPath,
+  type PathBounds,
+  type PathPoint,
+} from '../specs/TgfxPath.nitro'
 
 let manager: TgfxPath | null = null
 function paths(): TgfxPath {
-  manager ??= NitroModules.createHybridObject<TgfxPath>('TgfxPath')
+  manager ??= new TgfxPath()
   return manager
 }
 

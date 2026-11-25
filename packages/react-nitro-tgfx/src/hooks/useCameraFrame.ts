@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { UInt64 } from 'react-native-nitro-modules'
+import type { UInt64 } from 'nitro-core'
 import {
   requireReanimated,
   worklets,

@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Image as RNImage } from 'react-native'
-import { NitroModules } from 'react-native-nitro-modules'
 import type { SharedValueLike } from '../compiler/values'
 import { startUiFrameLoop } from '../reanimated/frameLoop'
 import { requireReanimated, worklets } from '../reanimated/peer'
-import type { TgfxVideo, TgfxVideoFactory } from '../specs/TgfxVideo.nitro'
+import { TgfxVideoFactory, type TgfxVideo } from '../specs/TgfxVideo.nitro'
 import type { ImageLike } from '../types'
+import { resolveAssetSource } from './assetSource'
 
 let factory: TgfxVideoFactory | null = null
 function videos(): TgfxVideoFactory {
-  factory ??=
-    NitroModules.createHybridObject<TgfxVideoFactory>('TgfxVideoFactory')
+  factory ??= new TgfxVideoFactory()
   return factory
 }
 
@@ -18,7 +16,7 @@ function videoUri(source: number | string): string {
   if (typeof source !== 'number') {
     return source
   }
-  const resolved = RNImage.resolveAssetSource(source)
+  const resolved = resolveAssetSource(source)
   if (resolved?.uri == null) {
     throw new Error(`could not resolve asset source: ${String(source)}`)
   }

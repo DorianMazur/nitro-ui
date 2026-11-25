@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from 'react'
+import type { ViewProps } from 'react-nitro-renderer'
 import type { Color } from './compiler/colors'
 import type { BlendMode } from './compiler/filters'
 import type { Fit, Sampling, SrcRect, TileMode } from './compiler/image'
@@ -645,7 +646,8 @@ export interface Viewport {
 export type ColorSpace = 'srgb' | 'display-p3'
 
 export interface CanvasProps {
-  style?: object
+  layout?: ViewProps<number>['layout']
+  style?: ViewProps<number>['style']
   children?: ReactNode
   /**
    * Fonts this canvas needs, `useFonts`' argument shape:

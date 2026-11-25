@@ -1,15 +1,40 @@
 import NitroModules
+import NitroTgfxObjC
+import ReactNitroRenderer
 import UIKit
 
+// TODO: Delete this class, resolve `snapshot` with the `NativeSnapshot` struct and take `ArrayBuffer` in `setScene` and `bindValues` again, as upstream does, once https://github.com/swiftlang/swift/issues/83373 is fixed.
+final class HybridTgfxSnapshot: HybridTgfxSnapshotSpec {
+  private let bytes: ArrayBuffer
+  let width: Double
+  let height: Double
+  let format: String
+
+  init(data: ArrayBuffer, width: Double, height: Double, format: String) {
+    self.bytes = data
+    self.width = width
+    self.height = height
+    self.format = format
+    try! super.init()
+  }
+
+  func data() throws -> ArrayBuffer {
+    return bytes
+  }
+}
+
 /** iOS `TgfxView`: a thin Swift shell over the Objective-C++ `TgfxMetalView`. */
-final class HybridTgfxView: HybridTgfxViewSpec, RecyclableView {
+final class HybridTgfxView: HybridTgfxViewSpec {
+  typealias AllowedChildrenType = Never
+
   private let metalView = TgfxMetalView()
+  let yogaNode = YGNode()
+  var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   // The renderer reads these bytes on every push, so they are released only by the next bind.
   private var boundValues: ArrayBuffer?
   // A JS-thread push and the UI-thread driver both bind, so the pointer and its buffer change together.
   private let bindLock = NSLock()
-  // Nitro drops a view right before prepareForRecycle when it pools it, so only a drop without one releases.
-  private var dropPending = false
 
   var view: UIView { metalView }
 
@@ -21,15 +46,12 @@ final class HybridTgfxView: HybridTgfxViewSpec, RecyclableView {
     }
   }
 
-  func setScene(scene: ArrayBuffer, strings: [String], awaitValues: Bool?) throws {
-    let words = UnsafeRawPointer(scene.data).assumingMemoryBound(to: Double.self)
+  func setScene(scene: any Callback<(), ArrayBuffer>, strings: [String], awaitValues: Bool?) throws {
+    let scene = try scene.callSync()
+    guard let data = scene.data else { return }
+    let words = UnsafeRawPointer(data).assumingMemoryBound(to: Double.self)
     metalView.setScene(words, count: scene.size / MemoryLayout<Double>.size,
                        strings: strings, awaitValues: awaitValues ?? false)
-  }
-
-  func prepareForRecycle() {
-    dropPending = false
-    metalView.clearScene()
   }
 
   func invalidate() throws {
@@ -53,12 +75,13 @@ final class HybridTgfxView: HybridTgfxViewSpec, RecyclableView {
     }
   }
 
-  func bindValues(values: ArrayBuffer) throws {
+  func bindValues(values: any Callback<(), ArrayBuffer>) throws {
+    let values = try values.callSync()
     // A JS-owned buffer dies with its runtime while the renderer keeps reading it.
     guard values.isOwner else {
-      throw RuntimeError.error(withMessage: "[tgfx] bindValues needs a native-owned buffer (a TgfxSlots values block)")
+      throw RuntimeError("[tgfx] bindValues needs a native-owned buffer (a TgfxSlots values block)")
     }
-    let slots = UnsafeRawPointer(values.data).assumingMemoryBound(to: Double.self)
+    let slots = UnsafeRawPointer(values.data)?.assumingMemoryBound(to: Double.self)
     bindLock.lock()
     defer { bindLock.unlock() }
     metalView.bindValues(slots, count: Int32(values.size / MemoryLayout<Double>.size))
@@ -80,11 +103,11 @@ final class HybridTgfxView: HybridTgfxViewSpec, RecyclableView {
     return metalView.hitTestX(Float(x), y: Float(y), precise: precise).map { $0.doubleValue }
   }
 
-  func snapshot(options: NativeSnapshotOptions) throws -> Promise<NativeSnapshot> {
-    let promise = Promise<NativeSnapshot>()
+  func snapshot(options: NativeSnapshotOptions) throws -> any Promise<(any HybridTgfxSnapshotSpec)> {
+    let promise: any Promise<(any HybridTgfxSnapshotSpec)> = .pending()
     read(options, path: nil) { bytes, size, token, width, height in
       guard let bytes, let token else {
-        promise.reject(withError: RuntimeError.error(withMessage:
+        promise.reject(error: RuntimeError(
           "[tgfx] snapshot: the readback produced no bytes"))
         return
       }
@@ -92,21 +115,21 @@ final class HybridTgfxView: HybridTgfxViewSpec, RecyclableView {
       let data = ArrayBuffer.wrap(dataWithoutCopy: bytes, size: size) {
         TgfxSnapshotRelease(token)
       }
-      promise.resolve(withResult: NativeSnapshot(
+      promise.resolve(result: HybridTgfxSnapshot(
         data: data, width: Double(width), height: Double(height),
         format: options.format))
     } onError: { message in
-      promise.reject(withError: RuntimeError.error(withMessage: message))
+      promise.reject(error: RuntimeError(message))
     }
     return promise
   }
 
-  func save(path: String, options: NativeSnapshotOptions) throws -> Promise<Void> {
-    let promise = Promise<Void>()
+  func save(path: String, options: NativeSnapshotOptions) throws -> any Promise<Void> {
+    let promise: any Promise<Void> = .pending()
     read(options, path: path) { _, _, _, _, _ in
       promise.resolve()
     } onError: { message in
-      promise.reject(withError: RuntimeError.error(withMessage: message))
+      promise.reject(error: RuntimeError(message))
     }
     return promise
   }
@@ -133,14 +156,11 @@ final class HybridTgfxView: HybridTgfxViewSpec, RecyclableView {
     }
   }
 
-  func onDropView() {
-    dropPending = true
+  // React Nitro does not tell a view it was unmounted, and a runtime reload frees every view, so the renderer goes with the view.
+  deinit {
     let metalView = metalView
-    DispatchQueue.main.async { [weak self] in
-      // A freed view was never pooled, so it releases too.
-      if self?.dropPending ?? true {
-        metalView.releaseRenderer()
-      }
+    DispatchQueue.main.async {
+      metalView.releaseRenderer()
     }
   }
 }
