@@ -1,5 +1,4 @@
-import { Application } from "../hybrids";
-import { registerView } from "../ViewRegistry";
+import { registerBuiltInView } from "../ViewRegistry";
 import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from "../ViewPropSetters";
 import type { PropsWithChildren } from "react";
 import type { View as ViewSpec } from "../specs/View.nitro";
@@ -43,9 +42,8 @@ export type StyleProps<Background = ColorValue | LinearGradientBackground> =
 export type ViewProps<Background = ColorValue | LinearGradientBackground> =
   PropsWithChildren<ViewPropsFromViewPropSetters<Background>>;
 
-export const View = registerView(
+export const View = registerBuiltInView(
   "View",
-  () => Application.createView(),
   {
     ...viewPropsSetters,
     style: (view, style, previousStyle) => {

@@ -1,7 +1,6 @@
 import type { EdgeInsets } from '../../specs/EdgeInsets'
-import { ListView } from '../../specs/ListView.nitro'
 import { viewPropsSetters } from '../../ViewPropSetters'
-import { registerView } from '../../ViewRegistry'
+import { registerBuiltInView } from '../../ViewRegistry'
 import type { ViewProps } from '../View'
 import type { ColorValue } from '../../ColorValue'
 
@@ -13,11 +12,7 @@ export type ListHostProps = Omit<ViewProps<ColorValue>, 'children'> & {
   showsHorizontalScrollIndicator?: boolean
 }
 
-export const ListHost = registerView('ListView', (props) => {
-  const list = new ListView()
-  list.setHorizontal(props.horizontal)
-  return list
-}, {
+export const ListHost = registerBuiltInView('ListView', {
   ...viewPropsSetters,
   contentPadding(list, value, previous) {
     const top = value?.top ?? 0

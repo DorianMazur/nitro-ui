@@ -169,7 +169,11 @@ afterAll(() => {
 mock.module('../src/hybrids', () => ({
   Application: { createView: () => new FakeView('view') },
   Label: FakeLabel,
+  MaskedView: FakeView,
+  ScrollView: FakeView,
+  ScrollViewContent: FakeView,
 }))
+mock.module('../src/specs/Image/ImageView.nitro', () => ({ ImageView: FakeView }))
 mock.module('../src/specs/ListView.nitro', () => ({ ListView: FakeListView }))
 const { createNitroRenderer } = await import('../src/NitroRendererHostConfig')
 const { RendererContext } = await import('../src/contexts/RendererContext')

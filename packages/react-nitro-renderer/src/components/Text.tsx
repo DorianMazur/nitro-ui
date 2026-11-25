@@ -1,5 +1,5 @@
-import { Label } from "../hybrids";
-import { registerView } from "../ViewRegistry";
+import type { Label } from "../hybrids";
+import { registerBuiltInView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
 import type { FontAsset } from "../types/FontAsset";
 import type { ViewProps } from "./View";
@@ -18,9 +18,8 @@ export type TextProps = Omit<ViewProps<ColorValue>, "children"> &
     font?: FontAsset;
   };
 
-export const Text = registerView(
+export const Text = registerBuiltInView(
   "Text",
-  () => new Label(),
   {
     ...viewPropsSetters,
     text: (view, newText) => {

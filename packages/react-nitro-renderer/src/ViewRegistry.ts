@@ -18,8 +18,11 @@ type ViewPropSetterMap = {
   };
 };
 
+const builtInTypes = new Set<ReconcilerElementType>();
+
 export const viewRegistry: {
   factories: Partial<ViewFactoryMap>;
+  builtInOverrides?: Partial<ViewFactoryMap>;
   propSetters: {
     [Type in ReconcilerElementType]?: Partial<ViewPropSetterMap[Type]>;
   };
@@ -37,7 +40,35 @@ export function registerView<Type extends ReconcilerElementType>(
   factory: ViewFactoryMap[NoInfer<Type>],
   propSetters?: Partial<ViewPropSetterMap[NoInfer<Type>]>,
 ): HostComponent<Type> {
-  viewRegistry.factories[type] = factory;
+  if (builtInTypes.has(type)) {
+    const overrides = (viewRegistry.builtInOverrides ??= {});
+    overrides[type] = factory;
+  } else {
+    viewRegistry.factories[type] = factory;
+  }
+  return defineHostComponent(type, propSetters);
+}
+
+export function registerBuiltInView<Type extends ReconcilerElementType>(
+  type: Type,
+  propSetters: Partial<ViewPropSetterMap[NoInfer<Type>]>,
+): HostComponent<Type> {
+  builtInTypes.add(type);
+  delete viewRegistry.factories[type];
+  const overrides = viewRegistry.builtInOverrides;
+  if (overrides != null) {
+    delete overrides[type];
+    if (Object.keys(overrides).length === 0) {
+      viewRegistry.builtInOverrides = undefined;
+    }
+  }
+  return defineHostComponent(type, propSetters);
+}
+
+function defineHostComponent<Type extends ReconcilerElementType>(
+  type: Type,
+  propSetters?: Partial<ViewPropSetterMap[NoInfer<Type>]>,
+): HostComponent<Type> {
   if (propSetters != null) {
     viewRegistry.propSetters[type] = propSetters;
   }

@@ -8,8 +8,12 @@ import type {
   ReconcilerElementType,
   ReconcilerHostContext,
   ReconcilerProps,
+  ViewPropsMap,
 } from "./types/ReactNitroReconcilerHostConfig";
 import { DefaultEventPriority } from "react-reconciler/constants";
+import { Application, Label, MaskedView, ScrollView, ScrollViewContent } from "./hybrids";
+import { ImageView } from "./specs/Image/ImageView.nitro";
+import { ListView } from "./specs/ListView.nitro";
 import type { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";
 import { getViewYogaNode } from "./getViewYogaNode";
@@ -17,14 +21,28 @@ import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import type { ReactNode } from "react";
 import type { ReactRoot } from "./types/ReactRoot";
 
+// React passes each host tag with the props for that tag.
+type ViewCreationArgs = {
+  [Type in ReconcilerElementType]: [
+    type: Type,
+    props: ReconcilerProps & ViewPropsMap[Type],
+    rootContainer: ReactRoot,
+    hostContext: ReconcilerHostContext,
+    internalHandle: unknown,
+  ];
+}[ReconcilerElementType];
+
 const emptyHostContext: ReconcilerHostContext = {};
 
 // React's host callbacks don't preserve the relationship between type, props,
 // and instance. Erase it only here; React pairs each instance with its host type.
+type ReconcilerViewFactories = Partial<
+  Record<string, (props: ReconcilerProps) => View>
+>;
+
 const reconcilerViewRegistry = viewRegistry as {
-  factories: Partial<
-    Record<ReconcilerElementType, (props: ReconcilerProps) => View>
-  >;
+  factories: ReconcilerViewFactories;
+  builtInOverrides?: ReconcilerViewFactories;
   propSetters: Partial<
     Record<
       ReconcilerElementType,
@@ -41,7 +59,9 @@ export function createNitroRenderer(rootView: View) {
   yogaNodeToViewMap.set(yogaRootNode, rootView);
   const portalRoots = new Set<ReactRoot>();
 
-  const HostConfig: ReactNitroReconcilerHostConfig = {
+  const HostConfig: Omit<ReactNitroReconcilerHostConfig, "createInstance"> & {
+    createInstance(...args: ViewCreationArgs): View;
+  } = {
     // As react is running on the UI thread, we can use mutation mode directly!
     supportsMutation: true,
     // If mutation is true, this has to be false
@@ -54,12 +74,52 @@ export function createNitroRenderer(rootView: View) {
     supportsHydration: false,
 
     // TODO: is there an optimization chance in passing props directly in the view constructor? this could avoid optional prop's boxing
-    createInstance(type, props) {
-      const viewFactory = reconcilerViewRegistry.factories[type];
-      if (viewFactory == null) {
-        throw new Error(`No view registered for type: ${type}`);
+    createInstance(type, props, _rootContainer, _hostContext, _internalHandle) {
+      const override = reconcilerViewRegistry.builtInOverrides?.[type];
+      let viewInstance: View;
+      if (override != null) {
+        viewInstance = override(props);
+      } else {
+        switch (type) {
+          case "View":
+            viewInstance = Application.createView();
+            break;
+          case "MaskedView":
+            viewInstance = new MaskedView();
+            break;
+          case "Text":
+            viewInstance = new Label();
+            break;
+          case "ScrollView":
+            viewInstance = new ScrollView();
+            break;
+          case "ScrollViewContent":
+            viewInstance = new ScrollViewContent();
+            break;
+          case "Image":
+            viewInstance = new ImageView();
+            break;
+          case "TextInput": {
+            const input = Application.createTextInput(props.multiline);
+            input.setText(props.initialText);
+            viewInstance = input;
+            break;
+          }
+          case "ListView": {
+            const list = new ListView();
+            list.setHorizontal(props.horizontal);
+            viewInstance = list;
+            break;
+          }
+          default: {
+            const factory = reconcilerViewRegistry.factories[type];
+            if (factory == null) {
+              throw new Error(`No view registered for type: ${type}`);
+            }
+            viewInstance = factory(props);
+          }
+        }
       }
-      const viewInstance = viewFactory(props);
       const yogaNode = getViewYogaNode(viewInstance);
       yogaNodeToViewMap.set(yogaNode, viewInstance);
 

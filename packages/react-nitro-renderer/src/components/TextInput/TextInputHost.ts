@@ -1,5 +1,4 @@
-import { Application } from '../../hybrids'
-import { registerView } from '../../ViewRegistry'
+import { registerBuiltInView } from '../../ViewRegistry'
 import { viewPropsSetters } from '../../ViewPropSetters'
 import type { ViewProps } from '../View'
 import type { ColorValue } from '../../ColorValue'
@@ -15,11 +14,7 @@ export type TextInputHostProps = Omit<ViewProps<ColorValue>, 'children'> & {
 }
 
 /** Internal host for the React TextInput component. */
-export const TextInputHost = registerView('TextInput', (props) => {
-  const input = Application.createTextInput(props.multiline)
-  input.setText(props.initialText)
-  return input
-}, {
+export const TextInputHost = registerBuiltInView('TextInput', {
   ...viewPropsSetters,
   placeholder(input, value) {
     input.placeholder = value

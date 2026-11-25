@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { MaskedView as NativeMaskedViewSpec } from '../specs/MaskedView.nitro'
-import { registerView } from '../ViewRegistry'
+import { registerBuiltInView } from '../ViewRegistry'
 import { viewPropsSetters } from '../ViewPropSetters'
 import { View, type ViewProps } from './View'
 import type { ColorValue } from '../ColorValue'
@@ -14,7 +13,7 @@ export type MaskedViewProps = ViewProps<ColorValue> & {
  * Host view underlying {@linkcode MaskedView}. Its first child supplies the alpha mask;
  * later children supply content. Prefer {@linkcode MaskedView} to keep mask layout separate from content.
  */
-export const NativeMaskedView = registerView('MaskedView', () => new NativeMaskedViewSpec(), viewPropsSetters)
+export const NativeMaskedView = registerBuiltInView('MaskedView', viewPropsSetters)
 
 /**
  * Reveals children through the alpha of {@linkcode MaskedViewProps.maskElement}.
