@@ -1,7 +1,12 @@
 internal import Foundation
 internal import NitroModules
 internal import ReactNitroRenderer
-internal import UIKit
+public import UIKit
+
+@_spi(LocalDemo) @MainActor
+public enum TabBarControllerFactory {
+  public static var makeController: @MainActor () -> UITabBarController = { UITabBarController() }
+}
 
 final class HybridNavigationTabs: HybridNavigationTabsSpec {
   typealias AllowedChildrenType = HybridNavigationScreen
@@ -11,7 +16,7 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
-  private let tabBarController = UITabBarController()
+  private let tabBarController = MainActor.assumeIsolated { TabBarControllerFactory.makeController() }
   private let delegate = TabBarControllerDelegate()
   private var screens: [HybridNavigationScreen] = []
   private var listeners: [UUID: any Callback<Double, Void>] = [:]

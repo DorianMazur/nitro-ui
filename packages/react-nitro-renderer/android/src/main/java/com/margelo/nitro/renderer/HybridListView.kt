@@ -20,6 +20,7 @@ class HybridListView private constructor(
   private val recyclerView = RecyclerView(shell.context)
   private val layoutManager = LinearLayoutManager(shell.context)
   private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL
+  private var itemPager: ListItemPager? = null
   private val adapter = CellAdapter()
   private val itemAnimator = DefaultItemAnimator()
   private val handler = createMainHandler()
@@ -57,6 +58,22 @@ class HybridListView private constructor(
       if (isApplying == false) scheduleApply()
     }
   }
+
+  override var snapToItem: Boolean
+    get() = itemPager != null
+    set(value) {
+      if (value == snapToItem) return
+      if (value) {
+        itemPager = ListItemPager(
+          recyclerView, layoutManager,
+          continuesPreviousPage = { position -> items[position].descriptor.continuesPreviousPage == true },
+          positionOfId = { id -> items.indexOfFirst { it.stableId == id } },
+        )
+      } else {
+        itemPager?.detach()
+        itemPager = null
+      }
+    }
 
   override var showsVerticalScrollIndicator: Boolean
     get() = recyclerView.isVerticalScrollBarEnabled
@@ -236,6 +253,7 @@ class HybridListView private constructor(
   override fun close() {
     if (isClosed) return
     isClosed = true
+    snapToItem = false
     shell.onLayoutRequested = null
     clearDataSource()
     RuntimeResources.unregister(this)

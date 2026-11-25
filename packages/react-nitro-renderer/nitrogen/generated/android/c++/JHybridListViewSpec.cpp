@@ -36,6 +36,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridListViewSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("snapToItem", &JHybridListViewSpec::getSnapToItem, &JHybridListViewSpec::setSnapToItem);
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridListViewSpec::getShowsVerticalScrollIndicator, &JHybridListViewSpec::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridListViewSpec::getShowsHorizontalScrollIndicator, &JHybridListViewSpec::setShowsHorizontalScrollIndicator);
       clazz.registerHybridMethod("setHorizontal", &JHybridListViewSpec::setHorizontal);
@@ -82,6 +83,15 @@ namespace margelo::nitro::renderer {
   }
 
   // Properties
+  jboolean JHybridListViewSpec::getSnapToItem() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getSnapToItem");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridListViewSpec::setSnapToItem(jboolean snapToItem) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* snapToItem */)>("setSnapToItem");
+    __method(_javaPart, CxxPart::getClass(), snapToItem);
+  }
   jboolean JHybridListViewSpec::getShowsVerticalScrollIndicator() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getShowsVerticalScrollIndicator");
     auto __result = __method(_javaPart, CxxPart::getClass());

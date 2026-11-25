@@ -13,6 +13,7 @@ public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObje
   init() throws
 
   // Properties
+  var snapToItem: Bool { get set }
   var showsVerticalScrollIndicator: Bool { get set }
   var showsHorizontalScrollIndicator: Bool { get set }
 

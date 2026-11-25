@@ -15,18 +15,20 @@ public struct ListItemDescriptor: Equatable, Hashable, Sendable {
   public let version: Double
   public let width: Double?
   public let height: Double?
+  public let continuesPreviousPage: Bool?
 
-  public init(id: String, type: String, version: Double, width: Double?, height: Double?) {
+  public init(id: String, type: String, version: Double, width: Double?, height: Double?, continuesPreviousPage: Bool?) {
     self.id = id
     self.type = type
     self.version = version
     self.width = width
     self.height = height
+    self.continuesPreviousPage = continuesPreviousPage
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ id: String, _ type: String, _ version: Double, _ width: Double?, _ height: Double?) -> Self {
-    return Self(id: id, type: type, version: version, width: width, height: height)
+  public static func init_cxx(_ id: String, _ type: String, _ version: Double, _ width: Double?, _ height: Double?, _ continuesPreviousPage: Bool?) -> Self {
+    return Self(id: id, type: type, version: version, width: width, height: height, continuesPreviousPage: continuesPreviousPage)
   }
 
   @_spi(NitroCxx)
@@ -52,5 +54,10 @@ public struct ListItemDescriptor: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getHeight_cxx() -> Double? {
     return self.height
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getContinuesPreviousPage_cxx() -> Bool? {
+    return self.continuesPreviousPage
   }
 }

@@ -20,17 +20,27 @@ import java.util.Objects
 data class RequestOptions(
   @DoNotStrip
   @Keep
-  val headers: Map<String, String>?
+  val method: String?,
+  @DoNotStrip
+  @Keep
+  val headers: Map<String, String>?,
+  @DoNotStrip
+  @Keep
+  val body: String?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RequestOptions) return false
-    return Objects.deepEquals(this.headers, other.headers)
+    return Objects.deepEquals(this.method, other.method)
+      && Objects.deepEquals(this.headers, other.headers)
+      && Objects.deepEquals(this.body, other.body)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
-      headers
+      method,
+      headers,
+      body
     ).contentDeepHashCode()
   }
 
@@ -42,8 +52,8 @@ data class RequestOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(headers: Map<String, String>?): RequestOptions {
-      return RequestOptions(headers)
+    private fun fromCpp(method: String?, headers: Map<String, String>?, body: String?): RequestOptions {
+      return RequestOptions(method, headers, body)
     }
   }
 }

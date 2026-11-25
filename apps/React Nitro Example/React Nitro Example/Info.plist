@@ -31,6 +31,8 @@
 		</dict>
 	</dict>
 	<key>UILaunchStoryboardName</key>
-	<string>launch_screen</string>
+	<string>$(NITRO_EXAMPLE_LAUNCH_SCREEN)</string>
+	<key>ShopStartupPrefetch</key>
+	<string>$(NITRO_SHOP_STARTUP_PREFETCH)</string>
 </dict>
 </plist>

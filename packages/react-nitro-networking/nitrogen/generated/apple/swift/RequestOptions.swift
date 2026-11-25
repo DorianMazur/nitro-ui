@@ -10,19 +10,33 @@ internal import CxxStdlib
 
 @_expose(Cxx)
 public struct RequestOptions: Equatable, Hashable, Sendable {
+  public let method: String?
   public let headers: Dictionary<String, String>?
+  public let body: String?
 
-  public init(headers: Dictionary<String, String>?) {
+  public init(method: String?, headers: Dictionary<String, String>?, body: String?) {
+    self.method = method
     self.headers = headers
+    self.body = body
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ headers: Record_swift__String_swift__String?) -> Self {
-    return Self(headers: headers.map { $0.dictionary })
+  public static func init_cxx(_ method: String?, _ headers: Record_swift__String_swift__String?, _ body: String?) -> Self {
+    return Self(method: method, headers: headers.map { $0.dictionary }, body: body)
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getMethod_cxx() -> String? {
+    return self.method
   }
 
   @_spi(NitroCxx)
   public borrowing func getHeaders_cxx() -> Record_swift__String_swift__String? {
     return self.headers.map { Record_swift__String_swift__String($0) }
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getBody_cxx() -> String? {
+    return self.body
   }
 }

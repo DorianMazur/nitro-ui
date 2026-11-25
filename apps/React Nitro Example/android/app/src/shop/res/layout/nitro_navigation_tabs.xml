@@ -1,0 +1,33 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+  <androidx.fragment.app.FragmentContainerView
+    android:id="@+id/nitro_tab_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fitsSystemWindows="true">
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+      android:id="@+id/nitro_tab_bar"
+      android:layout_width="208dp"
+      android:layout_height="56dp"
+      android:layout_gravity="bottom|center_horizontal"
+      android:layout_marginBottom="8dp"
+      android:background="@drawable/shop_tab_background"
+      android:clipToOutline="true"
+      android:minHeight="0dp"
+      app:backgroundTint="@null"
+      app:elevation="6dp"
+      app:itemActiveIndicatorStyle="@style/ShopTabIndicator"
+      app:itemHorizontalTranslationEnabled="false"
+      app:itemIconSize="22dp"
+      app:itemIconTint="@color/shop_tab_icon"
+      app:itemPaddingBottom="0dp"
+      app:itemPaddingTop="0dp"
+      app:labelVisibilityMode="unlabeled" />
+  </FrameLayout>
+</FrameLayout>

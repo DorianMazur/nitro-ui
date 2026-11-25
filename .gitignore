@@ -116,3 +116,7 @@ apps/*/.harness/
 /packages/react-nitro-hermes/bin/
 .release/
 .nitro/
+
+# Private Shop demo configuration
+.env.local
+/apps/React Nitro Example/React Nitro Example/shopFeedRequest.json

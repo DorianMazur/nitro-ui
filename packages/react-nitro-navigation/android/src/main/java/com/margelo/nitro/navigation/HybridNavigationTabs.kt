@@ -4,7 +4,7 @@ import android.view.ContextThemeWrapper
 import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
+import android.view.LayoutInflater
 import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -13,6 +13,7 @@ import com.google.android.material.color.DynamicColors
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.renderer.*
+import com.margelo.reactnitro.runtime.R
 
 class HybridNavigationTabs
 private constructor(
@@ -198,20 +199,15 @@ private constructor(
   companion object : HybridNavigationTabsSpec.Companion {
     override fun constructor(): HybridNavigationTabs {
       val context = AndroidHost.context
-      val root = LinearLayout(context)
-      root.orientation = LinearLayout.VERTICAL
-      val content = FragmentContainerView(context)
-      content.id = View.generateViewId()
-      val contentLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-      root.addView(content, contentLayout)
       // Material views need a Material theme, and the app's theme doesn't have to be one.
       val theme = com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
       // The tab bar takes its colors from the user's wallpaper where Android supports it.
       val themed = DynamicColors.wrapContextIfAvailable(ContextThemeWrapper(context, theme))
-      val bar = BottomNavigationView(themed)
-      val barLayout =
-        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-      root.addView(bar, barLayout)
+      val inflater = LayoutInflater.from(themed)
+      val root = inflater.inflate(R.layout.nitro_navigation_tabs, null) as ViewGroup
+      val content = root.findViewById<FragmentContainerView>(R.id.nitro_tab_content)
+      content.id = View.generateViewId()
+      val bar = root.findViewById<BottomNavigationView>(R.id.nitro_tab_bar)
       val state = ViewState(root)
       return HybridNavigationTabs(content, bar, state)
     }

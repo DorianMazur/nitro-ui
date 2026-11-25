@@ -11,7 +11,7 @@ import {
   type ViewRef,
   type ViewSpec,
 } from "react-nitro-renderer";
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -27,6 +27,7 @@ import { LinearGradientScreen } from './LinearGradientScreen';
 import { ColorsScreen } from './ColorsScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'react-nitro-core';
+import { ShopScreen } from "./ShopScreen";
 import { PlatformScreen } from './PlatformScreen';
 import homeIcon from './assets/icons/home.svg';
 import textIcon from './assets/icons/text.svg';
@@ -160,7 +161,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
   );
 }
 
-function HomeScreen() {
+function HomeScreen({ openShop }: { openShop: () => void }) {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
   const insets = useSafeAreaInsets();
   return (
@@ -187,6 +188,7 @@ function HomeScreen() {
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
+          <Item text="Shop Demo" onTap={openShop} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
         </ScrollViewContent>
       </ScrollView>
@@ -203,13 +205,18 @@ function TypographyTab() {
 }
 
 export function App({ onReady }: { onReady: () => void }) {
+  const [shopOpen, setShopOpen] = useState(false);
   useLayoutEffect(onReady, [onReady]);
+
+  if (shopOpen) return <ShopScreen onClose={() => setShopOpen(false)} />;
 
   return (
     <BundledImagesProvider>
       <NavigationContainer>
         <Tab.Navigator>
-          <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
+          <Tab.Screen name="Examples" options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }}>
+            {() => <ExamplesTab openShop={() => setShopOpen(true)} />}
+          </Tab.Screen>
           <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool' }} />
         </Tab.Navigator>
       </NavigationContainer>
@@ -217,10 +224,10 @@ export function App({ onReady }: { onReady: () => void }) {
   );
 }
 
-function ExamplesTab() {
+function ExamplesTab({ openShop }: { openShop: () => void }) {
   return (
         <Stack.Navigator initialRouteName="Home">
-          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Home">{() => <HomeScreen openShop={openShop} />}</Stack.Screen>
           <Stack.Screen name="Animations" component={AnimationsScreen} />
           <Stack.Screen name="Images" component={ImagesScreen} />
           <Stack.Screen

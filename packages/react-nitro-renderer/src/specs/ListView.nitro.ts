@@ -11,6 +11,7 @@ export interface ListItemDescriptor {
   version: number
   width?: number
   height?: number
+  continuesPreviousPage?: boolean
 }
 
 @Android({
@@ -31,6 +32,9 @@ export declare class ListView extends View {
 
   /** Sets scrollable space inside the list in points. Each edge must be finite and non-negative. */
   setContentPadding(padding: EdgeInsets): void
+
+  /** Page by one snap target per drag. Defaults to false. */
+  snapToItem: boolean
 
   /** Whether the vertical scroll indicator can be shown. Defaults to true. */
   showsVerticalScrollIndicator: boolean

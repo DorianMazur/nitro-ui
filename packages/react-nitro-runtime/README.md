@@ -16,7 +16,7 @@ The declarations describe the APIs currently installed by the runtime:
 
 - `performance.now()` and `performance.timeOrigin`.
 - `console.log`, `debug`, `info`, `warn`, and `error`.
-- `fetch(url: string, options?: RequestOptions)` returning the native response from `react-nitro-networking`. The options support request headers. Browser `Request`, `Response`, and `Headers` constructors are not installed.
+- `fetch(url: string, options?: RequestOptions)` returning the native response from `react-nitro-networking`. The options support a method, headers, and a UTF-8 string body. Browser `Request`, `Response`, and `Headers` constructors are not installed.
 - `setTimeout` and `setInterval` with a callback and a required delay in milliseconds, returning numeric IDs; `clearTimeout` and `clearInterval` accept those IDs.
 - `requestAnimationFrame`, `cancelAnimationFrame`, and `queueMicrotask`.
 

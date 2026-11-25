@@ -17,6 +17,11 @@ final class HybridListView: HybridListViewSpec {
   private var pendingFrame: Frame?
   private var isApplyScheduled = false
 
+  var snapToItem: Bool {
+    get { view.collectionView.snapToItem }
+    set { view.collectionView.snapToItem = newValue }
+  }
+
   var showsVerticalScrollIndicator: Bool {
     get { view.collectionView.showsVerticalScrollIndicator }
     set { view.collectionView.showsVerticalScrollIndicator = newValue }

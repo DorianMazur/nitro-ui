@@ -56,6 +56,8 @@ namespace margelo::nitro::renderer {
     std::string toString() override;
 
     // Properties
+    bool getSnapToItem();
+    void setSnapToItem(bool snapToItem);
     bool getShowsVerticalScrollIndicator();
     void setShowsVerticalScrollIndicator(bool showsVerticalScrollIndicator);
     bool getShowsHorizontalScrollIndicator();

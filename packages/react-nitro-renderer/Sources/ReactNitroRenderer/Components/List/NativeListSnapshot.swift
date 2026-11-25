@@ -21,4 +21,18 @@ struct NativeListSnapshot {
     self.itemsById = itemsById
     self.indices = indices
   }
+
+  func pageStart(from item: Int, step: Int) -> Int {
+    var start = item
+    while start > 0 && items[start].continuesPreviousPage == true {
+      start -= 1
+    }
+    guard step != 0 else { return start }
+    var candidate = start + step
+    while items.indices.contains(candidate) {
+      if candidate == 0 || items[candidate].continuesPreviousPage != true { return candidate }
+      candidate += step
+    }
+    return start
+  }
 }

@@ -49,6 +49,8 @@ export interface ListProps<Types> extends Omit<ViewProps<ColorValue>, 'children'
    * Missing edges default to zero. Include safe-area insets here if the list extends into them.
    */
   contentPadding?: Partial<EdgeInsets>
+  /** Settle each swipe at the leading edge of the adjacent page, inside contentPadding. */
+  snapToItem?: boolean
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
   showsVerticalScrollIndicator?: boolean
   /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
@@ -128,6 +130,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
           version: entry.version,
           width: entry.item.width,
           height: entry.item.height,
+          continuesPreviousPage: entry.item.continuesPreviousPage,
         })
       }
       list.applySnapshot(descriptors, snapshot.animated, (cellId, content, itemId, index) => {

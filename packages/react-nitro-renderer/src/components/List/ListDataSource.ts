@@ -14,6 +14,8 @@ export type ListItem<
     readonly width?: number
     /** Fixed height in points. Defaults to the content height in a vertical list and viewport height in a horizontal list. */
     readonly height?: number
+    /** With snapToItem, include this row in the previous row’s page. The first row always starts a page. */
+    readonly continuesPreviousPage?: boolean
   }
 }[Key]
 

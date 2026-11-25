@@ -3,5 +3,9 @@
   "ios": {
     "project": "React Nitro Example.xcodeproj",
     "scheme": "React Nitro Example"
-  }
+  },
+  "modules": [
+    "Modules/*",
+    "node_modules/react-nitro-glass"
+  ]
 }

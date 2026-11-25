@@ -19,6 +19,19 @@ final class NativeListCollectionView: UICollectionView {
   private var hasScheduledLayoutInvalidation = false
   private(set) var crossAxisSize: CGFloat = 0
 
+  private var dragItemId: String?
+  private var pageItemId: String?
+  private var pageTargetOffset: CGPoint?
+  var snapToItem = false {
+    didSet {
+      delegate = snapToItem ? self : nil
+      decelerationRate = snapToItem ? .fast : .normal
+      dragItemId = nil
+      pageItemId = nil
+      pageTargetOffset = nil
+    }
+  }
+
   init() {
     let layout = UICollectionViewFlowLayout()
     layout.minimumLineSpacing = 0
@@ -45,11 +58,23 @@ final class NativeListCollectionView: UICollectionView {
   }
 
   func disconnectRenderer() {
+    dragItemId = nil
+    pageItemId = nil
+    pageTargetOffset = nil
     applyGeneration += 1
     cellRenderer = nil
     onApplied = nil
     snapshot = nil
     renderableIds.removeAll()
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    // Self-sizing or appending items can move the destination while a page is settling.
+    guard let pageTargetOffset, isTracking == false, isDecelerating == false else { return }
+    guard let pageItemId, let path = diffableDataSource.indexPath(for: pageItemId) else { return }
+    guard let target = alignedOffset(at: path), target != pageTargetOffset else { return }
+    alignPage(to: target)
   }
 
   func updateFrame(_ frame: CGRect, estimatedItemSize: Double, contentPadding: UIEdgeInsets) -> Bool {
@@ -206,5 +231,111 @@ final class NativeListCollectionView: UICollectionView {
     } catch {
       UIErrorHandler.report(error)
     }
+  }
+}
+
+extension NativeListCollectionView: UICollectionViewDelegate {
+  private func axisValue(_ point: CGPoint) -> CGFloat {
+    return isHorizontal ? point.x : point.y
+  }
+
+  private func itemOffset(at indexPath: IndexPath) -> CGFloat? {
+    guard let attributes = flowLayout.layoutAttributesForItem(at: indexPath) else { return nil }
+    let frame = attributes.frame
+    let inset = flowLayout.sectionInset
+    if isHorizontal {
+      if effectiveUserInterfaceLayoutDirection == .rightToLeft {
+        return frame.maxX - bounds.width + inset.right
+      }
+      return frame.minX - inset.left
+    }
+    return frame.minY - inset.top
+  }
+
+  private func alignedOffset(at indexPath: IndexPath) -> CGPoint? {
+    guard let offset = itemOffset(at: indexPath) else { return nil }
+    let extent = isHorizontal ? contentSize.width - bounds.width : contentSize.height - bounds.height
+    let end = max(0, extent)
+    let start = max(0, offset)
+    let target = min(start, end)
+    return isHorizontal ? CGPoint(x: target, y: contentOffset.y) : CGPoint(x: contentOffset.x, y: target)
+  }
+
+  func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+    pageItemId = nil
+    pageTargetOffset = nil
+    let start = axisValue(contentOffset)
+    var nearest: IndexPath?
+    var shortest = CGFloat.infinity
+    for indexPath in indexPathsForVisibleItems {
+      guard let offset = itemOffset(at: indexPath) else { continue }
+      let distance = abs(offset - start)
+      if distance < shortest {
+        nearest = indexPath
+        shortest = distance
+      }
+    }
+    dragItemId = nearest.flatMap { diffableDataSource.itemIdentifier(for: $0) }
+  }
+
+  func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint,
+                                 targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+    guard let dragItemId, let snapshot, let originIndex = snapshot.indices[dragItemId] else { return }
+    let origin = IndexPath(item: originIndex, section: 0)
+    self.dragItemId = nil
+    let translation = panGestureRecognizer.translation(in: self)
+    let travel = -axisValue(translation)
+    let speed = axisValue(velocity)
+    var step = 0
+    if abs(speed) >= 0.25 {
+      step = speed > 0 ? 1 : -1
+    } else if abs(travel) >= 20 {
+      step = travel > 0 ? 1 : -1
+    }
+    let last = numberOfItems(inSection: origin.section) - 1
+    if isHorizontal && last > 0 {
+      let neighbor = origin.item == last ? origin.item - 1 : origin.item + 1
+      let neighborPath = IndexPath(item: neighbor, section: origin.section)
+      if let here = itemOffset(at: origin), let there = itemOffset(at: neighborPath),
+         (there < here) != (neighbor < origin.item) {
+        step = -step
+      }
+    }
+    let index = snapshot.pageStart(from: originIndex, step: step)
+    let path = IndexPath(item: index, section: origin.section)
+    guard let target = alignedOffset(at: path) else { return }
+    pageItemId = snapshot.items[index].id
+    let remaining = axisValue(target) - axisValue(contentOffset)
+    if remaining * speed > 0 {
+      pageTargetOffset = target
+      targetContentOffset.pointee = target
+    } else {
+      // UIKit can jump to a target behind the finger. Animate that return after the drag ends.
+      targetContentOffset.pointee = contentOffset
+    }
+  }
+
+  func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+    guard pageTargetOffset == nil || decelerate == false else { return }
+    guard let pageItemId else { return }
+    guard let path = diffableDataSource.indexPath(for: pageItemId) else { return }
+    guard let target = alignedOffset(at: path) else { return }
+    alignPage(to: target)
+  }
+
+  func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+    // Recheck the page position if self-sizing cells moved it during deceleration.
+    setNeedsLayout()
+  }
+
+  func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool {
+    pageItemId = nil
+    pageTargetOffset = nil
+    return true
+  }
+
+  private func alignPage(to target: CGPoint) {
+    pageTargetOffset = target
+    if contentOffset != target { setContentOffset(target, animated: true) }
   }
 }

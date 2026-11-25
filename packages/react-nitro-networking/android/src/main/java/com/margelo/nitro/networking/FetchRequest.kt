@@ -12,12 +12,14 @@ import kotlinx.coroutines.CompletableDeferred
 import org.chromium.net.CronetException
 import org.chromium.net.UrlRequest
 import org.chromium.net.UrlResponseInfo
+import org.chromium.net.apihelpers.UploadDataProviders
 
 internal class FetchRequest(
   private val url: String,
-  private val headers: Map<String, String>?,
+  private val options: RequestOptions?,
   private var result: Promise<HybridResponseSpec>?,
 ) : UrlRequest.Callback(), AutoCloseable {
+  private val headers = options?.headers
   private val handler = createMainHandler()
   private val generation = RuntimeResources.generation
   private val terminal = AtomicBoolean(false)
@@ -37,10 +39,24 @@ internal class FetchRequest(
         if (!terminal.get()) {
           val builder = engine.newUrlRequestBuilder(url, this, CronetTransport.directExecutor)
           builder.allowDirectExecutor()
+          val method = options?.method?.uppercase(Locale.ROOT) ?: "GET"
+          val requestBody = options?.body
+          require(requestBody == null || (method != "GET" && method != "HEAD")) {
+            "GET and HEAD requests cannot have a body."
+          }
+          builder.setHttpMethod(method)
+          var hasContentType = false
           if (headers != null) {
             for ((name, value) in headers) {
               builder.addHeader(name, value)
+              if (name.equals("Content-Type", ignoreCase = true)) hasContentType = true
             }
+          }
+          if (requestBody != null) {
+            if (!hasContentType) builder.addHeader("Content-Type", "text/plain;charset=UTF-8")
+            val data = requestBody.toByteArray(Charsets.UTF_8)
+            val upload = UploadDataProviders.create(data)
+            builder.setUploadDataProvider(upload, CronetTransport.directExecutor)
           }
           val native = builder.build()
           request = native

@@ -24,10 +24,10 @@ namespace margelo::nitro::renderer {
   struct JListItemDescriptor final : public jni::JavaClass<JListItemDescriptor> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/renderer/ListItemDescriptor;";
 
-    static jni::local_ref<JListItemDescriptor> create(jni::alias_ref<jni::JString> id, jni::alias_ref<jni::JString> type, jdouble version, jni::alias_ref<JOptional<jni::JDouble>> width, jni::alias_ref<JOptional<jni::JDouble>> height) {
+    static jni::local_ref<JListItemDescriptor> create(jni::alias_ref<jni::JString> id, jni::alias_ref<jni::JString> type, jdouble version, jni::alias_ref<JOptional<jni::JDouble>> width, jni::alias_ref<JOptional<jni::JDouble>> height, jni::alias_ref<JOptional<jni::JBoolean>> continuesPreviousPage) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JListItemDescriptor(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jdouble, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>)>("fromCpp");
-      return create(clazz, id, type, version, width, height);
+      static const auto create = clazz->getStaticMethod<JListItemDescriptor(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jdouble, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JBoolean>>)>("fromCpp");
+      return create(clazz, id, type, version, width, height, continuesPreviousPage);
     }
 
     jni::local_ref<jni::JString> getId() const {
@@ -52,6 +52,11 @@ namespace margelo::nitro::renderer {
 
     jni::local_ref<JOptional<jni::JDouble>> getHeight() const {
       static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("height");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JBoolean>> getContinuesPreviousPage() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JBoolean>>("continuesPreviousPage");
       return getFieldValue(field);
     }
   };

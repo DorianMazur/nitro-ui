@@ -133,6 +133,15 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
+  public final func getSnapToItem() -> Bool {
+    let value = __implementation.snapToItem
+    return value
+  }
+
+  public final func setSnapToItem(snapToItem: Bool) -> Void {
+    __implementation.snapToItem = snapToItem
+  }
+
   public final func getShowsVerticalScrollIndicator() -> Bool {
     let value = __implementation.showsVerticalScrollIndicator
     return value

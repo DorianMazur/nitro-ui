@@ -12,11 +12,14 @@
 		B85AAA02305B23CA002C8DF6 /* ReactNitroRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = B85AAA01305B23CA002C8DF6 /* ReactNitroRuntime */; };
 		B8655EB9305D6D7D00F54F82 /* ReactNitroNetworking in Frameworks */ = {isa = PBXBuildFile; productRef = B8655EB8305D6D7D00F54F82 /* ReactNitroNetworking */; };
 		D51000013000000000000001 /* ReactNitroDev in Frameworks */ = {isa = PBXBuildFile; productRef = D51000013000000000000002 /* ReactNitroDev */; };
+		C61A55013000000000000001 /* NitroGlass in Frameworks */ = {isa = PBXBuildFile; productRef = C61A55013000000000000002 /* NitroGlass */; };
+		C61A55013000000000000005 /* NitroGlassAutolinking.mm in Sources */ = {isa = PBXBuildFile; fileRef = C61A55013000000000000004 /* NitroGlassAutolinking.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		B8A55E023070000000000001 /* ReactNitroImages.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = ReactNitroImages.xcassets; sourceTree = DERIVED_FILE_DIR; };
 		B85AA9E8305B1D50002C8DF6 /* React Nitro Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "React Nitro Example.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C61A55013000000000000004 /* NitroGlassAutolinking.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = "../../packages/react-nitro-glass/nitrogen/generated/apple/NitroGlassAutolinking.mm"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -48,6 +51,7 @@
 				B8439CA6305C47AC00534242 /* ReactNitroRenderer in Frameworks */,
 				B8655EB9305D6D7D00F54F82 /* ReactNitroNetworking in Frameworks */,
 				D51000013000000000000001 /* ReactNitroDev in Frameworks */,
+				C61A55013000000000000001 /* NitroGlass in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -56,6 +60,7 @@
 		B85AA9DF305B1D50002C8DF6 = {
 			isa = PBXGroup;
 			children = (
+				C61A55013000000000000004 /* NitroGlassAutolinking.mm */,
 				B8A55E023070000000000001 /* ReactNitroImages.xcassets */,
 				B85AA9EA305B1D50002C8DF6 /* React Nitro Example */,
 				B85AA9E9305B1D50002C8DF6 /* Products */,
@@ -93,6 +98,7 @@
 				B8439CA5305C47AC00534242 /* ReactNitroRenderer */,
 				B8655EB8305D6D7D00F54F82 /* ReactNitroNetworking */,
 				D51000013000000000000002 /* ReactNitroDev */,
+				C61A55013000000000000002 /* NitroGlass */,
 			);
 			productName = "React Nitro Example";
 			productReference = B85AA9E8305B1D50002C8DF6 /* React Nitro Example.app */;
@@ -124,6 +130,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				D51000013000000000000003 /* XCLocalSwiftPackageReference "../../packages/react-nitro-dev" */,
+				C61A55013000000000000003 /* XCLocalSwiftPackageReference "../../packages/react-nitro-glass" */,
 				B85AAA00305B23CA002C8DF6 /* XCLocalSwiftPackageReference "../../packages/react-nitro-runtime" */,
 				B8439CA4305C47AC00534242 /* XCLocalSwiftPackageReference "../../packages/react-nitro-renderer" */,
 				B8655EB7305D6D7D00F54F82 /* XCLocalSwiftPackageReference "../../packages/react-nitro-networking" */,
@@ -166,7 +173,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "export PATH=\"$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nbun \"$SRCROOT/../../packages/react-nitro-cli/src/cli.ts\" bundle --root \"$SRCROOT\" --entry src/index.tsx --xcode\n";
+			shellScript = "export PATH=\"$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nbun \"$SRCROOT/../../packages/react-nitro-cli/src/cli.ts\" bundle --root \"$SRCROOT\" --entry \"$NITRO_EXAMPLE_ENTRY\" --xcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -174,6 +181,7 @@
 		B85AA9E4305B1D50002C8DF6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
+				C61A55013000000000000005 /* NitroGlassAutolinking.mm in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */
@@ -197,6 +205,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+			NITRO_EXAMPLE_ENTRY = src/index.tsx;
+			NITRO_EXAMPLE_LAUNCH_SCREEN = launch_screen;
 				OTHER_SWIFT_FLAGS = "$(inherited) -Xfrontend -clang-header-expose-decls=has-expose-attr-or-stdlib";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.margelo.React-Nitro-Example";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -229,6 +239,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+			NITRO_EXAMPLE_ENTRY = src/index.tsx;
+			NITRO_EXAMPLE_LAUNCH_SCREEN = launch_screen;
 				OTHER_SWIFT_FLAGS = "$(inherited) -Xfrontend -clang-header-expose-decls=has-expose-attr-or-stdlib";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.margelo.React-Nitro-Example";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -402,6 +414,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../packages/react-nitro-dev";
 		};
+		C61A55013000000000000003 /* XCLocalSwiftPackageReference "../../packages/react-nitro-glass" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../packages/react-nitro-glass";
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -420,6 +436,10 @@
 		D51000013000000000000002 /* ReactNitroDev */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ReactNitroDev;
+		};
+		C61A55013000000000000002 /* NitroGlass */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NitroGlass;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

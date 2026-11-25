@@ -1,0 +1,19 @@
+<resources>
+  <style name="ShopTheme" parent="ReactNitroExampleTheme">
+    <item name="android:windowBackground">#FCFCFC</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:enforceStatusBarContrast">false</item>
+    <item name="android:enforceNavigationBarContrast">false</item>
+    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+  </style>
+  <style name="ShopLaunchTheme" parent="ReactNitroExampleLaunchTheme">
+    <item name="postSplashScreenTheme">@style/ShopTheme</item>
+  </style>
+  <style name="ShopTabIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+    <item name="android:width">42dp</item>
+    <item name="android:height">42dp</item>
+    <item name="android:color">#F2F2F2</item>
+    <item name="marginHorizontal">0dp</item>
+  </style>
+</resources>

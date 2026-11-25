@@ -11,10 +11,10 @@
 #include <NitroModules/JSIConverter.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroModules/JNIConverter+Map.hpp>
-#include <NitroModules/JSIConverter+JMap.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+Map.hpp>
+#include <NitroModules/JSIConverter+JMap.hpp>
 
 namespace margelo::nitro::networking {
 
@@ -24,14 +24,24 @@ namespace margelo::nitro::networking {
   struct JRequestOptions final : public jni::JavaClass<JRequestOptions> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/networking/RequestOptions;";
 
-    static jni::local_ref<JRequestOptions> create(jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> headers) {
+    static jni::local_ref<JRequestOptions> create(jni::alias_ref<JOptional<jni::JString>> method, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> headers, jni::alias_ref<JOptional<jni::JString>> body) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JRequestOptions(jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>)>("fromCpp");
-      return create(clazz, headers);
+      static const auto create = clazz->getStaticMethod<JRequestOptions(jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>, jni::alias_ref<JOptional<jni::JString>>)>("fromCpp");
+      return create(clazz, method, headers, body);
+    }
+
+    jni::local_ref<JOptional<jni::JString>> getMethod() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JString>>("method");
+      return getFieldValue(field);
     }
 
     jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> getHeaders() const {
       static const auto field = javaClassStatic()->getField<JOptional<jni::JMap<jni::JString, jni::JString>>>("headers");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JString>> getBody() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JString>>("body");
       return getFieldValue(field);
     }
   };

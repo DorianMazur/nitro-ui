@@ -78,6 +78,8 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
+    jboolean getSnapToItem();
+    void setSnapToItem(jboolean snapToItem);
     jboolean getShowsVerticalScrollIndicator();
     void setShowsVerticalScrollIndicator(jboolean showsVerticalScrollIndicator);
     jboolean getShowsHorizontalScrollIndicator();

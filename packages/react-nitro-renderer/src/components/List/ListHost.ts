@@ -9,6 +9,7 @@ export type ListHostProps = Omit<ViewProps<ColorValue>, 'children'> & {
   horizontal: boolean
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>
+  snapToItem?: boolean
   showsVerticalScrollIndicator?: boolean
   showsHorizontalScrollIndicator?: boolean
 }
@@ -34,6 +35,9 @@ export const ListHost = registerView('ListView', (props) => {
     }
     const padding: EdgeInsets = { top: top, right: right, bottom: bottom, left: left }
     list.setContentPadding(padding)
+  },
+  snapToItem(list, value) {
+    list.snapToItem = value ?? false
   },
   showsVerticalScrollIndicator(list, value) {
     list.showsVerticalScrollIndicator = value ?? true

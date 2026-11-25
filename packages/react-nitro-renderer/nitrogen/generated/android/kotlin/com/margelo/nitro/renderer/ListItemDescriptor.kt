@@ -32,7 +32,10 @@ data class ListItemDescriptor(
   val width: Double?,
   @DoNotStrip
   @Keep
-  val height: Double?
+  val height: Double?,
+  @DoNotStrip
+  @Keep
+  val continuesPreviousPage: Boolean?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -42,6 +45,7 @@ data class ListItemDescriptor(
       && Objects.deepEquals(this.version, other.version)
       && Objects.deepEquals(this.width, other.width)
       && Objects.deepEquals(this.height, other.height)
+      && Objects.deepEquals(this.continuesPreviousPage, other.continuesPreviousPage)
   }
 
   override fun hashCode(): Int {
@@ -50,7 +54,8 @@ data class ListItemDescriptor(
       type,
       version,
       width,
-      height
+      height,
+      continuesPreviousPage
     ).contentDeepHashCode()
   }
 
@@ -62,8 +67,8 @@ data class ListItemDescriptor(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(id: String, type: String, version: Double, width: Double?, height: Double?): ListItemDescriptor {
-      return ListItemDescriptor(id, type, version, width, height)
+    private fun fromCpp(id: String, type: String, version: Double, width: Double?, height: Double?, continuesPreviousPage: Boolean?): ListItemDescriptor {
+      return ListItemDescriptor(id, type, version, width, height, continuesPreviousPage)
     }
   }
 }

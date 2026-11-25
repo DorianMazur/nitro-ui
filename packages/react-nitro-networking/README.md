@@ -12,11 +12,13 @@ console.log(response instanceof Response) // true
 console.log(await response.text())
 ```
 
-Pass request headers as an optional string record:
+Pass a method, headers, and a UTF-8 string body:
 
 ```ts
 const response = await Networking.fetch('https://example.com/api/items', {
-  headers: { Accept: 'application/json' },
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ name: 'Example item' }),
 })
 ```
 
@@ -24,6 +26,7 @@ The runtime's global `fetch` accepts the same options. Requests keep the supplie
 headers on same-origin redirects and reject redirects to a different origin so
 credentials and other caller-supplied headers stay within the original origin.
 Requests with omitted or empty headers follow the platform's redirect behavior.
+GET and HEAD reject request bodies. A string body defaults to `text/plain;charset=UTF-8` when no Content-Type is supplied.
 
 ## WebSockets
 
