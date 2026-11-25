@@ -36,13 +36,11 @@ const emptyHostContext: ReconcilerHostContext = {};
 
 // React's host callbacks don't preserve the relationship between type, props,
 // and instance. Erase it only here; React pairs each instance with its host type.
-type ReconcilerViewFactories = Partial<
-  Record<string, (props: ReconcilerProps) => View>
->;
+type ReconcilerViewFactory = (props: ReconcilerProps) => View;
 
 const reconcilerViewRegistry = viewRegistry as {
-  factories: ReconcilerViewFactories;
-  builtInOverrides?: ReconcilerViewFactories;
+  factories: Partial<Record<string, ReconcilerViewFactory>>;
+  builtInOverrides?: Map<ReconcilerElementType, ReconcilerViewFactory>;
   propSetters: Partial<
     Record<
       ReconcilerElementType,
@@ -75,7 +73,7 @@ export function createNitroRenderer(rootView: View) {
 
     // TODO: is there an optimization chance in passing props directly in the view constructor? this could avoid optional prop's boxing
     createInstance(type, props, _rootContainer, _hostContext, _internalHandle) {
-      const override = reconcilerViewRegistry.builtInOverrides?.[type];
+      const override = reconcilerViewRegistry.builtInOverrides?.get(type);
       let viewInstance: View;
       if (override != null) {
         viewInstance = override(props);
