@@ -1,0 +1,86 @@
+{
+  "App start/50": {
+    "file": "app-start-50.png",
+    "offset": [
+      -1,
+      -71
+    ]
+  },
+  "Scroll performance/50": {
+    "file": "scroll-performance-50.png",
+    "offset": [
+      1,
+      -76
+    ]
+  },
+  "CPU & memory/50": {
+    "file": "cpu-and-memory-50.png",
+    "offset": [
+      2,
+      -72
+    ]
+  },
+  "React Nitro/32": {
+    "file": "react-nitro-32.png",
+    "offset": [
+      2,
+      -49
+    ]
+  },
+  "Shop/32": {
+    "file": "shop-32.png",
+    "offset": [
+      0,
+      -49
+    ]
+  },
+  "React Nitro/37": {
+    "file": "react-nitro-37.png",
+    "offset": [
+      2,
+      -56
+    ]
+  },
+  "Shop/37": {
+    "file": "shop-37.png",
+    "offset": [
+      0,
+      -56
+    ]
+  },
+  "CPU usage/28": {
+    "file": "cpu-usage-28.png",
+    "offset": [
+      0,
+      -42
+    ]
+  },
+  "Memory/28": {
+    "file": "memory-28.png",
+    "offset": [
+      1,
+      -41
+    ]
+  },
+  "Time over frame budget/28": {
+    "file": "time-over-frame-budget-28.png",
+    "offset": [
+      -1,
+      -44
+    ]
+  },
+  "CPU usage/31": {
+    "file": "cpu-usage-31.png",
+    "offset": [
+      0,
+      -46
+    ]
+  },
+  "Memory/31": {
+    "file": "memory-31.png",
+    "offset": [
+      1,
+      -45
+    ]
+  }
+}
