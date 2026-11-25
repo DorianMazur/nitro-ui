@@ -12,7 +12,7 @@ Covers creating the C++ implementation class that inherits from the Nitrogen-gen
 
 Implement in a separate file that inherits from the generated spec:
 ```cpp
-// android/src/main/cpp/include/HybridMath.hpp
+// cpp/HybridMath.hpp
 #pragma once
 #include <Math/HybridMathSpec.hpp>
 
@@ -76,11 +76,11 @@ nitrogen/generated/shared/c++/include/Math/HybridMathSpec.hpp   ← abstract bas
 ### 2. Create the implementation header
 
 ```bash
-touch android/src/main/cpp/include/HybridMath.hpp
+touch cpp/HybridMath.hpp
 ```
 
 ```cpp
-// android/src/main/cpp/include/HybridMath.hpp
+// cpp/HybridMath.hpp
 #pragma once
 #include <Math/HybridMathSpec.hpp>
 
@@ -111,11 +111,11 @@ namespace margelo::nitro::app::math {
 ### 3. Create the implementation source file
 
 ```bash
-touch android/src/main/cpp/HybridMath.cpp
+touch cpp/HybridMath.cpp
 ```
 
 ```cpp
-// android/src/main/cpp/HybridMath.cpp
+// cpp/HybridMath.cpp
 #include "HybridMath.hpp"
 
 namespace margelo::nitro::app::math {
@@ -158,7 +158,7 @@ namespace margelo::nitro::app::math {
 
 ### 4. Add to the build
 
-Android compiles every `.cpp` file in `android/src/main/cpp/`, with headers in `android/src/main/cpp/include/`, so new files need no build changes. On iOS, C++ files cannot go in `ios/`; add a C++ target to the module's `Package.swift` as shown in [spec-hybrid-object.md](spec-hybrid-object.md).
+Android and the scaffolded `Package.swift` both compile the C++ files in `cpp/`, with headers next to them, so new files need no build changes. See [spec-hybrid-object.md](spec-hybrid-object.md) for Android-only C++.
 
 ### 5. Verify using canonical type reference
 

@@ -153,23 +153,7 @@ Each class still needs its own `export * from '#nitro/ClassName'` line in its `.
 
 In this pattern, `StorageFactory` is implemented in C++ and can call the generated C++ spec API for `PlatformContext`, even though `PlatformContext` is implemented in Swift/Kotlin. C++ receives it as the generated `HybridPlatformContextSpecCxx` and sees public generated methods such as `getTemporaryDirectory()` and `writeFile(...)`; it cannot access private Swift/Kotlin implementation fields.
 
-In a React Nitro module, Android compiles C++ implementations from `android/src/main/cpp/`, with their headers in `android/src/main/cpp/include/`. On iOS, C++ files cannot go in `ios/`: that folder belongs to the module's Swift target, and SwiftPM rejects it with "contains mixed language source files". Add a C++ target to the module's `Package.swift` instead, and make the generated bridge depend on it, because the generated code includes your header:
-
-```swift
-// Package.swift: a target for cpp/*.cpp, with headers in cpp/include/
-.target(
-  name: "\(name)Impl",
-  dependencies: [.target(name: "\(name)Cxx")] + nitroDependencies,
-  path: "cpp",
-  publicHeadersPath: "include",
-  cxxSettings: cxxSettings
-),
-
-// In the existing "\(name)SwiftBridge" target, add it to the dependencies:
-dependencies: [.target(name: name), .target(name: "\(name)AppleCxx"), .target(name: "\(name)Impl")] + nitroDependencies,
-```
-
-Also add `"\(name)Impl"` to the library product's `targets`.
+In a React Nitro module, put C++ shared by both platforms in `cpp/`, with its headers next to the sources. Android and the scaffolded `Package.swift` both compile `cpp/`, so new files need no build changes. Put Android-only C++ in `android/src/main/cpp/`, with its headers in `android/src/main/cpp/include/`. Don't put C++ in `ios/`: that folder belongs to the module's Swift target, and SwiftPM rejects it with "contains mixed language source files".
 
 Use this for patterns such as:
 - C++ frame processors using OpenCV while camera/session control stays in Swift/Kotlin.
