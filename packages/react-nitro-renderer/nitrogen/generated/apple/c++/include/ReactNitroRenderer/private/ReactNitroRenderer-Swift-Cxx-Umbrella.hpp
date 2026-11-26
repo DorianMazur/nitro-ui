@@ -70,6 +70,7 @@
 #include <ReactNitroRenderer/private/GestureRecognizerState-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridPanGestureRecognizerSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/PanActivationAxis-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridPinchGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridTapGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpec_cxx-Swift.hpp>

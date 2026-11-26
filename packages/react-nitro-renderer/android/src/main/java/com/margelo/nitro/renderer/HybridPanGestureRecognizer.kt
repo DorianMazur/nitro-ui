@@ -6,9 +6,11 @@ import android.view.View
 import android.view.ViewConfiguration
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
+import kotlin.math.abs
 import kotlin.math.hypot
 
 class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGesture {
+  override var activationAxis = PanActivationAxis.BOTH
   override var maximumNumberOfTouches = Double.MAX_VALUE
   override var minimumNumberOfTouches = 1.0
   override var onPan: Callback<(HybridPanGestureRecognizerSpec) -> Unit>? = null
@@ -82,6 +84,15 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
         }
         val slop = ViewConfiguration.get(view.context).scaledTouchSlop / density
         if (state == GestureRecognizerState.POSSIBLE && hypot(dx, dy) > slop) {
+          val accepted = when (activationAxis) {
+            PanActivationAxis.BOTH -> true
+            PanActivationAxis.VERTICAL -> abs(dy) >= abs(dx)
+            PanActivationAxis.HORIZONTAL -> abs(dx) >= abs(dy)
+          }
+          if (!accepted) {
+            state = GestureRecognizerState.FAILED
+            return
+          }
           view.parent?.requestDisallowInterceptTouchEvent(true)
           emit(GestureRecognizerState.BEGAN)
         } else if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED)

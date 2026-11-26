@@ -67,6 +67,8 @@ namespace ReactNitroRenderer { class GestureRecognizerState; }
 namespace ReactNitroRenderer { class HybridLongPressGestureRecognizerSpec_cxx; }
 // Forward declaration of `HybridPanGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridPanGestureRecognizerSpec_cxx; }
+// Forward declaration of `PanActivationAxis` to properly resolve imports.
+namespace ReactNitroRenderer { class PanActivationAxis; }
 // Forward declaration of `HybridPinchGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridPinchGestureRecognizerSpec_cxx; }
 // Forward declaration of `HybridTapGestureRecognizerSpec_cxx` to properly resolve imports.

@@ -18,6 +18,14 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
+  ::ReactNitroRenderer::PanActivationAxis HybridPanGestureRecognizerSpecSwift::getActivationAxis() {
+    return _swiftPart.getActivationAxis();
+  }
+
+  void HybridPanGestureRecognizerSpecSwift::setActivationAxis(::ReactNitroRenderer::PanActivationAxis activationAxis) {
+    return _swiftPart.setActivationAxis(activationAxis);
+  }
+
   double HybridPanGestureRecognizerSpecSwift::getMaximumNumberOfTouches() {
     return _swiftPart.getMaximumNumberOfTouches();
   }
@@ -76,6 +84,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridPanGestureRecognizerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("activationAxis", &HybridPanGestureRecognizerSpecSwift::getActivationAxis, &HybridPanGestureRecognizerSpecSwift::setActivationAxis);
       clazz.registerHybridProperty("maximumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMaximumNumberOfTouches, &HybridPanGestureRecognizerSpecSwift::setMaximumNumberOfTouches);
       clazz.registerHybridProperty("minimumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMinimumNumberOfTouches, &HybridPanGestureRecognizerSpecSwift::setMinimumNumberOfTouches);
       clazz.registerHybridProperty("onPan", &HybridPanGestureRecognizerSpecSwift::getOnPan, &HybridPanGestureRecognizerSpecSwift::setOnPan);

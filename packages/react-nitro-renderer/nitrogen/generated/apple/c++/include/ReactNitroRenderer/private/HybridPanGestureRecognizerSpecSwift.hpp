@@ -56,6 +56,8 @@ namespace margelo::nitro::renderer {
     std::string toString() override;
 
     // Properties
+    ::ReactNitroRenderer::PanActivationAxis getActivationAxis();
+    void setActivationAxis(::ReactNitroRenderer::PanActivationAxis activationAxis);
     double getMaximumNumberOfTouches();
     void setMaximumNumberOfTouches(double maximumNumberOfTouches);
     double getMinimumNumberOfTouches();

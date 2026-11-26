@@ -13,6 +13,7 @@ public protocol HybridPanGestureRecognizerSpec_protocol: HybridPanGestureRecogni
   init() throws
 
   // Properties
+  var activationAxis: PanActivationAxis { get set }
   var maximumNumberOfTouches: Double { get set }
   var minimumNumberOfTouches: Double { get set }
   var onPan: (any Callback<(/* recognizer */ (any HybridPanGestureRecognizerSpec)), Void>)? { get set }

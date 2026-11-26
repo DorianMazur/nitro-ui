@@ -12,6 +12,7 @@
 #include <fbjni/fbjni.h>
 #include <stdexcept>
 #include <ReactNitroRenderer/private/JHybridPanGestureRecognizerSpecJavaPart.hpp>
+#include <ReactNitroRenderer/private/JPanActivationAxis.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_.hpp>
@@ -72,6 +73,8 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
+    jni::local_ref<JPanActivationAxis> getActivationAxis();
+    void setActivationAxis(const jni::local_ref<JPanActivationAxis>& activationAxis);
     jdouble getMaximumNumberOfTouches();
     void setMaximumNumberOfTouches(jdouble maximumNumberOfTouches);
     jdouble getMinimumNumberOfTouches();
