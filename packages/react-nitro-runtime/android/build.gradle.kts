@@ -1,3 +1,4 @@
+import com.android.build.api.dsl.LibraryExtension
 import groovy.json.JsonSlurper
 
 plugins {
@@ -48,7 +49,7 @@ val supportedAbis = abiList.split(",")
 val buildDirectory = configDirectory.resolve("runtime-build")
 layout.buildDirectory.set(buildDirectory)
 
-android {
+extensions.configure<LibraryExtension> {
   namespace = "com.margelo.reactnitro.runtime"
   compileSdk = 36
   ndkVersion = "29.0.14206865"
