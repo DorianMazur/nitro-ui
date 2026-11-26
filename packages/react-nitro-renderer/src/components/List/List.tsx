@@ -27,7 +27,7 @@ export interface ListVisibility<Types> {
   minimumVisiblePercent: number
   /** Continuous time above the threshold, in milliseconds. */
   minimumViewTimeMs: number
-  /** Reports items once per qualifying visit. Leaving and re-entering starts another visit. */
+  /** Reports items in data-source order once per qualifying visit. Leaving and re-entering starts another visit. */
   onItemsVisible: (items: readonly ListItem<Types>[]) => void
 }
 
@@ -111,12 +111,15 @@ function ListInstance<Types>(props: ListProps<Types>) {
   const onItemsVisible = visibility?.onItemsVisible
   const onVisibleCells = useCallback((cells: number[]) => {
     if (onItemsVisible === undefined) return
-    const items: ListItem<Types>[] = []
+    const visible: CellSlot<Types>[] = []
     for (const cell of cells) {
       const slot = slots.get(cell)
-      if (slot !== undefined) items.push(slot.entry.item)
+      if (slot !== undefined) visible.push(slot)
     }
-    if (items.length > 0) onItemsVisible(items)
+    if (visible.length === 0) return
+    visible.sort((left, right) => left.index - right.index)
+    const items = visible.map(slot => slot.entry.item)
+    onItemsVisible(items)
   }, [onItemsVisible, slots])
   const minimumVisiblePercent = visibility?.minimumVisiblePercent
   const minimumViewTimeMs = visibility?.minimumViewTimeMs
