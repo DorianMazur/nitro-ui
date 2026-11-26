@@ -80,7 +80,23 @@ export function ListScreen() {
   const [horizontal, setHorizontal] = useState(false)
   const [showIndicators, setShowIndicators] = useState<boolean | undefined>(undefined)
   const [dataSource, setDataSource] = useState(createExampleDataSource)
+  const pageOffset = useRef<number | undefined>(undefined)
+  const startPaging = useCallback(() => {
+    pageOffset.current = fewerItems.length
+    dataSource.replaceData(fewerItems)
+  }, [dataSource])
+  const loadNextPage = useCallback(() => {
+    const start = pageOffset.current
+    if (start === undefined) return
+    const end = Math.min(start + fewerItems.length, items.length)
+    pageOffset.current = end === items.length ? undefined : end
+    const page = items.slice(start, end)
+    const snapshot = dataSource.getSnapshot()
+    const previous = snapshot.entries.map(entry => entry.item)
+    dataSource.replaceData([...previous, ...page])
+  }, [dataSource])
   const resetSource = useCallback(() => {
+    pageOffset.current = undefined
     const source = createExampleDataSource()
     setDataSource(source)
     setShowFewerItems(false)
@@ -133,6 +149,7 @@ export function ListScreen() {
   const toggleRowCount = useCallback(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
+      pageOffset.current = undefined
       const next = showFewerItems ? items : fewerItems
       dataSource.replaceData(next, true)
       setShowFewerItems(enabled => !enabled)
@@ -194,10 +211,13 @@ export function ListScreen() {
               <MutationButton title="Move" onPress={moveRow} />
               <MutationButton title="Remove" onPress={removeRow} />
               <MutationButton title="Reset" onPress={resetSource} />
+              <MutationButton title="Page from 100" onPress={startPaging} />
             </View>
           </View>
           <List
             dataSource={dataSource}
+            onEndReached={loadNextPage}
+            onEndReachedThreshold={2}
             renderers={renderers}
             horizontal={horizontal}
             showsVerticalScrollIndicator={showIndicators}
