@@ -78,6 +78,11 @@ export function ListScreen() {
   const [showFewerItems, setShowFewerItems] = useState(false)
   const [expandedRows, setExpandedRows] = useState(false)
   const [horizontal, setHorizontal] = useState(false)
+  const [lastVisibleTitle, setLastVisibleTitle] = useState<string>()
+  const onItemsVisible = useCallback((visible: readonly ListItem<RowTypes>[]) => {
+    const last = visible[visible.length - 1]
+    if (last !== undefined) setLastVisibleTitle(last.data.title)
+  }, [])
   const [showIndicators, setShowIndicators] = useState<boolean | undefined>(undefined)
   const [dataSource, setDataSource] = useState(createExampleDataSource)
   const resetSource = useCallback(() => {
@@ -161,6 +166,7 @@ export function ListScreen() {
         >
           <View layout={{ padding: 16 }}>
             <Text>{`${snapshot.entries.length} rows · ${sizeLabel}`}</Text>
+            <Text>{`Last reported after 500 ms: ${lastVisibleTitle ?? 'Waiting'}`}</Text>
             <View layout={{ flexDirection: 'row', marginTop: 12 }}>
               <Text
                 layout={{ padding: 12, marginRight: 12 }}
@@ -198,6 +204,7 @@ export function ListScreen() {
           </View>
           <List
             dataSource={dataSource}
+            visibility={{ minimumVisiblePercent: 40, minimumViewTimeMs: 500, onItemsVisible: onItemsVisible }}
             renderers={renderers}
             horizontal={horizontal}
             showsVerticalScrollIndicator={showIndicators}
