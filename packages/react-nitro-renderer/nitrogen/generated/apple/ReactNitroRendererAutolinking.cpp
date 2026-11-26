@@ -16,6 +16,7 @@
 #include <ReactNitroRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridPanGestureRecognizerSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridPinchGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridTapGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageFactorySpecSwift.hpp>
@@ -46,6 +47,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.GestureRecognizer", HybridGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.LongPressGestureRecognizer", HybridLongPressGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.PanGestureRecognizer", HybridPanGestureRecognizerSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.PinchGestureRecognizer", HybridPinchGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.TapGestureRecognizer", HybridTapGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Image", HybridImageSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageFactory", HybridImageFactorySpecSwift::Class::get());

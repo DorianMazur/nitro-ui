@@ -1,6 +1,7 @@
 package com.margelo.nitro.renderer
 
 import android.content.Context
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -19,7 +20,19 @@ class HybridListView private constructor(
   private val shell: ListViewShell,
   override val nativeState: ViewState,
 ) : HybridListViewSpec(), NativeView, ViewOperations by nativeState, AutoCloseable {
-  private val recyclerView = RecyclerView(shell.context)
+  override var scrollEnabled = true
+    set(value) {
+      field = value
+      refreshLayout?.isEnabled = value
+    }
+
+  private val recyclerView = object : RecyclerView(shell.context) {
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean =
+      scrollEnabled && super.onInterceptTouchEvent(event)
+
+    override fun onTouchEvent(event: MotionEvent): Boolean =
+      scrollEnabled && super.onTouchEvent(event)
+  }
   private val layoutManager = LinearLayoutManager(shell.context)
   private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL
   private var refreshLayout: SwipeRefreshLayout? = null
@@ -95,6 +108,7 @@ class HybridListView private constructor(
 
   private fun attachRefreshLayout(): SwipeRefreshLayout {
     val control = SwipeRefreshLayout(shell.context)
+    control.isEnabled = scrollEnabled
     shell.removeView(recyclerView)
     control.addView(recyclerView)
     shell.addView(control)

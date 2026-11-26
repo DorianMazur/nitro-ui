@@ -26,6 +26,8 @@
 #include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridPanGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridPanGestureRecognizerSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridPinchGestureRecognizerSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridPinchGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridTapGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridTapGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpecSwift.hpp>
@@ -336,6 +338,48 @@ namespace margelo::nitro::renderer::swift_bridge {
 
   Callback_void___ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx create_Callback_void___ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
     return Callback_void___ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx::make([closure = std::move(closure)](const ::ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridPinchGestureRecognizerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridPinchGestureRecognizerSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridPinchGestureRecognizerSpecSwift>(::ReactNitroRenderer::HybridPinchGestureRecognizerSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridPinchGestureRecognizerSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridPinchGestureRecognizerSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridPinchGestureRecognizerSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift> upcast_PinchGestureRecognizer_to_GestureRecognizer(const std__shared_ptr_margelo__nitro__renderer__HybridPinchGestureRecognizerSpec_& value) {
+    return value;
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__HybridPinchGestureRecognizerSpec_cxx(const Callback_void___ReactNitroRenderer__HybridPinchGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::ReactNitroRenderer::HybridPinchGestureRecognizerSpec_cxx>(param0));
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void___ReactNitroRenderer__HybridPinchGestureRecognizerSpec_cxx(const Callback_void___ReactNitroRenderer__HybridPinchGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::ReactNitroRenderer::HybridPinchGestureRecognizerSpec_cxx>(param0));
+  }
+
+  void callAndForget_Callback_void___ReactNitroRenderer__HybridPinchGestureRecognizerSpec_cxx(const Callback_void___ReactNitroRenderer__HybridPinchGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::ReactNitroRenderer::HybridPinchGestureRecognizerSpec_cxx>(param0));
+  }
+
+  Callback_void___ReactNitroRenderer__HybridPinchGestureRecognizerSpec_cxx create_Callback_void___ReactNitroRenderer__HybridPinchGestureRecognizerSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void___ReactNitroRenderer__HybridPinchGestureRecognizerSpec_cxx::make([closure = std::move(closure)](const ::ReactNitroRenderer::HybridPinchGestureRecognizerSpec_cxx& param0) -> void {
       auto __result = borrowSwiftValue(param0, [&](const void* param0) {
         return closure(param0);
       });

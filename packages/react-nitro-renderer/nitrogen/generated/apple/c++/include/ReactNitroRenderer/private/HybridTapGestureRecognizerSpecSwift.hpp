@@ -60,6 +60,7 @@ namespace margelo::nitro::renderer {
     void setNumberOfTapsRequired(double numberOfTapsRequired);
     double getNumberOfTouchesRequired();
     void setNumberOfTouchesRequired(double numberOfTouchesRequired);
+    ::ReactNitroRenderer::Point getLocation();
     swift::Optional<Callback<void(const ::ReactNitroRenderer::HybridTapGestureRecognizerSpec_cxx&)>> getOnTap();
     void setOnTap(const swift::Optional<Callback<void(const ::ReactNitroRenderer::HybridTapGestureRecognizerSpec_cxx&)>>& onTap);
     // Methods

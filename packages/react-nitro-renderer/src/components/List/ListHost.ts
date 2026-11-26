@@ -8,6 +8,7 @@ import { processColor } from '../../ColorValue'
 
 export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   horizontal: boolean
+  scrollEnabled?: boolean
   refreshControl?: RefreshControl
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>
@@ -21,6 +22,9 @@ export const ListHost = registerView('ListView', (props) => {
   return list
 }, {
   ...viewPropsSetters,
+  scrollEnabled(list, value) {
+    list.scrollEnabled = value ?? true
+  },
   refreshControl(list, value, previous) {
     if (value === undefined) {
       list.clearRefreshControl()
