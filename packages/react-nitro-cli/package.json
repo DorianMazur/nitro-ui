@@ -5,6 +5,7 @@
     "react-nitro-bundler": "workspace:*",
     "react-nitro-core": "workspace:*",
     "react-nitro-dev": "workspace:*",
+    "react-nitro-harness": "workspace:*",
     "react-nitro-hermes": "workspace:*",
     "react-nitro-navigation": "workspace:*",
     "react-nitro-networking": "workspace:*",
