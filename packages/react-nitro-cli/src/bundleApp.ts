@@ -18,11 +18,19 @@ export async function bundleApp(options: {
   const { root, release, output, entry, assetCatalog, androidAssetsDirectory, xcode } = options
   const platform = platformSchema.optional().parse(options.platform)
   let entryPath: string
+  let browserExports: string[] | undefined
   if (entry === undefined) {
     const config = await readAppConfig(root)
     entryPath = resolve(root, config.entry)
+    browserExports = config.browserExports
   } else {
     entryPath = resolve(root, entry)
+    const configPath = join(root, 'app.json')
+    const file = Bun.file(configPath)
+    if (await file.exists()) {
+      const config = await readAppConfig(root)
+      browserExports = config.browserExports
+    }
   }
   if (xcode) {
     const directory = process.env.TARGET_BUILD_DIR
@@ -35,10 +43,10 @@ export async function bundleApp(options: {
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')
-      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios' })
+      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', browserExports: browserExports })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath)
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, browserExports)
     }
     return
   }
@@ -50,8 +58,8 @@ export async function bundleApp(options: {
   let androidAssetsPath: string | undefined
   if (androidAssetsDirectory !== undefined) androidAssetsPath = resolve(root, androidAssetsDirectory)
   if (release) {
-    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform)
+    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, browserExports)
   } else {
-    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform })
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, browserExports: browserExports })
   }
 }

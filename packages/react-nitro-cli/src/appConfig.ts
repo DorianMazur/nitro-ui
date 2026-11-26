@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 export const appConfigSchema = z.object({
   name: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/),
+  browserExports: z.array(z.string().min(1)).default([]),
   entry: z.string().min(1).default('src/index.tsx'),
   modules: z.array(z.string().min(1)).default(['Modules/*']),
   ios: z.object({

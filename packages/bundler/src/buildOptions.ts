@@ -1,5 +1,6 @@
 import type { RolldownOptions } from 'rolldown'
 import type { BundleOptions } from './bundle'
+import { browserExports } from './browserExports'
 import { inlinePlatform } from './inlinePlatform'
 import { nativeAssets } from './nativeAssets'
 
@@ -9,7 +10,7 @@ export function buildOptions(entry: string, options: BundleOptions): RolldownOpt
   const plugins = options.platform === undefined ? [assets] : [inlinePlatform(options.platform), assets]
   return {
     input: entry,
-    plugins: plugins,
+    plugins: [...plugins, browserExports(options.browserExports)],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],

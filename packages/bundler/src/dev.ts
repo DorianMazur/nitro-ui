@@ -2,6 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import type { BundleError, Plugin } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
+import { browserExports } from './browserExports'
 import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
@@ -19,7 +20,7 @@ type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Upd
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' } },
+  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'browser-export': { type: 'string', multiple: true } },
 })
 const [entry] = positionals
 const iosProject = values['ios-project']
@@ -60,7 +61,7 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
-    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), refreshPlugin],
+    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), browserExports(values['browser-export']), refreshPlugin],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],

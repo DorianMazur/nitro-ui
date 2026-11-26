@@ -15,6 +15,8 @@ export interface BundleOptions {
   androidAssetsDirectory?: string
   /** Keeps only this platform's values from `Platform.select` calls. */
   platform?: BundlePlatform
+  /** Package specifiers whose browser export runs on the native JavaScript runtime. */
+  browserExports?: string[]
 }
 
 // The dev server sends this before the app bundle.
