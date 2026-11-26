@@ -2,6 +2,7 @@ import type { RolldownOptions } from 'rolldown'
 import type { BundleOptions } from './bundle'
 import { inlinePlatform } from './inlinePlatform'
 import { nativeAssets } from './nativeAssets'
+import { nativeCrypto } from './nativeCrypto'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { removeRuntimeImports } from './removeRuntimeImports'
 
@@ -11,7 +12,7 @@ export function buildOptions(entry: string, options: BundleOptions): RolldownOpt
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
   return {
     input: entry,
-    plugins: [...plugins, removeRuntimeImports()],
+    plugins: [nativeCrypto(entry), ...plugins, removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],

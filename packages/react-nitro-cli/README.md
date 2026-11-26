@@ -118,6 +118,10 @@ Debug builds load JavaScript from the dev server started by `bun run start`, wit
 
 Android variants default to `debug` and `release`. Set `android.project`, `android.module`, `android.debugVariant` or `android.releaseVariant` in `app.json` when customizing the native project, or pass `--variant <name>` for a build. The CLI reads APK paths and application IDs from Gradle build artifacts, including native application ID suffixes and product flavors. Release signing is configured in the app-owned Gradle project.
 
+### Crypto imports
+
+Apps that depend on `quick-crypto-nitro` can use its `createHash` implementation through `crypto` or `node:crypto`. The dev server and release bundler resolve both names to the app's copy of the native module, including when a dependency imports them.
+
 ## Tests
 
 ```sh

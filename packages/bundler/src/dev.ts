@@ -5,6 +5,7 @@ import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
+import { nativeCrypto } from './nativeCrypto'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
@@ -61,7 +62,7 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
-    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), refreshPlugin],
+    plugins: [clientRuntime, nativeCrypto(entry), inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), refreshPlugin],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],
