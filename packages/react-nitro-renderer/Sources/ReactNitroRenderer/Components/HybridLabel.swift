@@ -68,7 +68,7 @@ final class HybridLabel: HybridLabelSpec {
   var text: String? { didSet { needsTextUpdate = true } }
   var spans: [LabelSpan]? { didSet { needsTextUpdate = true } }
 
-  func setOnLinkPress(handler: (any Callback<String, Void>)?) {
+  func setOnLinkPress(handler: (any Callback<Double, Void>)?) {
     view.linkHandler = handler
   }
 
@@ -107,7 +107,8 @@ final class HybridLabel: HybridLabelSpec {
     }
     let textColor = UIColor(rgba: rgba)
     let paragraph = NSMutableParagraphStyle()
-    paragraph.lineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
+    let truncation: NSLineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
+    paragraph.lineBreakMode = spans != nil ? .byWordWrapping : truncation
     if let lineHeight {
       paragraph.minimumLineHeight = lineHeight
       paragraph.maximumLineHeight = lineHeight
@@ -120,10 +121,10 @@ final class HybridLabel: HybridLabelSpec {
     view.font = resolvedFont
     view.textColor = textColor
     view.numberOfLines = lines
-    view.lineBreakMode = paragraph.lineBreakMode
+    view.lineBreakMode = truncation
     if let spans {
       let result = NSMutableAttributedString(string: "")
-      for span in spans {
+      for (index, span) in spans.enumerated() {
         var spanAttributes = attributes
         if let color = span.color {
           guard let rgba = UInt32(exactly: color) else {
@@ -136,6 +137,7 @@ final class HybridLabel: HybridLabelSpec {
             throw RuntimeError("Text span href must be an absolute URL.")
           }
           spanAttributes[.link] = url
+          spanAttributes[.nitroLinkSpanIndex] = index
         }
         if span.underline == true {
           spanAttributes[.underlineStyle] = NSUnderlineStyle.single.rawValue

@@ -63,7 +63,7 @@ export type TextSpan = Omit<LabelSpan, "color"> & { color?: ColorValue };
 export type RichTextProps = Omit<TextProps, "text" | "children"> & {
   spans: readonly TextSpan[];
   /** Handles a link inside the app. Omit to use the system link action. */
-  onLinkPress?: (href: string) => void;
+  onLinkPress?: (href: string, spanIndex: number) => void;
 };
 
 export function RichText({ spans, onLinkPress, ...props }: RichTextProps) {
@@ -73,8 +73,11 @@ export function RichText({ spans, onLinkPress, ...props }: RichTextProps) {
   }), [spans]);
   const attach = useCallback((label: Label | null) => {
     if (label === null || onLinkPress === undefined) return;
-    label.setOnLinkPress(onLinkPress);
+    label.setOnLinkPress(spanIndex => {
+      const href = spans[spanIndex]?.href;
+      if (href !== undefined) onLinkPress(href, spanIndex);
+    });
     return () => label.setOnLinkPress(undefined);
-  }, [onLinkPress]);
+  }, [onLinkPress, spans]);
   return <TextHost {...props} spans={nativeSpans} ref={attach} />;
 }

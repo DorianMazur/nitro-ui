@@ -17,7 +17,7 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JFontWeight.hpp>
 #include <ReactNitroRenderer/private/JEllipsizeMode.hpp>
-#include <ReactNitroRenderer/private/JCallback_void_std__string.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -166,8 +166,8 @@ namespace margelo::nitro::renderer {
   }
 
   // Methods
-  void JHybridLabelSpec::setOnLinkPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>>& handler) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__string::JavaPart>>> /* handler */)>("setOnLinkPress");
+  void JHybridLabelSpec::setOnLinkPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>>& handler) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>> /* handler */)>("setOnLinkPress");
     __method(_javaPart, CxxPart::getClass(), handler);
   }
 

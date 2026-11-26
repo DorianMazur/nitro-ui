@@ -92,7 +92,7 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  void HybridLabelSpecSwift::setOnLinkPress(const swift::Optional<Callback<void(const swift::String&)>>& handler) {
+  void HybridLabelSpecSwift::setOnLinkPress(const swift::Optional<Callback<void(double)>>& handler) {
     auto __result = _swiftPart.setOnLinkPress(handler);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

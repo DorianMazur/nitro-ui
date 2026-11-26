@@ -1,9 +1,13 @@
 internal import NitroModules
 internal import UIKit
 
+extension NSAttributedString.Key {
+  static let nitroLinkSpanIndex = Self("ReactNitroRenderer.linkSpanIndex")
+}
+
 final class LabelView: UILabel, UITextViewDelegate {
   private var richContent: UITextView?
-  var linkHandler: (any Callback<String, Void>)?
+  var linkHandler: (any Callback<Double, Void>)?
   var contentInsets: UIEdgeInsets = .zero {
     didSet {
       guard contentInsets != oldValue else { return }
@@ -32,7 +36,11 @@ final class LabelView: UILabel, UITextViewDelegate {
       isUserInteractionEnabled = true
     }
     paragraph.textContainer.maximumNumberOfLines = numberOfLines
-    paragraph.textContainer.lineBreakMode = lineBreakMode
+    if numberOfLines > 0 {
+      paragraph.textContainer.lineBreakMode = lineBreakMode
+    } else {
+      paragraph.textContainer.lineBreakMode = .byWordWrapping
+    }
     paragraph.attributedText = text
     setNeedsLayout()
   }
@@ -62,9 +70,16 @@ final class LabelView: UILabel, UITextViewDelegate {
     return super.sizeThatFits(size)
   }
 
-  private func follow(_ url: URL) {
+  private func spanIndex(in textView: UITextView, at range: NSRange) -> Double? {
+    let text = textView.attributedText
+    guard let text, range.location < text.length else { return nil }
+    let index = text.attribute(.nitroLinkSpanIndex, at: range.location, effectiveRange: nil) as? Int
+    return index.map(Double.init)
+  }
+
+  private func follow(_ index: Double) {
     do {
-      try linkHandler?.callSync(url.absoluteString)
+      try linkHandler?.callSync(index)
     } catch {
       UIErrorHandler.report(error)
     }
@@ -72,14 +87,16 @@ final class LabelView: UILabel, UITextViewDelegate {
 
   @available(iOS 17.0, *)
   func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? {
-    guard linkHandler != nil, case .link(let url) = textItem.content else { return defaultAction }
-    return UIAction { [weak self] _ in self?.follow(url) }
+    guard linkHandler != nil, case .link = textItem.content,
+          let index = spanIndex(in: textView, at: textItem.range) else { return defaultAction }
+    return UIAction { [weak self] _ in self?.follow(index) }
   }
 
   func textView(_ textView: UITextView, shouldInteractWith url: URL, in characterRange: NSRange,
                 interaction: UITextItemInteraction) -> Bool {
-    guard linkHandler != nil, interaction == .invokeDefaultAction else { return true }
-    follow(url)
+    guard linkHandler != nil, interaction == .invokeDefaultAction,
+          let index = spanIndex(in: textView, at: characterRange) else { return true }
+    follow(index)
     return false
   }
 }

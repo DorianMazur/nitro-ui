@@ -139,9 +139,9 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     }
   }
 
-  private var onLinkPress: Callback<(String) -> Unit>? = null
+  private var onLinkPress: Callback<(Double) -> Unit>? = null
 
-  override fun setOnLinkPress(handler: Callback<(String) -> Unit>?) {
+  override fun setOnLinkPress(handler: Callback<(Double) -> Unit>?) {
     onLinkPress = handler
   }
 
@@ -168,7 +168,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
   private fun updateSpans(parts: Array<LabelSpan>) {
     val result = SpannableStringBuilder()
     var interactive = false
-    for (part in parts) {
+    for ((index, part) in parts.withIndex()) {
       if (part.text.isEmpty()) continue
       val start = result.length
       result.append(part.text)
@@ -183,7 +183,12 @@ private constructor(private val label: TextView, override val nativeState: ViewS
         val link = object : URLSpan(href) {
           override fun onClick(widget: View) {
             val handler = onLinkPress
-            if (handler == null) super.onClick(widget) else handler.callOnUI(href)
+            if (handler == null) {
+              super.onClick(widget)
+            } else {
+              val spanIndex = index.toDouble()
+              handler.callOnUI(spanIndex)
+            }
           }
 
           override fun updateDrawState(paint: TextPaint) {

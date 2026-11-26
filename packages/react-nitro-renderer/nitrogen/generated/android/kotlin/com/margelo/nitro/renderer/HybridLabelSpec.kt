@@ -85,7 +85,7 @@ abstract class HybridLabelSpec: HybridViewSpec() {
   // Methods
   @DoNotStrip
   @Keep
-  abstract fun setOnLinkPress(handler: Callback<(href: String) -> Unit>?): Unit
+  abstract fun setOnLinkPress(handler: Callback<(spanIndex: Double) -> Unit>?): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

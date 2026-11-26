@@ -216,7 +216,7 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
 
   // Methods
 
-  public final func setOnLinkPress(handler: (margelo.nitro.renderer.swift_bridge.Callback_void_swift__String)?) -> bridge.Result_void {
+  public final func setOnLinkPress(handler: (margelo.nitro.renderer.swift_bridge.Callback_void_double)?) -> bridge.Result_void {
     do {
       try __implementation.setOnLinkPress(handler: handler.map { $0 })
       return bridge.Result_void.withValue()

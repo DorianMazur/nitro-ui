@@ -24,7 +24,7 @@ public protocol HybridLabelSpec_protocol: HybridLabelSpec_base, HybridObject, Hy
   var ellipsizeMode: EllipsizeMode { get set }
 
   // Methods
-  func setOnLinkPress(handler: (any Callback<(/* href */ String), Void>)?) throws -> Void
+  func setOnLinkPress(handler: (any Callback<(/* spanIndex */ Double), Void>)?) throws -> Void
 
   // Static Properties
 

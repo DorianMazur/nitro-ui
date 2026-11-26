@@ -75,7 +75,7 @@ namespace margelo::nitro::renderer {
     ::ReactNitroRenderer::EllipsizeMode getEllipsizeMode();
     void setEllipsizeMode(::ReactNitroRenderer::EllipsizeMode ellipsizeMode);
     // Methods
-    void setOnLinkPress(const swift::Optional<Callback<void(const swift::String&)>>& handler);
+    void setOnLinkPress(const swift::Optional<Callback<void(double)>>& handler);
     // Constructor
     static ::ReactNitroRenderer::HybridLabelSpec_cxx constructor();
 

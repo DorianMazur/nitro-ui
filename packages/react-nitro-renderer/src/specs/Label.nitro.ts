@@ -34,7 +34,7 @@ export declare class Label extends View {
   text?: string
   spans?: LabelSpan[]
   /** Overrides the system action for links in spans. Clear when the owner unmounts. */
-  setOnLinkPress(handler: ((href: string) => void) | undefined): void
+  setOnLinkPress(handler: ((spanIndex: number) => void) | undefined): void
   /** Text color as 0xRRGGBBAA. Defaults to opaque black. */
   color: number
   /** Positive text size, in points on iOS and scaled pixels on Android. Defaults to 17. */
