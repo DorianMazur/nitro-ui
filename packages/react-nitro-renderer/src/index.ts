@@ -43,6 +43,7 @@ export type { TextRange } from './specs/TextRange'
 
 // Gestures
 export { GestureRecognizerState } from './specs/Gestures/GestureRecognizer.nitro'
+export { useTapGesture } from './hooks/useTapGesture'
 export * from './specs/Gestures/TapGestureRecognizer.nitro'
 export * from './specs/Gestures/PanGestureRecognizer.nitro'
 export * from './specs/Gestures/PinchGestureRecognizer.nitro'

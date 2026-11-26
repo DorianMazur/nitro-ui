@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react'
 import { SharedElement, useNavigation, type StackNavigationProp } from 'react-nitro-navigation'
-import { GestureRecognizerState, Image, PinchGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps, type ViewSpec } from 'react-nitro-renderer'
+import { GestureRecognizerState, Image, PinchGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, useTapGesture, type ImageProps, type ViewSpec } from 'react-nitro-renderer'
 import type { ImageLoader } from 'react-nitro-renderer/hybrids'
 import { Text } from './Text'
 import nitroIcon from './assets/nitro.svg'
@@ -71,11 +71,7 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
   imageId?: BundledImageId
   onTap?: () => void
 }) {
-  const makeGesture = useCallback(() => {
-    const gesture = new TapGestureRecognizer()
-    gesture.onTap = onTap
-    return [gesture]
-  }, [onTap])
+  const makeGesture = useTapGesture(onTap)
   const thumbnail = (
     <Image
       image={image}
@@ -89,7 +85,7 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
     <View
       layout={{ flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 12 }}
       style={{ background: 'rgba(120, 120, 128, 0.08)', cornerRadius: 8 }}
-      gestureRecognizers={onTap ? makeGesture : undefined}
+      gestureRecognizers={makeGesture}
     >
       {imageId ? <SharedElement id={imageId}>{thumbnail}</SharedElement> : thumbnail}
       <View layout={{ flex: 1, marginLeft: 12 }}>
