@@ -1,10 +1,11 @@
 package com.margelo.nitro.navigation
 
+import android.content.Context
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.Toolbar
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
@@ -15,6 +16,7 @@ import androidx.transition.ChangeBounds
 import androidx.transition.ChangeImageTransform
 import androidx.transition.ChangeTransform
 import androidx.transition.TransitionSet
+import com.google.android.material.appbar.MaterialToolbar
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.renderer.*
@@ -22,7 +24,7 @@ import com.margelo.nitro.renderer.*
 class HybridNavigationStack
 private constructor(
   private val container: LinearLayout,
-  private var toolbar: Toolbar,
+  private var toolbar: MaterialToolbar,
   private val content: FragmentContainerView,
   override val nativeState: ViewState,
 ) : HybridNavigationStackSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
@@ -98,7 +100,7 @@ private constructor(
 
   // Switching dark mode recreates the Activity but keeps this stack, so the toolbar is built again from the new theme.
   override fun onActivityAttached(activity: FragmentActivity) {
-    val replacement = Toolbar(AndroidHost.context)
+    val replacement = makeToolbar(AndroidHost.context)
     replacement.setNavigationOnClickListener { popTopScreen() }
     container.removeView(toolbar)
     container.addView(replacement, 0, toolbar.layoutParams)
@@ -265,7 +267,7 @@ private constructor(
       val context = AndroidHost.context
       val root = LinearLayout(context)
       root.orientation = LinearLayout.VERTICAL
-      val toolbar = Toolbar(context)
+      val toolbar = makeToolbar(context)
       val density = root.resources.displayMetrics.density
       val toolbarHeight = (56 * density).toInt()
       val toolbarLayout =
@@ -277,6 +279,11 @@ private constructor(
       root.addView(content, contentLayout)
       val state = ViewState(root)
       return HybridNavigationStack(root, toolbar, content, state)
+    }
+
+    private fun makeToolbar(context: Context): MaterialToolbar {
+      val theme = com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+      return MaterialToolbar(ContextThemeWrapper(context, theme))
     }
   }
 }
