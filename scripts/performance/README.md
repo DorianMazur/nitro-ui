@@ -21,25 +21,38 @@ for arm in baseline candidate; do
 done
 bun install --frozen-lockfile --ignore-scripts
 adc run --purpose ci --form-factor phone --api-level 35 --width 720 --height 1600 --dpi 320 -- \
-  python3 scripts/performance/run.py --pairs 64 --target-pp 5 --output ../performance-run \
+  python3 scripts/performance/run.py --pairs 256 --target-pp 5 --output ../performance-run \
     --baseline ../baseline ../baseline.apk --candidate ../candidate ../candidate.apk
 python3 scripts/performance/analyze.py --session ../performance-run/session.json ../performance-run/raw.jsonl
 ```
 
 ## Measurements
 
-Both package IDs stay installed on one leased VM. The driver checks the installed APK hashes, clears both packages, warms up each arm and starts a fresh process for every measurement. Each adjacent pair of launches alternates AB, BA. 32,768 MMKV reads and twelve React commits updating 48 rows are timed on the device. React timing ends at commit. Display presentation is a different measurement.
+Both package IDs stay installed on one leased VM. The driver checks the installed APK hashes, clears both packages, warms up each arm and starts a fresh process for every measurement. Each adjacent pair of launches alternates AB, BA. The default sustained workload times 262,144 MMKV reads and 96 React commits updating 48 rows on the device. React timing ends at commit. Display presentation is a different measurement.
 
 For each launch, the CI host forwards a loopback port with ADB. The app returns a unique launch nonce, the embedded workload digest, the compiled Static Hermes framework ID and the actual read count. A benchmark-only broadcast receiver restricted to Android's DUMP permission reads the SDK's current session through its native API. The host acknowledges SDK CPU snapshots bracketing the workload and saves the final PSS sample. The process CPU delta also includes work between those samples outside the two timed sections. The APK can run with the debuggable flag disabled.
 
 During an earlier Debug calibration on macOS, another service answered the shared Harness host's IPv4 request for `/client.js` with HTTP 404. That run ended after 23 of 40 planned launches. The Release prototype binds its CI receiver directly to `127.0.0.1:0` and forwards the port assigned to that open socket.
 
-Set both refs to the same commit for an A/A calibration. For a positive control, add `--candidate-read-passes 141` to increase the candidate's MMKV passes from 128 to 141 (10.15625% more reads) with the same APK and bytecode. Use `--fixed` to collect every planned pair and replay earlier decisions. Keep interrupted series separate and restart a complete campaign on a fresh lease.
+Set both refs to the same commit for an A/A calibration. For a positive control, add `--candidate-read-passes 141` to increase the candidate's reads from 262,144 to 288,768 (10.15625% more reads) with the same APK and bytecode. Use `--fixed` to collect every planned pair and replay earlier decisions. Keep interrupted series separate and restart a complete campaign on a fresh lease.
 
 ## Precision and stopping
 
-The default maximum is 64 measured pairs, plus one warmup per arm. At 20, 24, 32, 48 and 64 pairs, the runner estimates the change in the two primary timings. Each AB/BA block contributes one average log ratio. The estimate is the median of those blocks, expressed as a percent change. For a higher ceiling, the additional predefined looks are 96, 128, 192 and 256 pairs. An even ceiling of at least 20 includes the preceding looks and the chosen ceiling. The interval calculation uses that entire schedule from the start.
+The default maximum is 256 measured pairs, plus one warmup per arm. The runner estimates the two timing changes after 20, 24, 32, 48, 64, 96, 128, 192 and 256 pairs. Each AB/BA block contributes one average log ratio. The estimate is the median of those blocks, expressed as a percent change. An even ceiling of at least 20 includes the preceding looks and the chosen ceiling. The interval calculation uses the entire selected schedule from the start.
 
 A two-sided order-statistic interval uses the binomial sign distribution. The total error budget is 5% per lease across the two primary metrics and all planned looks (Bonferroni). The rule assumes independent blocks with a common median effect within the lease. Both endpoints must be within the requested number of percentage points of the estimate for both timings before the run may stop early. At the cap the run reports any remaining uncertainty. Serial correlation, device drift and differences between host days limit transfer of an interval to future leases. [Median confidence limits](https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/mediancl.htm) · [Simultaneous confidence intervals](https://online.stat.psu.edu/stat505/Lesson05)
 
 The practical comparison band is ±5%. An interval wholly above +5% signals a regression, wholly below −5% signals an improvement, and wholly inside the band supports practical equivalence. Crossing a boundary leaves that decision open even if the estimate is precise. SDK CPU and PSS are secondary observations. The job publishes the result in the GitHub summary and writes per-launch JSON, SDK data and checkpoint decisions to the private CI bucket. Performance classifications are advisory. Build errors, failed Harness tests and incomplete sessions fail the job.
+
+## ADC Release calibration
+
+On November 29, 2026, three A/A comparisons and two MMKV positive controls each completed 64 pairs on separate Android 15 ARM64 ADC VMs. The original workload of 32,768 MMKV reads and twelve React commits took about four minutes of measurement per lease. No calibration run reached joint precision of ±10 percentage points at any planned look. Extending the short A/A series to 256 pairs still left a 12.5-point radius for the less precise metric.
+
+The default uses eight times as much timed work per launch. Two subsequent adaptive comparisons ran with a 256-pair ceiling and a ±5-point target. One measured identical code, the other added 10.15625% more MMKV operations to the candidate. A pair is two measured app starts. The times below exclude installation and warmup.
+
+| Sustained workload | First jointly precise look | Measurement time | MMKV change and interval | React change and interval |
+|---|---:|---:|---:|---:|
+| Identical code | 256 pairs | 16 min 46 s | 0.00% [−4.74%, +4.35%] | +0.30% [−0.84%, +1.37%] |
+| Extra MMKV reads | 192 pairs | 12 min 50 s | +7.45% [+2.90%, +12.22%] | −0.86% [−2.35%, +0.58%] |
+
+React alone first reached the precision target at 48 pairs in both adaptive runs, about 3 min 13 s of measured launches. The positive control's MMKV interval supports a slowdown and overlaps the practical +5% threshold. Hardware scheduling, workload and testing day can change the required pair count. Keep classifications advisory when setting up a new workload. These observations describe throughput across many operations. Use a dedicated short fixture to measure a single interaction.

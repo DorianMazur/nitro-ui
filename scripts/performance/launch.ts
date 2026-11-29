@@ -29,7 +29,10 @@ async function adb(...command: string[]) {
   const stream = new Response(proc.stdout)
   const contents = await stream.text()
   const code = await proc.exited
-  if (code !== 0) throw new Error(`adb ${command.join(' ')} exited with ${code}`)
+  if (code !== 0) {
+    const diagnostic = contents.trim().slice(0, 500)
+    throw new Error(`adb ${command.join(' ')} exited with ${code}: ${diagnostic}`)
+  }
   return contents.trim()
 }
 

@@ -10,6 +10,7 @@ import statistics
 
 PRIMARY_METRICS = ("mmkvReadMs", "renderUpdateMs")
 PLANNED_LOOKS = (20, 24, 32, 48, 64, 96, 128, 192, 256)
+DEFAULT_MAX_PAIRS = 256
 
 
 def add_sample(sessions, row):
@@ -118,7 +119,7 @@ def balanced_blocks(changes):
 
 @dataclass(frozen=True)
 class PrecisionPlan:
-    max_pairs: int = 64
+    max_pairs: int = DEFAULT_MAX_PAIRS
     target_pp: float = 5.0
     equivalence_pp: float = 5.0
 
@@ -219,7 +220,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("raw", type=Path)
     parser.add_argument("--target-pp", type=float, default=5.0)
-    parser.add_argument("--max-pairs", type=int, default=64)
+    parser.add_argument("--max-pairs", type=int, default=DEFAULT_MAX_PAIRS)
     args = parser.parse_args()
     try:
         plan = PrecisionPlan(max_pairs=args.max_pairs, target_pp=args.target_pp)

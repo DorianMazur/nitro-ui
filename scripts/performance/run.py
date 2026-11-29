@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 
 from install import install
-from precision import PrecisionPlan, evaluate_precision
+from precision import DEFAULT_MAX_PAIRS, PrecisionPlan, evaluate_precision
 
 
 HERE = Path(__file__).resolve().parent
@@ -41,7 +41,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for variant in VARIANTS:
         parser.add_argument(f"--{variant}", required=True, nargs=2, type=Path, metavar=("CHECKOUT", "APK"))
-    parser.add_argument("--pairs", type=int, default=64, help="Maximum number of measured pairs")
+    parser.add_argument("--pairs", type=int, default=DEFAULT_MAX_PAIRS, help="Maximum number of measured pairs")
     parser.add_argument("--target-pp", type=float, default=5.0, help="Precision target in percentage points")
     parser.add_argument("--fixed", action="store_true", help="Complete every pair for calibration")
     parser.add_argument("--candidate-read-passes", type=int, default=128, help="128 for ordinary PR comparisons")

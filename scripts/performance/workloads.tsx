@@ -42,9 +42,10 @@ export function registerWorkloads(nonce: string, readPasses: number) {
     PerformanceAnalytics.flushNow()
     await post('/before', { nonce: nonce, requestedAt: requestedAt })
     const startedAt = Date.now()
+    const totalPasses = readPasses * 8
     const readStart = performance.now()
     let checksum = 0
-    for (let pass = 0; pass < readPasses; pass++) {
+    for (let pass = 0; pass < totalPasses; pass++) {
       for (const key of keys) {
         const value = store.getNumber(key)
         if (value === undefined) throw new Error(`Missing MMKV key ${key}`)
@@ -52,11 +53,11 @@ export function registerWorkloads(nonce: string, readPasses: number) {
       }
     }
     const mmkvReadMs = performance.now() - readStart
-    const expected = readPasses * keys.length * (keys.length - 1) / 2
+    const expected = totalPasses * keys.length * (keys.length - 1) / 2
     expect(checksum).toBe(expected)
 
     const renderStart = performance.now()
-    for (let revision = 1; revision <= 12; revision++) {
+    for (let revision = 1; revision <= 96; revision++) {
       await tree.rerender(<Rows revision={revision} />)
     }
     const renderUpdateMs = performance.now() - renderStart

@@ -14,7 +14,7 @@ on:
         default: scripts/performance/workloads.tsx
       pairs:
         description: Maximum measured pairs on the same device (even, at least 20)
-        default: '64'
+        default: '256'
         required: true
       precision:
         description: Required precision for both timing effects in percentage points
@@ -34,7 +34,7 @@ jobs:
       CC: clang
       CXX: clang++
       CMAKE_BUILD_PARALLEL_LEVEL: 2
-      PAIRS: ${{ inputs.pairs || '64' }}
+      PAIRS: ${{ inputs.pairs || '256' }}
       TARGET_PP: ${{ inputs.precision || '5' }}
       WORKLOAD: ${{ inputs.workload || 'scripts/performance/workloads.tsx' }}
     steps:
