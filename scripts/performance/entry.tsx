@@ -1,0 +1,67 @@
+import 'react-nitro-runtime'
+import { useEffect } from 'react'
+import { Application, renderRoot, ViewController, Window } from 'react-nitro-renderer'
+import { finishCollection, resetCollection } from '../../../../packages/react-nitro-harness/src/collect'
+import { execute, serializeError } from '../../../../packages/react-nitro-harness/src/execute'
+import { restoreAllMocks } from '../../../../packages/react-nitro-harness/src/mock'
+import type { TestResultMessage } from '../../../../packages/react-nitro-harness/src/protocol'
+import { cleanup, HarnessRoot } from '../../../../packages/react-nitro-harness/src/render'
+import { captureUncaughtErrors, takeUncaughtErrors } from '../../../../packages/react-nitro-harness/src/uncaught'
+import { fixtureSha256 } from './provenance'
+import { post, registerWorkloads, resultHost } from './workloads'
+
+async function run() {
+  const config = await fetch(`${resultHost}/config`)
+  const text = await config.text()
+  const [nonce, count] = text.split(' ')
+  if (nonce === undefined || count === undefined) throw new Error('Missing benchmark configuration')
+
+  try {
+    if (__DEV__) throw new Error('The benchmark requires a production bundle')
+    const framework: unknown = Reflect.get(globalThis, '__reactNitroFramework')
+    if (typeof framework !== 'object' || framework === null || !('id' in framework) || typeof framework.id !== 'string') {
+      throw new Error('The benchmark requires the compiled Static Hermes framework')
+    }
+    const readPasses = Number(count)
+    if (!Number.isSafeInteger(readPasses) || readPasses < 1) throw new Error('Invalid MMKV pass count')
+    captureUncaughtErrors()
+    const root = resetCollection()
+    registerWorkloads(nonce, readPasses)
+    finishCollection()
+    const tests: TestResultMessage[] = []
+    const fileErrors = await execute(root, {
+      testTimeout: 60_000,
+      testNamePattern: undefined,
+      async onTestStart() {},
+      async onTestResult(path, status, duration, errors) {
+        tests.push({ type: 'test-result', path: path, status: status, duration: duration, errors: errors })
+      },
+      async afterEachTest() {
+        restoreAllMocks()
+        await cleanup()
+      },
+      takeUncaughtErrors: () => takeUncaughtErrors(serializeError),
+    })
+    await post('/complete', {
+      nonce: nonce, fixtureSha256: fixtureSha256, staticFrameworkId: framework.id, readPasses: readPasses,
+      tests: tests, fileErrors: fileErrors,
+    })
+  } catch (error) {
+    const detail = serializeError(error)
+    await post('/failure', { nonce: nonce, error: detail })
+  }
+}
+
+function BenchmarkRoot() {
+  useEffect(() => {
+    run().catch((error: unknown) => console.error(error))
+  }, [])
+  return <HarnessRoot />
+}
+
+Application.registerRoot((scene) => {
+  const controller = new ViewController()
+  controller.view.setBackgroundColor(0xffffffff)
+  renderRoot(<BenchmarkRoot />, controller)
+  return new Window(scene, controller)
+})

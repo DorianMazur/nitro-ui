@@ -9,9 +9,16 @@ on:
         required: true
       candidate:
         description: Candidate Git ref (defaults to the workflow revision)
+      workload:
+        description: Repository-relative Harness workload to embed in both apps
+        default: scripts/performance/workloads.tsx
       pairs:
-        description: Measured pairs on the same device (even number)
-        default: '24'
+        description: Maximum measured pairs on the same device (even, at least 20)
+        default: '64'
+        required: true
+      precision:
+        description: Required precision for both timing effects in percentage points
+        default: '5'
         required: true
   pull_request:
 
@@ -27,7 +34,9 @@ jobs:
       CC: clang
       CXX: clang++
       CMAKE_BUILD_PARALLEL_LEVEL: 2
-      PAIRS: ${{ inputs.pairs || '24' }}
+      PAIRS: ${{ inputs.pairs || '64' }}
+      TARGET_PP: ${{ inputs.precision || '5' }}
+      WORKLOAD: ${{ inputs.workload || 'scripts/performance/workloads.tsx' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,19 +75,21 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;29.0.14206865' 'cmake;3.22.1' platform-tools
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
-      - name: Build the instrumented APK from each revision
+      - name: Build the Release benchmark APK from each revision
         env:
           PERF_MAVEN_USER: ${{ secrets.PERF_MAVEN_USER }}
           PERF_MAVEN_TOKEN: ${{ secrets.PERF_MAVEN_TOKEN }}
         run: |
           (cd experiment && bun install --frozen-lockfile --ignore-scripts)
           for arm in baseline candidate; do
-            python3 experiment/scripts/performance/prepare.py "$arm" "$arm"
-            (cd "$arm" && bun install && cd apps/example && bun run android --build-only)
-            metadata="$arm/apps/example/.nitro/android/apks/debug.json"
+            python3 experiment/scripts/performance/prepare.py "$arm" "$arm" --workload "experiment/$WORKLOAD"
+            (cd "$arm" && bun install && cd apps/example && bun run android --release --build-only --abi arm64-v8a)
+            metadata="$arm/apps/example/.nitro/android/apks/release.json"
             id=$(jq -er .applicationId "$metadata")
             test "$id" = "com.margelo.reactnitro.example.$arm"
             apk=$(jq -er '.elements | select(length == 1) | .[0].outputFile' "$metadata")
+            debuggable=$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest debuggable "$apk")
+            test "$debuggable" = false
             cp "$apk" "$arm.apk"
           done
 
@@ -92,12 +103,12 @@ jobs:
           height: '1600'
           dpi: '320'
           command: |
-            python3 experiment/scripts/performance/run.py --pairs "$PAIRS" \
+            python3 experiment/scripts/performance/run.py --pairs "$PAIRS" --target-pp "$TARGET_PP" \
               --baseline baseline baseline.apk --candidate candidate candidate.apk --output experiment/results
 
       - name: Summarize paired changes
         run: |
-          python3 experiment/scripts/performance/analyze.py --expect-pairs "$PAIRS" experiment/results/raw.jsonl > experiment/results/report.md
+          python3 experiment/scripts/performance/analyze.py --session experiment/results/session.json experiment/results/raw.jsonl > experiment/results/report.md
           cat experiment/results/report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save readings and SDK sessions to CI storage
