@@ -93,6 +93,8 @@ jobs:
           retention-days: 1
 
   compare:
+    outputs:
+      verdict: ${{ steps.report.outputs.verdict }}
     needs: [authorize, build]
     permissions:
       contents: read
@@ -117,6 +119,7 @@ jobs:
       - name: Install trusted driver dependencies
         run: |
           bun install --frozen-lockfile --ignore-scripts
+          python3 -I scripts/performance/prepare.py "$PWD" baseline
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - uses: margelo/adc@09956980c08fe6790198c721fc0a9da500778407 # v0.5.1
         with:
@@ -131,14 +134,18 @@ jobs:
             marker=$(cat /proc/sys/kernel/random/uuid)
             printf '::stop-commands::%s\n' "$marker"
             trap 'printf "::%s::\n" "$marker"' EXIT
-            python3 scripts/performance/run.py --staged-fixture scripts/performance/workloads.tsx \
+            python3 scripts/performance/run.py --staged-fixture apps/example/src/performance/workloads.tsx \
               --baseline "$BASE_SHA" apks/baseline.apk --candidate "$HEAD_SHA" apks/candidate.apk \
-              --pairs 64 --fixed --thread-counters --output results
+              --pairs 64 --fixed --suite --output results
       - name: Report the paired changes
+        id: report
         run: |
           printf 'Base %s · candidate %s\n\n' "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
-          python3 scripts/performance/thread-counters/analyze_fixed.py --markdown results > results/report.md
+          outcome=0
+          python3 scripts/performance/scenarios/report.py --markdown --require-non-regression results > results/report.md || outcome=$?
+          echo "verdict=$outcome" >> "$GITHUB_OUTPUT"
           cat results/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$outcome"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() && hashFiles('results/session.json') != '' }}
         with:
@@ -162,19 +169,27 @@ jobs:
           HEAD_SHA: ${{ needs.authorize.outputs.head }}
           PR_NUMBER: ${{ github.event.issue.number }}
           OUTCOME: ${{ needs.compare.result }}
+          VERDICT: ${{ needs.compare.outputs.verdict }}
         run: |
-          state=failure
+          state=error
           description='Build or ADC measurements did not finish successfully'
-          if [ "$OUTCOME" = success ]; then
-            pull=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
-            if jq -e --arg base "$BASE_SHA" --arg head "$HEAD_SHA" \
-              '.state == "open" and .base.sha == $base and .head.sha == $head' <<< "$pull" >/dev/null; then
-              state=success
-              description='Measurements complete; see intervals in the run summary'
-            else
-              state=error
-              description='PR revisions changed; review and request a new check'
-            fi
+          pull=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          if jq -e --arg base "$BASE_SHA" --arg head "$HEAD_SHA" \
+            '.state == "open" and .base.sha == $base and .head.sha == $head' <<< "$pull" >/dev/null; then
+            case "$OUTCOME/$VERDICT" in
+              success/0)
+                state=success
+                description='All primary metrics are within their regression limits'
+                ;;
+              failure/2)
+                state=failure
+                description='A primary metric exceeded its regression limit'
+                ;;
+              failure/3) description='Incomplete frame or hardware-counter coverage' ;;
+              failure/4) description='Needs review. A meaningful regression is still possible' ;;
+            esac
+          else
+            description='PR revisions changed. Review and request a new check'
           fi
           gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state="$state" \
             -f context='ADC /check' -f description="$description" \
