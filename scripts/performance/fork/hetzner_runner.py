@@ -98,6 +98,9 @@ def keys(directory, key):
     # JSON is valid YAML. This supplies only keys specific to this disposable VM.
     config = {"disable_root": False, "ssh_pwauth": False,
               "users": [{"name": "root", "lock_passwd": True, "ssh_authorized_keys": [public]}],
+              # Hetzner expires the initial root password after cloud-init creates the user.
+              # Lock it at final boot and allow noninteractive access with the disposable key.
+              "runcmd": [["passwd", "--lock", "root"], ["chage", "--lastday", "-1", "root"]],
               "ssh_keys": {"ed25519_private": host.read_text(), "ed25519_public": host_public}}
     user_data = "#cloud-config\n" + json.dumps(config)
     ssh = ["ssh", "-F", "/dev/null", "-i", str(identity), "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
@@ -137,11 +140,16 @@ def remove_runner(admin, name, runner_id=None):
             return
         runner_id = runners[0]["id"]
     path = f"/actions/runners/{runner_id}"
-    runner = admin.request("GET", path, missing_ok=True)
-    if runner is None:
-        return
-    if runner["name"] != name or name not in [label["name"] for label in runner["labels"]]:
-        raise RuntimeError("Refusing to remove an unrelated runner")
+    deadline = time.monotonic() + 120
+    while True:
+        runner = admin.request("GET", path, missing_ok=True)
+        if runner is None:
+            return
+        if runner["name"] != name or name not in [label["name"] for label in runner["labels"]]:
+            raise RuntimeError("Refusing to remove an unrelated runner")
+        if not runner.get("busy"):
+            break
+        wait(deadline, 5)
     admin.request("DELETE", path, missing_ok=True)
 
 
@@ -152,7 +160,19 @@ def ready(ssh):
         if probe.returncode == 0:
             break
         wait(deadline)
-    subprocess.run([*ssh, "cloud-init status --wait"], timeout=240, check=True)
+    boot = subprocess.run([*ssh, "cloud-init status --wait --format json"], timeout=240, capture_output=True)
+    if boot.returncode not in (0, 2):
+        boot.check_returncode()
+    status = json.loads(boot.stdout)
+    if status["status"] != "done" or status["errors"]:
+        raise RuntimeError("Cloud-init did not complete successfully")
+    # Hetzner's Ubuntu image uses deprecated cloud-init password configuration.
+    # Exit 2 also covers operational warnings, which must still stop provisioning.
+    warnings = status["recoverable_errors"]
+    if (warnings or boot.returncode == 2) and set(warnings) != {"DEPRECATED"}:
+        raise RuntimeError("Cloud-init reported an unexpected warning category")
+    check_access = "sshd -T | grep -qx 'passwordauthentication no' && test \"$(passwd -S root | cut -d' ' -f2)\" = L"
+    subprocess.run([*ssh, check_access], timeout=15, check=True)
 
 
 def stage(ssh, maven):
@@ -203,28 +223,66 @@ def collect_apk(ssh, output):
     print(f"Signed APK SHA-256 {digest}", flush=True)
 
 
+def dispatched_run(actions, run_id):
+    # A successful dispatch can return its immutable ID before the run GET is available.
+    deadline = time.monotonic() + 120
+    path = f"/actions/runs/{run_id}"
+    while True:
+        run = actions.request("GET", path, missing_ok=True)
+        if run is not None:
+            return run
+        wait(deadline, 3)
+
+
 def verify_job(actions, run_id, runner_id, name, branch, deadline, listener):
     path = f"/actions/runs/{run_id}"
+    run = dispatched_run(actions, run_id)
     disconnected = None
-    while True:
-        run = actions.request("GET", path)
-        if run["event"] != "workflow_dispatch" or run["head_branch"] != branch or run["display_title"] != "Fork worker " + name:
-            raise RuntimeError("Unexpected worker workflow identity")
-        if run["status"] == "completed":
-            break
+    while run["status"] != "completed":
         if listener.poll() is not None:
             if disconnected is None:
                 disconnected = time.monotonic()
             elif time.monotonic() > disconnected + 60:
                 raise RuntimeError("Worker disconnected before GitHub recorded completion")
         wait(deadline, 15)
+        run = actions.request("GET", path)
+    # The ID comes from dispatch. GitHub can still be populating metadata on the first poll.
+    if run["event"] != "workflow_dispatch" or run["head_branch"] != branch or run["display_title"] != "Fork worker " + name:
+        raise RuntimeError("Unexpected worker workflow identity")
     if run["conclusion"] != "success":
         raise RuntimeError(f"Worker workflow {run_id} finished with {run['conclusion']}")
-    jobs = actions.request("GET", path + "/jobs")["jobs"]
+    jobs_deadline = min(deadline, time.monotonic() + 120)
+    while True:
+        page = actions.request("GET", path + "/jobs", missing_ok=True)
+        jobs = page["jobs"] if page else []
+        if jobs and all(job.get("conclusion") is not None for job in jobs):
+            break
+        wait(jobs_deadline, 3)
     if len(jobs) != 1 or jobs[0]["name"] != "build" or jobs[0]["conclusion"] != "success":
         raise RuntimeError("Expected exactly one successful worker build")
     if jobs[0]["runner_id"] != runner_id or jobs[0]["runner_name"] != name:
         raise RuntimeError("The worker build ran on a different machine")
+
+
+def cancel_active_run(actions, run_id):
+    path = f"/actions/runs/{run_id}"
+    run = dispatched_run(actions, run_id)
+    if run["status"] == "completed":
+        return
+    try:
+        actions.request("POST", path + "/cancel")
+    except RuntimeError:
+        # Completion can race the cancellation request.
+        run = actions.request("GET", path, missing_ok=True)
+        if run is None or run["status"] == "completed":
+            return
+        raise
+    deadline = time.monotonic() + 120
+    while True:
+        run = actions.request("GET", path, missing_ok=True)
+        if run is None or run["status"] == "completed":
+            return
+        wait(deadline, 5)
 
 
 def build(args, cloud, admin):
@@ -246,7 +304,7 @@ def build(args, cloud, admin):
     with tempfile.TemporaryDirectory() as directory:
         user_data, ssh = keys(Path(directory), key)
         try:
-            params = {"name": name, "location": "fsn1", "image": "ubuntu-24.04", "server_type": "cx43",
+            params = {"name": name, "location": "fsn1", "image": "ubuntu-24.04", "server_type": "cx33",
                       "public_net": {"enable_ipv4": True, "enable_ipv6": False}, "user_data": user_data,
                       "labels": labels_for(key, args.arm)}
             server = cloud.request("POST", "/servers", params)["server"]
@@ -268,8 +326,8 @@ def build(args, cloud, admin):
                     listener.stdin.close()
                     online_deadline = time.monotonic() + 180
                     while True:
-                        status = admin.request("GET", f"/actions/runners/{runner_id}")
-                        if status["status"] == "online":
+                        status = admin.request("GET", f"/actions/runners/{runner_id}", missing_ok=True)
+                        if status is not None and status["status"] == "online":
                             break
                         if listener.poll() is not None:
                             raise RuntimeError("The one-job runner failed to start")
@@ -283,8 +341,12 @@ def build(args, cloud, admin):
                     run_id = None
                     collect_apk(ssh, args.output)
                 finally:
-                    if listener.poll() is None:
-                        listener.kill()
+                    try:
+                        if run_id is not None:
+                            cancel_active_run(actions, run_id)
+                    finally:
+                        if listener.poll() is None:
+                            listener.kill()
         finally:
             # Signal interruption or an ambiguous POST can leave a server without a local ID.
             # Never retry creation. Resolve this job's unique name and verify its labels.
@@ -298,13 +360,7 @@ def build(args, cloud, admin):
                 if server:
                     delete_server(cloud, server["id"], key, args.arm)
             finally:
-                try:
-                    remove_runner(admin, name, runner_id)
-                finally:
-                    if run_id is not None:
-                        run = actions.request("GET", f"/actions/runs/{run_id}", missing_ok=True)
-                        if run is not None and run["status"] != "completed":
-                            actions.request("POST", f"/actions/runs/{run_id}/cancel")
+                remove_runner(admin, name, runner_id)
 
 
 def reap(cloud, admin):
