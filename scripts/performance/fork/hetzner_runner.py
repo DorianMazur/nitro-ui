@@ -98,6 +98,9 @@ def keys(directory, key):
     # JSON is valid YAML. This supplies only keys specific to this disposable VM.
     config = {"disable_root": False, "ssh_pwauth": False,
               "users": [{"name": "root", "lock_passwd": True, "ssh_authorized_keys": [public]}],
+              # Hetzner expires the initial root password after cloud-init creates the user.
+              # Lock it at final boot and allow noninteractive access with the disposable key.
+              "runcmd": [["passwd", "--lock", "root"], ["chage", "--lastday", "-1", "root"]],
               "ssh_keys": {"ed25519_private": host.read_text(), "ed25519_public": host_public}}
     user_data = "#cloud-config\n" + json.dumps(config)
     ssh = ["ssh", "-F", "/dev/null", "-i", str(identity), "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
@@ -152,7 +155,19 @@ def ready(ssh):
         if probe.returncode == 0:
             break
         wait(deadline)
-    subprocess.run([*ssh, "cloud-init status --wait"], timeout=240, check=True)
+    boot = subprocess.run([*ssh, "cloud-init status --wait --format json"], timeout=240, capture_output=True)
+    if boot.returncode not in (0, 2):
+        boot.check_returncode()
+    status = json.loads(boot.stdout)
+    if status["status"] != "done" or status["errors"]:
+        raise RuntimeError("Cloud-init did not complete successfully")
+    # Hetzner's Ubuntu image uses deprecated cloud-init password configuration.
+    # Exit 2 also covers operational warnings, which must still stop provisioning.
+    warnings = status["recoverable_errors"]
+    if (warnings or boot.returncode == 2) and set(warnings) != {"DEPRECATED"}:
+        raise RuntimeError("Cloud-init reported an unexpected warning category")
+    check_access = "sshd -T | grep -qx 'passwordauthentication no' && test \"$(passwd -S root | cut -d' ' -f2)\" = L"
+    subprocess.run([*ssh, check_access], timeout=15, check=True)
 
 
 def stage(ssh, maven):
