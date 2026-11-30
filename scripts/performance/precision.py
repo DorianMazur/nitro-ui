@@ -156,23 +156,32 @@ def compare_margin(value, margin):
     return 0
 
 
-def metric_interval(samples, name, comparisons, equivalence_pp):
+def metric_interval(samples, name, comparisons, equivalence_pp, *, absolute_pp=False):
     if name not in samples[0][1]["baseline"]:
         raise ValueError(f"missing primary metric {name}")
-    relative, changes = metric_changes(samples, name)
-    if not relative:
-        raise ValueError(f"relative precision requires strictly positive values for {name}")
+    if absolute_pp:
+        changes = [arms["candidate"][name] - arms["baseline"][name] for _, arms in samples]
+    else:
+        relative, changes = metric_changes(samples, name)
+        if not relative:
+            raise ValueError(f"relative precision requires strictly positive values for {name}")
+
+    def effect(value):
+        if absolute_pp:
+            return value
+        return 100 * math.expm1(value)
+
     blocks = balanced_blocks(changes)
     estimate = statistics.median(blocks)
     interval = median_interval(blocks, comparisons)
-    change = 100 * math.expm1(estimate)
+    change = effect(estimate)
     low = None
     high = None
     radius = None
     classification = "inconclusive"
     if interval is not None:
-        low = 100 * math.expm1(interval[0])
-        high = 100 * math.expm1(interval[1])
+        low = effect(interval[0])
+        high = effect(interval[1])
         radius = max(change - low, high - change)
         low_side = compare_margin(low, equivalence_pp)
         high_side = compare_margin(high, equivalence_pp)
