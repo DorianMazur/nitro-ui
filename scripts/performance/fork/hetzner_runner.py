@@ -326,6 +326,8 @@ def reap(cloud, admin):
     for server_id, key, arm in expired:
         try:
             delete_server(cloud, server_id, key, arm)
+            if admin is None:
+                raise RuntimeError("VM deleted; checking the GitHub registration requires FORK_RUNNER_ADMIN_TOKEN")
             remove_runner(admin, name_for(key))
         except (RuntimeError, OSError) as error:
             failures.append(f"{server_id}: {error}")
@@ -345,14 +347,15 @@ def main():
     args = parser.parse_args()
     if os.environ.get("GITHUB_REPOSITORY") != REPO or os.environ.get("GITHUB_REPOSITORY_ID") != REPOSITORY_ID:
         parser.error("Run from the trusted react-nitro repository")
-    required = ["HETZNER_FORK_TOKEN", "FORK_RUNNER_ADMIN_TOKEN"]
+    required = ["HETZNER_FORK_TOKEN"]
     if args.command == "build":
-        required.append("ACTIONS_TOKEN")
+        required.extend(["FORK_RUNNER_ADMIN_TOKEN", "ACTIONS_TOKEN"])
     for name in required:
         if not os.environ.get(name):
             parser.error(f"Missing {name} on the trusted controller")
     cloud = Api("https://api.hetzner.cloud/v1", os.environ["HETZNER_FORK_TOKEN"])
-    admin = Api("https://api.github.com/repos/" + REPO, os.environ["FORK_RUNNER_ADMIN_TOKEN"], github=True)
+    admin_token = os.environ.get("FORK_RUNNER_ADMIN_TOKEN")
+    admin = Api("https://api.github.com/repos/" + REPO, admin_token, github=True) if admin_token else None
 
     def stop(_signal, _frame):
         raise KeyboardInterrupt
