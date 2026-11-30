@@ -3,6 +3,8 @@ name: Fork performance check
 on:
   issue_comment:
     types: [created]
+  schedule:
+    - cron: '41 * * * *'
 
 permissions: {}
 
@@ -68,42 +70,42 @@ jobs:
 
   build:
     needs: authorize
+    environment: nitro-fork-infrastructure
+    concurrency:
+      group: nitro-fork-hetzner-worker
+      queue: max
     permissions:
       contents: read
+      actions: write
     env:
       AUTH_STORAGE_URI: ${{ needs.authorize.outputs.storage_uri }}
       ARM: ${{ matrix.arm }}
     strategy:
+      fail-fast: false
       matrix:
         arm: [baseline, candidate]
-    runs-on: [self-hosted, linux, X64, nitro-fork-build]
-    timeout-minutes: 180
+    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    timeout-minutes: 210
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: trusted
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          path: source
-          ref: ${{ matrix.arm == 'baseline' && needs.authorize.outputs.base || needs.authorize.outputs.head }}
-          persist-credentials: false
-          submodules: false
       - name: Download PerfKit files from CI storage
         env: *ci-storage
         run: |
           rm -rf -- maven
           mkdir maven
           aws s3 cp "$AUTH_STORAGE_URI/maven/" maven/ --recursive --only-show-errors
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.4
-      - name: Prepare Android tooling
+      - name: Build on a single-job Hetzner runner
+        env:
+          HETZNER_FORK_TOKEN: ${{ secrets.HETZNER_FORK_TOKEN }}
+          FORK_RUNNER_ADMIN_TOKEN: ${{ secrets.FORK_RUNNER_ADMIN_TOKEN }}
+          ACTIONS_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ matrix.arm == 'baseline' && needs.authorize.outputs.base || needs.authorize.outputs.head }}
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;3.22.1' platform-tools
-      - name: Build the Release APK in an isolated container
-        run: bash trusted/scripts/performance/fork/build.sh "$ARM"
+          python3 -I scripts/performance/fork/hetzner_runner.py build --arm "$ARM" --source-sha "$SOURCE_SHA" \
+            --maven "$GITHUB_WORKSPACE/maven" --output "$RUNNER_TEMP/$ARM.apk"
       - name: Upload signed APK to CI storage
         env: *ci-storage
         run: |
@@ -224,3 +226,21 @@ jobs:
           gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state="$state" \
             -f context='ADC /check' -f description="$description" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  reap:
+    if: github.event_name == 'schedule'
+    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    environment: nitro-fork-infrastructure
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Remove expired fork build workers
+        env:
+          HETZNER_FORK_TOKEN: ${{ secrets.HETZNER_FORK_TOKEN }}
+          FORK_RUNNER_ADMIN_TOKEN: ${{ secrets.FORK_RUNNER_ADMIN_TOKEN }}
+        run: python3 -I scripts/performance/fork/hetzner_runner.py reap
