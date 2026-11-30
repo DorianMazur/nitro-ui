@@ -96,3 +96,20 @@ On November 30, 2026, one Samsung Galaxy S25 Ultra (Android 15) ran both compari
 | Extra MMKV reads | 20 pairs | 51 s | +9.10% [+7.58%, +13.12%] | +0.36% [−1.80%, +1.71%] |
 
 On the phone, the positive control's entire MMKV interval cleared the +5% regression threshold. The matched ADC interval crossed that threshold. These observations cover one handset on one day and one run per condition.
+
+## ADC hardware counters in the Release app
+
+On November 30, 2026, the instrumented fixture ran twice on one native ARM64 Android 15 ADC VM in separate leases. Each comparison ran 64 pairs in alternating order. All 512 measured MMKV and React windows had full hardware-counter coverage. ADC also assigned an x86_64 VM for the same device request. Its native loader failed before the first warmup completed, so that attempt contributed no observations.
+
+| MMKV metric | Identical code | Candidate doing 10.15625% more reads |
+|---|---:|---:|
+| Elapsed time | +1.35% [−8.42%, +10.34%] | +8.87% [−2.27%, +23.41%] |
+| Thread CPU time | +0.82% [−2.99%, +3.11%] | +10.08% [+5.93%, +16.58%] |
+| CPU cycles | +0.25% [−1.39%, +1.28%] | +10.55% [+9.37%, +13.14%] |
+| Retired instructions | 0.00% [0.00%, 0.00%] | +10.1561% [+10.1561%, +10.1561%] |
+
+The intervals account for all eight outcomes at one fixed endpoint per lease. In the A/A trial, all 128 measured launches retired exactly 631,522,940 instructions in the MMKV section. Extra MMKV reads cleared the +5% regression threshold in cycles and thread CPU time. The React workload stayed the same. Its cycle interval was [−4.21%, +3.64%] in A/A and [−3.55%, +1.63%] in the positive control.
+
+A separate replay checked 20, 24, 32, 48 and 64 pairs, correcting for all eight outcomes and five looks. For both workloads together, instruction counts first reached a five-percentage-point radius after 24 pairs (2 min 14 s in A/A and 2 min 13 s with extra reads). Cycles reached it after 64 pairs (5 min 36 s and 5 min 29 s). Elapsed time and thread CPU time did not reach that joint precision in either series. These times cover measured launches and describe this VM and fixture.
+
+Instructions quantify executed work. Cycles also reflect stalls and can vary with CPU frequency. Both counters here cover user-space execution on the Hermes thread. Elapsed time to React commit also includes waits and scheduling delays. [Linux performance event definitions](https://man7.org/linux/man-pages/man2/perf_event_open.2.html)
