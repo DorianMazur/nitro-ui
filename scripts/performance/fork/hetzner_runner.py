@@ -140,11 +140,16 @@ def remove_runner(admin, name, runner_id=None):
             return
         runner_id = runners[0]["id"]
     path = f"/actions/runners/{runner_id}"
-    runner = admin.request("GET", path, missing_ok=True)
-    if runner is None:
-        return
-    if runner["name"] != name or name not in [label["name"] for label in runner["labels"]]:
-        raise RuntimeError("Refusing to remove an unrelated runner")
+    deadline = time.monotonic() + 120
+    while True:
+        runner = admin.request("GET", path, missing_ok=True)
+        if runner is None:
+            return
+        if runner["name"] != name or name not in [label["name"] for label in runner["labels"]]:
+            raise RuntimeError("Refusing to remove an unrelated runner")
+        if not runner.get("busy"):
+            break
+        wait(deadline, 5)
     admin.request("DELETE", path, missing_ok=True)
 
 
@@ -223,8 +228,6 @@ def verify_job(actions, run_id, runner_id, name, branch, deadline, listener):
     disconnected = None
     while True:
         run = actions.request("GET", path)
-        if run["event"] != "workflow_dispatch" or run["head_branch"] != branch or run["display_title"] != "Fork worker " + name:
-            raise RuntimeError("Unexpected worker workflow identity")
         if run["status"] == "completed":
             break
         if listener.poll() is not None:
@@ -233,6 +236,9 @@ def verify_job(actions, run_id, runner_id, name, branch, deadline, listener):
             elif time.monotonic() > disconnected + 60:
                 raise RuntimeError("Worker disconnected before GitHub recorded completion")
         wait(deadline, 15)
+    # The ID comes from dispatch. GitHub can still be populating metadata on the first poll.
+    if run["event"] != "workflow_dispatch" or run["head_branch"] != branch or run["display_title"] != "Fork worker " + name:
+        raise RuntimeError("Unexpected worker workflow identity")
     if run["conclusion"] != "success":
         raise RuntimeError(f"Worker workflow {run_id} finished with {run['conclusion']}")
     jobs = actions.request("GET", path + "/jobs")["jobs"]
@@ -240,6 +246,27 @@ def verify_job(actions, run_id, runner_id, name, branch, deadline, listener):
         raise RuntimeError("Expected exactly one successful worker build")
     if jobs[0]["runner_id"] != runner_id or jobs[0]["runner_name"] != name:
         raise RuntimeError("The worker build ran on a different machine")
+
+
+def cancel_active_run(actions, run_id):
+    path = f"/actions/runs/{run_id}"
+    run = actions.request("GET", path, missing_ok=True)
+    if run is None or run["status"] == "completed":
+        return
+    try:
+        actions.request("POST", path + "/cancel")
+    except RuntimeError:
+        # Completion can race the cancellation request.
+        run = actions.request("GET", path, missing_ok=True)
+        if run is None or run["status"] == "completed":
+            return
+        raise
+    deadline = time.monotonic() + 120
+    while True:
+        run = actions.request("GET", path, missing_ok=True)
+        if run is None or run["status"] == "completed":
+            return
+        wait(deadline, 5)
 
 
 def build(args, cloud, admin):
@@ -298,8 +325,12 @@ def build(args, cloud, admin):
                     run_id = None
                     collect_apk(ssh, args.output)
                 finally:
-                    if listener.poll() is None:
-                        listener.kill()
+                    try:
+                        if run_id is not None:
+                            cancel_active_run(actions, run_id)
+                    finally:
+                        if listener.poll() is None:
+                            listener.kill()
         finally:
             # Signal interruption or an ambiguous POST can leave a server without a local ID.
             # Never retry creation. Resolve this job's unique name and verify its labels.
@@ -313,13 +344,7 @@ def build(args, cloud, admin):
                 if server:
                     delete_server(cloud, server["id"], key, args.arm)
             finally:
-                try:
-                    remove_runner(admin, name, runner_id)
-                finally:
-                    if run_id is not None:
-                        run = actions.request("GET", f"/actions/runs/{run_id}", missing_ok=True)
-                        if run is not None and run["status"] != "completed":
-                            actions.request("POST", f"/actions/runs/{run_id}/cancel")
+                remove_runner(admin, name, runner_id)
 
 
 def reap(cloud, admin):
