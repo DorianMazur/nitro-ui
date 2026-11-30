@@ -14,7 +14,6 @@ final class HybridListView: HybridListViewSpec {
   private var contentPadding = UIEdgeInsets.zero
   private var onRefresh: (any Callback<(), Void>)?
   private var pendingUpdate: NativeListUpdate?
-  private var pendingFrame: Frame?
   private var isApplyScheduled = false
 
   var showsVerticalScrollIndicator: Bool {
@@ -124,17 +123,10 @@ final class HybridListView: HybridListViewSpec {
     scheduleApply()
   }
 
-  func setFrame(frame: Frame) throws {
-    pendingFrame = frame
-    scheduleApply()
-  }
-
   private func scheduleApply() {
     guard isApplyScheduled == false else { return }
     isApplyScheduled = true
-    // Collection layout can request React cells, so it must run after the current commit returns. A main queue
-    // block would run after Core Animation draws this turn, showing a new List without its frame and items.
-    // A run loop block runs before that.
+    // Collection layout can request React cells, so defer it until the current commit returns.
     let runLoop = CFRunLoopGetMain()
     CFRunLoopPerformBlock(runLoop, CFRunLoopMode.commonModes.rawValue) { [weak self] in
       self?.applyPendingUpdates()
@@ -144,12 +136,6 @@ final class HybridListView: HybridListViewSpec {
 
   private func applyPendingUpdates() {
     isApplyScheduled = false
-    if let frame = pendingFrame {
-      pendingFrame = nil
-      view.bounds.size = CGSize(width: frame.width, height: frame.height)
-      view.center = CGPoint(x: frame.x + frame.width / 2, y: frame.y + frame.height / 2)
-    }
-
     let collectionView = view.collectionView
     let crossAxisChanged = collectionView.updateFrame(
       view.bounds, estimatedItemSize: estimatedItemSize, contentPadding: contentPadding
