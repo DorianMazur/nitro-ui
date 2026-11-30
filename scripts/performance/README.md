@@ -105,6 +105,22 @@ The default uses eight times as much timed work per launch. Two subsequent adapt
 
 React alone first reached the precision target at 48 pairs in both adaptive runs, about 3 min 13 s of measured launches. The positive control's MMKV interval supports a slowdown and overlaps the practical +5% threshold. Hardware scheduling, workload and testing day can change the required pair count. Keep classifications advisory when setting up a new workload. These observations describe throughput across many operations. Use a dedicated short fixture to measure a single interaction.
 
+## Renderer suite calibration on ADC
+
+On November 30, 2026, two non-debuggable Android 15 ARM64 APKs built from `b4d118ea` ran identical workloads under separate package IDs on one two-vCPU ADC device. The 64 alternating pairs took 13 min 23 s of measurement, or 14 min 7 s including setup and two warmup launches. All 640 measured Harness tests passed. Every one of the 768 thread windows had full hardware-counter coverage.
+
+The fixed-endpoint check ruled out the specified regression margin for 11 of its 13 primary metrics. Update elapsed time and text input cycles still admitted a slowdown above 5%, so the overall result was **needs review**.
+
+| Primary metric | Candidate change | Simultaneous 95% interval |
+|---|---:|---:|
+| Update elapsed time | +2.45% | [−7.46%, +13.78%] |
+| Text input cycles | +2.05% | [−0.55%, +6.63%] |
+| Mount elapsed time | +0.54% | [−1.89%, +4.97%] |
+| Update instructions | +0.00% | [−0.01%, +0.12%] |
+| Scroll jank | 0.00 pp | [0.00, 0.00] pp |
+
+Each arm reported 3,136 scroll frames with no missed deadlines or dropped reports. The jank interval describes the median paired change on this VM during these scripted drags.
+
 ## Physical Android Release calibration
 
 On November 30, 2026, one Samsung Galaxy S25 Ultra (Android 15) ran both comparisons with the same APKs, workload and stopping rule as the sustained ADC runs. The times cover measured app launches. Both tests, including installation and warmup, took 2 min 27 s together. The Device Farm run took 5 min 17 s from creation to completion. [AWS Device Farm run](https://us-west-2.console.aws.amazon.com/devicefarm/home?region=us-west-2#/mobile/projects/d2b6a358-e6bb-48fb-9d4a-1a3ccfc727a4/runs/dc479bbc-74e3-4762-96a3-f6bee5c9c04b)
