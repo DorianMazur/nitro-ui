@@ -13,7 +13,7 @@ import { post, registerWorkloads, resultHost } from './workloads'
 async function run() {
   const config = await fetch(`${resultHost}/config`)
   const text = await config.text()
-  const [nonce, count] = text.split(' ')
+  const [nonce, count, mode] = text.split(' ')
   if (nonce === undefined || count === undefined) throw new Error('Missing benchmark configuration')
 
   try {
@@ -26,7 +26,8 @@ async function run() {
     if (!Number.isSafeInteger(readPasses) || readPasses < 1) throw new Error('Invalid MMKV pass count')
     captureUncaughtErrors()
     const root = resetCollection()
-    registerWorkloads(nonce, readPasses)
+    const register: (nonce: string, passes: number, counters: boolean) => void = registerWorkloads
+    register(nonce, readPasses, mode === 'counters')
     finishCollection()
     const tests: TestResultMessage[] = []
     const fileErrors = await execute(root, {

@@ -86,12 +86,8 @@ jobs:
           PERF_MAVEN_TOKEN: ${{ secrets.PERF_MAVEN_TOKEN }}
         run: |
           (cd experiment && bun install --frozen-lockfile --ignore-scripts)
-          set -- --workload "experiment/$WORKLOAD"
-          if [ "$THREAD_COUNTERS" = true ]; then
-            set -- "$@" --thread-counters
-          fi
           for arm in baseline candidate; do
-            python3 experiment/scripts/performance/prepare.py "$arm" "$arm" "$@"
+            python3 experiment/scripts/performance/prepare.py "$arm" "$arm" --workload "experiment/$WORKLOAD"
             (cd "$arm" && bun install && cd apps/example && bun run android --release --build-only --abi arm64-v8a)
             metadata="$arm/apps/example/.nitro/android/apks/release.json"
             id=$(jq -er .applicationId "$metadata")
@@ -114,7 +110,7 @@ jobs:
           command: |
             set -- --pairs "$PAIRS" --target-pp "$TARGET_PP"
             if [ "$THREAD_COUNTERS" = true ]; then
-              set -- --pairs 64 --fixed
+              set -- --pairs 64 --fixed --thread-counters
             fi
             python3 experiment/scripts/performance/run.py "$@" \
               --baseline baseline baseline.apk --candidate candidate candidate.apk --output experiment/results

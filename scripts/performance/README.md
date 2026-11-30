@@ -4,7 +4,7 @@ The workflow builds the example app from the PR base and head. Each APK embeds t
 
 ## Running the comparison
 
-Enable `ENABLE_ANDROID_PERFORMANCE=true` for same-repository PRs. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. Gradle uses `PERF_MAVEN_USER` (GitHub username) and `PERF_MAVEN_TOKEN` (token with package read access) at build time to download `com.callstack:performance-analytics-android:0.1.0` from GitHub Packages. ADC uses its own device credential and the CI runner uses its S3 credentials to upload results. [GitHub Packages authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry)
+Enable `ENABLE_ANDROID_PERFORMANCE=true` for same-repository PRs. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. Gradle uses `PERF_MAVEN_USER` (GitHub username) and `PERF_MAVEN_TOKEN` (token with package read access) at build time to download `com.callstack:performance-analytics-android:0.2.1` from GitHub Packages. ADC uses its own device credential and the CI runner uses its S3 credentials to upload results. [GitHub Packages authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry)
 
 The manual `thread_counters` option runs the standard fixture for exactly 64 pairs and reports CPU cycles, retired instructions, thread CPU time and elapsed time for both workloads. The runner checks that each APK contains native libraries for the device ABI before installation. ADC can assign ARM64 or x86_64 for the same phone and API-level request. [Hardware counter setup](thread-counters/README.md)
 
@@ -99,7 +99,7 @@ On the phone, the positive control's entire MMKV interval cleared the +5% regres
 
 ## ADC hardware counters in the Release app
 
-On November 30, 2026, the instrumented fixture ran twice on one native ARM64 Android 15 ADC VM in separate leases. Each comparison ran 64 pairs in alternating order. All 512 measured MMKV and React windows had full hardware-counter coverage. ADC also assigned an x86_64 VM for the same device request. Its native loader failed before the first warmup completed, so that attempt contributed no observations.
+The original PoC used benchmark-only native bindings for the calibration below. The current harness obtains the same per-thread metrics from PerfKit 0.2.1. On November 30, 2026, the instrumented fixture ran twice on one native ARM64 Android 15 ADC VM in separate leases. Each comparison ran 64 pairs in alternating order. All 512 measured MMKV and React windows had full hardware-counter coverage. ADC also assigned an x86_64 VM for the same device request. Its native loader failed before the first warmup completed, so that attempt contributed no observations.
 
 | MMKV metric | Identical code | Candidate doing 10.15625% more reads |
 |---|---:|---:|

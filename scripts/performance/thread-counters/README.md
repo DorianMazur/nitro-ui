@@ -1,20 +1,18 @@
 # Current-thread hardware counters
 
-In GitHub Actions, dispatch **Android performance (ADC)** with the `thread_counters` checkbox enabled. This collects a fixed 64 pairs with the standard MMKV and React fixture on a device with a usable CPU performance monitoring unit. For local builds, stage the same option in both disposable Release checkouts.
+Enable `thread_counters` in **Android performance (ADC)** for a fixed 64-pair comparison. The standard Release APKs contain PerfKit 0.2.1. The host requests named MMKV and React windows at launch, so both timing modes use the same signed APKs.
+
+The fixture constructs a `ThreadBenchmark` around each workload and calls `end()` on the same thread. On supported Android devices the SDK reports CPU cycles and retired instructions for user-space execution, thread CPU time, elapsed time, OS thread ID and the time the hardware group was enabled and running. React's interval includes other work dispatched to that thread between rerenders.
+
+Stage the APKs with the ordinary Release build instructions, then run the instrumented comparison on the leased device. The analysis requires full hardware-counter coverage in every measured window.
 
 ```sh
-python3 scripts/performance/prepare.py ../baseline baseline --thread-counters
-python3 scripts/performance/prepare.py ../candidate candidate --thread-counters
-```
-
-Preparation stages two Hermes host functions and brackets each timed section in the embedded Harness fixture. The first opens grouped Linux hardware events for CPU cycles and retired instructions on the calling thread. The second closes the window, verifies the thread identity, and returns both counts, group enabled and running nanoseconds, thread CPU milliseconds and the OS thread ID. Both hardware events count user-space execution on that thread. Kernel and hypervisor execution are excluded. The render interval includes other work on the same thread between the first rerender and the final commit.
-
-The instrumented app sends `mmkvCounters` and `renderCounters`. The host saves them under `counters.mmkv` and `counters.render` and adds the corresponding cycles, instructions and thread CPU times to `metrics`. Compare `runningNs` with `enabledNs` before interpreting the raw counts. An unsupported event, denied access or unusable reading fails the instrumented measurement. The Android app calls the kernel from its own UID.
-
-Generate the fixed-horizon report from the directory containing `session.json`, `raw.jsonl` and the individual launch records.
-
-```sh
+python3 scripts/performance/run.py --thread-counters --fixed --pairs 64 \
+  --baseline ../baseline ../baseline.apk --candidate ../candidate ../candidate.apk \
+  --output ../performance-run
 python3 scripts/performance/thread-counters/analyze_fixed.py --markdown ../performance-run
 ```
 
-Both arms can be prepared repeatedly in the same mode. For the regular timing fixture after a counter build, use a fresh checkout. The counter fixture and ordinary fixture have distinct digests.
+Per-launch records retain the same `counters.mmkv` and `counters.render` fields as the original ADC study. [PerfKit thread benchmarks](https://github.com/callstackincubator/performance-analytics/pull/5)
+
+With the published 0.2.1 adapter and Android artifact, four positive-control pairs ran on native ARM64 ADC in Release. All 16 measured SDK windows had full hardware-counter coverage. This run checks the integration. The 64-pair calibration in the main README used the earlier prototype.

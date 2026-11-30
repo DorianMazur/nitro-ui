@@ -61,6 +61,7 @@ def main():
         parser.add_argument(f"--{variant}", required=True, nargs=2, type=Path, metavar=("CHECKOUT", "APK"))
     parser.add_argument("--pairs", type=int, default=DEFAULT_MAX_PAIRS, help="Maximum number of measured pairs")
     parser.add_argument("--target-pp", type=float, default=5.0, help="Precision target in percentage points")
+    parser.add_argument("--thread-counters", action="store_true", help="Open PerfKit thread windows in each workload")
     parser.add_argument("--fixed", action="store_true", help="Complete every pair for calibration")
     parser.add_argument("--candidate-read-passes", type=int, default=128, help="128 for ordinary PR comparisons")
     parser.add_argument("--first", choices=VARIANTS, default="baseline")
@@ -89,10 +90,11 @@ def main():
     device = next(item["device_id"] for item in leases if item["id"] == lease)
     apks = {variant: apk for variant, (_, apk) in builds.items()}
     run_experiment(arms, apks, serial=serial, session=lease, device=device, directory=args.output, first=args.first,
-                   max_pairs=args.pairs, adaptive=not args.fixed, plan=plan, launcher=["bun", HERE / "launch.ts"])
+                   max_pairs=args.pairs, adaptive=not args.fixed, plan=plan, launcher=["bun", HERE / "launch.ts"],
+                   thread_counters=args.thread_counters)
 
 
-def run_experiment(arms, apks, *, serial, session, device, directory, first, max_pairs, adaptive, plan, launcher):
+def run_experiment(arms, apks, *, serial, session, device, directory, first, max_pairs, adaptive, plan, launcher, thread_counters=False):
     adb = ["adb", "-s", serial]
     directory.mkdir(parents=True, exist_ok=False)
     props = ("ro.build.fingerprint", "ro.product.cpu.abi", "ro.product.model", "ro.hardware", "ro.build.version.sdk")
@@ -101,7 +103,7 @@ def run_experiment(arms, apks, *, serial, session, device, directory, first, max
         "properties": {key: output([*adb, "shell", "getprop", key]) for key in props},
         "cpusOnline": output([*adb, "shell", "cat", "/sys/devices/system/cpu/online"]),
         "pairs": max_pairs, "first": first, "positiveControl": arms["candidate"]["readPasses"] != 128,
-        "buildType": "release", "adaptive": adaptive,
+        "buildType": "release", "adaptive": adaptive, "threadCounters": thread_counters,
         "precisionPlan": plan.as_dict() if plan else None, "precisionLooks": [],
         "arms": arms,
     }
@@ -142,6 +144,8 @@ def run_experiment(arms, apks, *, serial, session, device, directory, first, max
                 result_file = directory / f"{name}.json"
                 passes = arms[variant]["readPasses"]
                 command = [*launcher, serial, package, result_file.resolve(), str(passes)]
+                if thread_counters:
+                    command.append("counters")
                 started = now()
                 print(f"{started} {name}", flush=True)
                 try:

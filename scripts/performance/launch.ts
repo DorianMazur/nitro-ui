@@ -2,25 +2,33 @@ import { z } from 'zod'
 
 const argsSchema = z.tuple([
   z.string(), z.enum(['com.margelo.reactnitro.example.baseline', 'com.margelo.reactnitro.example.candidate']),
-  z.string(), z.coerce.number().int().positive().optional(),
+  z.string(), z.coerce.number().int().positive().optional(), z.enum(['timing', 'counters']).optional(),
 ])
-const [serial, applicationId, output, readPasses = 128] = argsSchema.parse(process.argv.slice(2))
+const [serial, applicationId, output, readPasses = 128, mode = 'timing'] = argsSchema.parse(process.argv.slice(2))
 const nonce = crypto.randomUUID()
 const base = z.object({ nonce: z.literal(nonce) })
 const beforeSchema = base.extend({ requestedAt: z.number() })
 const counterSchema = z.object({
+  name: z.string(),
+  elapsedMs: z.number().positive(),
+  countersAvailable: z.literal(true),
   cycles: z.number().int().positive(),
   instructions: z.number().int().positive(),
-  enabledNs: z.number().int().positive(),
-  runningNs: z.number().int().positive(),
+  timeEnabledNs: z.number().int().positive(),
+  timeRunningNs: z.number().int().positive(),
   threadCpuMs: z.number().positive(),
-  tid: z.number().int().positive(),
-}).refine((counter) => counter.runningNs <= counter.enabledNs, 'Invalid PMU scheduling times')
+  threadId: z.number().int().positive(),
+}).refine((counter) => counter.timeRunningNs <= counter.timeEnabledNs, 'Invalid PMU scheduling times')
+// Keep the on-disk representation shared with previously recorded calibration runs.
+const recordedWindow = counterSchema.transform((window) => ({
+  name: window.name, elapsedMs: window.elapsedMs, tid: window.threadId, threadCpuMs: window.threadCpuMs,
+  cycles: window.cycles, instructions: window.instructions, enabledNs: window.timeEnabledNs, runningNs: window.timeRunningNs,
+}))
 const timingFields = base.extend({
   startedAt: z.number(), endedAt: z.number(), mmkvReadMs: z.number().positive(), renderUpdateMs: z.number().positive(),
 })
 const timingSchema = z.union([
-  timingFields.extend({ mmkvCounters: counterSchema, renderCounters: counterSchema }),
+  timingFields.extend({ mmkvCounters: recordedWindow, renderCounters: recordedWindow }),
   timingFields.extend({ mmkvCounters: z.undefined().optional(), renderCounters: z.undefined().optional() }),
 ])
 const errorSchema = z.object({ message: z.string(), stack: z.string() })
@@ -91,7 +99,11 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   }
   const window = { startedAt: timings.startedAt, endedAt: timings.endedAt, sdkStartedAt: before.cpu.timestamp, sdkEndedAt: after.cpu.timestamp }
   const readings = { metrics: metrics, window: window, sdk: after.sdk }
-  if (mmkv === undefined || render === undefined) return readings
+  if (mmkv === undefined || render === undefined) {
+    if (mode === 'counters') throw new Error('The selected fixture did not return PerfKit thread counters')
+    return readings
+  }
+  if (mmkv.name !== 'mmkv' || render.name !== 'render') throw new Error('Unexpected PerfKit window names')
   return {
     ...readings,
     counters: { mmkv: mmkv, render: render },
@@ -114,7 +126,7 @@ const receiver = Bun.serve({
   hostname: '127.0.0.1', port: 0, idleTimeout: 60,
   async fetch(request) {
     const url = new URL(request.url)
-    if (url.pathname === '/config' && request.method === 'GET') return new Response(`${nonce} ${readPasses}`)
+    if (url.pathname === '/config' && request.method === 'GET') return new Response(`${nonce} ${readPasses} ${mode}`)
     if (request.method !== 'POST') return new Response(null, { status: 405 })
     if (url.pathname === '/api/v1/sessions') return new Response(null, { status: 201 })
     try {

@@ -1,4 +1,4 @@
-import { PerformanceAnalytics } from '@callstack/performance-analytics-react-nitro'
+import { PerformanceAnalytics, ThreadBenchmark } from '@callstack/performance-analytics-react-nitro'
 import { expect, it, render } from 'react-nitro-harness'
 import { MMKV } from 'react-nitro-mmkv'
 import { Text, View } from 'react-nitro-renderer'
@@ -25,7 +25,7 @@ export async function post(route: string, message: object) {
   if (!response.ok) throw new Error(`Benchmark host rejected ${route}: ${response.status}`)
 }
 
-export function registerWorkloads(nonce: string, readPasses: number) {
+export function registerWorkloads(nonce: string, readPasses: number, collectCounters: boolean) {
   it('measures MMKV reads and React commits on Android', async () => {
     const store = new MMKV({ id: 'adc-performance' })
     for (const [value, key] of keys.entries()) store.set(key, value)
@@ -43,6 +43,7 @@ export function registerWorkloads(nonce: string, readPasses: number) {
     await post('/before', { nonce: nonce, requestedAt: requestedAt })
     const startedAt = Date.now()
     const totalPasses = readPasses * 8
+    const mmkvWindow = collectCounters ? new ThreadBenchmark('mmkv') : undefined
     const readStart = performance.now()
     let checksum = 0
     for (let pass = 0; pass < totalPasses; pass++) {
@@ -53,17 +54,21 @@ export function registerWorkloads(nonce: string, readPasses: number) {
       }
     }
     const mmkvReadMs = performance.now() - readStart
+    const mmkvCounters = mmkvWindow?.end()
     const expected = totalPasses * keys.length * (keys.length - 1) / 2
     expect(checksum).toBe(expected)
 
+    const renderWindow = collectCounters ? new ThreadBenchmark('render') : undefined
     const renderStart = performance.now()
     for (let revision = 1; revision <= 96; revision++) {
       await tree.rerender(<Rows revision={revision} />)
     }
     const renderUpdateMs = performance.now() - renderStart
+    const renderCounters = renderWindow?.end()
     const endedAt = Date.now()
     PerformanceAnalytics.flushNow()
     await post('/result', {
+      mmkvCounters: mmkvCounters, renderCounters: renderCounters,
       nonce: nonce, startedAt: startedAt, endedAt: endedAt, mmkvReadMs: mmkvReadMs, renderUpdateMs: renderUpdateMs,
     })
   }, 60_000)
