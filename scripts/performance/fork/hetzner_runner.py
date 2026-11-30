@@ -304,7 +304,7 @@ def build(args, cloud, admin):
     with tempfile.TemporaryDirectory() as directory:
         user_data, ssh = keys(Path(directory), key)
         try:
-            params = {"name": name, "location": "fsn1", "image": "ubuntu-24.04", "server_type": "cx43",
+            params = {"name": name, "location": "fsn1", "image": "ubuntu-24.04", "server_type": "cx33",
                       "public_net": {"enable_ipv4": True, "enable_ipv6": False}, "user_data": user_data,
                       "labels": labels_for(key, args.arm)}
             server = cloud.request("POST", "/servers", params)["server"]
