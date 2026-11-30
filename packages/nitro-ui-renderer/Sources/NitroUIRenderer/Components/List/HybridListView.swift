@@ -1,4 +1,3 @@
-internal import Dispatch
 internal import NitroModules
 internal import UIKit
 
@@ -133,10 +132,14 @@ final class HybridListView: HybridListViewSpec {
   private func scheduleApply() {
     guard isApplyScheduled == false else { return }
     isApplyScheduled = true
-    // Collection layout can request React cells, so it must run after the current commit returns.
-    DispatchQueue.main.async { [weak self] in
+    // Collection layout can request React cells, so it must run after the current commit returns. A main queue
+    // block would run after Core Animation draws this turn, showing a new List without its frame and items.
+    // A run loop block runs before that.
+    let runLoop = CFRunLoopGetMain()
+    CFRunLoopPerformBlock(runLoop, CFRunLoopMode.commonModes.rawValue) { [weak self] in
       self?.applyPendingUpdates()
     }
+    CFRunLoopWakeUp(runLoop)
   }
 
   private func applyPendingUpdates() {
