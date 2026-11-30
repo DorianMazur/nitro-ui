@@ -53,7 +53,7 @@ def main():
         shutil.copyfile(DEVICE_FARM / "requirements.txt", requirements)
         write_json(stage / "arms.json", arms)
         write_json(stage / "plan.json", plan)
-        for name in ("run.py", "install.py", "precision.py", "analyze.py"):
+        for name in ("run.py", "suite_sources.py", "install.py", "precision.py", "analyze.py"):
             shutil.copyfile(HERE / name, stage / name)
         for arm, (_, apk) in builds.items():
             shutil.copyfile(apk, stage / (arm + ".apk"))

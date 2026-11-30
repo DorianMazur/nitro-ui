@@ -9,7 +9,7 @@ import sys
 
 performance_dir = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(performance_dir))
-from precision import metric_interval, ordered_pairs, read_sessions
+from precision import compare_margin, metric_interval, ordered_pairs, read_sessions
 
 
 SCENARIOS = ("mount", "update", "textInput", "scroll")
@@ -114,16 +114,31 @@ def analyze(folder):
         outcome["unit"] = "pp" if name == JANK else "%"
         metrics[name] = outcome
     diagnostics = descriptive_metrics(pairs)
-    return {
+    result = {
         "lease": lease, "pairs": count, "blocks": count // 2, "familywiseConfidence": 0.95,
         "margin": MARGIN, "metrics": metrics, "scrollFrameCoverage": coverage,
         "counterLaunches": counter_coverage, "completeCoverage": not unavailable, "diagnostics": diagnostics,
     }
+    result["verdict"] = verdict(result)
+    return result
+
+
+def verdict(result):
+    outcomes = result["metrics"].values()
+    if any(metric["classification"] == "regression" for metric in outcomes):
+        return "regression"
+    if not result["completeCoverage"]:
+        return "incomplete coverage"
+    for metric in outcomes:
+        upper = metric["upperPct"]
+        if upper is None or compare_margin(upper, MARGIN) > 0:
+            return "needs review"
+    return "within regression limits"
 
 
 def markdown(result):
     lines = [
-        "## Paired Android feature benchmarks", "",
+        "## Paired Android feature benchmarks", "", f"**Result:** {result['verdict']}.", "",
         "| Primary metric | Candidate change | Simultaneous 95% interval | Decision |",
         "|---|---:|---:|---|",
     ]
@@ -168,6 +183,8 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path, help="directory containing session.json and raw.jsonl")
     parser.add_argument("--markdown", action="store_true", help="write a GitHub Markdown report")
     parser.add_argument("--fail-on-regression", action="store_true", help="exit 2 for a primary regression, 3 for incomplete coverage")
+    parser.add_argument("--require-non-regression", action="store_true",
+                        help="also exit 4 when a primary interval still allows a meaningful regression")
     args = parser.parse_args()
     try:
         result = analyze(args.folder)
@@ -177,8 +194,10 @@ if __name__ == "__main__":
         print(markdown(result))
     else:
         print(json.dumps(result, indent=2, allow_nan=False))
-    regressed = any(metric["classification"] == "regression" for metric in result["metrics"].values())
-    if args.fail_on_regression and regressed:
-        sys.exit(2)
-    if args.fail_on_regression and not result["completeCoverage"]:
-        sys.exit(3)
+    if args.fail_on_regression or args.require_non_regression:
+        if result["verdict"] == "regression":
+            sys.exit(2)
+        if result["verdict"] == "incomplete coverage":
+            sys.exit(3)
+        if args.require_non_regression and result["verdict"] == "needs review":
+            sys.exit(4)

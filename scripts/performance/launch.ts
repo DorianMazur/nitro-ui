@@ -1,8 +1,9 @@
 import { z } from 'zod'
+import { driveInteraction } from './drive'
 
 const argsSchema = z.tuple([
   z.string(), z.enum(['com.margelo.reactnitro.example.baseline', 'com.margelo.reactnitro.example.candidate']),
-  z.string(), z.coerce.number().int().positive().optional(), z.enum(['timing', 'counters']).optional(),
+  z.string(), z.coerce.number().int().positive().optional(), z.enum(['timing', 'counters', 'suite']).optional(),
 ])
 const [serial, applicationId, output, readPasses = 128, mode = 'timing'] = argsSchema.parse(process.argv.slice(2))
 const nonce = crypto.randomUUID()
@@ -36,6 +37,7 @@ const completedSchema = base.extend({
   tests: z.array(z.object({ status: z.string(), errors: z.array(errorSchema), path: z.array(z.string()), duration: z.number() })),
   fileErrors: z.array(errorSchema),
   fixtureSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  suiteSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   staticFrameworkId: z.string().regex(/^[a-f0-9]{64}$/),
   readPasses: z.literal(readPasses),
 })
@@ -100,7 +102,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   const window = { startedAt: timings.startedAt, endedAt: timings.endedAt, sdkStartedAt: before.cpu.timestamp, sdkEndedAt: after.cpu.timestamp }
   const readings = { metrics: metrics, window: window, sdk: after.sdk }
   if (mmkv === undefined || render === undefined) {
-    if (mode === 'counters') throw new Error('The selected fixture did not return PerfKit thread counters')
+    if (mode !== 'timing') throw new Error('The selected fixture did not return PerfKit thread counters')
     return readings
   }
   if (mmkv.name !== 'mmkv' || render.name !== 'render') throw new Error('Unexpected PerfKit window names')
@@ -119,11 +121,51 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   }
 }
 
+const scenarioNames = ['mount', 'update', 'text-input', 'scroll'] as const
+type ScenarioName = typeof scenarioNames[number]
+type SdkWindow = z.infer<typeof recordedWindow>
+type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
+type ScenarioReading = { window: SdkWindow, frames?: NativeInteraction['frames'] }
+const scenarios: Partial<Record<ScenarioName, ScenarioReading>> = {}
+let nextScenario = 0
+
+function beginScenario(name: ScenarioName) {
+  if (mode !== 'suite' || scenarioNames[nextScenario] !== name || readings === undefined) {
+    throw new Error(`Unexpected benchmark scenario: ${name}`)
+  }
+  nextScenario++
+}
+
+function suiteMetrics() {
+  const metrics: Record<string, number> = {}
+  for (const name of scenarioNames) {
+    const sample = scenarios[name]
+    if (sample === undefined) throw new Error(`Missing benchmark scenario: ${name}`)
+    const key = name === 'text-input' ? 'textInput' : name
+    const window = sample.window
+    if (window.enabledNs !== window.runningNs) throw new Error(`Incomplete hardware counter coverage for ${name}`)
+    metrics[key + 'ElapsedMs'] = window.elapsedMs
+    metrics[key + 'ThreadCpuMs'] = window.threadCpuMs
+    metrics[key + 'Cycles'] = window.cycles
+    metrics[key + 'Instructions'] = window.instructions
+    const frames = sample.frames
+    if (frames !== undefined) {
+      metrics[key + 'TotalFrames'] = frames.totalFrames
+      metrics[key + 'JankyFrames'] = frames.jankyFrames
+      metrics[key + 'DroppedReports'] = frames.droppedReports
+      metrics[key + 'TotalFrameTimeMs'] = frames.totalFrameTimeMs
+      metrics[key + 'DeadlineOverrunMs'] = frames.deadlineOverrunMs
+      metrics[key + 'JankPct'] = 100 * frames.jankyFrames / frames.totalFrames
+    }
+  }
+  return metrics
+}
+
 let before: Snapshot | undefined
 let readings: ReturnType<typeof measure> | undefined
 const completion = Promise.withResolvers<z.infer<typeof completedSchema> | Error>()
 const receiver = Bun.serve({
-  hostname: '127.0.0.1', port: 0, idleTimeout: 60,
+  hostname: '127.0.0.1', port: 0, idleTimeout: 60, maxRequestBodySize: 8 * 1024 * 1024,
   async fetch(request) {
     const url = new URL(request.url)
     if (url.pathname === '/config' && request.method === 'GET') return new Response(`${nonce} ${readPasses} ${mode}`)
@@ -142,6 +184,21 @@ const receiver = Bun.serve({
           const timings = timingSchema.parse(json)
           const after = await snapshotAtOrAfter(timings.endedAt)
           readings = measure(before, after, timings)
+          break
+        }
+        case '/scenario': {
+          const record = base.extend({ name: z.enum(['mount', 'update']), window: recordedWindow }).parse(json)
+          beginScenario(record.name)
+          if (record.name !== record.window.name) throw new Error('The benchmark window name differs from the scenario')
+          scenarios[record.name] = { window: record.window }
+          break
+        }
+        case '/drive': {
+          const request = base.extend({ action: z.enum(['text-input', 'scroll']) }).parse(json)
+          beginScenario(request.action)
+          const record = await driveInteraction(adb, applicationId, request.action)
+          const window = recordedWindow.parse(record.window)
+          scenarios[request.action] = { window: window, frames: record.frames }
           break
         }
         case '/complete': {
@@ -173,11 +230,19 @@ try {
   await adb('shell', 'am', 'start', '-W', '-S', '-n', component)
   const report = await completion.promise
   if (report instanceof Error) throw report
-  if (report.tests.length !== 1 || report.tests[0]?.status !== 'passed' || report.fileErrors.length !== 0) {
+  const expectedTests = mode === 'suite' ? 5 : 1
+  if (report.tests.length !== expectedTests || report.tests.some((test) => test.status !== 'passed') || report.fileErrors.length !== 0) {
     throw new Error(`Harness failed: ${JSON.stringify(report)}`)
   }
   if (readings === undefined) throw new Error('The release benchmark finished without SDK readings')
-  const serialized = JSON.stringify({ ...report, ...readings })
+  const extended = mode === 'suite' ? suiteMetrics() : {}
+  const metrics = { ...readings.metrics, ...extended }
+  if (mode === 'suite' && 'counters' in readings) {
+    for (const sample of Object.values(readings.counters)) {
+      if (sample.runningNs !== sample.enabledNs) throw new Error(`Incomplete hardware counter coverage for ${sample.name}`)
+    }
+  }
+  const serialized = JSON.stringify({ ...report, ...readings, metrics: metrics, scenarios: mode === 'suite' ? scenarios : undefined })
   await Bun.write(output, serialized)
 } finally {
   clearTimeout(deadline)

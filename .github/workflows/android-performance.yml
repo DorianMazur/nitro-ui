@@ -12,6 +12,10 @@ on:
       workload:
         description: Repository-relative Harness workload to embed in both apps
         default: scripts/performance/workloads.tsx
+      renderer_suite:
+        description: Run MMKV, mount, update, text input and scroll with a fixed endpoint
+        type: boolean
+        default: false
       thread_counters:
         description: Measure hardware counters for the standard fixture at a fixed 64 pairs
         type: boolean
@@ -39,6 +43,7 @@ jobs:
       CXX: clang++
       CMAKE_BUILD_PARALLEL_LEVEL: 2
       PAIRS: ${{ inputs.pairs || '256' }}
+      RENDERER_SUITE: ${{ (github.event_name == 'pull_request' || inputs.renderer_suite) && 'true' || 'false' }}
       THREAD_COUNTERS: ${{ inputs.thread_counters && 'true' || 'false' }}
       TARGET_PP: ${{ inputs.precision || '5' }}
       WORKLOAD: ${{ inputs.workload || 'scripts/performance/workloads.tsx' }}
@@ -109,7 +114,9 @@ jobs:
           dpi: '320'
           command: |
             set -- --pairs "$PAIRS" --target-pp "$TARGET_PP"
-            if [ "$THREAD_COUNTERS" = true ]; then
+            if [ "$RENDERER_SUITE" = true ]; then
+              set -- --pairs 64 --fixed --suite
+            elif [ "$THREAD_COUNTERS" = true ]; then
               set -- --pairs 64 --fixed --thread-counters
             fi
             python3 experiment/scripts/performance/run.py "$@" \
@@ -117,12 +124,16 @@ jobs:
 
       - name: Summarize paired changes
         run: |
-          if [ "$THREAD_COUNTERS" = true ]; then
+          outcome=0
+          if [ "$RENDERER_SUITE" = true ]; then
+            python3 experiment/scripts/performance/scenarios/report.py --markdown --require-non-regression experiment/results > experiment/results/report.md || outcome=$?
+          elif [ "$THREAD_COUNTERS" = true ]; then
             python3 experiment/scripts/performance/thread-counters/analyze_fixed.py --markdown experiment/results > experiment/results/report.md
           else
             python3 experiment/scripts/performance/analyze.py --session experiment/results/session.json experiment/results/raw.jsonl > experiment/results/report.md
           fi
           cat experiment/results/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$outcome"
 
       - name: Save readings and SDK sessions to CI storage
         if: ${{ !cancelled() && hashFiles('experiment/results/session.json') != '' }}

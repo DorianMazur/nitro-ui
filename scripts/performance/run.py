@@ -11,6 +11,7 @@ import subprocess
 from zipfile import ZipFile
 
 from install import install
+from suite_sources import suite_digest
 from precision import DEFAULT_MAX_PAIRS, PrecisionPlan, evaluate_precision
 
 
@@ -39,7 +40,7 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
-def describe_apks(builds, staged_fixture=None):
+def describe_apks(builds, staged_fixture=None, *, suite=False):
     arms = {}
     for variant in VARIANTS:
         root, apk = builds[variant]
@@ -57,6 +58,10 @@ def describe_apks(builds, staged_fixture=None):
             "apkSha256": sha256(apk),
             "fixtureSha256": sha256(fixture),
         }
+        if suite:
+            arms[variant]["suiteSha256"] = suite_digest(fixture)
+    if suite and arms["baseline"]["suiteSha256"] != arms["candidate"]["suiteSha256"]:
+        raise ValueError("The baseline and candidate must embed the same benchmark suite")
     same_workload = arms["baseline"]["fixtureSha256"] == arms["candidate"]["fixtureSha256"]
     if not same_workload:
         raise ValueError("The baseline and candidate must embed the same workload source")
@@ -70,18 +75,21 @@ def main():
     parser.add_argument("--staged-fixture", type=Path, help="Trusted fixture for prebuilt APKs, with a commit SHA per arm")
     parser.add_argument("--pairs", type=int, default=DEFAULT_MAX_PAIRS, help="Maximum number of measured pairs")
     parser.add_argument("--target-pp", type=float, default=5.0, help="Precision target in percentage points")
+    parser.add_argument("--suite", action="store_true", help="Measure mount, updates, text input and scroll at a fixed pair count")
     parser.add_argument("--thread-counters", action="store_true", help="Open PerfKit thread windows in each workload")
     parser.add_argument("--fixed", action="store_true", help="Complete every pair for calibration")
     parser.add_argument("--candidate-read-passes", type=int, default=128, help="128 for ordinary PR comparisons")
     parser.add_argument("--first", choices=VARIANTS, default="baseline")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    if args.suite and not args.fixed:
+        parser.error("--suite requires --fixed")
     if args.pairs < 2 or args.pairs % 2:
         parser.error("--pairs must be a positive even number")
     if args.candidate_read_passes <= 0:
         parser.error("--candidate-read-passes must be positive")
     plan = None
-    if args.pairs >= 20 or not args.fixed:
+    if not args.suite and (args.pairs >= 20 or not args.fixed):
         try:
             plan = PrecisionPlan(max_pairs=args.pairs, target_pp=args.target_pp)
         except ValueError as error:
@@ -90,7 +98,7 @@ def main():
     lease = os.environ["ADC_LEASE_ID"]
     builds = {variant: getattr(args, variant) for variant in VARIANTS}
     try:
-        arms = describe_apks(builds, args.staged_fixture)
+        arms = describe_apks(builds, args.staged_fixture, suite=args.suite)
     except ValueError as error:
         parser.error(str(error))
     for variant, arm in arms.items():
@@ -100,10 +108,10 @@ def main():
     apks = {variant: apk for variant, (_, apk) in builds.items()}
     run_experiment(arms, apks, serial=serial, session=lease, device=device, directory=args.output, first=args.first,
                    max_pairs=args.pairs, adaptive=not args.fixed, plan=plan, launcher=["bun", HERE / "launch.ts"],
-                   thread_counters=args.thread_counters)
+                   thread_counters=args.thread_counters, suite=args.suite)
 
 
-def run_experiment(arms, apks, *, serial, session, device, directory, first, max_pairs, adaptive, plan, launcher, thread_counters=False):
+def run_experiment(arms, apks, *, serial, session, device, directory, first, max_pairs, adaptive, plan, launcher, thread_counters=False, suite=False):
     adb = ["adb", "-s", serial]
     directory.mkdir(parents=True, exist_ok=False)
     props = ("ro.build.fingerprint", "ro.product.cpu.abi", "ro.product.model", "ro.hardware", "ro.build.version.sdk")
@@ -112,7 +120,7 @@ def run_experiment(arms, apks, *, serial, session, device, directory, first, max
         "properties": {key: output([*adb, "shell", "getprop", key]) for key in props},
         "cpusOnline": output([*adb, "shell", "cat", "/sys/devices/system/cpu/online"]),
         "pairs": max_pairs, "first": first, "positiveControl": arms["candidate"]["readPasses"] != 128,
-        "buildType": "release", "adaptive": adaptive, "threadCounters": thread_counters,
+        "buildType": "release", "adaptive": adaptive, "threadCounters": thread_counters or suite, "suite": suite,
         "precisionPlan": plan.as_dict() if plan else None, "precisionLooks": [],
         "arms": arms,
     }
@@ -153,7 +161,9 @@ def run_experiment(arms, apks, *, serial, session, device, directory, first, max
                 result_file = directory / f"{name}.json"
                 passes = arms[variant]["readPasses"]
                 command = [*launcher, serial, package, result_file.resolve(), str(passes)]
-                if thread_counters:
+                if suite:
+                    command.append("suite")
+                elif thread_counters:
                     command.append("counters")
                 started = now()
                 print(f"{started} {name}", flush=True)
@@ -164,6 +174,8 @@ def run_experiment(arms, apks, *, serial, session, device, directory, first, max
                 result = json.loads(result_file.read_text())
                 if result["fixtureSha256"] != arms[variant]["fixtureSha256"] or result["readPasses"] != passes:
                     raise ValueError(f"{name} ran a different workload from the planned one")
+                if suite and result.get("suiteSha256") != arms[variant]["suiteSha256"]:
+                    raise ValueError(f"{name} ran a different benchmark suite")
                 if pair:
                     row = {
                         "session": session, "pair": pair, "position": position, "variant": variant,

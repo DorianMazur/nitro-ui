@@ -22,7 +22,8 @@ function Rows({ revision }: { revision: number }) {
 export async function post(route: string, message: object) {
   const body = JSON.stringify(message)
   const response = await fetch(resultHost + route, { method: 'POST', body: body })
-  if (!response.ok) throw new Error(`Benchmark host rejected ${route}: ${response.status}`)
+  const acknowledgement = await response.text()
+  if (!response.ok) throw new Error(`Benchmark host rejected ${route}: ${response.status} ${acknowledgement}`)
 }
 
 export function registerWorkloads(nonce: string, readPasses: number, collectCounters: boolean) {

@@ -5,6 +5,10 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from suite_sources import suite_digest
 
 
 SDK_VERSION = "0.2.1"
@@ -80,7 +84,10 @@ shutil.copyfile(sources / "entry.tsx", benchmark / "entry.tsx")
 workload = benchmark / "workloads.tsx"
 shutil.copyfile(args.workload, workload)
 digest = hashlib.sha256(workload.read_bytes()).hexdigest()
-(benchmark / "provenance.ts").write_text(f"export const fixtureSha256 = '{digest}'\n")
+for source in (sources / "scenarios").glob("*.ts*"):
+    destination = benchmark / "scenarios" / source.name
+    destination.parent.mkdir(exist_ok=True)
+    shutil.copyfile(source, destination)
 config_path = app / "app.json"
 config = json.loads(config_path.read_text())
 config["entry"] = "src/performance/entry.tsx"
@@ -90,6 +97,11 @@ release = app / "android/app/src/release"
 kotlin = release / "java/com/margelo/reactnitro/example"
 kotlin.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(sources / "BenchmarkSnapshot.kt", kotlin / "BenchmarkSnapshot.kt")
+shutil.copyfile(sources / "BenchmarkInteraction.kt", kotlin / "BenchmarkInteraction.kt")
+suite_sha = suite_digest(workload)
+(benchmark / "provenance.ts").write_text(
+    f"export const fixtureSha256 = '{digest}'\nexport const suiteSha256 = '{suite_sha}'\n"
+)
 xml = release / "res/xml"
 xml.mkdir(parents=True, exist_ok=True)
 (xml / "benchmark_network.xml").write_text("""<network-security-config>
@@ -100,6 +112,7 @@ xml.mkdir(parents=True, exist_ok=True)
 """)
 (release / "AndroidManifest.xml").write_text("""<manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <application android:networkSecurityConfig="@xml/benchmark_network">
+    <receiver android:name=".BenchmarkInteraction" android:exported="true" android:permission="android.permission.DUMP" />
     <receiver android:name=".BenchmarkSnapshot" android:exported="true" android:permission="android.permission.DUMP" />
   </application>
 </manifest>

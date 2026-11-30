@@ -7,7 +7,8 @@ import { restoreAllMocks } from '../../../../packages/react-nitro-harness/src/mo
 import type { TestResultMessage } from '../../../../packages/react-nitro-harness/src/protocol'
 import { cleanup, HarnessRoot } from '../../../../packages/react-nitro-harness/src/render'
 import { captureUncaughtErrors, takeUncaughtErrors } from '../../../../packages/react-nitro-harness/src/uncaught'
-import { fixtureSha256 } from './provenance'
+import { registerSuite } from './scenarios/suite'
+import { fixtureSha256, suiteSha256 } from './provenance'
 import { post, registerWorkloads, resultHost } from './workloads'
 
 async function run() {
@@ -27,7 +28,8 @@ async function run() {
     captureUncaughtErrors()
     const root = resetCollection()
     const register: (nonce: string, passes: number, counters: boolean) => void = registerWorkloads
-    register(nonce, readPasses, mode === 'counters')
+    register(nonce, readPasses, mode === 'counters' || mode === 'suite')
+    if (mode === 'suite') registerSuite(nonce)
     finishCollection()
     const tests: TestResultMessage[] = []
     const fileErrors = await execute(root, {
@@ -44,7 +46,7 @@ async function run() {
       takeUncaughtErrors: () => takeUncaughtErrors(serializeError),
     })
     await post('/complete', {
-      nonce: nonce, fixtureSha256: fixtureSha256, staticFrameworkId: framework.id, readPasses: readPasses,
+      nonce: nonce, fixtureSha256: fixtureSha256, suiteSha256: suiteSha256, staticFrameworkId: framework.id, readPasses: readPasses,
       tests: tests, fileErrors: fileErrors,
     })
   } catch (error) {

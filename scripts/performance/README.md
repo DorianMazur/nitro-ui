@@ -6,9 +6,11 @@ The workflow builds the example app from the PR base and head. Each APK embeds t
 
 Enable `ENABLE_ANDROID_PERFORMANCE=true` for same-repository PRs. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. Gradle uses `PERF_MAVEN_USER` (GitHub username) and `PERF_MAVEN_TOKEN` (token with package read access) at build time to download `com.callstack:performance-analytics-android:0.2.1` from GitHub Packages. ADC uses its own device credential and the CI runner uses its S3 credentials to upload results. [GitHub Packages authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry)
 
+On an enabled PR the runner measures 64 pairs for the renderer suite. For a manual run select `renderer_suite`. It exercises the standard MMKV workload, a renderer mount, retained updates, native IME text editing and a touch-driven scroll. The interaction driver reads PerfKit's Android frame-deadline counts for the tagged gesture. Its ratio of janky frames to total frames measures missed deadlines. The host records dropped reports and checks counter coverage. A green comparison requires every simultaneous upper bound to rule out a regression above the applicable limit. An unresolved interval is reported as **needs review**. [Benchmark definitions and contribution guide](../../README.md#contributing-performance-coverage)
+
 The manual `thread_counters` option runs the standard fixture for exactly 64 pairs and reports CPU cycles, retired instructions, thread CPU time and elapsed time for both workloads. The runner checks that each APK contains native libraries for the device ABI before installation. ADC can assign ARM64 or x86_64 for the same phone and API-level request. [Hardware counter setup](thread-counters/README.md)
 
-The optional `workload` dispatch input selects a repository-relative fixture from the workflow revision for both builds. Locally, pass the same `--workload path/to/workloads.tsx` to both invocations of `prepare.py`. The driver checks the fixture digest on every launch. The default fixture shows the Harness registration and the two timing fields used by the stopping rule.
+The optional `workload` dispatch input selects a repository-relative fixture from the workflow revision for both builds. Locally, pass the same `--workload path/to/workloads.tsx` to both invocations of `prepare.py`. The driver checks the fixture digest on every launch. The default fixture shows the Harness registration and the two timing fields used by the stopping rule. Custom fixtures that send loopback requests must consume the response body after each acknowledgement so Cronet can reuse the connection.
 
 For a local run, use expendable baseline and candidate checkouts next to the prototype checkout. Preparation stages the SDK, app entry and benchmark-only Android receiver in each checkout. Set the Maven variables in the build environment and use the same Android toolchain as example CI.
 
@@ -26,6 +28,15 @@ adc run --purpose ci --form-factor phone --api-level 35 --width 720 --height 160
   python3 scripts/performance/run.py --pairs 256 --target-pp 5 --output ../performance-run \
     --baseline ../baseline ../baseline.apk --candidate ../candidate ../candidate.apk
 python3 scripts/performance/analyze.py --session ../performance-run/session.json ../performance-run/raw.jsonl
+```
+
+Use the same APKs for the fixed renderer comparison that CI runs.
+
+```sh
+adc run --purpose ci --form-factor phone --api-level 35 --width 720 --height 1600 --dpi 320 -- \
+  python3 scripts/performance/run.py --fixed --pairs 64 --suite --output ../renderer-run \
+    --baseline ../baseline ../baseline.apk --candidate ../candidate ../candidate.apk
+python3 scripts/performance/scenarios/report.py --markdown --require-non-regression ../renderer-run
 ```
 
 ## Running a fork PR with /check
@@ -79,7 +90,7 @@ The default maximum is 256 measured pairs, plus one warmup per arm. The runner e
 
 A two-sided order-statistic interval uses the binomial sign distribution. The total error budget is 5% per lease across the two primary metrics and all planned looks (Bonferroni). The rule assumes independent blocks with a common median effect within the lease. Both endpoints must be within the requested number of percentage points of the estimate for both timings before the run may stop early. At the cap the run reports any remaining uncertainty. Serial correlation, device drift and differences between host days limit transfer of an interval to future leases. [Median confidence limits](https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/mediancl.htm) · [Simultaneous confidence intervals](https://online.stat.psu.edu/stat505/Lesson05)
 
-The practical comparison band is ±5%. An interval wholly above +5% signals a regression, wholly below −5% signals an improvement, and wholly inside the band supports practical equivalence. Crossing a boundary leaves that decision open even if the estimate is precise. SDK CPU and PSS are secondary observations. The job publishes the result in the GitHub summary and writes per-launch JSON, SDK data and checkpoint decisions to the private CI bucket. Performance classifications are advisory. Build errors, failed Harness tests and incomplete sessions fail the job.
+The practical comparison band is ±5%. An interval wholly above +5% signals a regression, wholly below −5% signals an improvement, and wholly inside the band supports practical equivalence. Crossing a boundary leaves that decision open even if the estimate is precise. SDK CPU and PSS are secondary observations. The job publishes the result in the GitHub summary and writes per-launch JSON, SDK data and checkpoint decisions to the private CI bucket. The adaptive two-timing calibration is advisory. The renderer suite uses the fixed-endpoint PR decision described above. Build errors, failed Harness tests and incomplete sessions fail the job.
 
 ## ADC Release calibration
 
