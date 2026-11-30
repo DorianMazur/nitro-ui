@@ -37,6 +37,23 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
+def describe_apks(builds):
+    arms = {}
+    for variant in VARIANTS:
+        root, apk = builds[variant]
+        fixture = root / WORKLOAD
+        arms[variant] = {
+            "applicationId": f"com.margelo.reactnitro.example.{variant}",
+            "ref": output(["git", "-C", root, "rev-parse", "HEAD"]),
+            "apkSha256": sha256(apk),
+            "fixtureSha256": sha256(fixture),
+        }
+    same_workload = arms["baseline"]["fixtureSha256"] == arms["candidate"]["fixtureSha256"]
+    if not same_workload:
+        raise ValueError("The baseline and candidate must embed the same workload source")
+    return arms
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for variant in VARIANTS:
@@ -60,39 +77,37 @@ def main():
             parser.error(str(error))
     serial = os.environ["ANDROID_SERIAL"]
     lease = os.environ["ADC_LEASE_ID"]
-    adb = ["adb", "-s", serial]
-    arms = {}
-    for variant in VARIANTS:
-        root, apk = getattr(args, variant)
-        fixture = root / WORKLOAD
-        arms[variant] = {
-            "applicationId": f"com.margelo.reactnitro.example.{variant}",
-            "ref": output(["git", "-C", root, "rev-parse", "HEAD"]),
-            "apkSha256": sha256(apk),
-            "fixtureSha256": sha256(fixture),
-            "readPasses": args.candidate_read_passes if variant == "candidate" else 128,
-        }
-    same_workload = arms["baseline"]["fixtureSha256"] == arms["candidate"]["fixtureSha256"]
-    if not same_workload:
-        parser.error("The baseline and candidate must embed the same workload source")
-
-    args.output.mkdir(parents=True, exist_ok=False)
+    builds = {variant: getattr(args, variant) for variant in VARIANTS}
+    try:
+        arms = describe_apks(builds)
+    except ValueError as error:
+        parser.error(str(error))
+    for variant, arm in arms.items():
+        arm["readPasses"] = args.candidate_read_passes if variant == "candidate" else 128
     leases = json.loads(output(["adc", "leases"]))["leases"]
     device = next(item["device_id"] for item in leases if item["id"] == lease)
+    apks = {variant: apk for variant, (_, apk) in builds.items()}
+    run_experiment(arms, apks, serial=serial, session=lease, device=device, directory=args.output, first=args.first,
+                   max_pairs=args.pairs, adaptive=not args.fixed, plan=plan, launcher=["bun", HERE / "launch.ts"])
+
+
+def run_experiment(arms, apks, *, serial, session, device, directory, first, max_pairs, adaptive, plan, launcher):
+    adb = ["adb", "-s", serial]
+    directory.mkdir(parents=True, exist_ok=False)
     props = ("ro.build.fingerprint", "ro.product.cpu.abi", "ro.product.model", "ro.hardware", "ro.build.version.sdk")
     metadata = {
-        "started": now(), "lease": lease, "deviceId": device,
+        "started": now(), "lease": session, "deviceId": device,
         "properties": {key: output([*adb, "shell", "getprop", key]) for key in props},
         "cpusOnline": output([*adb, "shell", "cat", "/sys/devices/system/cpu/online"]),
-        "pairs": args.pairs, "first": args.first, "positiveControl": args.candidate_read_passes != 128,
-        "buildType": "release", "adaptive": not args.fixed,
+        "pairs": max_pairs, "first": first, "positiveControl": arms["candidate"]["readPasses"] != 128,
+        "buildType": "release", "adaptive": adaptive,
         "precisionPlan": plan.as_dict() if plan else None, "precisionLooks": [],
         "arms": arms,
     }
-    write_json(args.output / "session.json", metadata)
+    write_json(directory / "session.json", metadata)
 
     for variant in VARIANTS:
-        _, apk = getattr(args, variant)
+        apk = apks[variant]
         install(adb, apk)
         package = arms[variant]["applicationId"]
         path = output([*adb, "shell", "pm", "path", package])
@@ -106,18 +121,18 @@ def main():
         if cleared != "Success":
             raise ValueError(f"Could not clear {package} before warmup: {cleared}")
 
-    first = VARIANTS if args.first == "baseline" else VARIANTS[::-1]
-    raw_path = args.output / "raw.jsonl"
+    first_order = VARIANTS if first == "baseline" else VARIANTS[::-1]
+    raw_path = directory / "raw.jsonl"
     with raw_path.open("x") as raw:
-        for pair in range(args.pairs + 1):
+        for pair in range(max_pairs + 1):
             # Pair zero warms both arms. Reverse the order for each subsequent pair.
-            order = first if pair % 2 else first[::-1]
+            order = first_order if pair % 2 else first_order[::-1]
             for position, variant in enumerate(order, start=1):
                 package = arms[variant]["applicationId"]
                 name = f"pair-{pair:02d}-{position}-{variant}" if pair else f"warmup-{variant}"
-                result_file = args.output / f"{name}.json"
+                result_file = directory / f"{name}.json"
                 passes = arms[variant]["readPasses"]
-                command = ["bun", HERE / "launch.ts", serial, package, result_file.resolve(), str(passes)]
+                command = [*launcher, serial, package, result_file.resolve(), str(passes)]
                 started = now()
                 print(f"{started} {name}", flush=True)
                 try:
@@ -129,7 +144,7 @@ def main():
                     raise ValueError(f"{name} ran a different workload from the planned one")
                 if pair:
                     row = {
-                        "session": lease, "pair": pair, "position": position, "variant": variant,
+                        "session": session, "pair": pair, "position": position, "variant": variant,
                         "started": started, "finished": now(), "metrics": result["metrics"],
                     }
                     raw.write(json.dumps(row, allow_nan=False) + "\n")
@@ -137,13 +152,13 @@ def main():
             if plan is not None and pair in plan.looks:
                 decision = evaluate_precision(raw_path, plan)
                 metadata["precisionLooks"].append(decision)
-                write_json(args.output / "session.json", metadata)
+                write_json(directory / "session.json", metadata)
                 print(f"After {pair} pairs: {decision['reason']}", flush=True)
                 if metadata["adaptive"] and decision["stop"]:
                     break
     metadata["completedPairs"] = pair
     metadata["finished"] = now()
-    write_json(args.output / "session.json", metadata)
+    write_json(directory / "session.json", metadata)
 
 
 if __name__ == "__main__":

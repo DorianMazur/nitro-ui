@@ -1,0 +1,17 @@
+version: 0.1
+android_test_host: amazon_linux_2023
+
+phases:
+  install:
+    commands:
+      - devicefarm-cli use python 3.12
+      - cd "$DEVICEFARM_TEST_PACKAGE_PATH"
+      - python3 -m venv /tmp/nitro-performance-venv
+      - /tmp/nitro-performance-venv/bin/python -m pip install --no-index --find-links=wheelhouse -r requirements.txt
+      - chmod +x launch
+  test:
+    commands:
+      - cd "$DEVICEFARM_TEST_PACKAGE_PATH"
+      - /tmp/nitro-performance-venv/bin/python -m pytest -s --junitxml="$DEVICEFARM_LOG_DIR/performance-junit.xml" tests/test_performance.py
+artifacts:
+  - $DEVICEFARM_LOG_DIR

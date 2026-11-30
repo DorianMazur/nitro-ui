@@ -26,6 +26,33 @@ adc run --purpose ci --form-factor phone --api-level 35 --width 720 --height 160
 python3 scripts/performance/analyze.py --session ../performance-run/session.json ../performance-run/raw.jsonl
 ```
 
+## AWS Device Farm physical calibration
+
+Build both package IDs from the same Git revision with the Release steps above. The physical calibration runs A/A first and then increases candidate MMKV read passes from 128 to 141. Each comparison gets its own warmups and stopping decisions on the same phone. The test package contains both signed APKs, the compiled Linux launcher and the Python wheels for an offline test host.
+
+```sh
+python3 scripts/performance/pack_devicefarm.py \
+  --baseline ../baseline ../baseline.apk --candidate ../candidate ../candidate.apk \
+  --output ../paired-tests.zip
+```
+
+The package records Git refs, fixture and APK hashes, and the checkpoint schedule from `devicefarm/study.json`. Supply `--study path/to/study.json` to use a different registered calibration. A supplied `apkSHA256` pins both artifacts before packaging.
+
+Upload the baseline APK as `ANDROID_APP`, `paired-tests.zip` as `APPIUM_PYTHON_TEST_PACKAGE`, and `devicefarm/test-spec.yml` as `APPIUM_PYTHON_TEST_SPEC` in one Oregon Device Farm project. Set the three upload ARNs below after their status is `SUCCEEDED`. Set `PROJECT_ARN` to the project and `DEVICE_ARN` to one physical ARM64 Android handset, preferably Android 15 for comparison with ADC. The following command schedules one job on an existing unmetered Android automated-testing slot. [AWS upload instructions](https://docs.aws.amazon.com/devicefarm/latest/developerguide/how-to-create-test-run.html) · [AWS device slots](https://docs.aws.amazon.com/devicefarm/latest/developerguide/how-to-purchase-device-slots.html)
+
+```sh
+export AWS_REGION=us-west-2
+settings=$(aws devicefarm get-account-settings --output json) &&
+  jq -e '.accountSettings.unmeteredDevices.ANDROID > 0' <<<"$settings" >/dev/null &&
+  aws devicefarm schedule-run --project-arn "$PROJECT_ARN" --app-arn "$APP_ARN" \
+    --device-selection-configuration "maxDevices=1,filters=[{attribute=ARN,operator=EQUALS,values=[$DEVICE_ARN]}]" \
+    --test "type=APPIUM_PYTHON,testPackageArn=$TEST_PACKAGE_ARN,testSpecArn=$TEST_SPEC_ARN" \
+    --configuration billingMethod=UNMETERED \
+    --execution-configuration jobTimeoutMinutes=120,videoCapture=false,skipAppResign=true
+```
+
+Download the job's customer artifacts. Under `performance/`, `device.json` records the AWS job and physical device identity, and `aa.zip` and `control.zip` contain each comparison's raw timings, SDK sessions and report. Each test archives its available files when it exits, including after a failed launch.
+
 ## Measurements
 
 Both package IDs stay installed on one leased VM. The driver checks the installed APK hashes, clears both packages, warms up each arm and starts a fresh process for every measurement. Each adjacent pair of launches alternates AB, BA. The default sustained workload times 262,144 MMKV reads and 96 React commits updating 48 rows on the device. React timing ends at commit. Display presentation is a different measurement.
