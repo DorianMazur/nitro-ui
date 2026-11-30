@@ -47,4 +47,6 @@ pan.onPan = (recognizer) => {
 }
 ```
 
+`LongPressGestureRecognizer` takes the same flag for press effects inside a scrolling list. The list scrolls with a drag that starts on the view, and the press is cancelled once scrolling starts, so the drag doesn't end as a press.
+
 For a press effect that returns to its starting scale on both release and cancellation, see [Animations](/docs/animations#animate-a-press).

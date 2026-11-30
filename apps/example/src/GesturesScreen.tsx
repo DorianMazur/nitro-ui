@@ -14,7 +14,7 @@ const rows = Array.from({ length: 30 }, (_, index) => index + 1)
 
 /** A pan inside a scroll view, with `simultaneousWithScrolling` switchable to compare both behaviors. */
 export function GesturesScreen() {
-  const [simultaneous, setSimultaneous] = useState(false)
+  const [simultaneous, setSimultaneous] = useState(true)
   const [status, setStatus] = useState('Drag the box')
 
   const attachPan = useCallback((view: ViewSpec) => {
@@ -66,3 +66,4 @@ export function GesturesScreen() {
     </ScrollView>
   )
 }
+

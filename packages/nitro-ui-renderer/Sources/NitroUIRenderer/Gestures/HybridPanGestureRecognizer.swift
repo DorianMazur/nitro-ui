@@ -62,14 +62,3 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
   }
 }
 
-/// Lets a pan recognize together with any scroll view's own pan. It holds no state, so one instance serves every
-/// gesture, and the static reference keeps it alive while recognizers hold their delegates weakly.
-private final class ScrollingSimultaneity: NSObject, UIGestureRecognizerDelegate {
-  static let shared = ScrollingSimultaneity()
-
-  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
-                         shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-    guard let scrollView = other.view as? UIScrollView else { return false }
-    return other === scrollView.panGestureRecognizer
-  }
-}

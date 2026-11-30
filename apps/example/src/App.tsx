@@ -58,6 +58,8 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
   const gesture = useCallback((view: ViewSpec) => {
     const gesture = new LongPressGestureRecognizer();
     gesture.minimumPressDuration = 0;
+    // Dragging an item scrolls the menu instead of pressing the item.
+    gesture.simultaneousWithScrolling = true;
     gesture.onLongPress = ({ state }) => {
       if (state === GestureRecognizerState.Began) {
         const animator = view.animate(0.2, AnimationCurve.Linear, () => {
