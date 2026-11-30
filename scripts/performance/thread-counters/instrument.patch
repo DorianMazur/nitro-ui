@@ -1,0 +1,67 @@
+--- a/packages/react-nitro-runtime/android/src/main/cpp/AndroidRuntime.cpp
++++ b/packages/react-nitro-runtime/android/src/main/cpp/AndroidRuntime.cpp
+@@ -1,4 +1,5 @@
+ #include "AndroidRuntime.hpp"
++#include "BenchmarkThreadCounters.hpp"
+ #include "MappedFileBuffer.hpp"
+ #include <NitroModules/InstallNitro.hpp>
+ #include <ReactNitroLayout/InstallHermesBindings.hpp>
+@@ -24,6 +25,7 @@
+   _dispatcher = std::make_shared<AndroidDispatcher>(*_runtime);
+   try {
+     _dispatcher->withJSEntry(*_runtime, [&] {
++      react_nitro_benchmark::install(*_runtime);
+       layout::installHermesBindings(*_runtime);
+       install(*_runtime, _dispatcher);
+       networking::WebSocketRuntime::install(_dispatcher);
+--- a/apps/example/src/performance/workloads.tsx
++++ b/apps/example/src/performance/workloads.tsx
+@@ -2,6 +2,18 @@
+ import { expect, it, render } from 'react-nitro-harness'
+ import { MMKV } from 'react-nitro-mmkv'
+ import { Text, View } from 'react-nitro-renderer'
++
++declare global {
++  function __nitroStartBenchmarkCounters(): void
++  function __nitroEndBenchmarkCounters(): {
++    cycles: number
++    instructions: number
++    enabledNs: number
++    runningNs: number
++    threadCpuMs: number
++    tid: number
++  }
++}
+
+ const rows = Array.from({ length: 48 }, (_, index) => index)
+ const keys = Array.from({ length: 256 }, (_, index) => `item-${index}`)
+@@ -43,6 +55,7 @@
+     await post('/before', { nonce: nonce, requestedAt: requestedAt })
+     const startedAt = Date.now()
+     const totalPasses = readPasses * 8
++    __nitroStartBenchmarkCounters()
+     const readStart = performance.now()
+     let checksum = 0
+     for (let pass = 0; pass < totalPasses; pass++) {
+@@ -53,17 +66,21 @@
+       }
+     }
+     const mmkvReadMs = performance.now() - readStart
++    const mmkvCounters = __nitroEndBenchmarkCounters()
+     const expected = totalPasses * keys.length * (keys.length - 1) / 2
+     expect(checksum).toBe(expected)
+
++    __nitroStartBenchmarkCounters()
+     const renderStart = performance.now()
+     for (let revision = 1; revision <= 96; revision++) {
+       await tree.rerender(<Rows revision={revision} />)
+     }
+     const renderUpdateMs = performance.now() - renderStart
++    const renderCounters = __nitroEndBenchmarkCounters()
+     const endedAt = Date.now()
+     PerformanceAnalytics.flushNow()
+     await post('/result', {
++      mmkvCounters: mmkvCounters, renderCounters: renderCounters,
+       nonce: nonce, startedAt: startedAt, endedAt: endedAt, mmkvReadMs: mmkvReadMs, renderUpdateMs: renderUpdateMs,
+     })
+   }, 60_000)

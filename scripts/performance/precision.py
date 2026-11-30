@@ -156,6 +156,38 @@ def compare_margin(value, margin):
     return 0
 
 
+def metric_interval(samples, name, comparisons, equivalence_pp):
+    if name not in samples[0][1]["baseline"]:
+        raise ValueError(f"missing primary metric {name}")
+    relative, changes = metric_changes(samples, name)
+    if not relative:
+        raise ValueError(f"relative precision requires strictly positive values for {name}")
+    blocks = balanced_blocks(changes)
+    estimate = statistics.median(blocks)
+    interval = median_interval(blocks, comparisons)
+    change = 100 * math.expm1(estimate)
+    low = None
+    high = None
+    radius = None
+    classification = "inconclusive"
+    if interval is not None:
+        low = 100 * math.expm1(interval[0])
+        high = 100 * math.expm1(interval[1])
+        radius = max(change - low, high - change)
+        low_side = compare_margin(low, equivalence_pp)
+        high_side = compare_margin(high, equivalence_pp)
+        if low_side > 0:
+            classification = "regression"
+        elif high_side < 0:
+            classification = "improvement"
+        elif low_side == 0 and high_side == 0:
+            classification = "equivalent"
+    return {
+        "changePct": change, "lowerPct": low, "upperPct": high,
+        "radiusPp": radius, "classification": classification,
+    }
+
+
 def evaluate_samples(samples, plan):
     count = len(samples)
     if count not in plan.looks:
@@ -163,35 +195,7 @@ def evaluate_samples(samples, plan):
     comparisons = len(plan.looks) * len(PRIMARY_METRICS)
     results = {}
     for name in PRIMARY_METRICS:
-        if name not in samples[0][1]["baseline"]:
-            raise ValueError(f"missing primary metric {name}")
-        relative, changes = metric_changes(samples, name)
-        if not relative:
-            raise ValueError(f"relative precision requires strictly positive values for {name}")
-        blocks = balanced_blocks(changes)
-        estimate = statistics.median(blocks)
-        interval = median_interval(blocks, comparisons)
-        change = 100 * math.expm1(estimate)
-        low = None
-        high = None
-        radius = None
-        classification = "inconclusive"
-        if interval is not None:
-            low = 100 * math.expm1(interval[0])
-            high = 100 * math.expm1(interval[1])
-            radius = max(change - low, high - change)
-            low_side = compare_margin(low, plan.equivalence_pp)
-            high_side = compare_margin(high, plan.equivalence_pp)
-            if low_side > 0:
-                classification = "regression"
-            elif high_side < 0:
-                classification = "improvement"
-            elif low_side == 0 and high_side == 0:
-                classification = "equivalent"
-        results[name] = {
-            "changePct": change, "lowerPct": low, "upperPct": high,
-            "radiusPp": radius, "classification": classification,
-        }
+        results[name] = metric_interval(samples, name, comparisons, plan.equivalence_pp)
 
     precise = all(metric["radiusPp"] is not None and metric["radiusPp"] <= plan.target_pp
                   for metric in results.values())

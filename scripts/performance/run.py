@@ -7,6 +7,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
+from zipfile import ZipFile
 
 from install import install
 from precision import DEFAULT_MAX_PAIRS, PrecisionPlan, evaluate_precision
@@ -105,6 +106,14 @@ def run_experiment(arms, apks, *, serial, session, device, directory, first, max
         "arms": arms,
     }
     write_json(directory / "session.json", metadata)
+
+    device_abi = metadata["properties"]["ro.product.cpu.abi"]
+    for variant, apk in apks.items():
+        with ZipFile(apk) as archive:
+            app_abis = {entry.split("/")[1] for entry in archive.namelist()
+                        if entry.startswith("lib/") and entry.endswith(".so")}
+        if device_abi not in app_abis:
+            raise ValueError(f"{variant} provides {sorted(app_abis)}, device {device} has native ABI {device_abi}")
 
     for variant in VARIANTS:
         apk = apks[variant]

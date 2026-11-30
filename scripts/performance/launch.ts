@@ -8,9 +8,21 @@ const [serial, applicationId, output, readPasses = 128] = argsSchema.parse(proce
 const nonce = crypto.randomUUID()
 const base = z.object({ nonce: z.literal(nonce) })
 const beforeSchema = base.extend({ requestedAt: z.number() })
-const timingSchema = base.extend({
+const counterSchema = z.object({
+  cycles: z.number().int().positive(),
+  instructions: z.number().int().positive(),
+  enabledNs: z.number().int().positive(),
+  runningNs: z.number().int().positive(),
+  threadCpuMs: z.number().positive(),
+  tid: z.number().int().positive(),
+}).refine((counter) => counter.runningNs <= counter.enabledNs, 'Invalid PMU scheduling times')
+const timingFields = base.extend({
   startedAt: z.number(), endedAt: z.number(), mmkvReadMs: z.number().positive(), renderUpdateMs: z.number().positive(),
 })
+const timingSchema = z.union([
+  timingFields.extend({ mmkvCounters: counterSchema, renderCounters: counterSchema }),
+  timingFields.extend({ mmkvCounters: z.undefined().optional(), renderCounters: z.undefined().optional() }),
+])
 const errorSchema = z.object({ message: z.string(), stack: z.string() })
 const completedSchema = base.extend({
   tests: z.array(z.object({ status: z.string(), errors: z.array(errorSchema), path: z.array(z.string()), duration: z.number() })),
@@ -69,10 +81,29 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   const end = z.number().positive().parse(after.cpu.metrics.cpuTotalTimeMs)
   const processCpuMs = end - start
   if (processCpuMs <= 0) throw new Error('SDK process CPU counter did not advance')
+  const mmkv = timings.mmkvCounters
+  const render = timings.renderCounters
+  const metrics = {
+    mmkvReadMs: timings.mmkvReadMs,
+    renderUpdateMs: timings.renderUpdateMs,
+    processCpuMs: processCpuMs,
+    processPssBytes: processPssBytes,
+  }
+  const window = { startedAt: timings.startedAt, endedAt: timings.endedAt, sdkStartedAt: before.cpu.timestamp, sdkEndedAt: after.cpu.timestamp }
+  const readings = { metrics: metrics, window: window, sdk: after.sdk }
+  if (mmkv === undefined || render === undefined) return readings
   return {
-    metrics: { mmkvReadMs: timings.mmkvReadMs, renderUpdateMs: timings.renderUpdateMs, processCpuMs: processCpuMs, processPssBytes: processPssBytes },
-    window: { startedAt: timings.startedAt, endedAt: timings.endedAt, sdkStartedAt: before.cpu.timestamp, sdkEndedAt: after.cpu.timestamp },
-    sdk: after.sdk,
+    ...readings,
+    counters: { mmkv: mmkv, render: render },
+    metrics: {
+      ...metrics,
+      mmkvCycles: mmkv.cycles,
+      mmkvInstructions: mmkv.instructions,
+      mmkvThreadCpuMs: mmkv.threadCpuMs,
+      renderCycles: render.cycles,
+      renderInstructions: render.instructions,
+      renderThreadCpuMs: render.threadCpuMs,
+    },
   }
 }
 

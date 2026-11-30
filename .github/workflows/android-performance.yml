@@ -12,12 +12,16 @@ on:
       workload:
         description: Repository-relative Harness workload to embed in both apps
         default: scripts/performance/workloads.tsx
+      thread_counters:
+        description: Measure hardware counters for the standard fixture at a fixed 64 pairs
+        type: boolean
+        default: false
       pairs:
-        description: Maximum measured pairs on the same device (even, at least 20)
+        description: Maximum pairs for adaptive timing (even, at least 20)
         default: '256'
         required: true
       precision:
-        description: Required precision for both timing effects in percentage points
+        description: Required precision for adaptive timing in percentage points
         default: '5'
         required: true
   pull_request:
@@ -35,6 +39,7 @@ jobs:
       CXX: clang++
       CMAKE_BUILD_PARALLEL_LEVEL: 2
       PAIRS: ${{ inputs.pairs || '256' }}
+      THREAD_COUNTERS: ${{ inputs.thread_counters && 'true' || 'false' }}
       TARGET_PP: ${{ inputs.precision || '5' }}
       WORKLOAD: ${{ inputs.workload || 'scripts/performance/workloads.tsx' }}
     steps:
@@ -81,8 +86,12 @@ jobs:
           PERF_MAVEN_TOKEN: ${{ secrets.PERF_MAVEN_TOKEN }}
         run: |
           (cd experiment && bun install --frozen-lockfile --ignore-scripts)
+          set -- --workload "experiment/$WORKLOAD"
+          if [ "$THREAD_COUNTERS" = true ]; then
+            set -- "$@" --thread-counters
+          fi
           for arm in baseline candidate; do
-            python3 experiment/scripts/performance/prepare.py "$arm" "$arm" --workload "experiment/$WORKLOAD"
+            python3 experiment/scripts/performance/prepare.py "$arm" "$arm" "$@"
             (cd "$arm" && bun install && cd apps/example && bun run android --release --build-only --abi arm64-v8a)
             metadata="$arm/apps/example/.nitro/android/apks/release.json"
             id=$(jq -er .applicationId "$metadata")
@@ -103,12 +112,20 @@ jobs:
           height: '1600'
           dpi: '320'
           command: |
-            python3 experiment/scripts/performance/run.py --pairs "$PAIRS" --target-pp "$TARGET_PP" \
+            set -- --pairs "$PAIRS" --target-pp "$TARGET_PP"
+            if [ "$THREAD_COUNTERS" = true ]; then
+              set -- --pairs 64 --fixed
+            fi
+            python3 experiment/scripts/performance/run.py "$@" \
               --baseline baseline baseline.apk --candidate candidate candidate.apk --output experiment/results
 
       - name: Summarize paired changes
         run: |
-          python3 experiment/scripts/performance/analyze.py --session experiment/results/session.json experiment/results/raw.jsonl > experiment/results/report.md
+          if [ "$THREAD_COUNTERS" = true ]; then
+            python3 experiment/scripts/performance/thread-counters/analyze_fixed.py --markdown experiment/results > experiment/results/report.md
+          else
+            python3 experiment/scripts/performance/analyze.py --session experiment/results/session.json experiment/results/raw.jsonl > experiment/results/report.md
+          fi
           cat experiment/results/report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save readings and SDK sessions to CI storage
