@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
@@ -38,14 +39,21 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
-def describe_apks(builds):
+def describe_apks(builds, staged_fixture=None):
     arms = {}
     for variant in VARIANTS:
         root, apk = builds[variant]
-        fixture = root / WORKLOAD
+        if staged_fixture is None:
+            fixture = root / WORKLOAD
+            revision = output(["git", "-C", root, "rev-parse", "HEAD"])
+        else:
+            fixture = staged_fixture
+            revision = str(root)
+            if not re.fullmatch(r"[a-f0-9]{40}", revision):
+                raise ValueError(f"Expected the immutable {variant} commit SHA for a prebuilt APK")
         arms[variant] = {
             "applicationId": f"com.margelo.reactnitro.example.{variant}",
-            "ref": output(["git", "-C", root, "rev-parse", "HEAD"]),
+            "ref": revision,
             "apkSha256": sha256(apk),
             "fixtureSha256": sha256(fixture),
         }
@@ -58,7 +66,8 @@ def describe_apks(builds):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for variant in VARIANTS:
-        parser.add_argument(f"--{variant}", required=True, nargs=2, type=Path, metavar=("CHECKOUT", "APK"))
+        parser.add_argument(f"--{variant}", required=True, nargs=2, type=Path, metavar=("CHECKOUT_OR_SHA", "APK"))
+    parser.add_argument("--staged-fixture", type=Path, help="Trusted fixture for prebuilt APKs, with a commit SHA per arm")
     parser.add_argument("--pairs", type=int, default=DEFAULT_MAX_PAIRS, help="Maximum number of measured pairs")
     parser.add_argument("--target-pp", type=float, default=5.0, help="Precision target in percentage points")
     parser.add_argument("--thread-counters", action="store_true", help="Open PerfKit thread windows in each workload")
@@ -81,7 +90,7 @@ def main():
     lease = os.environ["ADC_LEASE_ID"]
     builds = {variant: getattr(args, variant) for variant in VARIANTS}
     try:
-        arms = describe_apks(builds)
+        arms = describe_apks(builds, args.staged_fixture)
     except ValueError as error:
         parser.error(str(error))
     for variant, arm in arms.items():

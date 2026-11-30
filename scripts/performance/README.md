@@ -28,6 +28,14 @@ adc run --purpose ci --form-factor phone --api-level 35 --width 720 --height 160
 python3 scripts/performance/analyze.py --session ../performance-run/session.json ../performance-run/raw.jsonl
 ```
 
+## Running a fork PR with /check
+
+A maintainer with repository write access can comment `/check <full commit SHA>` on an open fork PR after reviewing that revision. A bare `/check` uses the commenter's latest approved review if it matches the current head. A push between review and authorization requires a new approval or command. The workflow receives comments after it lands on the default branch. The `ADC /check` status on the reviewed SHA links to the run summary and downloadable readings. A successful run means the comparison completed. Read the intervals before merging.
+
+The upstream workflow pins the base and head from GitHub. A trusted job downloads the published PerfKit Maven artifacts with the same package reader as the internal benchmark. Each arm builds in its own disposable GitHub-hosted VM. The isolated build container sees the source, Android toolchain and dependency files, with public network access for package downloads. Git submodules resolve inside the container. Host credentials, Actions runtime files, Docker sockets, shared caches and private network services are outside the build. The host exports one size-limited regular APK, verifies its package and application UID, and signs each arm with a fresh key. A fresh trusted runner executes the upstream driver against those APKs on ADC. Fork code controls its own Android process and can misrepresent its timings. Review the code and benchmark behavior before treating results as evidence.
+
+This private repository disables ordinary workflows from fork PRs in Actions settings. Keep that setting while other workflows run on persistent self-hosted machines. Before making the repository public, restrict the runner groups to trusted workflow refs or move fork builds to isolated hosted runners. A condition inside a fork-editable workflow cannot enforce that runner policy. [GitHub Actions security guidance](https://docs.github.com/en/actions/reference/security/secure-use)
+
 ## AWS Device Farm physical calibration
 
 Build both package IDs from the same Git revision with the Release steps above. The physical calibration runs A/A first and then increases candidate MMKV read passes from 128 to 141. Each comparison gets its own warmups and stopping decisions on the same phone. The test package contains both signed APKs, the compiled Linux launcher and the Python wheels for an offline test host.

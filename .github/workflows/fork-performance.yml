@@ -1,0 +1,181 @@
+name: Fork performance check
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  authorize:
+    if: github.event.issue.pull_request && (github.event.comment.body == '/check' || startsWith(github.event.comment.body, '/check '))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    outputs:
+      base: ${{ steps.request.outputs.base }}
+      head: ${{ steps.request.outputs.head }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: request
+        name: Resolve the authorized fork revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/performance/fork/authorize.py
+      - name: Mark the reviewed commit pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.request.outputs.head }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state=pending \
+            -f context='ADC /check' -f description='Building the reviewed APKs' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - name: Fetch published PerfKit dependencies
+        env:
+          PERF_MAVEN_USER: ${{ secrets.PERF_MAVEN_USER }}
+          PERF_MAVEN_TOKEN: ${{ secrets.PERF_MAVEN_TOKEN }}
+        run: bash scripts/performance/fork/prefetch.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fork-check-maven
+          path: ${{ runner.temp }}/maven
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  build:
+    needs: authorize
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        arm: [baseline, candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: trusted
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: source
+          ref: ${{ matrix.arm == 'baseline' && needs.authorize.outputs.base || needs.authorize.outputs.head }}
+          persist-credentials: false
+          submodules: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: fork-check-maven
+          path: maven
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - name: Prepare Android tooling
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;3.22.1' platform-tools
+      - name: Build the Release APK in an isolated container
+        env:
+          ARM: ${{ matrix.arm }}
+        run: bash trusted/scripts/performance/fork/build.sh "$ARM"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fork-check-${{ matrix.arm }}-apk
+          path: ${{ runner.temp }}/${{ matrix.arm }}.apk
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 1
+
+  compare:
+    needs: [authorize, build]
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BASE_SHA: ${{ needs.authorize.outputs.base }}
+      HEAD_SHA: ${{ needs.authorize.outputs.head }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: fork-check-*-apk
+          merge-multiple: true
+          path: apks
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - name: Install trusted driver dependencies
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - uses: margelo/adc@09956980c08fe6790198c721fc0a9da500778407 # v0.5.1
+        with:
+          api-key: ${{ secrets.ADC_API_KEY }}
+          name: /check PR ${{ github.event.issue.number }} ${{ github.run_id }}
+          form-factor: phone
+          api-level: '35'
+          width: '720'
+          height: '1600'
+          dpi: '320'
+          command: |
+            marker=$(cat /proc/sys/kernel/random/uuid)
+            printf '::stop-commands::%s\n' "$marker"
+            trap 'printf "::%s::\n" "$marker"' EXIT
+            python3 scripts/performance/run.py --staged-fixture scripts/performance/workloads.tsx \
+              --baseline "$BASE_SHA" apks/baseline.apk --candidate "$HEAD_SHA" apks/candidate.apk \
+              --pairs 64 --fixed --thread-counters --output results
+      - name: Report the paired changes
+        run: |
+          printf 'Base %s · candidate %s\n\n' "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/performance/thread-counters/analyze_fixed.py --markdown results > results/report.md
+          cat results/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() && hashFiles('results/session.json') != '' }}
+        with:
+          name: fork-check-readings
+          path: results
+          overwrite: true
+          retention-days: 7
+
+  status:
+    needs: [authorize, build, compare]
+    if: always() && needs.authorize.outputs.head != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: Publish the result on the reviewed commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ needs.authorize.outputs.base }}
+          HEAD_SHA: ${{ needs.authorize.outputs.head }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          OUTCOME: ${{ needs.compare.result }}
+        run: |
+          state=failure
+          description='Build or ADC measurements did not finish successfully'
+          if [ "$OUTCOME" = success ]; then
+            pull=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+            if jq -e --arg base "$BASE_SHA" --arg head "$HEAD_SHA" \
+              '.state == "open" and .base.sha == $base and .head.sha == $head' <<< "$pull" >/dev/null; then
+              state=success
+              description='Measurements complete; see intervals in the run summary'
+            else
+              state=error
+              description='PR revisions changed; review and request a new check'
+            fi
+          fi
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state="$state" \
+            -f context='ADC /check' -f description="$description" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

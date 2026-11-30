@@ -14,17 +14,20 @@ dependencyResolutionManagement.repositories {
   exclusiveContent {
     forRepository {
       maven {
-        url = uri("https://maven.pkg.github.com/callstackincubator/performance-analytics")
-        credentials {
-          username = providers.environmentVariable("PERF_MAVEN_USER").get()
-          password = providers.environmentVariable("PERF_MAVEN_TOKEN").get()
-        }
+MAVEN_SOURCE
       }
     }
     filter { includeGroup("com.callstack") }
   }
 }
 """
+
+GITHUB_PACKAGES = """        url = uri("https://maven.pkg.github.com/callstackincubator/performance-analytics")
+        credentials {
+          username = providers.environmentVariable("PERF_MAVEN_USER").get()
+          password = providers.environmentVariable("PERF_MAVEN_TOKEN").get()
+        }"""
+
 
 APP_ID = """
 android.defaultConfig {
@@ -51,6 +54,8 @@ parser.add_argument("checkout", type=Path)
 parser.add_argument("arm", choices=("baseline", "candidate"))
 parser.add_argument("--workload", type=Path, default=default_workload,
                     help="Harness workload to embed in both APKs")
+parser.add_argument("--local-maven", type=Path, help="Read the PerfKit artifacts from an offline Maven repository")
+parser.add_argument("--sdk-version", action="version", version=SDK_VERSION)
 args = parser.parse_args()
 
 checkout = args.checkout.resolve()
@@ -59,7 +64,12 @@ package = app / "package.json"
 manifest = json.loads(package.read_text())
 manifest["dependencies"]["@callstack/performance-analytics-react-nitro"] = SDK_VERSION
 package.write_text(json.dumps(manifest, indent=2) + "\n")
-append_once(app / "android/settings.gradle.kts", MAVEN_REPOSITORY)
+if args.local_maven:
+    local_uri = args.local_maven.resolve().as_uri()
+    maven_source = f'        url = uri("{local_uri}")'
+else:
+    maven_source = GITHUB_PACKAGES
+append_once(app / "android/settings.gradle.kts", MAVEN_REPOSITORY.replace("MAVEN_SOURCE", maven_source))
 append_once(app / "android/app/build.gradle.kts", APP_ID.replace("SDK_VERSION", SDK_VERSION))
 stage = app / ".nitro/performance"
 stage.mkdir(parents=True, exist_ok=True)
