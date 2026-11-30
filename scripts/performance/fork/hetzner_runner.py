@@ -223,25 +223,41 @@ def collect_apk(ssh, output):
     print(f"Signed APK SHA-256 {digest}", flush=True)
 
 
+def dispatched_run(actions, run_id):
+    # A successful dispatch can return its immutable ID before the run GET is available.
+    deadline = time.monotonic() + 120
+    path = f"/actions/runs/{run_id}"
+    while True:
+        run = actions.request("GET", path, missing_ok=True)
+        if run is not None:
+            return run
+        wait(deadline, 3)
+
+
 def verify_job(actions, run_id, runner_id, name, branch, deadline, listener):
     path = f"/actions/runs/{run_id}"
+    run = dispatched_run(actions, run_id)
     disconnected = None
-    while True:
-        run = actions.request("GET", path)
-        if run["status"] == "completed":
-            break
+    while run["status"] != "completed":
         if listener.poll() is not None:
             if disconnected is None:
                 disconnected = time.monotonic()
             elif time.monotonic() > disconnected + 60:
                 raise RuntimeError("Worker disconnected before GitHub recorded completion")
         wait(deadline, 15)
+        run = actions.request("GET", path)
     # The ID comes from dispatch. GitHub can still be populating metadata on the first poll.
     if run["event"] != "workflow_dispatch" or run["head_branch"] != branch or run["display_title"] != "Fork worker " + name:
         raise RuntimeError("Unexpected worker workflow identity")
     if run["conclusion"] != "success":
         raise RuntimeError(f"Worker workflow {run_id} finished with {run['conclusion']}")
-    jobs = actions.request("GET", path + "/jobs")["jobs"]
+    jobs_deadline = min(deadline, time.monotonic() + 120)
+    while True:
+        page = actions.request("GET", path + "/jobs", missing_ok=True)
+        jobs = page["jobs"] if page else []
+        if jobs and all(job.get("conclusion") is not None for job in jobs):
+            break
+        wait(jobs_deadline, 3)
     if len(jobs) != 1 or jobs[0]["name"] != "build" or jobs[0]["conclusion"] != "success":
         raise RuntimeError("Expected exactly one successful worker build")
     if jobs[0]["runner_id"] != runner_id or jobs[0]["runner_name"] != name:
@@ -250,8 +266,8 @@ def verify_job(actions, run_id, runner_id, name, branch, deadline, listener):
 
 def cancel_active_run(actions, run_id):
     path = f"/actions/runs/{run_id}"
-    run = actions.request("GET", path, missing_ok=True)
-    if run is None or run["status"] == "completed":
+    run = dispatched_run(actions, run_id)
+    if run["status"] == "completed":
         return
     try:
         actions.request("POST", path + "/cancel")
@@ -310,8 +326,8 @@ def build(args, cloud, admin):
                     listener.stdin.close()
                     online_deadline = time.monotonic() + 180
                     while True:
-                        status = admin.request("GET", f"/actions/runners/{runner_id}")
-                        if status["status"] == "online":
+                        status = admin.request("GET", f"/actions/runners/{runner_id}", missing_ok=True)
+                        if status is not None and status["status"] == "online":
                             break
                         if listener.poll() is not None:
                             raise RuntimeError("The one-job runner failed to start")
