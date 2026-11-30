@@ -121,6 +121,15 @@ The fixed-endpoint check ruled out the specified regression margin for 11 of its
 
 Each arm reported 3,136 scroll frames with no missed deadlines or dropped reports. The jank interval describes the median paired change on this VM during these scripted drags.
 
+A positive control on a fresh lease of the same host added a 35 ms wait for each native scroll move in the candidate's Android main thread. Both APKs embedded identical benchmark sources and Hermes bytecode. Each arm received its own temporary signing key and ran through the fork workflow's prebuilt-APK entry point. The run collected 24 pairs in 5 min 7 s of measurement, or 6 min 3 s including setup and warmups.
+
+| Primary metric | Candidate change | Simultaneous 95% interval |
+|---|---:|---:|
+| Scroll jank | +29.59 pp | [+26.53, +35.71] pp |
+| Scroll elapsed time | +10.55% | [+9.96%, +12.13%] |
+
+The candidate missed 355 of 1,176 scroll frame deadlines. The baseline missed 0 of 1,176. No frame reports were dropped. The check classified both scroll metrics as regressions and exited with status 2. These durations describe one host and the injected delay.
+
 ## Physical Android Release calibration
 
 On November 30, 2026, one Samsung Galaxy S25 Ultra (Android 15) ran both comparisons with the same APKs, workload and stopping rule as the sustained ADC runs. The times cover measured app launches. Both tests, including installation and warmup, took 2 min 27 s together. The Device Farm run took 5 min 17 s from creation to completion. [AWS Device Farm run](https://us-west-2.console.aws.amazon.com/devicefarm/home?region=us-west-2#/mobile/projects/d2b6a358-e6bb-48fb-9d4a-1a3ccfc727a4/runs/dc479bbc-74e3-4762-96a3-f6bee5c9c04b)
