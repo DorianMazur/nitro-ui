@@ -4,7 +4,7 @@ The workflow builds the example app from the PR base and head. Each APK embeds t
 
 ## Running the comparison
 
-Enable `ENABLE_ANDROID_PERFORMANCE=true` for same-repository PRs. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. The build uses `PERF_MAVEN_USER` and `PERF_MAVEN_TOKEN` with read access to the SDK's GitHub Packages, plus the existing ADC and CI S3 credentials.
+Enable `ENABLE_ANDROID_PERFORMANCE=true` for same-repository PRs. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. Gradle uses `PERF_MAVEN_USER` (GitHub username) and `PERF_MAVEN_TOKEN` (token with package read access) at build time to download `com.callstack:performance-analytics-android:0.1.0` from GitHub Packages. ADC uses its own device credential and the CI runner uses its S3 credentials to upload results. [GitHub Packages authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry)
 
 The optional `workload` dispatch input selects a repository-relative fixture from the workflow revision for both builds. Locally, pass the same `--workload path/to/workloads.tsx` to both invocations of `prepare.py`. The driver checks the fixture digest on every launch. The default fixture shows the Harness registration and the two timing fields used by the stopping rule.
 
@@ -83,3 +83,14 @@ The default uses eight times as much timed work per launch. Two subsequent adapt
 | Extra MMKV reads | 192 pairs | 12 min 50 s | +7.45% [+2.90%, +12.22%] | −0.86% [−2.35%, +0.58%] |
 
 React alone first reached the precision target at 48 pairs in both adaptive runs, about 3 min 13 s of measured launches. The positive control's MMKV interval supports a slowdown and overlaps the practical +5% threshold. Hardware scheduling, workload and testing day can change the required pair count. Keep classifications advisory when setting up a new workload. These observations describe throughput across many operations. Use a dedicated short fixture to measure a single interaction.
+
+## Physical Android Release calibration
+
+On November 30, 2026, one Samsung Galaxy S25 Ultra (Android 15) ran both comparisons with the same APKs, workload and stopping rule as the sustained ADC runs. The times cover measured app launches. Both tests, including installation and warmup, took 2 min 27 s together. The Device Farm run took 5 min 17 s from creation to completion. [AWS Device Farm run](https://us-west-2.console.aws.amazon.com/devicefarm/home?region=us-west-2#/mobile/projects/d2b6a358-e6bb-48fb-9d4a-1a3ccfc727a4/runs/dc479bbc-74e3-4762-96a3-f6bee5c9c04b)
+
+| Sustained workload | First jointly precise look | Measurement time | MMKV change and interval | React change and interval |
+|---|---:|---:|---:|---:|
+| Identical code | 32 pairs | 1 min 21 s | +0.16% [−3.76%, +3.89%] | +0.34% [−0.82%, +1.36%] |
+| Extra MMKV reads | 20 pairs | 51 s | +9.10% [+7.58%, +13.12%] | +0.36% [−1.80%, +1.71%] |
+
+On the phone, the positive control's entire MMKV interval cleared the +5% regression threshold. The matched ADC interval crossed that threshold. These observations cover one handset on one day and one run per condition.
