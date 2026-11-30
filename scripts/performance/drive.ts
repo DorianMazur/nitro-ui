@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { InteractionAction, InteractionResult } from './scenarios/interactionTypes'
+import type { InteractionAction } from './scenarios/interactionTypes'
 
 const nonnegative = z.number().nonnegative()
 const count = z.number().int().nonnegative()
@@ -25,6 +25,8 @@ const reading = z.object({
     deadlineOverrunMs: nonnegative,
   }),
 })
+
+export type InteractionResult = z.infer<typeof reading>
 
 type Adb = (...command: string[]) => Promise<string>
 
