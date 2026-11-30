@@ -27,5 +27,4 @@ docker run --name nitro-fork-arm --network nitro-build --cap-drop ALL \
   nitro-fork-builder bash /benchmark/fork/build-arm.sh "$arm"
 
 docker cp nitro-fork-arm:/home/ubuntu/app.apk - | python3 -I "$benchmark/fork/export_apk.py" "$RUNNER_TEMP/exported.apk"
-bash "$benchmark/fork/sign-apk.sh" "$arm" "$RUNNER_TEMP/exported.apk" "$RUNNER_TEMP/$arm-from-build.apk"
-bash "$benchmark/fork/sign-apk.sh" "$arm" "$RUNNER_TEMP/$arm-from-build.apk" "$RUNNER_TEMP/$arm.apk"
+bash "$benchmark/fork/sign-apk.sh" "$arm" "$RUNNER_TEMP/exported.apk" "$RUNNER_TEMP/$arm.apk"
