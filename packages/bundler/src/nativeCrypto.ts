@@ -9,7 +9,7 @@ export function nativeCrypto(entry: string): Plugin {
     resolveId: {
       filter: { id: /^(?:node:)?crypto$/ },
       handler() {
-        return this.resolve('quick-crypto-nitro', appEntry)
+        return this.resolve('react-native-quick-crypto', appEntry)
       },
     },
   }

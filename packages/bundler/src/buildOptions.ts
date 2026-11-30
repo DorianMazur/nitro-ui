@@ -6,6 +6,11 @@ import { nativeCrypto } from './nativeCrypto'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { removeRuntimeImports } from './removeRuntimeImports'
 
+export const packageResolution = {
+  conditionNames: ['source'],
+  mainFields: ['module', 'main'],
+}
+
 export function buildOptions(entry: string, options: BundleOptions): RolldownOptions {
   const mode = options.mode ?? 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
@@ -14,9 +19,7 @@ export function buildOptions(entry: string, options: BundleOptions): RolldownOpt
     input: entry,
     plugins: [nativeCrypto(entry), ...plugins, removeRuntimeImports()],
     platform: 'neutral',
-    resolve: {
-      mainFields: ['module', 'main'],
-    },
+    resolve: packageResolution,
     transform: {
       // Selects React's development or production build.
       define: {
