@@ -29,6 +29,7 @@ import { AppearanceScreen } from './AppearanceScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
 import { PlatformScreen } from './PlatformScreen';
+import { GesturesScreen } from './GesturesScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import homeIcon from './assets/icons/home.svg';
 import textIcon from './assets/icons/text.svg';
@@ -45,6 +46,7 @@ type Routes = {
   Shadows: undefined
   MaskedView: undefined
   Platform: undefined
+  Gestures: undefined
 } & ImageRoutes
 
 const Stack = createStackNavigator<Routes>();
@@ -122,6 +124,7 @@ function HomeScreen() {
         >
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
+          <Item text="Gestures" onTap={() => navigation.push('Gestures')} />
           <Item text="Typography" onTap={() => navigation.push('Typography')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
@@ -165,6 +168,7 @@ function ExamplesTab() {
         <Stack.Navigator initialRouteName="Home">
           <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="Animations" component={AnimationsScreen} />
+          <Stack.Screen name="Gestures" component={GesturesScreen} />
           <Stack.Screen name="Images" component={ImagesScreen} />
           <Stack.Screen
             name="ImageDetail"
