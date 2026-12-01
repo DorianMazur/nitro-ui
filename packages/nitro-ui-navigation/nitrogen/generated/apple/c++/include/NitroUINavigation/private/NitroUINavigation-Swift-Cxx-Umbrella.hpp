@@ -6,7 +6,7 @@
 ///
 
 #pragma once
-// TODO: Remove once the minimum supported Xcode includes https://github.com/swiftlang/swift/pull/93293.
+// TODO: Remove once react-nitro's minimum Xcode includes https://github.com/swiftlang/swift/pull/93293.
 // Works around https://github.com/swiftlang/swift/issues/93289: NitroUINavigation-Swift.h calls hidden
 // Swift metadata accessors, so call the exported functions in NitroUINavigation+ForeignTypeMetadata.swift
 // instead. Must precede every -Swift.h include.
@@ -50,6 +50,7 @@
 #include <NitroUINavigation/private/HybridNavigationScreenSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/ScreenPresentation-Swift.hpp>
+#include <NitroUINavigation/private/ScreenAnimation-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>

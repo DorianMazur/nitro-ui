@@ -14,7 +14,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   override init() throws {
     viewController = try HybridViewController()
     try super.init()
-    view.backgroundColor = .systemBackground
+    updateBackgroundColor()
   }
 
   var onAndroidBackPress: (any Callback<(), Void>)? {
@@ -33,7 +33,25 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
   }
 
-  var presentation: ScreenPresentation = .card
+  var presentation: ScreenPresentation = .card {
+    didSet { updateBackgroundColor() }
+  }
+
+  var animation: ScreenAnimation = .default
+
+  var gestureEnabled = true {
+    didSet {
+      let controller = viewController.viewController
+      guard let stack = controller.navigationController, stack.topViewController === controller else { return }
+      if stack.transitionCoordinator == nil, let delegate = stack.delegate as? NavigationControllerDelegate {
+        delegate.updatePopGestures(in: stack)
+      }
+    }
+  }
+
+  private func updateBackgroundColor() {
+    view.backgroundColor = presentation == .transparentmodal ? .clear : .systemBackground
+  }
 
   var title: String? {
     get { return viewController.viewController.title }
