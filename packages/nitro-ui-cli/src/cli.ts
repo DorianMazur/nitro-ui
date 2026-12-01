@@ -2,9 +2,6 @@
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-// Commands load their modules on demand. Some import large dependencies, and Xcode and Gradle run `bundle` on
-// every build.
-
 try {
   const { values, positionals } = parseArgs({
     args: process.argv.slice(2),
