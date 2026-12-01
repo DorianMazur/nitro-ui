@@ -309,6 +309,15 @@ open class HybridViewSpec_cxx {
     __implementation.accessibilityBusy = accessibilityBusy
   }
 
+  public final func getAccessibilityHidden() -> Bool {
+    let value = __implementation.accessibilityHidden
+    return value
+  }
+
+  public final func setAccessibilityHidden(accessibilityHidden: Bool) -> Void {
+    __implementation.accessibilityHidden = accessibilityHidden
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

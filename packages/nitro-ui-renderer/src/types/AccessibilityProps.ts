@@ -35,4 +35,6 @@ export type AccessibilityProps = {
    * Compared field by field, so an inline object only updates the fields that changed.
    */
   accessibilityState?: AccessibilityState
+  /** Hides this view and its children from screen readers, such as decorative content. */
+  accessibilityHidden?: boolean
 }

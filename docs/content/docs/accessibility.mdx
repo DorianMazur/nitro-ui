@@ -70,6 +70,17 @@ The roles follow React Native's names. On iOS each role maps to traits, and a ro
 
 The renderer compares the object field by field, like `style`, so an inline object only updates the fields that changed. `disabled` only changes what the screen reader says. It doesn't block touches.
 
+## Hide decorative content
+
+`accessibilityHidden` hides a view and its children from screen readers. Use it for decoration and for content that repeats what a nearby label already says. A grouped view leaves hidden children out of the text it reads.
+
+```tsx
+<View accessible accessibilityLabel="Rain, 12 degrees">
+  <Image image={rainIcon} layout={{ width: 24, height: 24 }} accessibilityHidden />
+  <Text>12°</Text>
+</View>
+```
+
 ## Props
 
 | Prop | Type | iOS | Android |
@@ -79,3 +90,4 @@ The renderer compares the object field by field, like `style`, so an inline obje
 | `accessibilityHint` | `string` | `accessibilityHint` | Node hint text |
 | `accessibilityRole` | `AccessibilityRole` | `accessibilityTraits` | Node class name, or heading |
 | `accessibilityState` | `AccessibilityState` | Traits, value, and expanded status on iOS 18 | Node enabled, selected, checked, expand actions, state description |
+| `accessibilityHidden` | `boolean` | `accessibilityElementsHidden` | Important for accessibility, no, hiding descendants |

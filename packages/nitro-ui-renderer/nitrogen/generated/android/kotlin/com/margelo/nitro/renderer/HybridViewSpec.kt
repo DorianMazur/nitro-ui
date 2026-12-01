@@ -155,6 +155,12 @@ abstract class HybridViewSpec: HybridObject() {
   @set:Keep
   abstract var accessibilityBusy: Boolean
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var accessibilityHidden: Boolean
+
   // Methods
   @DoNotStrip
   @Keep

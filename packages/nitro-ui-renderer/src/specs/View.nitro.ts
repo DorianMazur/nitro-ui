@@ -189,6 +189,11 @@ export declare class View extends HybridObject {
   accessibilityExpanded?: boolean
   /** Screen readers read the view as busy, such as while it loads. */
   accessibilityBusy: boolean
+  /**
+   * Hides this view and its children from screen readers, such as a decorative image.
+   * Maps to `accessibilityElementsHidden` on iOS and hidden descendants on Android.
+   */
+  accessibilityHidden: boolean
 
   animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
   /**

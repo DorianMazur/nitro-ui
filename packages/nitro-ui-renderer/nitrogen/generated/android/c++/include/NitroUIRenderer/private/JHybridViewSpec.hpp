@@ -115,6 +115,8 @@ namespace margelo::nitro::renderer {
     void setAccessibilityExpanded(const jni::local_ref<JOptional<jni::JBoolean>>& accessibilityExpanded);
     jboolean getAccessibilityBusy();
     void setAccessibilityBusy(jboolean accessibilityBusy);
+    jboolean getAccessibilityHidden();
+    void setAccessibilityHidden(jboolean accessibilityHidden);
 
   public:
     // Methods

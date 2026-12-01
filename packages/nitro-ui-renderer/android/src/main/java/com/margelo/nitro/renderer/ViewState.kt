@@ -369,9 +369,22 @@ class ViewState(
     get() = ViewCompat.isScreenReaderFocusable(view)
     set(value) {
       ViewCompat.setScreenReaderFocusable(view, value)
-      view.importantForAccessibility =
-        if (value) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+      updateImportantForAccessibility()
     }
+
+  override var accessibilityHidden = false
+    set(value) {
+      field = value
+      updateImportantForAccessibility()
+    }
+
+  private fun updateImportantForAccessibility() {
+    view.importantForAccessibility = when {
+      accessibilityHidden -> View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+      accessible -> View.IMPORTANT_FOR_ACCESSIBILITY_YES
+      else -> View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    }
+  }
 
   override var accessibilityLabel: String?
     get() = view.contentDescription?.toString()

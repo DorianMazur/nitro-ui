@@ -61,6 +61,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("accessibilityChecked", &JHybridViewSpec::getAccessibilityChecked, &JHybridViewSpec::setAccessibilityChecked);
       clazz.registerHybridProperty("accessibilityExpanded", &JHybridViewSpec::getAccessibilityExpanded, &JHybridViewSpec::setAccessibilityExpanded);
       clazz.registerHybridProperty("accessibilityBusy", &JHybridViewSpec::getAccessibilityBusy, &JHybridViewSpec::setAccessibilityBusy);
+      clazz.registerHybridProperty("accessibilityHidden", &JHybridViewSpec::getAccessibilityHidden, &JHybridViewSpec::setAccessibilityHidden);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -296,6 +297,15 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setAccessibilityBusy(jboolean accessibilityBusy) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* accessibilityBusy */)>("setAccessibilityBusy");
     __method(_javaPart, accessibilityBusy);
+  }
+  jboolean JHybridViewSpec::getAccessibilityHidden() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getAccessibilityHidden");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityHidden(jboolean accessibilityHidden) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* accessibilityHidden */)>("setAccessibilityHidden");
+    __method(_javaPart, accessibilityHidden);
   }
 
   // Methods

@@ -48,4 +48,7 @@ export const viewPropsSetters: {
     view.accessibilityRole = value
   },
   accessibilityState: applyAccessibilityState,
+  accessibilityHidden: (view, value) => {
+    view.accessibilityHidden = value ?? false
+  },
 };

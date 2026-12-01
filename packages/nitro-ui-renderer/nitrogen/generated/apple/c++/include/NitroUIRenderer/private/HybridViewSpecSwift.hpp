@@ -96,6 +96,8 @@ namespace margelo::nitro::renderer {
     void setAccessibilityExpanded(const swift::Optional<bool>& accessibilityExpanded);
     bool getAccessibilityBusy();
     void setAccessibilityBusy(bool accessibilityBusy);
+    bool getAccessibilityHidden();
+    void setAccessibilityHidden(bool accessibilityHidden);
     // Methods
     void setBackgroundColor(const swift::Optional<double>& color);
     void setHidden(bool hidden);

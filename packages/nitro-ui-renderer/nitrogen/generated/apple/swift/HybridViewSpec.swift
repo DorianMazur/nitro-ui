@@ -37,6 +37,7 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
   var accessibilityChecked: AccessibilityCheckedState? { get set }
   var accessibilityExpanded: Bool? { get set }
   var accessibilityBusy: Bool { get set }
+  var accessibilityHidden: Bool { get set }
 
   // Methods
   func setBackgroundColor(color: Double?) throws -> Void
