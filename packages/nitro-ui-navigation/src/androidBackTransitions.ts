@@ -9,8 +9,8 @@ export const defaultBackTransition: AndroidBackTransition = ({ progress, complet
   return {
     outgoing: {
       scale: 1 - 0.16 * eased,
-      translationX: direction * Math.max(0, marginX - 8) * eased,
-      translationY: Math.max(-marginY, Math.min(marginY, touchOffsetY * 0.28)),
+      translateX: direction * Math.max(0, marginX - 8) * eased,
+      translateY: Math.max(-marginY, Math.min(marginY, touchOffsetY * 0.28)),
       opacity: 1 - completion,
       cornerRadius: 24 * eased,
     },
@@ -26,8 +26,8 @@ export const zoomBackTransition: AndroidBackTransition = ({ progress, completion
   return {
     outgoing: {
       scale: 1 - 0.14 * eased,
-      translationX: direction * width * (0.28 * eased + 0.1 * completion),
-      translationY: Math.max(-marginY, Math.min(marginY, touchOffsetY * 0.32)),
+      translateX: direction * width * (0.28 * eased + 0.1 * completion),
+      translateY: Math.max(-marginY, Math.min(marginY, touchOffsetY * 0.32)),
       opacity: 1 - completion,
       cornerRadius: 24 * eased,
     },

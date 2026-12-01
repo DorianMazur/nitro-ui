@@ -22,10 +22,10 @@ namespace margelo::nitro::navigation {
   struct JAndroidBackTransitionStyle final : public jni::JavaClass<JAndroidBackTransitionStyle> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/navigation/AndroidBackTransitionStyle;";
 
-    static jni::local_ref<JAndroidBackTransitionStyle> create(jni::alias_ref<JOptional<jni::JDouble>> scale, jni::alias_ref<JOptional<jni::JDouble>> translationX, jni::alias_ref<JOptional<jni::JDouble>> translationY, jni::alias_ref<JOptional<jni::JDouble>> opacity, jni::alias_ref<JOptional<jni::JDouble>> cornerRadius) {
+    static jni::local_ref<JAndroidBackTransitionStyle> create(jni::alias_ref<JOptional<jni::JDouble>> scale, jni::alias_ref<JOptional<jni::JDouble>> translateX, jni::alias_ref<JOptional<jni::JDouble>> translateY, jni::alias_ref<JOptional<jni::JDouble>> opacity, jni::alias_ref<JOptional<jni::JDouble>> cornerRadius) {
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JAndroidBackTransitionStyle(jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>)>("fromCpp");
-      return create(clazz, scale, translationX, translationY, opacity, cornerRadius);
+      return create(clazz, scale, translateX, translateY, opacity, cornerRadius);
     }
 
     jni::local_ref<JOptional<jni::JDouble>> getScale() const {
@@ -33,13 +33,13 @@ namespace margelo::nitro::navigation {
       return getFieldValue(field);
     }
 
-    jni::local_ref<JOptional<jni::JDouble>> getTranslationX() const {
-      static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("translationX");
+    jni::local_ref<JOptional<jni::JDouble>> getTranslateX() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("translateX");
       return getFieldValue(field);
     }
 
-    jni::local_ref<JOptional<jni::JDouble>> getTranslationY() const {
-      static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("translationY");
+    jni::local_ref<JOptional<jni::JDouble>> getTranslateY() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("translateY");
       return getFieldValue(field);
     }
 

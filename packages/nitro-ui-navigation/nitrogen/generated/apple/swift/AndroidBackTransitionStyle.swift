@@ -11,22 +11,22 @@ internal import CxxStdlib
 @_expose(Cxx)
 public struct AndroidBackTransitionStyle: Equatable, Hashable, Sendable {
   public let scale: Double?
-  public let translationX: Double?
-  public let translationY: Double?
+  public let translateX: Double?
+  public let translateY: Double?
   public let opacity: Double?
   public let cornerRadius: Double?
 
-  public init(scale: Double?, translationX: Double?, translationY: Double?, opacity: Double?, cornerRadius: Double?) {
+  public init(scale: Double?, translateX: Double?, translateY: Double?, opacity: Double?, cornerRadius: Double?) {
     self.scale = scale
-    self.translationX = translationX
-    self.translationY = translationY
+    self.translateX = translateX
+    self.translateY = translateY
     self.opacity = opacity
     self.cornerRadius = cornerRadius
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ scale: Double?, _ translationX: Double?, _ translationY: Double?, _ opacity: Double?, _ cornerRadius: Double?) -> Self {
-    return Self(scale: scale, translationX: translationX, translationY: translationY, opacity: opacity, cornerRadius: cornerRadius)
+  public static func init_cxx(_ scale: Double?, _ translateX: Double?, _ translateY: Double?, _ opacity: Double?, _ cornerRadius: Double?) -> Self {
+    return Self(scale: scale, translateX: translateX, translateY: translateY, opacity: opacity, cornerRadius: cornerRadius)
   }
 
   @_spi(NitroCxx)
@@ -35,13 +35,13 @@ public struct AndroidBackTransitionStyle: Equatable, Hashable, Sendable {
   }
 
   @_spi(NitroCxx)
-  public borrowing func getTranslationX_cxx() -> Double? {
-    return self.translationX
+  public borrowing func getTranslateX_cxx() -> Double? {
+    return self.translateX
   }
 
   @_spi(NitroCxx)
-  public borrowing func getTranslationY_cxx() -> Double? {
-    return self.translationY
+  public borrowing func getTranslateY_cxx() -> Double? {
+    return self.translateY
   }
 
   @_spi(NitroCxx)

@@ -22,10 +22,10 @@ data class AndroidBackTransitionStyle(
   val scale: Double?,
   @DoNotStrip
   @Keep
-  val translationX: Double?,
+  val translateX: Double?,
   @DoNotStrip
   @Keep
-  val translationY: Double?,
+  val translateY: Double?,
   @DoNotStrip
   @Keep
   val opacity: Double?,
@@ -37,16 +37,16 @@ data class AndroidBackTransitionStyle(
     if (this === other) return true
     if (other !is AndroidBackTransitionStyle) return false
     return (this.scale == null && other.scale == null || this.scale != null && other.scale != null && this.scale.toBits() == other.scale.toBits())
-      && (this.translationX == null && other.translationX == null || this.translationX != null && other.translationX != null && this.translationX.toBits() == other.translationX.toBits())
-      && (this.translationY == null && other.translationY == null || this.translationY != null && other.translationY != null && this.translationY.toBits() == other.translationY.toBits())
+      && (this.translateX == null && other.translateX == null || this.translateX != null && other.translateX != null && this.translateX.toBits() == other.translateX.toBits())
+      && (this.translateY == null && other.translateY == null || this.translateY != null && other.translateY != null && this.translateY.toBits() == other.translateY.toBits())
       && (this.opacity == null && other.opacity == null || this.opacity != null && other.opacity != null && this.opacity.toBits() == other.opacity.toBits())
       && (this.cornerRadius == null && other.cornerRadius == null || this.cornerRadius != null && other.cornerRadius != null && this.cornerRadius.toBits() == other.cornerRadius.toBits())
   }
 
   override fun hashCode(): Int {
     var result = (if (this.scale != null) this.scale.hashCode() else 0)
-    result = 31 * result + (if (this.translationX != null) this.translationX.hashCode() else 0)
-    result = 31 * result + (if (this.translationY != null) this.translationY.hashCode() else 0)
+    result = 31 * result + (if (this.translateX != null) this.translateX.hashCode() else 0)
+    result = 31 * result + (if (this.translateY != null) this.translateY.hashCode() else 0)
     result = 31 * result + (if (this.opacity != null) this.opacity.hashCode() else 0)
     result = 31 * result + (if (this.cornerRadius != null) this.cornerRadius.hashCode() else 0)
     return result
@@ -60,8 +60,8 @@ data class AndroidBackTransitionStyle(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(scale: Double?, translationX: Double?, translationY: Double?, opacity: Double?, cornerRadius: Double?): AndroidBackTransitionStyle {
-      return AndroidBackTransitionStyle(scale, translationX, translationY, opacity, cornerRadius)
+    private fun fromCpp(scale: Double?, translateX: Double?, translateY: Double?, opacity: Double?, cornerRadius: Double?): AndroidBackTransitionStyle {
+      return AndroidBackTransitionStyle(scale, translateX, translateY, opacity, cornerRadius)
     }
   }
 }

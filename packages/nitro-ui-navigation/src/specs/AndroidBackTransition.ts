@@ -18,8 +18,8 @@ export interface AndroidBackTransitionInput {
 /** Transforms are relative to the screen before the gesture. Omitted values use its original style. */
 export interface AndroidBackTransitionStyle {
   scale?: number
-  translationX?: number
-  translationY?: number
+  translateX?: number
+  translateY?: number
   opacity?: number
   cornerRadius?: number
 }

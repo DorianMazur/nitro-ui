@@ -13,14 +13,14 @@ namespace margelo::nitro {
 
   ::NitroUINavigation::AndroidBackTransitionStyle JSIConverter<::NitroUINavigation::AndroidBackTransitionStyle>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroUINavigation::AndroidBackTransitionStyle::init_cxx(JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "scale"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "translationX"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "translationY"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "opacity"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "cornerRadius"))));
+    return ::NitroUINavigation::AndroidBackTransitionStyle::init_cxx(JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "scale"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "translateX"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "translateY"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "opacity"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "cornerRadius"))));
   }
 
   jsi::Value JSIConverter<::NitroUINavigation::AndroidBackTransitionStyle>::toJSI(jsi::Runtime& runtime, const ::NitroUINavigation::AndroidBackTransitionStyle& value) {
     jsi::Object object(runtime);
     object.setProperty(runtime, PropNameIDCache::get(runtime, "scale"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getScale_cxx()));
-    object.setProperty(runtime, PropNameIDCache::get(runtime, "translationX"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getTranslationX_cxx()));
-    object.setProperty(runtime, PropNameIDCache::get(runtime, "translationY"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getTranslationY_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "translateX"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getTranslateX_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "translateY"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getTranslateY_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "opacity"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getOpacity_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "cornerRadius"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getCornerRadius_cxx()));
     return object;
@@ -30,7 +30,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "scale"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "translationX"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "translationY"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "opacity"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "cornerRadius")));
+    return JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "scale"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "translateX"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "translateY"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "opacity"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "cornerRadius")));
   }
 
 } // namespace margelo::nitro

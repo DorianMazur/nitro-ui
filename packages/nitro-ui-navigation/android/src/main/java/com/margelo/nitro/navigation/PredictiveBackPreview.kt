@@ -149,8 +149,8 @@ internal class PredictiveBackPreview(
       val scale = style?.scale.finiteFloatOr(1f)
       view.scaleX = scaleX * scale
       view.scaleY = scaleY * scale
-      view.translationX = translationX + style?.translationX?.times(density).finiteFloatOr(0f)
-      view.translationY = translationY + style?.translationY?.times(density).finiteFloatOr(0f)
+      view.translationX = translationX + style?.translateX?.times(density).finiteFloatOr(0f)
+      view.translationY = translationY + style?.translateY?.times(density).finiteFloatOr(0f)
       view.alpha = alpha * style?.opacity.finiteFloatOr(fallbackOpacity).coerceIn(0f, 1f)
       val maxRadius = minOf(view.width, view.height) * 0.5f
       val nextRadius = style?.cornerRadius?.times(density).finiteFloatOr(0f).coerceIn(0f, maxRadius)
