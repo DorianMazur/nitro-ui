@@ -122,6 +122,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setAccessibilityLabel(accessibilityLabel);
   }
 
+  swift::Optional<swift::String> HybridViewSpecSwift::getAccessibilityHint() {
+    return _swiftPart.getAccessibilityHint();
+  }
+
+  void HybridViewSpecSwift::setAccessibilityHint(const swift::Optional<swift::String>& accessibilityHint) {
+    return _swiftPart.setAccessibilityHint(accessibilityHint);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
@@ -267,6 +275,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("isUserInteractionEnabled", &HybridViewSpecSwift::getIsUserInteractionEnabled, &HybridViewSpecSwift::setIsUserInteractionEnabled);
       clazz.registerHybridProperty("accessible", &HybridViewSpecSwift::getAccessible, &HybridViewSpecSwift::setAccessible);
       clazz.registerHybridProperty("accessibilityLabel", &HybridViewSpecSwift::getAccessibilityLabel, &HybridViewSpecSwift::setAccessibilityLabel);
+      clazz.registerHybridProperty("accessibilityHint", &HybridViewSpecSwift::getAccessibilityHint, &HybridViewSpecSwift::setAccessibilityHint);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);

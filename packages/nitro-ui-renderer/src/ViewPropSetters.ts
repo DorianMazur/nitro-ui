@@ -40,4 +40,7 @@ export const viewPropsSetters: {
   accessibilityLabel: (view, value) => {
     view.accessibilityLabel = value
   },
+  accessibilityHint: (view, value) => {
+    view.accessibilityHint = value
+  },
 };
