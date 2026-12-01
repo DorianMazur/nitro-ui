@@ -57,6 +57,10 @@ class FakeView implements NativeView {
   accessibilityExpanded?: boolean
   accessibilityBusy = false
   accessibilityHidden = false
+  accessibilityValueMin?: number
+  accessibilityValueMax?: number
+  accessibilityValueNow?: number
+  accessibilityValueText?: string
 
   constructor(readonly kind: string) {
     nodes.set(this.layoutNodePtr, { view: this, children: [] })

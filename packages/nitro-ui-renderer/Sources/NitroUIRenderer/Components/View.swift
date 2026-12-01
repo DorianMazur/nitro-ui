@@ -342,6 +342,38 @@ public extension View {
     }
   }
 
+  var accessibilityValueMin: Double? {
+    get { accessibilityAttributes.valueMin }
+    set {
+      accessibilityAttributes.valueMin = newValue
+      updateAccessibilityValue()
+    }
+  }
+
+  var accessibilityValueMax: Double? {
+    get { accessibilityAttributes.valueMax }
+    set {
+      accessibilityAttributes.valueMax = newValue
+      updateAccessibilityValue()
+    }
+  }
+
+  var accessibilityValueNow: Double? {
+    get { accessibilityAttributes.valueNow }
+    set {
+      accessibilityAttributes.valueNow = newValue
+      updateAccessibilityValue()
+    }
+  }
+
+  var accessibilityValueText: String? {
+    get { accessibilityAttributes.valueText }
+    set {
+      accessibilityAttributes.valueText = newValue
+      updateAccessibilityValue()
+    }
+  }
+
   var accessibilityHidden: Bool {
     get { view.accessibilityElementsHidden }
     set { view.accessibilityElementsHidden = newValue }
@@ -356,7 +388,7 @@ public extension View {
   }
 
   private func updateAccessibilityValue() {
-    view.accessibilityValue = accessibilityAttributes.stateValue
+    view.accessibilityValue = accessibilityAttributes.value
   }
 }
 

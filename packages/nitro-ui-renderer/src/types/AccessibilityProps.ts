@@ -14,6 +14,18 @@ export type AccessibilityState = {
   busy?: boolean
 }
 
+/** The current value of a view such as a slider or a progress bar. */
+export type AccessibilityValue = {
+  /** The lower bound of the range. */
+  min?: number
+  /** The upper bound of the range. */
+  max?: number
+  /** The current value. With `min` and `max`, screen readers read it as a percentage. */
+  now?: number
+  /** Read instead of `now` when set, e.g. "50 percent". */
+  text?: string
+}
+
 /** Props that describe a view to screen readers such as VoiceOver and TalkBack. */
 export type AccessibilityProps = {
   /**
@@ -37,4 +49,9 @@ export type AccessibilityProps = {
   accessibilityState?: AccessibilityState
   /** Hides this view and its children from screen readers, such as decorative content. */
   accessibilityHidden?: boolean
+  /**
+   * The current value, such as a slider's position or a download's progress.
+   * Compared field by field, like `accessibilityState`.
+   */
+  accessibilityValue?: AccessibilityValue
 }

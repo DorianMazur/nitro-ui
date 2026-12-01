@@ -186,6 +186,38 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setAccessibilityHidden(accessibilityHidden);
   }
 
+  swift::Optional<double> HybridViewSpecSwift::getAccessibilityValueMin() {
+    return _swiftPart.getAccessibilityValueMin();
+  }
+
+  void HybridViewSpecSwift::setAccessibilityValueMin(const swift::Optional<double>& accessibilityValueMin) {
+    return _swiftPart.setAccessibilityValueMin(accessibilityValueMin);
+  }
+
+  swift::Optional<double> HybridViewSpecSwift::getAccessibilityValueMax() {
+    return _swiftPart.getAccessibilityValueMax();
+  }
+
+  void HybridViewSpecSwift::setAccessibilityValueMax(const swift::Optional<double>& accessibilityValueMax) {
+    return _swiftPart.setAccessibilityValueMax(accessibilityValueMax);
+  }
+
+  swift::Optional<double> HybridViewSpecSwift::getAccessibilityValueNow() {
+    return _swiftPart.getAccessibilityValueNow();
+  }
+
+  void HybridViewSpecSwift::setAccessibilityValueNow(const swift::Optional<double>& accessibilityValueNow) {
+    return _swiftPart.setAccessibilityValueNow(accessibilityValueNow);
+  }
+
+  swift::Optional<swift::String> HybridViewSpecSwift::getAccessibilityValueText() {
+    return _swiftPart.getAccessibilityValueText();
+  }
+
+  void HybridViewSpecSwift::setAccessibilityValueText(const swift::Optional<swift::String>& accessibilityValueText) {
+    return _swiftPart.setAccessibilityValueText(accessibilityValueText);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
@@ -339,6 +371,10 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("accessibilityExpanded", &HybridViewSpecSwift::getAccessibilityExpanded, &HybridViewSpecSwift::setAccessibilityExpanded);
       clazz.registerHybridProperty("accessibilityBusy", &HybridViewSpecSwift::getAccessibilityBusy, &HybridViewSpecSwift::setAccessibilityBusy);
       clazz.registerHybridProperty("accessibilityHidden", &HybridViewSpecSwift::getAccessibilityHidden, &HybridViewSpecSwift::setAccessibilityHidden);
+      clazz.registerHybridProperty("accessibilityValueMin", &HybridViewSpecSwift::getAccessibilityValueMin, &HybridViewSpecSwift::setAccessibilityValueMin);
+      clazz.registerHybridProperty("accessibilityValueMax", &HybridViewSpecSwift::getAccessibilityValueMax, &HybridViewSpecSwift::setAccessibilityValueMax);
+      clazz.registerHybridProperty("accessibilityValueNow", &HybridViewSpecSwift::getAccessibilityValueNow, &HybridViewSpecSwift::setAccessibilityValueNow);
+      clazz.registerHybridProperty("accessibilityValueText", &HybridViewSpecSwift::getAccessibilityValueText, &HybridViewSpecSwift::setAccessibilityValueText);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);

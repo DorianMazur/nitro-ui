@@ -62,6 +62,10 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("accessibilityExpanded", &JHybridViewSpec::getAccessibilityExpanded, &JHybridViewSpec::setAccessibilityExpanded);
       clazz.registerHybridProperty("accessibilityBusy", &JHybridViewSpec::getAccessibilityBusy, &JHybridViewSpec::setAccessibilityBusy);
       clazz.registerHybridProperty("accessibilityHidden", &JHybridViewSpec::getAccessibilityHidden, &JHybridViewSpec::setAccessibilityHidden);
+      clazz.registerHybridProperty("accessibilityValueMin", &JHybridViewSpec::getAccessibilityValueMin, &JHybridViewSpec::setAccessibilityValueMin);
+      clazz.registerHybridProperty("accessibilityValueMax", &JHybridViewSpec::getAccessibilityValueMax, &JHybridViewSpec::setAccessibilityValueMax);
+      clazz.registerHybridProperty("accessibilityValueNow", &JHybridViewSpec::getAccessibilityValueNow, &JHybridViewSpec::setAccessibilityValueNow);
+      clazz.registerHybridProperty("accessibilityValueText", &JHybridViewSpec::getAccessibilityValueText, &JHybridViewSpec::setAccessibilityValueText);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -306,6 +310,42 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setAccessibilityHidden(jboolean accessibilityHidden) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* accessibilityHidden */)>("setAccessibilityHidden");
     __method(_javaPart, accessibilityHidden);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridViewSpec::getAccessibilityValueMin() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getAccessibilityValueMin");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityValueMin(const jni::local_ref<JOptional<jni::JDouble>>& accessibilityValueMin) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* accessibilityValueMin */)>("setAccessibilityValueMin");
+    __method(_javaPart, accessibilityValueMin);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridViewSpec::getAccessibilityValueMax() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getAccessibilityValueMax");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityValueMax(const jni::local_ref<JOptional<jni::JDouble>>& accessibilityValueMax) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* accessibilityValueMax */)>("setAccessibilityValueMax");
+    __method(_javaPart, accessibilityValueMax);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridViewSpec::getAccessibilityValueNow() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getAccessibilityValueNow");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityValueNow(const jni::local_ref<JOptional<jni::JDouble>>& accessibilityValueNow) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* accessibilityValueNow */)>("setAccessibilityValueNow");
+    __method(_javaPart, accessibilityValueNow);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridViewSpec::getAccessibilityValueText() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JString>>()>("getAccessibilityValueText");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityValueText(const jni::local_ref<JOptional<jni::JString>>& accessibilityValueText) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* accessibilityValueText */)>("setAccessibilityValueText");
+    __method(_javaPart, accessibilityValueText);
   }
 
   // Methods

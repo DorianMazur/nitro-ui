@@ -117,6 +117,14 @@ namespace margelo::nitro::renderer {
     void setAccessibilityBusy(jboolean accessibilityBusy);
     jboolean getAccessibilityHidden();
     void setAccessibilityHidden(jboolean accessibilityHidden);
+    jni::local_ref<JOptional<jni::JDouble>> getAccessibilityValueMin();
+    void setAccessibilityValueMin(const jni::local_ref<JOptional<jni::JDouble>>& accessibilityValueMin);
+    jni::local_ref<JOptional<jni::JDouble>> getAccessibilityValueMax();
+    void setAccessibilityValueMax(const jni::local_ref<JOptional<jni::JDouble>>& accessibilityValueMax);
+    jni::local_ref<JOptional<jni::JDouble>> getAccessibilityValueNow();
+    void setAccessibilityValueNow(const jni::local_ref<JOptional<jni::JDouble>>& accessibilityValueNow);
+    jni::local_ref<JOptional<jni::JString>> getAccessibilityValueText();
+    void setAccessibilityValueText(const jni::local_ref<JOptional<jni::JString>>& accessibilityValueText);
 
   public:
     // Methods

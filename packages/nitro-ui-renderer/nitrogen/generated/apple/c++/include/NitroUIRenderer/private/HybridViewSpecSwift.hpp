@@ -98,6 +98,14 @@ namespace margelo::nitro::renderer {
     void setAccessibilityBusy(bool accessibilityBusy);
     bool getAccessibilityHidden();
     void setAccessibilityHidden(bool accessibilityHidden);
+    swift::Optional<double> getAccessibilityValueMin();
+    void setAccessibilityValueMin(const swift::Optional<double>& accessibilityValueMin);
+    swift::Optional<double> getAccessibilityValueMax();
+    void setAccessibilityValueMax(const swift::Optional<double>& accessibilityValueMax);
+    swift::Optional<double> getAccessibilityValueNow();
+    void setAccessibilityValueNow(const swift::Optional<double>& accessibilityValueNow);
+    swift::Optional<swift::String> getAccessibilityValueText();
+    void setAccessibilityValueText(const swift::Optional<swift::String>& accessibilityValueText);
     // Methods
     void setBackgroundColor(const swift::Optional<double>& color);
     void setHidden(bool hidden);

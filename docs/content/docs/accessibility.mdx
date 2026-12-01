@@ -81,6 +81,22 @@ The renderer compares the object field by field, like `style`, so an inline obje
 </View>
 ```
 
+## Report a value
+
+`accessibilityValue` describes the current value of a view such as a slider or a progress bar. With `min`, `max` and `now`, screen readers read the value as a percentage of the range. `text` replaces the number when it reads better, such as a unit.
+
+```tsx
+<View
+  accessible
+  accessibilityLabel="Download"
+  accessibilityValue={{ min: 0, max: 100, now: progress, text: `${progress} percent` }}
+>
+  <View layout={{ width: `${progress}%`, height: 4 }} style={{ background: '#007aff' }} />
+</View>
+```
+
+Like `accessibilityState`, the object is compared field by field.
+
 ## Props
 
 | Prop | Type | iOS | Android |
@@ -91,3 +107,4 @@ The renderer compares the object field by field, like `style`, so an inline obje
 | `accessibilityRole` | `AccessibilityRole` | `accessibilityTraits` | Node class name, or heading |
 | `accessibilityState` | `AccessibilityState` | Traits, value, and expanded status on iOS 18 | Node enabled, selected, checked, expand actions, state description |
 | `accessibilityHidden` | `boolean` | `accessibilityElementsHidden` | Important for accessibility, no, hiding descendants |
+| `accessibilityValue` | `AccessibilityValue` | `accessibilityValue` | Node range info, or state description for `text` |

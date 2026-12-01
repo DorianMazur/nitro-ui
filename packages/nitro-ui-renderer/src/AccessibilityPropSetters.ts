@@ -1,7 +1,7 @@
 import { applyStyleProps } from "./StylePropSetters";
 import type { PropSetter } from "./PropSetter";
 import type { AccessibilityCheckedState, View } from "./specs/View.nitro";
-import type { AccessibilityState } from "./types/AccessibilityProps";
+import type { AccessibilityState, AccessibilityValue } from "./types/AccessibilityProps";
 
 function toCheckedState(checked: AccessibilityState["checked"]): AccessibilityCheckedState | undefined {
   if (checked === undefined) {
@@ -28,4 +28,20 @@ export function applyAccessibilityState(
   previousState: AccessibilityState | undefined,
 ): void {
   applyStyleProps(view, state, previousState, accessibilityStatePropSetters);
+}
+
+const accessibilityValuePropSetters = new Map<keyof AccessibilityValue, PropSetter<View, AccessibilityValue, PropertyKey>>([
+  ["min", (view, value) => { view.accessibilityValueMin = value.min; }],
+  ["max", (view, value) => { view.accessibilityValueMax = value.max; }],
+  ["now", (view, value) => { view.accessibilityValueNow = value.now; }],
+  ["text", (view, value) => { view.accessibilityValueText = value.text; }],
+]);
+
+/** Updates only the value fields that changed, like `accessibilityState`. */
+export function applyAccessibilityValue(
+  view: View,
+  value: AccessibilityValue | undefined,
+  previousValue: AccessibilityValue | undefined,
+): void {
+  applyStyleProps(view, value, previousValue, accessibilityValuePropSetters);
 }

@@ -318,6 +318,42 @@ open class HybridViewSpec_cxx {
     __implementation.accessibilityHidden = accessibilityHidden
   }
 
+  public final func getAccessibilityValueMin() -> Double? {
+    let value = __implementation.accessibilityValueMin
+    return value
+  }
+
+  public final func setAccessibilityValueMin(accessibilityValueMin: Double?) -> Void {
+    __implementation.accessibilityValueMin = accessibilityValueMin
+  }
+
+  public final func getAccessibilityValueMax() -> Double? {
+    let value = __implementation.accessibilityValueMax
+    return value
+  }
+
+  public final func setAccessibilityValueMax(accessibilityValueMax: Double?) -> Void {
+    __implementation.accessibilityValueMax = accessibilityValueMax
+  }
+
+  public final func getAccessibilityValueNow() -> Double? {
+    let value = __implementation.accessibilityValueNow
+    return value
+  }
+
+  public final func setAccessibilityValueNow(accessibilityValueNow: Double?) -> Void {
+    __implementation.accessibilityValueNow = accessibilityValueNow
+  }
+
+  public final func getAccessibilityValueText() -> String? {
+    let value = __implementation.accessibilityValueText
+    return value
+  }
+
+  public final func setAccessibilityValueText(accessibilityValueText: String?) -> Void {
+    __implementation.accessibilityValueText = accessibilityValueText
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

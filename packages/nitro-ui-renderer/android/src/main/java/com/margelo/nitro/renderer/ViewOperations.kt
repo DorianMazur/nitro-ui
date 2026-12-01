@@ -28,6 +28,10 @@ interface ViewOperations {
   var accessibilityExpanded: Boolean?
   var accessibilityBusy: Boolean
   var accessibilityHidden: Boolean
+  var accessibilityValueMin: Double?
+  var accessibilityValueMax: Double?
+  var accessibilityValueNow: Double?
+  var accessibilityValueText: String?
 
   fun setBackgroundColor(color: Double?)
 
