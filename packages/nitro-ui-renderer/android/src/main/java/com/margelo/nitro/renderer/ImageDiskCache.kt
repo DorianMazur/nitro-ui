@@ -25,8 +25,12 @@ internal object ImageDiskCache {
   @Volatile private var clears = 0
   @Volatile private var limit = 256L * 1024 * 1024
 
-  val directory: File by lazy {
-    File(AndroidHost.context.cacheDir, "nitro-ui-images").apply { mkdirs() }
+  val directory: File by lazy { File(AndroidHost.context.cacheDir, "nitro-ui-images") }
+
+  private fun ensureDirectory() {
+    if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
+      throw IOException("Could not create the image cache directory.")
+    }
   }
 
   init {
@@ -47,10 +51,17 @@ internal object ImageDiskCache {
   /** Calls [done] on the main thread with [key]'s file, marked as just used, or null. */
   fun lookup(key: String, done: (File?) -> Unit) {
     executor.execute {
-      val file = file(key)
-      val found = if (file.isFile) file.also { it.setLastModified(System.currentTimeMillis()) } else null
+      val found = lookup(key)
       main.post { done(found) }
     }
+  }
+
+  /** Called on a disk or download worker. */
+  fun lookup(key: String): File? {
+    val file = file(key)
+    if (!file.isFile) return null
+    file.setLastModified(System.currentTimeMillis())
+    return file
   }
 
   /** Writes [bytes] as [key]'s file in the background. */
@@ -60,6 +71,7 @@ internal object ImageDiskCache {
       val target = file(key)
       val temp = File(directory, ".store-${UUID.randomUUID()}")
       try {
+        ensureDirectory()
         temp.outputStream().channel.use { channel ->
           val data = bytes.duplicate()
           while (data.hasRemaining()) channel.write(data)
@@ -76,6 +88,7 @@ internal object ImageDiskCache {
 
   fun adopt(temp: File, key: String, generation: Int): File = executor.submit<File> {
     if (this.generation != generation) throw CancellationException("The image cache was cleared.")
+    ensureDirectory()
     val target = file(key)
     if (!target.exists()) {
       if (!temp.renameTo(target)) throw IOException("Could not save the image to the cache.")
@@ -105,6 +118,7 @@ internal object ImageDiskCache {
   fun clear(): Promise<Unit> {
     synchronized(lock) { clears++ }
     return Promise.parallel(executor) {
+      if (!directory.exists()) return@parallel Unit
       val files = directory.listFiles() ?: throw IOException("Could not read the image cache directory.")
       for (file in files) {
         if (!file.delete() && file.exists()) throw IOException("Could not remove a cached image.")

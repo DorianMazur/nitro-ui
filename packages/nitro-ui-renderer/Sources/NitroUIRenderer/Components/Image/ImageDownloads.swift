@@ -19,6 +19,7 @@ final class ImageDownloads {
     let cache: String?
     let generation: Int
     var waiters: [UUID: CheckedContinuation<Result, Error>] = [:]
+    var started = false
     var task: URLSessionDownloadTask?
 
     init(key: String, request: URLRequest, cache: String?, generation: Int) {
@@ -93,7 +94,29 @@ final class ImageDownloads {
   }
 
   private func start(_ download: Download) {
+    download.started = true
     running.append(download)
+    guard let key = download.cache else {
+      startTransfer(download)
+      return
+    }
+    // A loader may have waited for a signed URL while another consumer populated the cache.
+    Task { @MainActor in
+      let cache = ImageDiskCache.shared
+      let file = await cache.lookup(key)
+      guard downloads[download.key] === download, cache.generation == download.generation else {
+        finish(download, .failure(CancellationError()))
+        return
+      }
+      if let file {
+        finish(download, .success(.cached(file)))
+      } else {
+        startTransfer(download)
+      }
+    }
+  }
+
+  private func startTransfer(_ download: Download) {
     let task = HTTPTransport.downloadTask(for: download.request) { [weak self] response in
       let result = response.flatMap { temporary in
         Swift.Result<Result, Error> {
@@ -124,7 +147,7 @@ final class ImageDownloads {
     guard let download = downloads[key], let waiter = download.waiters.removeValue(forKey: id) else { return }
     waiter.resume(throwing: CancellationError())
     guard download.waiters.isEmpty else { return }
-    if download.task == nil {
+    if !download.started {
       shown.removeAll { $0 === download }
       downloads[key] = nil
     } else {

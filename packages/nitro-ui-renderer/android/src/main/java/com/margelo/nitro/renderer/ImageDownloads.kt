@@ -8,6 +8,7 @@ import java.io.File
 import java.io.IOException
 import java.net.URL
 import java.util.UUID
+import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
 import kotlinx.coroutines.runBlocking
 
@@ -111,14 +112,19 @@ internal object ImageDownloads {
   }
 
   private fun run(download: Download): Result {
+    val key = download.cacheKey
+    if (key != null) {
+      if (download.generation != ImageDiskCache.generation) throw CancellationException("The image cache was cleared.")
+      val cached = ImageDiskCache.lookup(key)
+      if (cached != null) return Result.Cached(cached)
+    }
     val temp = File.createTempFile("nitro-image-", null, AndroidHost.context.cacheDir)
     try {
       val url = download.url.toString()
       runBlocking { downloadToFile(url, download.headers, temp, download.cancellation) }
       if (temp.length() == 0L) throw IOException("The image is empty.")
-      val cacheKey = download.cacheKey
-      if (cacheKey != null) {
-        val file = ImageDiskCache.adopt(temp, cacheKey, download.generation)
+      if (key != null) {
+        val file = ImageDiskCache.adopt(temp, key, download.generation)
         return Result.Cached(file)
       }
       return Result.Bytes(temp.readBytes())
