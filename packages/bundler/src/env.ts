@@ -9,17 +9,26 @@ export const publicEnvPrefix = 'NITRO_PUBLIC_'
 
 const keyPattern = /^[A-Za-z_][A-Za-z0-9_]*$/
 
+/** The `.env` files Bun loads from the working directory on its own, for any `NODE_ENV`, and those this loader reads. */
+const conventionalNames = [
+  '.env', '.env.local', '.env.development', '.env.development.local', '.env.production', '.env.production.local',
+  '.env.test', '.env.test.local',
+]
+
 /**
  * Loads the app's public environment. By default it reads `.env`, `.env.local`, `.env.<mode>` and `.env.<mode>.local` in
  * `root`, with later files taking precedence. An `envFile` replaces those defaults with that one file, for every mode.
- * Variables already in the process environment fill in keys no file sets, so CI can pass values without writing a file.
- * They do not override files, because Bun loads `.env` files from the working directory into the process environment
- * for whichever mode it guesses, which would hide the mode-specific files.
+ * Variables already in the process environment fill in keys that no `.env` file defines, so CI can pass values without
+ * writing a file. Keys from `.env` files never come from the process environment: Bun loads `.env` files from the
+ * working directory into it on its own, for whichever mode it guesses, and Xcode exports the xcconfig's values to the
+ * bundle build phase, so those values could belong to another mode or another env file.
  */
 export function loadPublicEnv(root: string | undefined, mode: EnvMode, envFile?: string): Map<string, string> {
   const env = readEnvFiles(root, mode, envFile)
+  const directories = root === undefined ? [process.cwd()] : [root, process.cwd()]
+  const fileKeys = conventionalKeys(directories)
   for (const [key, value] of Object.entries(process.env)) {
-    if (value === undefined || env.has(key) || key.startsWith(publicEnvPrefix) === false) continue
+    if (value === undefined || env.has(key) || fileKeys.has(key) || key.startsWith(publicEnvPrefix) === false) continue
     // Keys become identifiers in generated code and build settings, so a name with other characters could inject
     // into them. Files are checked while parsing; the process environment accepts almost any name.
     if (keyPattern.test(key)) env.set(key, value)
@@ -52,6 +61,23 @@ export function readEnvFiles(root: string | undefined, mode: EnvMode, envFile?: 
   return env
 }
 
+/** Names of the keys the conventional `.env` files in these directories set, read leniently since they only filter. */
+function conventionalKeys(directories: string[]): Set<string> {
+  const keys = new Set<string>()
+  for (const directory of directories) {
+    for (const name of conventionalNames) {
+      const path = join(directory, name)
+      if (existsSync(path) === false) continue
+      const contents = readFileSync(path, 'utf8')
+      for (const match of contents.matchAll(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/gm)) {
+        const key = match[1]
+        if (key !== undefined) keys.add(key)
+      }
+    }
+  }
+  return keys
+}
+
 /** Finds the app root, the nearest directory above `entry` with an `app.json`. */
 export function findAppRoot(entry: string): string | undefined {
   let directory = dirname(entry)
@@ -78,7 +104,9 @@ export function envDefines(entry: string, mode: EnvMode, envFile?: string): Reco
  */
 export function parseEnv(contents: string, path: string): Map<string, string> {
   const env = new Map<string, string>()
-  for (const [index, rawLine] of contents.split(/\r?\n/).entries()) {
+  // Some editors start UTF-8 files with a byte order mark.
+  const text = contents.startsWith('\uFEFF') ? contents.slice(1) : contents
+  for (const [index, rawLine] of text.split(/\r?\n/).entries()) {
     const line = rawLine.trim()
     if (line === '' || line.startsWith('#')) continue
     const assignment = line.startsWith('export ') ? line.slice('export '.length) : line

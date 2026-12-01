@@ -5,7 +5,7 @@ import { packageDirectory } from './packageDirectory'
 
 export async function start(root: string, envFile: string | undefined): Promise<void> {
   const config = await readAppConfig(root)
-  await writeEnvTypes(root, envFile)
+  await writeEnvTypes(root)
   const bundler = packageDirectory('nitro-ui-bundler', resolve(import.meta.dir, '..'))
   const command = [
     process.execPath, join(bundler, 'src/dev.ts'), resolve(root, config.entry),

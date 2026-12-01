@@ -168,6 +168,7 @@ export async function test(options: {
       testTimeout: testTimeout,
       launchTimeout: launchTimeout,
       launch: launch,
+      envFile: options.envFile,
     })
   } finally {
     stopServers()

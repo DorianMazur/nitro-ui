@@ -1,24 +1,36 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { publicEnvPrefix, readEnvFiles } from 'nitro-ui-bundler/env'
+import { parseEnv, publicEnvPrefix, readEnvFiles } from 'nitro-ui-bundler/env'
 import { writeChanged } from './files'
 
 /** The declarations for `process.env`, in the app root so the app's tsconfig can include it. */
 export const envTypesFile = 'nitro-env.d.ts'
 
 /**
- * Writes `nitro-env.d.ts`, which types the public keys the `.env` files define. Keys set for both Debug and Release are
- * `string`, others optional. It lists names only, never values, so it can be committed. Apps without public keys get no
- * file, unless they had one before.
+ * Writes `nitro-env.d.ts`, which types the public keys of every `.env*` file in the app root. It does not depend on
+ * `--env-file`, so it only changes when the files do. A key is `string` when Debug and Release both set it by default and
+ * every other `.env.<name>` file, such as one passed to `--env-file`, sets it too. Other keys are optional. It lists names
+ * only, never values, so it can be committed. Apps without public keys get no file, unless they had one before.
  */
-export async function writeEnvTypes(root: string, envFile: string | undefined): Promise<void> {
-  const development = readEnvFiles(root, 'development', envFile)
-  const production = readEnvFiles(root, 'production', envFile)
-  const keys = new Set([...development.keys(), ...production.keys()].filter((key) => key.startsWith(publicEnvPrefix)))
+export async function writeEnvTypes(root: string): Promise<void> {
+  const development = readEnvFiles(root, 'development')
+  const production = readEnvFiles(root, 'production')
+  const defaultNames = new Set(['.env', '.env.local', '.env.development', '.env.development.local', '.env.production', '.env.production.local'])
+  const entries = await readdir(root, { withFileTypes: true })
+  const others = entries
+    .filter((entry) => entry.isFile() && /^\.env(\..+)?$/.test(entry.name) && defaultNames.has(entry.name) === false)
+    .map((entry) => {
+      const path = join(root, entry.name)
+      return parseEnv(readFileSync(path, 'utf8'), path)
+    })
+  const allKeys = [...development.keys(), ...production.keys(), ...others.flatMap((env) => [...env.keys()])]
+  const keys = new Set(allKeys.filter((key) => key.startsWith(publicEnvPrefix)))
   const path = join(root, envTypesFile)
   if (keys.size === 0 && existsSync(path) === false) return
   const properties = [...keys].sort().map((key) => {
-    const optional = development.has(key) && production.has(key) ? '' : '?'
+    const required = development.has(key) && production.has(key) && others.every((env) => env.has(key))
+    const optional = required ? '' : '?'
     return `    readonly ${key}${optional}: string`
   })
   const lines = [
