@@ -21,6 +21,7 @@
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JAccessibilityRole.hpp>
+#include <NitroUIRenderer/private/JAccessibilityCheckedState.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpec.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpec.hpp>
@@ -55,6 +56,11 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("accessibilityLabel", &JHybridViewSpec::getAccessibilityLabel, &JHybridViewSpec::setAccessibilityLabel);
       clazz.registerHybridProperty("accessibilityHint", &JHybridViewSpec::getAccessibilityHint, &JHybridViewSpec::setAccessibilityHint);
       clazz.registerHybridProperty("accessibilityRole", &JHybridViewSpec::getAccessibilityRole, &JHybridViewSpec::setAccessibilityRole);
+      clazz.registerHybridProperty("accessibilityDisabled", &JHybridViewSpec::getAccessibilityDisabled, &JHybridViewSpec::setAccessibilityDisabled);
+      clazz.registerHybridProperty("accessibilitySelected", &JHybridViewSpec::getAccessibilitySelected, &JHybridViewSpec::setAccessibilitySelected);
+      clazz.registerHybridProperty("accessibilityChecked", &JHybridViewSpec::getAccessibilityChecked, &JHybridViewSpec::setAccessibilityChecked);
+      clazz.registerHybridProperty("accessibilityExpanded", &JHybridViewSpec::getAccessibilityExpanded, &JHybridViewSpec::setAccessibilityExpanded);
+      clazz.registerHybridProperty("accessibilityBusy", &JHybridViewSpec::getAccessibilityBusy, &JHybridViewSpec::setAccessibilityBusy);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -245,6 +251,51 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setAccessibilityRole(const jni::local_ref<JOptional<JAccessibilityRole>>& accessibilityRole) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<JAccessibilityRole>> /* accessibilityRole */)>("setAccessibilityRole");
     __method(_javaPart, accessibilityRole);
+  }
+  jboolean JHybridViewSpec::getAccessibilityDisabled() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getAccessibilityDisabled");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityDisabled(jboolean accessibilityDisabled) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* accessibilityDisabled */)>("setAccessibilityDisabled");
+    __method(_javaPart, accessibilityDisabled);
+  }
+  jboolean JHybridViewSpec::getAccessibilitySelected() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getAccessibilitySelected");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilitySelected(jboolean accessibilitySelected) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* accessibilitySelected */)>("setAccessibilitySelected");
+    __method(_javaPart, accessibilitySelected);
+  }
+  jni::local_ref<JOptional<JAccessibilityCheckedState>> JHybridViewSpec::getAccessibilityChecked() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<JAccessibilityCheckedState>>()>("getAccessibilityChecked");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityChecked(const jni::local_ref<JOptional<JAccessibilityCheckedState>>& accessibilityChecked) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<JAccessibilityCheckedState>> /* accessibilityChecked */)>("setAccessibilityChecked");
+    __method(_javaPart, accessibilityChecked);
+  }
+  jni::local_ref<JOptional<jni::JBoolean>> JHybridViewSpec::getAccessibilityExpanded() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JBoolean>>()>("getAccessibilityExpanded");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityExpanded(const jni::local_ref<JOptional<jni::JBoolean>>& accessibilityExpanded) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JBoolean>> /* accessibilityExpanded */)>("setAccessibilityExpanded");
+    __method(_javaPart, accessibilityExpanded);
+  }
+  jboolean JHybridViewSpec::getAccessibilityBusy() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getAccessibilityBusy");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityBusy(jboolean accessibilityBusy) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* accessibilityBusy */)>("setAccessibilityBusy");
+    __method(_javaPart, accessibilityBusy);
   }
 
   // Methods

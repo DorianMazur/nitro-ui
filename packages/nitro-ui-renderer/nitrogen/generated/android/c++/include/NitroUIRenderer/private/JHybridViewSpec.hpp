@@ -27,6 +27,7 @@
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JAccessibilityRole.hpp>
+#include <NitroUIRenderer/private/JAccessibilityCheckedState.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpecJavaPart.hpp>
@@ -104,6 +105,16 @@ namespace margelo::nitro::renderer {
     void setAccessibilityHint(const jni::local_ref<JOptional<jni::JString>>& accessibilityHint);
     jni::local_ref<JOptional<JAccessibilityRole>> getAccessibilityRole();
     void setAccessibilityRole(const jni::local_ref<JOptional<JAccessibilityRole>>& accessibilityRole);
+    jboolean getAccessibilityDisabled();
+    void setAccessibilityDisabled(jboolean accessibilityDisabled);
+    jboolean getAccessibilitySelected();
+    void setAccessibilitySelected(jboolean accessibilitySelected);
+    jni::local_ref<JOptional<JAccessibilityCheckedState>> getAccessibilityChecked();
+    void setAccessibilityChecked(const jni::local_ref<JOptional<JAccessibilityCheckedState>>& accessibilityChecked);
+    jni::local_ref<JOptional<jni::JBoolean>> getAccessibilityExpanded();
+    void setAccessibilityExpanded(const jni::local_ref<JOptional<jni::JBoolean>>& accessibilityExpanded);
+    jboolean getAccessibilityBusy();
+    void setAccessibilityBusy(jboolean accessibilityBusy);
 
   public:
     // Methods

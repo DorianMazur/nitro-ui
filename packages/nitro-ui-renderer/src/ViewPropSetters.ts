@@ -6,6 +6,7 @@ import type { LayoutStyleProps } from "./types/LayoutStyleProps";
 import type { View } from "./specs/View.nitro";
 import type { ColorValue } from "./ColorValue";
 import type { AccessibilityProps } from "./types/AccessibilityProps";
+import { applyAccessibilityState } from "./AccessibilityPropSetters";
 
 export type ViewProps<Background = ColorValue> = AccessibilityProps & {
   layout?: LayoutStyleProps;
@@ -46,4 +47,5 @@ export const viewPropsSetters: {
   accessibilityRole: (view, value) => {
     view.accessibilityRole = value
   },
+  accessibilityState: applyAccessibilityState,
 };

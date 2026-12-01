@@ -294,11 +294,64 @@ public extension View {
     }
   }
 
+  var accessibilityDisabled: Bool {
+    get { accessibilityAttributes.disabled }
+    set {
+      accessibilityAttributes.disabled = newValue
+      updateAccessibilityTraits()
+    }
+  }
+
+  var accessibilitySelected: Bool {
+    get { accessibilityAttributes.selected }
+    set {
+      accessibilityAttributes.selected = newValue
+      updateAccessibilityTraits()
+    }
+  }
+
+  var accessibilityChecked: AccessibilityCheckedState? {
+    get { accessibilityAttributes.checked }
+    set {
+      accessibilityAttributes.checked = newValue
+      updateAccessibilityValue()
+    }
+  }
+
+  var accessibilityExpanded: Bool? {
+    get { accessibilityAttributes.expanded }
+    set {
+      accessibilityAttributes.expanded = newValue
+      if #available(iOS 18.0, *) {
+        switch newValue {
+        case true?: view.accessibilityExpandedStatus = .expanded
+        case false?: view.accessibilityExpandedStatus = .collapsed
+        case nil: view.accessibilityExpandedStatus = .unsupported
+        }
+      } else {
+        updateAccessibilityValue()
+      }
+    }
+  }
+
+  var accessibilityBusy: Bool {
+    get { accessibilityAttributes.busy }
+    set {
+      accessibilityAttributes.busy = newValue
+      updateAccessibilityValue()
+    }
+  }
+
   /// A role replaces the view's own traits, such as a label's static text trait.
   private func updateAccessibilityTraits() {
-    let defaultTraits = accessibilityAttributes.defaultTraits ?? view.accessibilityTraits
-    accessibilityAttributes.defaultTraits = defaultTraits
-    view.accessibilityTraits = accessibilityAttributes.role?.traits ?? defaultTraits
+    if accessibilityAttributes.defaultTraits == nil {
+      accessibilityAttributes.defaultTraits = view.accessibilityTraits
+    }
+    view.accessibilityTraits = accessibilityAttributes.traits
+  }
+
+  private func updateAccessibilityValue() {
+    view.accessibilityValue = accessibilityAttributes.stateValue
   }
 }
 

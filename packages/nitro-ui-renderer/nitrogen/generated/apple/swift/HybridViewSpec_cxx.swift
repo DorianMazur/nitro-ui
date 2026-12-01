@@ -264,6 +264,51 @@ open class HybridViewSpec_cxx {
     __implementation.accessibilityRole = accessibilityRole
   }
 
+  public final func getAccessibilityDisabled() -> Bool {
+    let value = __implementation.accessibilityDisabled
+    return value
+  }
+
+  public final func setAccessibilityDisabled(accessibilityDisabled: Bool) -> Void {
+    __implementation.accessibilityDisabled = accessibilityDisabled
+  }
+
+  public final func getAccessibilitySelected() -> Bool {
+    let value = __implementation.accessibilitySelected
+    return value
+  }
+
+  public final func setAccessibilitySelected(accessibilitySelected: Bool) -> Void {
+    __implementation.accessibilitySelected = accessibilitySelected
+  }
+
+  public final func getAccessibilityChecked() -> AccessibilityCheckedState? {
+    let value = __implementation.accessibilityChecked
+    return value
+  }
+
+  public final func setAccessibilityChecked(accessibilityChecked: AccessibilityCheckedState?) -> Void {
+    __implementation.accessibilityChecked = accessibilityChecked
+  }
+
+  public final func getAccessibilityExpanded() -> Bool? {
+    let value = __implementation.accessibilityExpanded
+    return value
+  }
+
+  public final func setAccessibilityExpanded(accessibilityExpanded: Bool?) -> Void {
+    __implementation.accessibilityExpanded = accessibilityExpanded
+  }
+
+  public final func getAccessibilityBusy() -> Bool {
+    let value = __implementation.accessibilityBusy
+    return value
+  }
+
+  public final func setAccessibilityBusy(accessibilityBusy: Bool) -> Void {
+    __implementation.accessibilityBusy = accessibilityBusy
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

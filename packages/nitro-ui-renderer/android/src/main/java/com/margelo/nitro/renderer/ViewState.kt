@@ -6,6 +6,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import android.widget.TextView
 import androidx.annotation.Keep
 import androidx.core.view.ViewCompat
@@ -389,6 +390,44 @@ class ViewState(
     set(value) {
       updateAccessibilityNode(value == null) { it.role = value }
     }
+
+  override var accessibilityDisabled: Boolean
+    get() = accessibilityNodeDelegate?.disabled ?: false
+    set(value) {
+      updateAccessibilityState(!value) { it.disabled = value }
+    }
+
+  override var accessibilitySelected: Boolean
+    get() = accessibilityNodeDelegate?.selected ?: false
+    set(value) {
+      updateAccessibilityState(!value) { it.selected = value }
+    }
+
+  override var accessibilityChecked: AccessibilityCheckedState?
+    get() = accessibilityNodeDelegate?.checked
+    set(value) {
+      updateAccessibilityState(value == null) { it.checked = value }
+    }
+
+  override var accessibilityExpanded: Boolean?
+    get() = accessibilityNodeDelegate?.expanded
+    set(value) {
+      updateAccessibilityState(value == null) { it.expanded = value }
+    }
+
+  override var accessibilityBusy: Boolean
+    get() = accessibilityNodeDelegate?.busy ?: false
+    set(value) {
+      updateAccessibilityState(!value) { it.busy = value }
+    }
+
+  // State changes while a screen reader is on the view, so it re-reads the node.
+  // sendAccessibilityEvent returns early when no accessibility service is running.
+  private inline fun updateAccessibilityState(clearing: Boolean, update: (AccessibilityNodeDelegate) -> Unit) {
+    if (accessibilityNodeDelegate == null && clearing) return
+    updateAccessibilityNode(clearing, update)
+    view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+  }
 
   // Installed the first time a prop needs node info, so other views keep their default delegate.
   private var accessibilityNodeDelegate: AccessibilityNodeDelegate? = null

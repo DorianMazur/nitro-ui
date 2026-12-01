@@ -53,6 +53,23 @@ export function ContactRow({ name, phone }: { name: string; phone: string }) {
 
 The roles follow React Native's names. On iOS each role maps to traits, and a role replaces the view's own traits, such as a label's static text trait. On Android a role reports the matching widget class, such as `Button` or `CheckBox`, and `header` marks the node as a heading. Roles without a matching widget, such as `menu` or `toolbar`, don't change the node on Android.
 
+## Report state
+
+`accessibilityState` tells the screen reader what a view is doing: `disabled`, `selected`, `checked` (`true`, `false` or `'mixed'`), `expanded` and `busy`. Pair it with a role, such as `checkbox` with `checked`.
+
+```tsx
+<View
+  accessible
+  accessibilityRole="checkbox"
+  accessibilityState={{ checked: done }}
+  gestureRecognizers={[toggleTap]}
+>
+  <Text>Water the plants</Text>
+</View>
+```
+
+The renderer compares the object field by field, like `style`, so an inline object only updates the fields that changed. `disabled` only changes what the screen reader says. It doesn't block touches.
+
 ## Props
 
 | Prop | Type | iOS | Android |
@@ -61,3 +78,4 @@ The roles follow React Native's names. On iOS each role maps to traits, and a ro
 | `accessibilityLabel` | `string` | `accessibilityLabel` | `contentDescription` |
 | `accessibilityHint` | `string` | `accessibilityHint` | Node hint text |
 | `accessibilityRole` | `AccessibilityRole` | `accessibilityTraits` | Node class name, or heading |
+| `accessibilityState` | `AccessibilityState` | Traits, value, and expanded status on iOS 18 | Node enabled, selected, checked, expand actions, state description |
