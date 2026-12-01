@@ -4,8 +4,6 @@ import type { View } from "../View.nitro";
 
 export * from "#nitro/PanGestureRecognizer";
 
-export type PanActivationAxis = 'both' | 'horizontal' | 'vertical';
-
 export type Point = { x: number; y: number };
 
 @Android({
@@ -22,8 +20,6 @@ export type Point = { x: number; y: number };
 export declare class PanGestureRecognizer extends GestureRecognizer {
     public constructor();
 
-    /** Activates on the dominant initial direction. Defaults to both axes. */
-    activationAxis: PanActivationAxis;
     maximumNumberOfTouches: number;
     minimumNumberOfTouches: number;
 
@@ -36,6 +32,9 @@ export declare class PanGestureRecognizer extends GestureRecognizer {
      * Interprets the velocity of the pan gesture in the coordinate system of the specified view.
      */
     velocity(inParent: View): Point;
+
+    /** Called synchronously before the pan begins. Return false to reject this touch sequence. */
+    gestureRecognizerShouldBegin?: (recognizer: PanGestureRecognizer, view: View) => boolean;
 
     /** Called as the pan changes state, with the view the recognizer is attached to. */
     onPan?: (recognizer: PanGestureRecognizer, view: View) => void

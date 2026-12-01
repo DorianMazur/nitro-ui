@@ -5,14 +5,16 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.ErrorSource
+import com.margelo.nitro.core.GlobalErrorHandler
 import com.margelo.nitro.core.callOnUI
-import kotlin.math.abs
+import com.margelo.nitro.core.callSync
 import kotlin.math.hypot
 
 class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGesture {
-  override var activationAxis = PanActivationAxis.BOTH
   override var maximumNumberOfTouches = Double.MAX_VALUE
   override var minimumNumberOfTouches = 1.0
+  override var gestureRecognizerShouldBegin: Callback<(HybridPanGestureRecognizerSpec, HybridViewSpec) -> Boolean>? = null
   override var onPan: Callback<(HybridPanGestureRecognizerSpec, HybridViewSpec) -> Unit>? = null
   override var isEnabled = true
   override var numberOfTouches = 0.0
@@ -32,6 +34,16 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
   private fun emit(next: GestureRecognizerState, view: HybridViewSpec) {
     state = next
     onPan?.callOnUI(this, view)
+  }
+
+  private fun shouldBegin(view: HybridViewSpec): Boolean {
+    val callback = gestureRecognizerShouldBegin ?: return true
+    return try {
+      callback.callSync(this, view)
+    } catch (error: Throwable) {
+      GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+      false
+    }
   }
 
   override fun translation(inParent: HybridViewSpec) = mapVector(inParent, dx, dy)
@@ -85,12 +97,8 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
         }
         val slop = ViewConfiguration.get(view.context).scaledTouchSlop / density
         if (state == GestureRecognizerState.POSSIBLE && hypot(dx, dy) > slop) {
-          val accepted = when (activationAxis) {
-            PanActivationAxis.BOTH -> true
-            PanActivationAxis.VERTICAL -> abs(dy) >= abs(dx)
-            PanActivationAxis.HORIZONTAL -> abs(dx) >= abs(dy)
-          }
-          if (!accepted) {
+          val accepted = shouldBegin(host.owner)
+          if (!accepted || !isEnabled || state != GestureRecognizerState.POSSIBLE) {
             state = GestureRecognizerState.FAILED
             return
           }
@@ -118,6 +126,15 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
     tracker?.recycle()
     tracker = null
     numberOfTouches = 0.0
+  }
+
+  override fun dispose() {
+    gestureRecognizerShouldBegin = null
+    onPan = null
+    isEnabled = false
+    tracker?.recycle()
+    tracker = null
+    super.dispose()
   }
 
   companion object : HybridPanGestureRecognizerSpec.Companion {

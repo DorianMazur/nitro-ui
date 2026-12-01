@@ -10,25 +10,23 @@ internal import UIKit
 
 final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UIPanGestureRecognizer = UIPanGestureRecognizer()
-  private let direction = PanDirection()
+  private let panDelegate = PanGestureRecognizerDelegate()
   weak var owner: (any HybridViewSpec)?
+  var gestureRecognizerShouldBegin: (any Callback<(any HybridPanGestureRecognizerSpec, any HybridViewSpec), Bool>)?
   var onPan: any Callback<(any HybridPanGestureRecognizerSpec, any HybridViewSpec), Void>?
   
   override init() throws {
     try super.init()
-    gestureRecognizer.delegate = direction
+    panDelegate.pan = self
+    gestureRecognizer.delegate = panDelegate
     let action = #selector(handlePan(_:))
     self.gestureRecognizer.addTarget(self, action: action)
   }
 
   func dispose() {
+    gestureRecognizerShouldBegin = nil
     onPan = nil
     disposeGestureRecognizer()
-  }
-
-  var activationAxis: PanActivationAxis {
-    get { direction.axis }
-    set { direction.axis = newValue }
   }
 
   var maximumNumberOfTouches: Double {
@@ -65,16 +63,17 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
   }
 }
 
-private final class PanDirection: NSObject, UIGestureRecognizerDelegate {
-  var axis: PanActivationAxis = .both
+private final class PanGestureRecognizerDelegate: NSObject, UIGestureRecognizerDelegate {
+  weak var pan: HybridPanGestureRecognizer?
 
-  func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-    guard axis != .both, let pan = gesture as? UIPanGestureRecognizer else { return true }
-    let velocity = pan.velocity(in: pan.view)
-    switch axis {
-    case .vertical: return abs(velocity.y) >= abs(velocity.x)
-    case .horizontal: return abs(velocity.x) >= abs(velocity.y)
-    case .both: return true
+  func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    guard let pan, let view = pan.owner else { return false }
+    guard let shouldBegin = pan.gestureRecognizerShouldBegin else { return true }
+    do {
+      return try shouldBegin.callSync((pan, view))
+    } catch {
+      UIErrorHandler.report(error)
+      return false
     }
   }
 }

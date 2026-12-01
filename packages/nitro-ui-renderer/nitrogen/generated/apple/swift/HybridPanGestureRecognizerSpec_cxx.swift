@@ -134,15 +134,6 @@ public final class HybridPanGestureRecognizerSpec_cxx: HybridGestureRecognizerSp
 
   // Properties
 
-  public final func getActivationAxis() -> PanActivationAxis {
-    let value = __implementation.activationAxis
-    return value
-  }
-
-  public final func setActivationAxis(activationAxis: PanActivationAxis) -> Void {
-    __implementation.activationAxis = activationAxis
-  }
-
   public final func getMaximumNumberOfTouches() -> Double {
     let value = __implementation.maximumNumberOfTouches
     return value
@@ -159,6 +150,15 @@ public final class HybridPanGestureRecognizerSpec_cxx: HybridGestureRecognizerSp
 
   public final func setMinimumNumberOfTouches(minimumNumberOfTouches: Double) -> Void {
     __implementation.minimumNumberOfTouches = minimumNumberOfTouches
+  }
+
+  public final func getGestureRecognizerShouldBegin() -> (margelo.nitro.renderer.swift_bridge.Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)? {
+    let value = __implementation.gestureRecognizerShouldBegin
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setGestureRecognizerShouldBegin(gestureRecognizerShouldBegin: (margelo.nitro.renderer.swift_bridge.Callback_bool___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)?) -> Void {
+    __implementation.gestureRecognizerShouldBegin = gestureRecognizerShouldBegin.map { $0 }
   }
 
   public final func getOnPan() -> (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)? {
