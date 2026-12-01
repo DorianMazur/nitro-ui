@@ -3,7 +3,7 @@ title: Android predictive back
 description: Preview the previous screen during the system Back gesture and customize how both screens animate.
 ---
 
-On Android 14 and later, swipe inward from either edge to preview the previous screen in a native stack. Completing the gesture pops the current route. Reversing the gesture back to the edge and releasing restores the current screen. Each preview uses the `headerShown` setting of its own route.
+On Android 14 and later, swipe inward from either edge to preview the previous screen in a native stack. Completing the gesture pops the current route. Reversing the gesture back to the edge and releasing restores the current screen.
 
 The Android starter enables `android:enableOnBackInvokedCallback` on its main activity. In an existing app, check the activity's manifest and enable gesture navigation on the test device. Android versions without gesture progress still use the standard Back action. [Android's predictive back guide](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture)
 
