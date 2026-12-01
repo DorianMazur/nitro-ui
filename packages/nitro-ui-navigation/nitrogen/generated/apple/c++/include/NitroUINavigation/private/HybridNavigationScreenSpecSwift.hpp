@@ -59,6 +59,8 @@ namespace margelo::nitro::navigation {
     ::NitroUIRenderer::HybridViewControllerSpec_cxx getViewController();
     bool getHeaderShown();
     void setHeaderShown(bool headerShown);
+    ::NitroUINavigation::ScreenPresentation getPresentation();
+    void setPresentation(::NitroUINavigation::ScreenPresentation presentation);
     swift::Optional<Callback<void()>> getOnAndroidBackPress();
     void setOnAndroidBackPress(const swift::Optional<Callback<void()>>& onAndroidBackPress);
     swift::Optional<swift::String> getTitle();
@@ -73,6 +75,14 @@ namespace margelo::nitro::navigation {
     void setTabBarSFSymbol(const swift::Optional<swift::String>& tabBarSFSymbol);
     swift::Optional<swift::String> getTabBarBadge();
     void setTabBarBadge(const swift::Optional<swift::String>& tabBarBadge);
+    swift::Optional<swift::Array<double>> getSheetAllowedDetents();
+    void setSheetAllowedDetents(const swift::Optional<swift::Array<double>>& sheetAllowedDetents);
+    swift::Optional<double> getSheetInitialDetentIndex();
+    void setSheetInitialDetentIndex(const swift::Optional<double>& sheetInitialDetentIndex);
+    swift::Optional<bool> getSheetGrabberVisible();
+    void setSheetGrabberVisible(const swift::Optional<bool>& sheetGrabberVisible);
+    swift::Optional<double> getSheetCornerRadius();
+    void setSheetCornerRadius(const swift::Optional<double>& sheetCornerRadius);
     // Methods
     // Constructor
     static ::NitroUINavigation::HybridNavigationScreenSpec_cxx constructor();
