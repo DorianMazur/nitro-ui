@@ -32,6 +32,12 @@ abstract class HybridPanGestureRecognizerSpec: HybridGestureRecognizerSpec() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var activationAxis: PanActivationAxis
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var maximumNumberOfTouches: Double
 
   @get:DoNotStrip

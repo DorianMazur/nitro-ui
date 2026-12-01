@@ -6,6 +6,7 @@
 ///
 
 #include <NitroUIRenderer/private/JHybridPanGestureRecognizerSpec.hpp>
+#include <NitroUIRenderer/private/JPanActivationAxis.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
@@ -30,6 +31,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridPanGestureRecognizerSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("activationAxis", &JHybridPanGestureRecognizerSpec::getActivationAxis, &JHybridPanGestureRecognizerSpec::setActivationAxis);
       clazz.registerHybridProperty("maximumNumberOfTouches", &JHybridPanGestureRecognizerSpec::getMaximumNumberOfTouches, &JHybridPanGestureRecognizerSpec::setMaximumNumberOfTouches);
       clazz.registerHybridProperty("minimumNumberOfTouches", &JHybridPanGestureRecognizerSpec::getMinimumNumberOfTouches, &JHybridPanGestureRecognizerSpec::setMinimumNumberOfTouches);
       clazz.registerHybridProperty("onPan", &JHybridPanGestureRecognizerSpec::getOnPan, &JHybridPanGestureRecognizerSpec::setOnPan);
@@ -74,6 +76,15 @@ namespace margelo::nitro::renderer {
   }
 
   // Properties
+  jni::local_ref<JPanActivationAxis> JHybridPanGestureRecognizerSpec::getActivationAxis() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JPanActivationAxis>()>("getActivationAxis");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridPanGestureRecognizerSpec::setActivationAxis(const jni::local_ref<JPanActivationAxis>& activationAxis) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JPanActivationAxis> /* activationAxis */)>("setActivationAxis");
+    __method(_javaPart, CxxPart::getClass(), activationAxis);
+  }
   jdouble JHybridPanGestureRecognizerSpec::getMaximumNumberOfTouches() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getMaximumNumberOfTouches");
     auto __result = __method(_javaPart, CxxPart::getClass());

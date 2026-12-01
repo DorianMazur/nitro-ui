@@ -69,6 +69,7 @@
 #include <NitroUIRenderer/private/GestureRecognizerState-Swift.hpp>
 #include <NitroUIRenderer/private/HybridLongPressGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridPanGestureRecognizerSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/PanActivationAxis-Swift.hpp>
 #include <NitroUIRenderer/private/HybridTapGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/PixelFormat-Swift.hpp>

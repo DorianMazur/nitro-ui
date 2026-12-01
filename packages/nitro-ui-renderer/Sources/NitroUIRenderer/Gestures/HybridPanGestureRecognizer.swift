@@ -10,11 +10,13 @@ internal import UIKit
 
 final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UIPanGestureRecognizer = UIPanGestureRecognizer()
+  private let direction = PanDirection()
   weak var owner: (any HybridViewSpec)?
   var onPan: any Callback<(any HybridPanGestureRecognizerSpec, any HybridViewSpec), Void>?
   
   override init() throws {
     try super.init()
+    gestureRecognizer.delegate = direction
     let action = #selector(handlePan(_:))
     self.gestureRecognizer.addTarget(self, action: action)
   }
@@ -22,6 +24,11 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
   func dispose() {
     onPan = nil
     disposeGestureRecognizer()
+  }
+
+  var activationAxis: PanActivationAxis {
+    get { direction.axis }
+    set { direction.axis = newValue }
   }
 
   var maximumNumberOfTouches: Double {
@@ -55,5 +62,19 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
   @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) throws {
     guard let owner else { return }
     try onPan?.callSync((self, owner))
+  }
+}
+
+private final class PanDirection: NSObject, UIGestureRecognizerDelegate {
+  var axis: PanActivationAxis = .both
+
+  func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+    guard axis != .both, let pan = gesture as? UIPanGestureRecognizer else { return true }
+    let velocity = pan.velocity(in: pan.view)
+    switch axis {
+    case .vertical: return abs(velocity.y) >= abs(velocity.x)
+    case .horizontal: return abs(velocity.x) >= abs(velocity.y)
+    case .both: return true
+    }
   }
 }

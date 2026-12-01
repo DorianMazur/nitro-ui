@@ -4,6 +4,8 @@ import type { View } from "../View.nitro";
 
 export * from "#nitro/PanGestureRecognizer";
 
+export type PanActivationAxis = 'both' | 'horizontal' | 'vertical';
+
 export type Point = { x: number; y: number };
 
 @Android({
@@ -20,6 +22,8 @@ export type Point = { x: number; y: number };
 export declare class PanGestureRecognizer extends GestureRecognizer {
     public constructor();
 
+    /** Activates on the dominant initial direction. Defaults to both axes. */
+    activationAxis: PanActivationAxis;
     maximumNumberOfTouches: number;
     minimumNumberOfTouches: number;
 

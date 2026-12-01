@@ -67,6 +67,8 @@ namespace NitroUIRenderer { class GestureRecognizerState; }
 namespace NitroUIRenderer { class HybridLongPressGestureRecognizerSpec_cxx; }
 // Forward declaration of `HybridPanGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridPanGestureRecognizerSpec_cxx; }
+// Forward declaration of `PanActivationAxis` to properly resolve imports.
+namespace NitroUIRenderer { class PanActivationAxis; }
 // Forward declaration of `HybridTapGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridTapGestureRecognizerSpec_cxx; }
 // Forward declaration of `HybridImageSpec_cxx` to properly resolve imports.

@@ -77,6 +77,7 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListItemDescriptor.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JModifierKey.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPanActivationAxis.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPixelFormat.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPoint.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPoint3D.cpp"

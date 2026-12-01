@@ -134,6 +134,15 @@ public final class HybridPanGestureRecognizerSpec_cxx: HybridGestureRecognizerSp
 
   // Properties
 
+  public final func getActivationAxis() -> PanActivationAxis {
+    let value = __implementation.activationAxis
+    return value
+  }
+
+  public final func setActivationAxis(activationAxis: PanActivationAxis) -> Void {
+    __implementation.activationAxis = activationAxis
+  }
+
   public final func getMaximumNumberOfTouches() -> Double {
     let value = __implementation.maximumNumberOfTouches
     return value
