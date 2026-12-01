@@ -1,10 +1,7 @@
 package com.margelo.nitro.navigation
 
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.Toolbar
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.FragmentActivity
@@ -22,8 +19,6 @@ import com.margelo.nitro.renderer.*
 
 class HybridNavigationStack
 private constructor(
-  private val container: LinearLayout,
-  private var toolbar: Toolbar,
   private val content: FragmentContainerView,
   override val nativeState: ViewState,
 ) : HybridNavigationStackSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
@@ -33,6 +28,7 @@ private constructor(
   private var displayedScreen: HybridNavigationScreen? = null
   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
   private var backGesture: BackGesture? = null
+  private val onToolbarBack = View.OnClickListener { popTopScreen() }
 
   private enum class BackGesturePhase { TRACKING, CANCELLING, COMMITTING }
 
@@ -104,8 +100,8 @@ private constructor(
     // A custom back handler can veto the pop. Shared elements still use the fragment transition.
     if (outgoing.onAndroidBackPress != null || outgoing.sharedElementId != null) return null
     val transition = outgoing.androidBackTransition ?: return null
-    val outgoingView = outgoing.fragment.view ?: return null
-    val incomingView = incoming.fragment.view as? NitroViewGroup ?: return null
+    val outgoingView = outgoing.fragment.view as? NavigationStackScreenView ?: return null
+    val incomingView = incoming.fragment.view as? NavigationStackScreenView ?: return null
     if (outgoingView.parent !== content || incomingView.parent !== content) return null
     if (!outgoingView.isLaidOut || outgoingView.visibility != View.VISIBLE) return null
     if (outgoingView.animation?.hasEnded() == false) return null
@@ -134,6 +130,7 @@ private constructor(
     val removed = screens.removeAt(screens.lastIndex)
     removed.onOptionsChanged = null
     removed.nativeState.parentReference = null
+    releaseScreenSurface(removed)
     updateScreens(animated)
     val current = listeners.toList()
     for (listener in current) listener.callOnUI(1.0)
@@ -155,16 +152,6 @@ private constructor(
   init {
     AndroidHost.register(this)
     nativeState.bind(this)
-    androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(container) { view, insets ->
-      val types =
-        androidx.core.view.WindowInsetsCompat.Type.systemBars() or
-          androidx.core.view.WindowInsetsCompat.Type.displayCutout()
-      val bars = insets.getInsets(types)
-      if (toolbar.visibility == View.VISIBLE) view.setPadding(bars.left, bars.top, bars.right, 0)
-      else view.setPadding(0, 0, 0, 0)
-      insets
-    }
-    toolbar.setNavigationOnClickListener { popTopScreen() }
   }
 
   override fun attachTo(parent: HybridViewControllerSpec) {
@@ -189,13 +176,7 @@ private constructor(
     updateScreens()
   }
 
-  // Switching dark mode recreates the Activity but keeps this stack, so the toolbar is built again from the new theme.
   override fun onActivityAttached(activity: FragmentActivity) {
-    val replacement = Toolbar(AndroidHost.context)
-    replacement.setNavigationOnClickListener { popTopScreen() }
-    container.removeView(toolbar)
-    container.addView(replacement, 0, toolbar.layoutParams)
-    toolbar = replacement
     bindActivity(activity)
   }
 
@@ -210,9 +191,10 @@ private constructor(
   override fun removeFromParent() {
     val parent = parentController ?: return
     clearBackGesture()
-    if (parent.fragment.isAdded) {
-      val manager = parent.fragment.childFragmentManager
-      check(!manager.isStateSaved) { "Detach navigation while the Activity is active." }
+    val manager = if (parent.fragment.isAdded) parent.fragment.childFragmentManager else null
+    check(manager?.isStateSaved != true) { "Detach navigation while the Activity is active." }
+    for (screen in screens) releaseScreenSurface(screen)
+    if (manager != null) {
       val transaction = manager.beginTransaction()
       for (screen in screens) {
         val fragment = screen.fragment
@@ -233,8 +215,7 @@ private constructor(
     }
     screens.remove(child)
     screens.add(child)
-    child.nativeState.parentReference = this
-    child.onOptionsChanged = ::updateHeader
+    bindScreen(child)
     updateScreens()
   }
 
@@ -247,8 +228,7 @@ private constructor(
     screens.remove(child)
     val index = screens.indexOf(beforeChild)
     screens.add(index, child)
-    child.nativeState.parentReference = this
-    child.onOptionsChanged = ::updateHeader
+    bindScreen(child)
     updateScreens()
   }
 
@@ -259,17 +239,44 @@ private constructor(
     val removed = screens.remove(child)
     child.nativeState.parentReference = null
     child.onOptionsChanged = null
-    if (removed) updateScreens()
+    if (removed) {
+      releaseScreenSurface(child)
+      updateScreens()
+    }
   }
 
-  private fun updateHeader() {
-    val screen = screens.lastOrNull()
-    toolbar.title = screen?.title ?: ""
-    val visibility = if (screen?.headerShown == false) View.GONE else View.VISIBLE
-    if (toolbar.visibility != visibility) {
-      toolbar.visibility = visibility
-      androidx.core.view.ViewCompat.requestApplyInsets(container)
+  private fun bindScreen(screen: HybridNavigationScreen) {
+    screen.nativeState.parentReference = this
+    screen.onOptionsChanged = {
+      val index = screens.indexOf(screen)
+      if (index >= 0) {
+        updateScreenHeader(index, screen)
+        if (index == screens.lastIndex) updateBackEnabled()
+      }
     }
+  }
+
+  private fun releaseScreenSurface(screen: HybridNavigationScreen) {
+    val fragment = screen.fragment
+    (fragment.view as? NavigationStackScreenView)?.clearBackAction()
+    fragment.wrapContent = null
+  }
+
+  private fun updateScreenHeader(index: Int, screen: HybridNavigationScreen) {
+    val surface = screen.fragment.view as? NavigationStackScreenView ?: return
+    val canGoBack = index > 0
+    val action = if (canGoBack && index == screens.lastIndex) onToolbarBack else null
+    val visibilityChanged = surface.updateHeader(screen.title, screen.headerShown, canGoBack, action)
+    val gesture = backGesture
+    if (visibilityChanged && gesture?.phase == BackGesturePhase.TRACKING &&
+      (gesture.outgoing === screen || gesture.incoming === screen)) {
+      gesture.preview?.restore()
+      gesture.preview = null
+    }
+  }
+
+  private fun updateBackEnabled() {
+    val screen = screens.lastOrNull()
     val canGoBack = screens.size > 1
     val resumed = boundFragment?.lifecycle?.currentState == Lifecycle.State.RESUMED
     back.isEnabled = resumed && (canGoBack || screen?.onAndroidBackPress != null)
@@ -278,9 +285,6 @@ private constructor(
       gesture.preview?.restore()
       gesture.preview = null
     }
-    if (canGoBack)
-      toolbar.setNavigationIcon(com.margelo.nitroui.runtime.R.drawable.nitro_arrow_back)
-    else toolbar.navigationIcon = null
   }
 
   private fun updateScreens(animated: Boolean = true) {
@@ -294,7 +298,7 @@ private constructor(
         clearBackGesture()
       }
     }
-    updateHeader()
+    updateBackEnabled()
     val parent = parentController ?: return
     if (!parent.fragment.isAdded) return
     val manager = parent.fragment.childFragmentManager
@@ -317,7 +321,10 @@ private constructor(
       if (fragment.id == content.id && fragment !in expected) transaction.remove(fragment)
     }
     for (fragment in expected) {
-      if (!fragment.isAdded) transaction.add(content.id, fragment)
+      if (!fragment.isAdded) {
+        fragment.wrapContent = ::NavigationStackScreenView
+        transaction.add(content.id, fragment)
+      }
       if (fragment === active) {
         transaction.show(fragment)
         transaction.setMaxLifecycle(fragment, Lifecycle.State.RESUMED)
@@ -331,6 +338,7 @@ private constructor(
     try {
       transaction.commitNow()
       displayedScreen = next
+      screens.forEachIndexed(::updateScreenHeader)
     } finally {
       active?.sharedElementEnterTransition = null
     }
@@ -373,21 +381,9 @@ private constructor(
 
   companion object : HybridNavigationStackSpec.Companion {
     override fun constructor(): HybridNavigationStack {
-      val context = AndroidHost.context
-      val root = LinearLayout(context)
-      root.orientation = LinearLayout.VERTICAL
-      val toolbar = Toolbar(context)
-      val density = root.resources.displayMetrics.density
-      val toolbarHeight = (56 * density).toInt()
-      val toolbarLayout =
-        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toolbarHeight)
-      root.addView(toolbar, toolbarLayout)
-      val content = FragmentContainerView(context)
+      val content = FragmentContainerView(AndroidHost.context)
       content.id = View.generateViewId()
-      val contentLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-      root.addView(content, contentLayout)
-      val state = ViewState(root)
-      return HybridNavigationStack(root, toolbar, content, state)
+      return HybridNavigationStack(content, ViewState(content))
     }
   }
 }
