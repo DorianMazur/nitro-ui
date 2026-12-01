@@ -20,6 +20,7 @@
 #include <NitroUIRenderer/private/JPoint3D.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroUIRenderer/private/JAccessibilityRole.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpec.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpec.hpp>
@@ -53,6 +54,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("accessible", &JHybridViewSpec::getAccessible, &JHybridViewSpec::setAccessible);
       clazz.registerHybridProperty("accessibilityLabel", &JHybridViewSpec::getAccessibilityLabel, &JHybridViewSpec::setAccessibilityLabel);
       clazz.registerHybridProperty("accessibilityHint", &JHybridViewSpec::getAccessibilityHint, &JHybridViewSpec::setAccessibilityHint);
+      clazz.registerHybridProperty("accessibilityRole", &JHybridViewSpec::getAccessibilityRole, &JHybridViewSpec::setAccessibilityRole);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -234,6 +236,15 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setAccessibilityHint(const jni::local_ref<JOptional<jni::JString>>& accessibilityHint) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* accessibilityHint */)>("setAccessibilityHint");
     __method(_javaPart, accessibilityHint);
+  }
+  jni::local_ref<JOptional<JAccessibilityRole>> JHybridViewSpec::getAccessibilityRole() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<JAccessibilityRole>>()>("getAccessibilityRole");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityRole(const jni::local_ref<JOptional<JAccessibilityRole>>& accessibilityRole) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<JAccessibilityRole>> /* accessibilityRole */)>("setAccessibilityRole");
+    __method(_javaPart, accessibilityRole);
   }
 
   // Methods

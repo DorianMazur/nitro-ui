@@ -21,6 +21,7 @@ interface ViewOperations {
   var accessible: Boolean
   var accessibilityLabel: String?
   var accessibilityHint: String?
+  var accessibilityRole: AccessibilityRole?
 
   fun setBackgroundColor(color: Double?)
 
