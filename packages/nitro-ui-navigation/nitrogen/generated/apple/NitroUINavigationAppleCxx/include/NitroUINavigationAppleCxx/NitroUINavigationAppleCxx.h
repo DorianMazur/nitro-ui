@@ -40,6 +40,14 @@ namespace NitroUIRenderer { class AnimationCurve; }
 namespace NitroUINavigation { class HybridNavigationScreenSpec_cxx; }
 // Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridViewControllerSpec_cxx; }
+// Forward declaration of `AndroidBackTransitionStyle` to properly resolve imports.
+namespace NitroUINavigation { class AndroidBackTransitionStyle; }
+// Forward declaration of `AndroidBackTransitionFrame` to properly resolve imports.
+namespace NitroUINavigation { class AndroidBackTransitionFrame; }
+// Forward declaration of `AndroidBackSwipeEdge` to properly resolve imports.
+namespace NitroUINavigation { class AndroidBackSwipeEdge; }
+// Forward declaration of `AndroidBackTransitionInput` to properly resolve imports.
+namespace NitroUINavigation { class AndroidBackTransitionInput; }
 namespace swift { class String; }
 // Forward declaration of `HybridImageSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridImageSpec_cxx; }
@@ -123,6 +131,17 @@ namespace margelo::nitro::navigation::swift_bridge {
   using Callback_void = Callback<void()>;
   Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
   Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>()> closure);
+  using Promise___NitroUINavigation__AndroidBackTransitionFrame = Promise<::NitroUINavigation::AndroidBackTransitionFrame>;
+  Promise___NitroUINavigation__AndroidBackTransitionFrame create_Promise___NitroUINavigation__AndroidBackTransitionFrame();
+  void reject_Promise___NitroUINavigation__AndroidBackTransitionFrame(const Promise___NitroUINavigation__AndroidBackTransitionFrame& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroUINavigation__AndroidBackTransitionFrame(const Promise___NitroUINavigation__AndroidBackTransitionFrame& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroUINavigation__AndroidBackTransitionFrame(const Promise___NitroUINavigation__AndroidBackTransitionFrame& promise, const void* NON_NULL value);
+  void listen_Promise___NitroUINavigation__AndroidBackTransitionFrame(const Promise___NitroUINavigation__AndroidBackTransitionFrame& promise, std::function<void(const void* NON_NULL)> listener);
+  using Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput = Callback<::NitroUINavigation::AndroidBackTransitionFrame(const ::NitroUINavigation::AndroidBackTransitionInput&)>;
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput(const Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept;
+  Promise<::NitroUINavigation::AndroidBackTransitionFrame> callAsync_Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput(const Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput& callback, const void* NON_NULL param0);
+  void callAndForget_Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput(const Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput& callback, const void* NON_NULL param0);
+  Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput create_Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridImageSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridImageSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_& value) {

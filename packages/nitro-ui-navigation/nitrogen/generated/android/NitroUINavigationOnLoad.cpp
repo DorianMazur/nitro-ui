@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroUINavigation/private/JHybridNavigationScreenSpec.hpp>
 #include <NitroUINavigation/private/JCallback_void.hpp>
+#include <NitroUINavigation/private/JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput.hpp>
 #include <NitroUINavigation/private/JHybridNavigationSharedElementSpec.hpp>
 #include <NitroUINavigation/private/JHybridNavigationStackSpec.hpp>
 #include <NitroUINavigation/private/JCallback_void_double.hpp>
@@ -18,6 +19,7 @@ namespace margelo::nitro::navigation {
   void registerAllNatives() {
     margelo::nitro::navigation::JHybridNavigationScreenSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JCallback_void::registerNatives();
+    margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::registerNatives();
     margelo::nitro::navigation::JHybridNavigationSharedElementSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JHybridNavigationStackSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JCallback_void_double::registerNatives();

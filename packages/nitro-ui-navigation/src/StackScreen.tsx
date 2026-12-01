@@ -3,12 +3,14 @@ import { ViewControllerContext } from 'nitro-ui-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import { NavigationScreen, type TabBarImage } from './specs/NavigationScreen.nitro'
+import type { AndroidBackTransition } from './specs/AndroidBackTransition'
 
-export function StackScreen({ children, title, headerShown, onAndroidBackPress, sharedElementId, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
+export function StackScreen({ children, title, headerShown, onAndroidBackPress, androidBackTransition, sharedElementId, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
   children: ReactNode
   title: string
   headerShown: boolean
   onAndroidBackPress?: () => void
+  androidBackTransition?: AndroidBackTransition
   sharedElementId: string | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
@@ -21,6 +23,11 @@ export function StackScreen({ children, title, headerShown, onAndroidBackPress, 
     screen.onAndroidBackPress = onAndroidBackPress
     return () => { screen.onAndroidBackPress = undefined }
   }, [screen, onAndroidBackPress])
+  useLayoutEffect(() => {
+    if (androidBackTransition === undefined) return
+    screen.androidBackTransition = androidBackTransition
+    return () => { screen.androidBackTransition = undefined }
+  }, [screen, androidBackTransition])
   return (
     <ViewControllerContext.Provider value={screen.viewController}>
       <NativeScreenHost

@@ -50,15 +50,15 @@ private constructor(
         clearBackGesture()
         val outgoing = screens.lastOrNull() ?: return
         val incoming = screens.getOrNull(screens.lastIndex - 1)
-        val preview = startBackPreview(outgoing, incoming, backEvent.swipeEdge)
+        val preview = startBackPreview(outgoing, incoming, backEvent)
         backGesture = BackGesture(outgoing, incoming, preview)
-        preview?.setProgress(backEvent.progress)
+        preview?.track(backEvent)
       }
 
       override fun handleOnBackProgressed(backEvent: BackEventCompat) {
         val gesture = backGesture ?: return
         if (gesture.phase == BackGesturePhase.TRACKING) {
-          gesture.preview?.setProgress(backEvent.progress)
+          gesture.preview?.track(backEvent)
         }
       }
 
@@ -98,18 +98,19 @@ private constructor(
   private fun startBackPreview(
     outgoing: HybridNavigationScreen,
     incoming: HybridNavigationScreen?,
-    swipeEdge: Int,
+    backEvent: BackEventCompat,
   ): PredictiveBackPreview? {
     if (incoming == null || displayedScreen !== outgoing || !content.isAttachedToWindow) return null
     // A custom back handler can veto the pop. Shared elements still use the fragment transition.
     if (outgoing.onAndroidBackPress != null || outgoing.sharedElementId != null) return null
+    val transition = outgoing.androidBackTransition ?: return null
     val outgoingView = outgoing.fragment.view ?: return null
     val incomingView = incoming.fragment.view as? NitroViewGroup ?: return null
     if (outgoingView.parent !== content || incomingView.parent !== content) return null
     if (!outgoingView.isLaidOut || outgoingView.visibility != View.VISIBLE) return null
     if (outgoingView.animation?.hasEnded() == false) return null
     if (incomingView.visibility != View.GONE) return null
-    return PredictiveBackPreview(outgoingView, incomingView, swipeEdge)
+    return PredictiveBackPreview(content, outgoingView, incomingView, backEvent, transition)
   }
 
   private fun BackGesture.matchesStack(): Boolean {

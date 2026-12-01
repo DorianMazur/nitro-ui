@@ -16,6 +16,7 @@ import {
   createStackNavigator,
   NavigationContainer,
   useNavigation,
+  zoomBackTransition,
   type StackNavigationProp,
 } from 'nitro-ui-navigation';
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
@@ -164,7 +165,7 @@ function ExamplesTab() {
   return (
         <Stack.Navigator initialRouteName="Home">
           <Stack.Screen name="Home" component={HomeScreen} />
-          <Stack.Screen name="Animations" component={AnimationsScreen} />
+          <Stack.Screen name="Animations" component={AnimationsScreen} options={{ androidBackTransition: zoomBackTransition }} />
           <Stack.Screen name="Images" component={ImagesScreen} />
           <Stack.Screen
             name="ImageDetail"

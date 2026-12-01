@@ -61,6 +61,8 @@ namespace margelo::nitro::navigation {
     void setHeaderShown(bool headerShown);
     swift::Optional<Callback<void()>> getOnAndroidBackPress();
     void setOnAndroidBackPress(const swift::Optional<Callback<void()>>& onAndroidBackPress);
+    swift::Optional<Callback<::NitroUINavigation::AndroidBackTransitionFrame(const ::NitroUINavigation::AndroidBackTransitionInput&)>> getAndroidBackTransition();
+    void setAndroidBackTransition(const swift::Optional<Callback<::NitroUINavigation::AndroidBackTransitionFrame(const ::NitroUINavigation::AndroidBackTransitionInput&)>>& androidBackTransition);
     swift::Optional<swift::String> getTitle();
     void setTitle(const swift::Optional<swift::String>& title);
     swift::Optional<swift::String> getSharedElementId();

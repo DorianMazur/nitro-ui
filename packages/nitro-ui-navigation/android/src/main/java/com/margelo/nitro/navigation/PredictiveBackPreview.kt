@@ -1,32 +1,52 @@
 package com.margelo.nitro.navigation
 
 import android.animation.ValueAnimator
+import android.graphics.Color
+import android.graphics.Outline
+import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.animation.PathInterpolator
 import androidx.activity.BackEventCompat
 import androidx.core.animation.doOnEnd
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.ErrorSource
+import com.margelo.nitro.core.GlobalErrorHandler
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.callSync
 
 internal class PredictiveBackPreview(
-  private val outgoing: View,
+  private val container: ViewGroup,
+  outgoing: View,
   private val incoming: ViewGroup,
-  swipeEdge: Int,
+  startEvent: BackEventCompat,
+  private val transition: Callback<(AndroidBackTransitionInput) -> AndroidBackTransitionFrame>,
 ) {
-  private val translationX = outgoing.translationX
+  private val outgoingSurface = Surface(outgoing)
+  private val incomingSurface = Surface(incoming)
+  private val density = outgoing.resources.displayMetrics.density.toDouble()
+  private val width = outgoing.width / density
+  private val height = outgoing.height / density
+  private val initialTouchY = startEvent.touchY
+  private val swipeEdge =
+    if (startEvent.swipeEdge == BackEventCompat.EDGE_RIGHT) AndroidBackSwipeEdge.RIGHT
+    else AndroidBackSwipeEdge.LEFT
+  private val background = container.background
   private val translationZ = outgoing.translationZ
-  private val scaleX = outgoing.scaleX
-  private val scaleY = outgoing.scaleY
-  private val alpha = outgoing.alpha
   private val incomingVisibility = incoming.visibility
   private val incomingAccessibility = incoming.importantForAccessibility
   private val incomingFocusability = incoming.descendantFocusability
   private val incomingEnabled = incoming.isEnabled
-  private val direction = if (swipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
-  private var progress = 0f
+  private var callbackFailed = false
+  private var restored = false
+  private var progress = 0.0
+  private var touchOffsetY = 0.0
   private var animator: ValueAnimator? = null
 
   init {
     // Reveal the previous view without changing which fragment is active.
+    container.background = ColorDrawable(Color.BLACK)
     incoming.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     incoming.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
     incoming.isEnabled = false
@@ -34,27 +54,26 @@ internal class PredictiveBackPreview(
     incoming.visibility = View.VISIBLE
   }
 
-  fun setProgress(value: Float) {
-    progress = value.coerceIn(0f, 1f)
-    val scale = 1f - 0.1f * progress
-    outgoing.translationX = translationX + direction * outgoing.width * 0.15f * progress
-    outgoing.scaleX = scaleX * scale
-    outgoing.scaleY = scaleY * scale
+  fun track(event: BackEventCompat) {
+    progress = event.progress.toDouble().coerceIn(0.0, 1.0)
+    touchOffsetY = (event.touchY - initialTouchY) / density
+    applyFrame(progress, touchOffsetY, 0.0)
   }
 
-  fun commit(onComplete: () -> Unit) = settle(1f, 0f, onComplete)
+  fun commit(onComplete: () -> Unit) = settle(true, onComplete)
 
-  fun cancel(onComplete: () -> Unit) = settle(0f, alpha, onComplete)
+  fun cancel(onComplete: () -> Unit) = settle(false, onComplete)
 
-  private fun settle(target: Float, targetAlpha: Float, onComplete: () -> Unit) {
-    val start = progress
+  private fun settle(committing: Boolean, onComplete: () -> Unit) {
+    val startProgress = progress
+    val startTouchOffsetY = touchOffsetY
     animator = ValueAnimator.ofFloat(0f, 1f).apply {
       duration = 180L
       interpolator = PathInterpolator(0.1f, 0.1f, 0f, 1f)
       addUpdateListener {
-        val fraction = it.animatedFraction
-        setProgress(start + (target - start) * fraction)
-        outgoing.alpha = alpha + (targetAlpha - alpha) * fraction
+        val fraction = it.animatedFraction.toDouble()
+        if (committing) applyFrame(startProgress, startTouchOffsetY, fraction)
+        else applyFrame(startProgress * (1 - fraction), startTouchOffsetY * (1 - fraction), 0.0)
       }
       doOnEnd {
         animator = null
@@ -64,21 +83,93 @@ internal class PredictiveBackPreview(
     animator?.start()
   }
 
+  private fun applyFrame(progress: Double, touchOffsetY: Double, completion: Double) {
+    if (restored || !RuntimeResources.isActive) return
+    val frame =
+      if (callbackFailed) null else try {
+        transition.callSync(
+          AndroidBackTransitionInput(
+            progress = progress,
+            completion = completion,
+            swipeEdge = swipeEdge,
+            touchOffsetY = touchOffsetY,
+            width = width,
+            height = height,
+          )
+        )
+      } catch (error: Throwable) {
+        callbackFailed = true
+        GlobalErrorHandler.reportError(ErrorSource.NATIVE_CALLBACK, error)
+        null
+      }
+    if (restored) return
+    if (frame == null) {
+      outgoingSurface.apply(null, density, 1f - completion.toFloat())
+      incomingSurface.apply(null, density)
+    } else {
+      outgoingSurface.apply(frame.outgoing, density)
+      incomingSurface.apply(frame.incoming, density)
+    }
+  }
+
   fun restore() {
+    restored = true
     animator?.let {
       it.removeAllListeners()
       it.removeAllUpdateListeners()
       it.cancel()
     }
     animator = null
-    outgoing.translationX = translationX
-    outgoing.translationZ = translationZ
-    outgoing.scaleX = scaleX
-    outgoing.scaleY = scaleY
-    outgoing.alpha = alpha
+    container.background = background
+    outgoingSurface.view.translationZ = translationZ
+    outgoingSurface.apply(null, density)
+    incomingSurface.apply(null, density)
     incoming.visibility = incomingVisibility
     incoming.importantForAccessibility = incomingAccessibility
     incoming.descendantFocusability = incomingFocusability
     incoming.isEnabled = incomingEnabled
+  }
+
+  private class Surface(val view: View) {
+    private val translationX = view.translationX
+    private val translationY = view.translationY
+    private val scaleX = view.scaleX
+    private val scaleY = view.scaleY
+    private val alpha = view.alpha
+    private val clipToOutline = view.clipToOutline
+    private val originalOutline = view.outlineProvider
+    private var radius = 0f
+    private val roundedOutline = object : ViewOutlineProvider() {
+      override fun getOutline(view: View, outline: Outline) {
+        outline.setRoundRect(0, 0, view.width, view.height, radius)
+      }
+    }
+
+    fun apply(style: AndroidBackTransitionStyle?, density: Double, fallbackOpacity: Float = 1f) {
+      val scale = style?.scale.finiteFloatOr(1f)
+      view.scaleX = scaleX * scale
+      view.scaleY = scaleY * scale
+      view.translationX = translationX + style?.translationX?.times(density).finiteFloatOr(0f)
+      view.translationY = translationY + style?.translationY?.times(density).finiteFloatOr(0f)
+      view.alpha = alpha * style?.opacity.finiteFloatOr(fallbackOpacity).coerceIn(0f, 1f)
+      val maxRadius = minOf(view.width, view.height) * 0.5f
+      val nextRadius = style?.cornerRadius?.times(density).finiteFloatOr(0f).coerceIn(0f, maxRadius)
+      if (radius == nextRadius) return
+      val hadRoundedOutline = radius > 0f
+      radius = nextRadius
+      if (nextRadius == 0f) {
+        view.outlineProvider = originalOutline
+        view.clipToOutline = clipToOutline
+      } else if (hadRoundedOutline) {
+        view.invalidateOutline()
+      } else {
+        view.outlineProvider = roundedOutline
+        view.clipToOutline = true
+      }
+    }
+
+    private fun Double?.finiteFloatOr(fallback: Float): Float {
+      return this?.toFloat()?.takeIf { it.isFinite() } ?: fallback
+    }
   }
 }
