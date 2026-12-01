@@ -5,8 +5,9 @@ import type { GestureRecognizer } from "./specs/Gestures/GestureRecognizer.nitro
 import type { LayoutStyleProps } from "./types/LayoutStyleProps";
 import type { View } from "./specs/View.nitro";
 import type { ColorValue } from "./ColorValue";
+import type { AccessibilityProps } from "./types/AccessibilityProps";
 
-export type ViewProps<Background = ColorValue> = {
+export type ViewProps<Background = ColorValue> = AccessibilityProps & {
   layout?: LayoutStyleProps;
   style?: SharedStyleProps<Background>;
 
@@ -32,5 +33,11 @@ export const viewPropsSetters: {
   },
   isUserInteractionEnabled: (view: View, value?: boolean) => {
     view.isUserInteractionEnabled = value ?? true
+  },
+  accessible: (view, value) => {
+    view.accessible = value ?? false
+  },
+  accessibilityLabel: (view, value) => {
+    view.accessibilityLabel = value
   },
 };

@@ -228,6 +228,24 @@ open class HybridViewSpec_cxx {
     __implementation.isUserInteractionEnabled = isUserInteractionEnabled
   }
 
+  public final func getAccessible() -> Bool {
+    let value = __implementation.accessible
+    return value
+  }
+
+  public final func setAccessible(accessible: Bool) -> Void {
+    __implementation.accessible = accessible
+  }
+
+  public final func getAccessibilityLabel() -> String? {
+    let value = __implementation.accessibilityLabel
+    return value
+  }
+
+  public final func setAccessibilityLabel(accessibilityLabel: String?) -> Void {
+    __implementation.accessibilityLabel = accessibilityLabel
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

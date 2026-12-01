@@ -101,6 +101,18 @@ abstract class HybridViewSpec: HybridObject() {
   @set:Keep
   abstract var isUserInteractionEnabled: Boolean
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var accessible: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var accessibilityLabel: String?
+
   // Methods
   @DoNotStrip
   @Keep
