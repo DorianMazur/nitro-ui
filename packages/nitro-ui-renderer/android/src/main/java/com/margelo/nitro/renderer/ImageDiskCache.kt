@@ -51,13 +51,15 @@ internal object ImageDiskCache {
   /** Calls [done] on the main thread with [key]'s file, marked as just used, or null. */
   fun lookup(key: String, done: (File?) -> Unit) {
     executor.execute {
-      val found = lookup(key)
+      val found = findFile(key)
       main.post { done(found) }
     }
   }
 
-  /** Called on a disk or download worker. */
-  fun lookup(key: String): File? {
+  /** A download rechecks the key after all previously queued writes and removals. */
+  fun lookupForDownload(key: String): File? = executor.submit<File?> { findFile(key) }.get()
+
+  private fun findFile(key: String): File? {
     val file = file(key)
     if (!file.isFile) return null
     file.setLastModified(System.currentTimeMillis())

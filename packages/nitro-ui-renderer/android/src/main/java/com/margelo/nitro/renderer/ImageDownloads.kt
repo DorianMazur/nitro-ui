@@ -115,7 +115,7 @@ internal object ImageDownloads {
     val key = download.cacheKey
     if (key != null) {
       if (download.generation != ImageDiskCache.generation) throw CancellationException("The image cache was cleared.")
-      val cached = ImageDiskCache.lookup(key)
+      val cached = ImageDiskCache.lookupForDownload(key)
       if (cached != null) return Result.Cached(cached)
     }
     val temp = File.createTempFile("nitro-image-", null, AndroidHost.context.cacheDir)
