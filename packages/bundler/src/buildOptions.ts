@@ -1,5 +1,6 @@
 import type { RolldownOptions } from 'rolldown'
 import type { BundleOptions } from './bundle'
+import { envDefines } from './env'
 import { inlinePlatform } from './inlinePlatform'
 import { nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
@@ -17,8 +18,9 @@ export function buildOptions(entry: string, options: BundleOptions): RolldownOpt
       mainFields: ['module', 'main'],
     },
     transform: {
-      // Selects React's development or production build.
+      // Selects React's development or production build, and inlines the app's public environment.
       define: {
+        ...envDefines(entry, mode, options.envFile),
         __DEV__: mode === 'development' ? 'true' : 'false',
         'process.env.NODE_ENV': JSON.stringify(mode),
       },

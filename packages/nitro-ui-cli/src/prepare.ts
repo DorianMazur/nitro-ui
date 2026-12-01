@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
+import { writeEnvTypes } from './env'
 import { writeAppPackage } from './appPackage'
 import { directoryExists, writeChanged } from './files'
 import { linkNativePackages } from './linkNativePackages'
@@ -9,8 +10,10 @@ import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
 
-export async function prepare(root: string, clean: boolean): Promise<void> {
+/** Prepares the native projects. `envFile` replaces the app root's `.env` files until the next prepare. */
+export async function prepare(root: string, clean: boolean, envFile: string | undefined): Promise<void> {
   const config = await readAppConfig(root)
+  await writeEnvTypes(root, envFile)
   const frameworkDirectory = resolve(import.meta.dir, '..')
   const providerName = config.layoutEngine ?? 'nitro-ui-layout-starlight'
   const providerRoot = config.layoutEngine === undefined ? frameworkDirectory : root
