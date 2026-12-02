@@ -17,6 +17,9 @@
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUINavigation/private/JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput.hpp>
+#include <NitroUINavigation/private/JAndroidBackTransitionFrame.hpp>
+#include <NitroUINavigation/private/JAndroidBackTransitionInput.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUINavigation/private/JTabBarImage.hpp>
@@ -44,6 +47,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("animation", &JHybridNavigationScreenSpec::getAnimation, &JHybridNavigationScreenSpec::setAnimation);
       clazz.registerHybridProperty("gestureEnabled", &JHybridNavigationScreenSpec::getGestureEnabled, &JHybridNavigationScreenSpec::setGestureEnabled);
       clazz.registerHybridProperty("onAndroidBackPress", &JHybridNavigationScreenSpec::getOnAndroidBackPress, &JHybridNavigationScreenSpec::setOnAndroidBackPress);
+      clazz.registerHybridProperty("androidBackTransition", &JHybridNavigationScreenSpec::getAndroidBackTransition, &JHybridNavigationScreenSpec::setAndroidBackTransition);
       clazz.registerHybridProperty("title", &JHybridNavigationScreenSpec::getTitle, &JHybridNavigationScreenSpec::setTitle);
       clazz.registerHybridProperty("headerTintColor", &JHybridNavigationScreenSpec::getHeaderTintColor, &JHybridNavigationScreenSpec::setHeaderTintColor);
       clazz.registerHybridProperty("sharedElementId", &JHybridNavigationScreenSpec::getSharedElementId, &JHybridNavigationScreenSpec::setSharedElementId);
@@ -142,6 +146,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setOnAndroidBackPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>>& onAndroidBackPress) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>> /* onAndroidBackPress */)>("setOnAndroidBackPress");
     __method(_javaPart, CxxPart::getClass(), onAndroidBackPress);
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>> JHybridNavigationScreenSpec::getAndroidBackTransition() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>>()>("getAndroidBackTransition");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setAndroidBackTransition(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>>& androidBackTransition) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>> /* androidBackTransition */)>("setAndroidBackTransition");
+    __method(_javaPart, CxxPart::getClass(), androidBackTransition);
   }
   jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getTitle() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTitle");

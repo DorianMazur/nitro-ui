@@ -111,16 +111,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 
   private func applyBarTint(for controller: UIViewController) {
     let tint = screens.first { $0.viewController.viewController === controller }?.headerTint
-    navigationController.navigationBar.tintColor = tint
-    // From iOS 26 the back button ignores the bar's tint and uses the tint of the back item of the screen below.
-    guard #available(iOS 26, *) else { return }
-    let controllers = navigationController.viewControllers
-    guard let index = controllers.firstIndex(of: controller), index > 0 else { return }
-    let item = controllers[index - 1].navigationItem
-    if tint == nil && item.backBarButtonItem == nil { return }
-    let back = item.backBarButtonItem ?? UIBarButtonItem()
-    back.tintColor = tint
-    item.backBarButtonItem = back
+    navigationController.applyHeaderTint(tint, for: controller)
   }
 
   private func updateControllers() {
@@ -137,7 +128,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     expectedCount = controllers.count
     let hasWindow = navigationController.view.window != nil
     if navigationController.viewControllers != controllers {
-      let cardAnimated = hasWindow && transitioning?.animation != .none
+      let cardAnimated = hasWindow && transitioning?.animation != ScreenAnimation.none
       navigationController.setViewControllers(controllers, animated: cardAnimated)
     }
     displayedCards = cards
@@ -162,7 +153,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     let topDismissed = presentedModals.last?.screen
     let presenter = kept == 0 ? navigationController : presentedModals[kept - 1].controller
     presentedModals.removeLast(presentedModals.count - kept)
-    let dismissAnimated = animated && topDismissed?.animation != .none
+    let dismissAnimated = animated && topDismissed?.animation != ScreenAnimation.none
     isClosingModals = true
     presenter.dismiss(animated: dismissAnimated) {
       self.isClosingModals = false
@@ -181,6 +172,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
         controller.modalPresentationStyle = .overFullScreen
         controller.view.backgroundColor = .clear
       } else {
+        controller.isModalInPresentation = !screen.gestureEnabled
         controller.presentationController?.delegate = modalDelegate
         let sheet = controller.sheetPresentationController!
         screen.applySheetOptions(to: sheet)

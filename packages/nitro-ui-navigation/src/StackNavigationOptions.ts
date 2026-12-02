@@ -1,6 +1,7 @@
 import type { ColorValue } from 'nitro-ui-renderer'
 import type { createStackNavigator } from './createStackNavigator'
 import type { SharedElement } from './SharedElement'
+import type { AndroidBackTransition } from './specs/AndroidBackTransition'
 import type { ScreenAnimation, ScreenPresentation } from './specs/NavigationScreen.nitro'
 
 /** Screen options accepted by {@link createStackNavigator}. */
@@ -9,6 +10,8 @@ export interface StackNavigationOptions {
   headerShown?: boolean
   /** Handles Android Back (system Back and the native toolbar back button) while this screen is focused, including the first screen in a stack. */
   onAndroidBackPress?: () => void
+  /** Interpolates the predictive back transition for a screen on Android 14+. */
+  androidBackTransition?: AndroidBackTransition
   /** The native navigation bar title. Defaults to the route name. */
   title?: string
   /** The color of the native navigation bar title and back button. Defaults to the system color, which follows light and dark mode. */
@@ -17,7 +20,7 @@ export interface StackNavigationOptions {
   presentation?: ScreenPresentation
   /** `default` plays the platform transition. `none` switches without a native animation. Defaults to `default`. */
   animation?: ScreenAnimation
-  /** Whether interactive swipe-back is enabled on iOS for this screen. Defaults to true. */
+  /** Whether iOS allows swipe-back on a card or swipe-to-dismiss on a modal sheet. Defaults to true. */
   gestureEnabled?: boolean
   /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Available on iOS 18+ and Android. */
   sharedElementId?: string

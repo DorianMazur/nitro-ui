@@ -6,7 +6,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   typealias AllowedChildrenType = any View
 
   let layoutNode = LayoutNode()
-  var parentReference: (any HybridViewSpec)?
+  weak var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   let viewController: any HybridViewControllerSpec
   var view: UIView { return viewController.viewController.view }
@@ -18,6 +18,11 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   }
 
   var onAndroidBackPress: (any Callback<(), Void>)? {
+    get { nil }
+    set {}
+  }
+
+  var androidBackTransition: (any Callback<AndroidBackTransitionInput, AndroidBackTransitionFrame>)? {
     get { nil }
     set {}
   }
@@ -43,6 +48,9 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     didSet {
       let controller = viewController.viewController
       guard let stack = controller.navigationController, stack.topViewController === controller else { return }
+      if presentation == .modal, stack.presentationController?.delegate is ModalPresentationDelegate {
+        stack.isModalInPresentation = !gestureEnabled
+      }
       if stack.transitionCoordinator == nil, let delegate = stack.delegate as? NavigationControllerDelegate {
         delegate.updatePopGestures(in: stack)
       }
@@ -138,8 +146,9 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
       headerTint = nil
       controller.navigationItem.standardAppearance = nil
     }
-    // The stack tints the back button for the screen on top.
+    // The stack or split that shows the screen tints the back button for it.
     (parentReference as? HybridNavigationStack)?.headerTintChanged(in: controller)
+    (parentReference as? HybridNavigationSplit)?.headerTintChanged(in: controller)
   }
 
   /// The sheet's heights, where an empty list means the system's default, like no list.

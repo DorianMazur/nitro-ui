@@ -2,17 +2,37 @@ import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { ViewControllerContext, type ColorValue } from 'nitro-ui-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
+import type { AndroidBackTransition } from './specs/AndroidBackTransition'
 import { NavigationScreen, type ScreenAnimation, type ScreenPresentation, type TabBarImage } from './specs/NavigationScreen.nitro'
 
-export function StackScreen({ children, title, headerShown, headerTintColor, presentation, animation, gestureEnabled, onAndroidBackPress, sharedElementId, sheetAllowedDetents, sheetInitialDetentIndex, sheetGrabberVisible, sheetCornerRadius, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
+export function StackScreen({
+  children,
+  title,
+  headerShown,
+  headerTintColor,
+  presentation,
+  animation = 'default',
+  gestureEnabled = true,
+  onAndroidBackPress,
+  androidBackTransition,
+  sharedElementId,
+  sheetAllowedDetents,
+  sheetInitialDetentIndex,
+  sheetGrabberVisible,
+  sheetCornerRadius,
+  tabBarImage,
+  tabBarSFSymbol,
+  tabBarBadge,
+}: {
   children: ReactNode
   title: string
   headerShown: boolean
   headerTintColor: ColorValue | undefined
   presentation: ScreenPresentation
-  animation: ScreenAnimation
-  gestureEnabled: boolean
+  animation?: ScreenAnimation
+  gestureEnabled?: boolean
   onAndroidBackPress?: () => void
+  androidBackTransition?: AndroidBackTransition
   sharedElementId: string | undefined
   sheetAllowedDetents: number[] | undefined
   sheetInitialDetentIndex: number | undefined
@@ -29,6 +49,11 @@ export function StackScreen({ children, title, headerShown, headerTintColor, pre
     screen.onAndroidBackPress = onAndroidBackPress
     return () => { screen.onAndroidBackPress = undefined }
   }, [screen, onAndroidBackPress])
+  useLayoutEffect(() => {
+    if (androidBackTransition === undefined) return
+    screen.androidBackTransition = androidBackTransition
+    return () => { screen.androidBackTransition = undefined }
+  }, [screen, androidBackTransition])
   return (
     <ViewControllerContext.Provider value={screen.viewController}>
       <NativeScreenHost
